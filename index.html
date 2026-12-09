@@ -4624,15 +4624,40 @@ async function syncEnregistrerMatch(m) {
   syncEnvoi = true;
   try {
     let mid = m.supabaseId;
+    // La table matches interdit deux rencontres au même nom et à la même date :
+    // on cherche donc d'abord si le match existe déjà, pour le mettre à jour au lieu de le créer en double.
     if (!mid) {
-      const cree = await sbTable('matches', {
-        method: 'POST',
-        body: JSON.stringify([{ match_name: m.adv, match_date: m.date,
-                                quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
-                                created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
+      try {
+        const deja = await sbTable('matches?team_id=eq.' + TEAM_ID +
+          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&select=id');
+        if (deja && deja.length) mid = deja[0].id;
+      } catch (e) { /* si la recherche échoue, on tentera la création */ }
+    }
+    if (!mid) {
+      try {
+        const cree = await sbTable('matches', {
+          method: 'POST',
+          body: JSON.stringify([{ match_name: m.adv, match_date: m.date,
+                                  quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
+                                  created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
+        });
+        mid = cree[0].id;
+      } catch (err) {
+        // le match vient d'être créé ailleurs, ou la contrainte d'unicité a joué : on le relit
+        const deja2 = await sbTable('matches?team_id=eq.' + TEAM_ID +
+          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&select=id');
+        if (deja2 && deja2.length) mid = deja2[0].id;
+        else throw err;
+      }
+    }
+    if (mid) {
+      await sbTable('matches?id=eq.' + mid, {
+        method: 'PATCH',
+        body: JSON.stringify({ quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]) })
       });
-      mid = cree[0].id;
-    } else {
+      await sbTable('match_player_stats?match_id=eq.' + mid, { method: 'DELETE' });
+    }
+    if (false) {
       await sbTable('matches?id=eq.' + mid, {
         method: 'PATCH',
         body: JSON.stringify({ match_name: m.adv, match_date: m.date,

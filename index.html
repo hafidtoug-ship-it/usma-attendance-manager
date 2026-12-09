@@ -448,6 +448,10 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <button class="nav-item" data-view="donnees">💾 Données</button>
     </nav>
     <div class="side-foot">
+      <div class="side-club">
+        <label>Mon club</label>
+        <input id="clubName" placeholder="Nom du club">
+      </div>
       <button class="ghost sm" id="btnSauver">💾 Sauvegarder</button>
       <button class="ghost sm" id="btnCloud">☁️ Synchroniser maintenant</button>
       <div class="saved" id="lastSaved">Sauvegarde automatique active</div>
@@ -951,6 +955,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <label class="file-btn">⬆️ Importer une sauvegarde
                 <input type="file" id="importFile" accept=".json" hidden>
               </label>
+              <button class="ghost" id="btnModele">📥 Modèle de départ (exemple de club)</button>
               <button class="danger" id="btnWipe">🗑️ Tout effacer</button>
             </div>
             <div class="hint" id="storageInfo"></div>
@@ -973,10 +978,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           </div>
           <p class="hint mb">L'application fonctionne toujours en local. Quand le cloud est configuré et joignable, tes données sont aussi envoyées sur ton projet Supabase, ce qui te permet de les retrouver sur un autre appareil. Sans réseau au gymnase, tout continue de fonctionner : les modifications partent dès que la connexion revient.</p>
           <div class="row-btns">
-            <button class="ghost" id="btnCloudPull">⬇️ Charger les données du club</button>
+            <button class="primary" id="btnCloudPush">⬆️ Envoyer mes données vers le cloud</button>
+            <button class="ghost" id="btnCloudPull">⬇️ Charger les données du cloud</button>
+            <button class="ghost" id="btnCloudSql">🧩 Voir le script SQL de création de la table</button>
           </div>
           <div class="hint" id="cloudLog"></div>
-          <div class="row-btns" id="envoiGroupe" style="margin-top:12px"></div>
           <div class="cloud-etat" id="syncEtat">Mode local</div>
           <div class="hint">Modifications en attente : <b id="syncNb">0</b></div>
         </div>
@@ -1347,7 +1353,9 @@ function save(silent) {
       localStorage.setItem('coachpro_basket_v1', JSON.stringify(db));
       localStorage.setItem('coachpro_maj', new Date().toISOString());
       if (typeof cloudProgrammer === 'function') cloudProgrammer();
-      $('#lastSaved').textContent = 'Sauvegardé à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      // Enregistre aussi le workspace calendrier/classement sur Supabase dès qu'une modification locale est sauvegardée.
+      if (typeof calProgrammerSync === 'function') calProgrammerSync();
+      $('#lastSaved').textContent = 'Sauvegardé localement à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     } catch (e) {
       toast('Sauvegarde impossible (stockage plein ?) — pense à exporter tes données.', true);
     }
@@ -2643,6 +2651,11 @@ $('#btnWipe').addEventListener('click', () => {
   db.exos = exosBase();
   save(); renderAll(); toast('Tout a été effacé.');
 });
+$('#btnModele').addEventListener('click', () => {
+  if (!confirm('Charger un club d\'exemple (14 joueurs, matchs, séances) ? Tes données actuelles seront remplacées.')) return;
+  db = donneesExemple();
+  save(); renderAll(); toast('Modèle chargé — modifie ou supprime ce que tu veux.');
+});
 $('#csvJoueurs').addEventListener('click', () => {
   const rows = [['N°', 'Nom', 'Poste', 'Taille (cm)', 'Naissance', 'Disponible', 'Note']];
   db.joueurs.forEach(j => rows.push([j.num, j.nom, j.poste, j.taille, j.naissance, j.dispo === false ? 'Non' : 'Oui', j.note]));
@@ -2785,8 +2798,7 @@ function absHeavy(abs, total) { return total ? abs / total > 0.3 : false; }
 function chargerFeuille() { renderPresence(); }
 
 function renderAll() {
-  const elClub2 = document.getElementById('clubName');
-  if (elClub2) elClub2.value = db.club || '';
+  $('#clubName').value = db.club || '';
   $('#season').value = db.saison || '';
   $('#presDate').value = $('#presDate').value || todayISO();
   renderEffectif(); renderPresence(); renderPlanning(); renderMatchs();
@@ -2795,8 +2807,7 @@ function renderAll() {
 }
 
 /* champs club / saison */
-const elClub = document.getElementById('clubName');
-if (elClub) elClub.addEventListener('input', e => { db.club = e.target.value; save(true); });
+$('#clubName').addEventListener('input', e => { db.club = e.target.value; save(true); });
 $('#season').addEventListener('input', e => { db.saison = e.target.value; save(true); });
 $('#btnSauver').addEventListener('click', () => { save(); toast('Données sauvegardées.'); });
 
@@ -2920,7 +2931,7 @@ function cloudProgrammer() {
   cloudEnAttente = true;
   majBadge();
   clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(cloudPousser, 2500);
+  cloudTimer = setTimeout(() => cloudPousser(false), 700);
 }
 
 async function cloudPousser(manuel) {
@@ -2996,6 +3007,14 @@ function initCloudUI() {
   });
   majBadge(cloudConfigure() ? 'Cloud configuré' : 'Local uniquement');
   cloudDemarrer();
+  window.addEventListener('online', () => {
+    if (cloudEnAttente) cloudPousser(true);
+    if (typeof calSyncPousser === 'function') calSyncPousser(true);
+  });
+  // En quittant l'onglet, tenter d'envoyer les changements en attente.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && cloudEnAttente) cloudPousser(true);
+  });
 }
 
 /* =========================================================
@@ -4567,7 +4586,7 @@ async function syncChargerTout() {
 /* =========================================================
    ÉCRITURE : feuille de présence vers sessions + attendance
    ========================================================= */
-async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux) {
+async function syncEnregistrerFeuille(date, label, statuts, minutes) {
   if (typeof estConnecte !== 'function' || !estConnecte()) {
     mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes });
     return { local: true };
@@ -4597,12 +4616,12 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux)
     }));
     if (lignes.length) await sbTable('attendance', { method: 'POST', body: JSON.stringify(lignes) });
     syncDispo = true;
-    if (!silencieux) majEtatSync('Feuille du ' + date + ' enregistrée dans le club.');
+    majEtatSync('Feuille du ' + date + ' enregistrée dans le club.');
     return { ok: true, id: sid };
   } catch (e) {
     syncDispo = false;
     mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes });
-    if (!silencieux) majEtatSync('Envoi impossible, mis en attente : ' + e.message);
+    majEtatSync('Envoi impossible, mis en attente : ' + e.message);
     return { erreur: e.message };
   } finally { syncEnCours = false; }
 }
@@ -4610,7 +4629,7 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux)
 /* =========================================================
    ÉCRITURE : match et statistiques
    ========================================================= */
-async function syncEnregistrerMatch(m, silencieux) {
+async function syncEnregistrerMatch(m) {
   if (typeof estConnecte !== 'function' || !estConnecte()) { mettreEnFile({ type: 'match', match: m }); return { local: true }; }
   syncEnvoi = true;
   try {
@@ -4664,11 +4683,11 @@ async function syncEnregistrerMatch(m, silencieux) {
     }));
     if (lignes.length) await sbTable('match_player_stats', { method: 'POST', body: JSON.stringify(lignes) });
     m.supabaseId = mid;
-    if (!silencieux) majEtatSync('Match enregistré dans le club.');
+    majEtatSync('Match enregistré dans le club.');
     return { ok: true, id: mid };
   } catch (e) {
     mettreEnFile({ type: 'match', match: m });
-    if (!silencieux) majEtatSync('Match mis en attente : ' + e.message);
+    majEtatSync('Match mis en attente : ' + e.message);
     return { erreur: e.message };
   }
 }
@@ -4702,9 +4721,9 @@ window.addEventListener('offline', () => { syncDispo = false; majEtatSync('Hors 
 
 /* --- boutons de l'onglet Données --- */
 function initSyncUI() {
-  const pousser = null;
+  const pousser = document.getElementById('btnCloudPush');
   const tirer = document.getElementById('btnCloudPull');
-  const sql = null;
+  const sql = document.getElementById('btnCloudSql');
   if (pousser) pousser.addEventListener('click', async () => {
     const log = document.getElementById('cloudLog');
     log.textContent = 'Envoi en cours…';
@@ -4730,69 +4749,6 @@ function initSyncUI() {
   });
   majEtatSync();
   if (typeof estConnecte === 'function' && estConnecte()) syncChargerTout();
-}
-
-
-/* =========================================================
-   ENVOI GROUPÉ
-   Un seul bouton pour pousser dans Supabase tout ce qui est
-   enregistré localement : les matchs (avec leurs statistiques)
-   et les feuilles de présence. Un compteur suit la progression.
-   ========================================================= */
-async function syncToutEnvoyer() {
-  if (typeof estConnecte !== 'function' || !estConnecte()) {
-    return toast('Connecte-toi avec ton compte entraîneur pour envoyer au club.', true);
-  }
-  const zone = document.getElementById('envoiProgres') || document.getElementById('envoiGroupe');
-  const dire = t => { if (zone) zone.innerHTML = t; };
-
-  const matchs = db.matchs.filter(m => m.nous || m.eux
-    || Object.values(m.stats || {}).some(x => Object.values(x).some(v => num(v))));
-  const feuilles = db.presences.filter(p => p.statuts && Object.keys(p.statuts).length);
-
-  if (!matchs.length && !feuilles.length) return toast('Rien à envoyer : aucune donnée locale.', true);
-  if (!confirm('Envoyer au club : ' + matchs.length + ' match(s) et ' + feuilles.length +
-    ' feuille(s) de présence ?\n\nCela peut prendre une minute.')) return;
-
-  let okM = 0, okF = 0, err = 0;
-  dire('<b>Envoi en cours…</b>');
-
-  for (let i = 0; i < matchs.length; i++) {
-    dire('<b>Matchs :</b> ' + (i + 1) + ' / ' + matchs.length + ' — ' + esc(matchs[i].adv || ''));
-    const r = await syncEnregistrerMatch(matchs[i], true);
-    if (r && r.ok) okM++; else err++;
-    await new Promise(res => setTimeout(res, 250));
-  }
-  for (let i = 0; i < feuilles.length; i++) {
-    const f = feuilles[i];
-    dire('<b>Feuilles de présence :</b> ' + (i + 1) + ' / ' + feuilles.length + ' — ' + fr(f.date));
-    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true);
-    if (r && r.ok) okF++; else err++;
-    await new Promise(res => setTimeout(res, 250));
-  }
-
-  dire('<b>Terminé.</b> ' + okM + ' match(s) et ' + okF + ' feuille(s) envoyés au club' +
-    (err ? ' · <span style="color:#ef5b5b">' + err + ' échec(s)</span>' : '') + '.');
-  toast(err ? (okM + okF) + ' élément(s) envoyé(s), ' + err + ' en échec.' : 'Tout est envoyé au club.');
-  if (typeof syncChargerTout === 'function') setTimeout(syncChargerTout, 800);
-}
-
-/* Interface du bouton, dans l'onglet Données. */
-function initEnvoiGroupe() {
-  const zone = document.getElementById('envoiProgres') || document.getElementById('envoiGroupe');
-  if (zone && !document.getElementById('btnToutEnvoyer')) {
-    zone.innerHTML = '<button class="primary" id="btnToutEnvoyer">📤 Tout envoyer au club (matchs + présences)</button>'
-      + '<div class="hint" style="margin-top:7px">Envoie dans Supabase tous tes matchs et toutes tes feuilles de présence '
-      + 'enregistrés sur cet appareil. À utiliser une fois après avoir saisi hors connexion.</div>'
-      + '<div id="envoiProgres" class="hint" style="margin-top:7px"></div>';
-    document.getElementById('btnToutEnvoyer').addEventListener('click', () => {
-      const b = document.getElementById('btnToutEnvoyer');
-      b.disabled = true; b.textContent = '⏳ Envoi en cours…';
-      window._envoiZone = document.getElementById('envoiProgres');
-      const old = document.getElementById('envoiGroupe');
-      syncToutEnvoyer().finally(() => { b.disabled = false; b.textContent = '📤 Tout envoyer au club (matchs + présences)'; });
-    });
-  }
 }
 
 /* ---- L'ancien module de synchronisation a été remplacé par sync.js ----
@@ -6074,7 +6030,6 @@ function pdfCalendrier() {
   if (typeof initSyncUI === 'function') initSyncUI();
   if (typeof initConvocationUI === 'function') initConvocationUI(); if (typeof verrouillerPourJoueuse === 'function') verrouillerPourJoueuse();
   if (typeof initCalendrierUI === 'function') initCalendrierUI();
-  if (typeof initEnvoiGroupe === 'function') initEnvoiGroupe();
   if (typeof calSyncCharger === 'function' && typeof estConnecte === 'function' && estConnecte()) calSyncCharger();
 
   if (!db.joueurs.length && !db.matchs.length) {

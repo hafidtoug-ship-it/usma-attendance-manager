@@ -636,12 +636,12 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="panel-head">
             <h2>Programme annuel</h2>
             <div class="panel-tools">
-              <button class="primary sm" id="calPdf">📄 PDF du calendrier et du classement</button>
+              <button class="primary sm" id="calPdf">📄 PDF calendrier + résultats + classement</button>
               <button class="ghost sm" id="calImporterModele">Charger le programme de la saison</button>
               <button class="primary sm" id="calAjouter">+ Ajouter une journée</button>
             </div>
           </div>
-          <p class="hint mb">Saisis les journées de championnat : date, adversaire, lieu (domicile/extérieur), et le score après la rencontre. Le classement et les statistiques se calculent automatiquement.</p>
+          <p class="hint mb">Ajoute une journée puis modifie directement son numéro, sa date, son adversaire, son lieu et les scores. Chaque changement est sauvegardé automatiquement dans le club. Le bouton PDF imprime le calendrier, tous les résultats et le classement.</p>
           <div class="table-wrap"><table class="data-table" id="tableCalendrier"></table></div>
         </div>
 
@@ -5633,20 +5633,25 @@ function renderCalendrier() {
     let h = '<thead><tr><th>J.</th><th>Date</th><th>Adversaire</th><th>Lieu</th>'
       + '<th>Nous</th><th>Eux</th><th>Résultat</th><th>Marge</th><th></th></tr></thead><tbody>';
     liste.forEach((j, i) => {
+      const matchLie = (j.matchId && db.matchs.find(m => m.id === j.matchId || m.supabaseId === j.matchId))
+        || db.matchs.find(m => m.date === j.date && m.adv === j.adv);
+      const matchIdAttr = matchLie ? (matchLie.id || matchLie.supabaseId || '') : (j.matchId || '');
+      if (matchIdAttr) j.matchId = matchIdAttr;
+      const lien = ' data-matchid="' + esc(matchIdAttr) + '"';
       const r = calResultat(j);
       const badge = r === 'V' ? '<span class="tag win">Victoire</span>'
         : r === 'D' ? '<span class="tag loss">Défaite</span>'
           : '<span class="tag">à jouer</span>';
       const marge = r ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
       h += '<tr>'
-        + '<td class="num"><input type="number" min="1" max="40" data-cal="j" data-id="' + esc(j.id) + '" value="' + (num(j.j) || (i + 1)) + '" style="width:54px" title="Numéro de journée"></td>'
-        + '<td><input type="date" data-cal="date" data-id="' + esc(j.id) + '" value="' + esc(j.date || '') + '"></td>'
-        + '<td><input data-cal="adv" data-id="' + esc(j.id) + '" value="' + esc(j.adv || '') + '" style="min-width:170px"></td>'
-        + '<td><select data-cal="lieu" data-id="' + esc(j.id) + '">'
+        + '<td class="num"><input type="number" min="1" max="40" data-cal="j" data-id="' + esc(j.id) + '"' + lien + ' value="' + (num(j.j) || (i + 1)) + '" style="width:54px" title="Numéro de journée"></td>'
+        + '<td><input type="date" data-cal="date" data-id="' + esc(j.id) + '"' + lien + ' value="' + esc(j.date || '') + '"></td>'
+        + '<td><input data-cal="adv" data-id="' + esc(j.id) + '"' + lien + ' value="' + esc(j.adv || '') + '" style="min-width:170px"></td>'
+        + '<td><select data-cal="lieu" data-id="' + esc(j.id) + '"' + lien + '>'
         + ['Domicile', 'Extérieur', 'Terrain neutre'].map(l => '<option' + (l === j.lieu ? ' selected' : '') + '>' + l + '</option>').join('')
         + '</select></td>'
-        + '<td class="num"><input type="number" min="0" data-cal="nous" data-id="' + esc(j.id) + '" value="' + num(j.nous) + '" style="width:58px"></td>'
-        + '<td class="num"><input type="number" min="0" data-cal="eux" data-id="' + esc(j.id) + '" value="' + num(j.eux) + '" style="width:58px"></td>'
+        + '<td class="num"><input type="number" min="0" data-cal="nous" data-id="' + esc(j.id) + '"' + lien + ' value="' + num(j.nous) + '" style="width:58px"></td>'
+        + '<td class="num"><input type="number" min="0" data-cal="eux" data-id="' + esc(j.id) + '"' + lien + ' value="' + num(j.eux) + '" style="width:58px"></td>'
         + '<td>' + badge + '</td>'
         + '<td class="num">' + marge + '</td>'
         + '<td class="actions"><button class="icon-btn" data-calDel="' + esc(j.id) + '" title="Supprimer">✕</button></td>'
@@ -5752,7 +5757,7 @@ function renderClassement() {
     div.style.marginTop = '12px';
     div.innerHTML = '<button class="ghost sm" id="clAjouter">+ Ajouter une équipe</button>'
       + '<button class="ghost sm" id="clMajUsma">Mettre l\'USMA à jour depuis mes résultats</button>'
-      + '<button class="ghost sm" id="clReset">Vider le classement</button>';
+      ;
     zone.parentNode.appendChild(div);
   }
 }
@@ -5787,7 +5792,7 @@ function calAjouterJournee(date, adv, lieu) {
     date: date || todayISO(),
     adv: adv || 'Adversaire à nommer',
     lieu: lieu || 'Domicile',
-    nous: 0, eux: 0
+    nous: 0, eux: 0, matchId: null
   });
   save(); renderCalendrier(); calProgrammerSync();
 }
@@ -5803,7 +5808,7 @@ function calChargerProgramme() {
       id: 'cal' + Math.abs(hash(m.id)).toString(36),
       j: num(m.journee) || (calDuSaison().length + 1),
       date: m.date, adv: m.adv, lieu: m.lieu || 'Domicile',
-      nous: num(m.nous), eux: num(m.eux)
+      nous: num(m.nous), eux: num(m.eux), matchId: m.supabaseId || m.id
     });
     ajoutees++;
   });
@@ -5836,7 +5841,7 @@ function initCalendrierUI() {
     const del = ev.target.closest('[data-calDel]');
     if (del) {
       const j = calDuSaison().find(x => x.id === del.dataset.calDel);
-      if (!confirm('Supprimer cette journée du programme ?')) return;
+      if (!confirm('Retirer cette journée du calendrier uniquement ? Le match et ses statistiques resteront dans Matchs & Marque.')) return;
       db.calendrier = calDuSaison().filter(x => x.id !== del.dataset.calDel);
       save(); renderCalendrier();
       return;
@@ -5911,20 +5916,37 @@ function initCalendrierUI() {
       if (f === 'nous' || f === 'eux') j[f] = Math.max(0, Math.min(400, parseInt(ev.target.value || '0', 10) || 0));
       else if (f === 'j') j.j = Math.max(1, Math.min(40, parseInt(ev.target.value || '1', 10) || 1));
       else j[f] = ev.target.value;
-      let mm = db.matchs.find(m => m.date === j.date && m.adv === j.adv) || db.matchs.find(m => num(m.journee) === num(j.j));
+
+      // A calendar row is linked to its match by a stable ID, never by round number.
+      let mm = db.matchs.find(m => m.id === ev.target.dataset.matchid || m.supabaseId === ev.target.dataset.matchid)
+        || (j.matchId ? db.matchs.find(m => m.id === j.matchId || m.supabaseId === j.matchId) : null);
+      if (!mm) mm = db.matchs.find(m => m.date === j.date && m.adv === j.adv);
       if (!mm && j.date && j.adv && j.adv !== 'Adversaire à nommer') {
         mm = { id: uid(), journee: num(j.j) || 0, date: j.date, adv: j.adv,
           lieu: j.lieu || 'Domicile', comp: 'Championnat', nous: num(j.nous), eux: num(j.eux), stats: {} };
         db.matchs.push(mm);
       }
       if (mm) {
+        j.matchId = mm.supabaseId || mm.id;
+        zone.querySelectorAll('[data-cal][data-id]').forEach(el => {
+          if (el.dataset.id === j.id) el.dataset.matchid = mm.id || mm.supabaseId || '';
+        });
         if (f === 'j') mm.journee = j.j; else mm[f] = j[f];
-        if (['date','adv','nous','eux','j'].includes(f)) syncEnregistrerMatch(mm, true);
-        else principalProgrammer();
+        // Save both the relational match (scores, date, opponent, round) and its extras (venue/competition).
+        syncEnregistrerMatch(mm, true).then(res => {
+          if (res && res.ok) {
+            j.matchId = res.id || mm.supabaseId || mm.id;
+            zone.querySelectorAll('[data-cal][data-id]').forEach(el => {
+              if (el.dataset.id === j.id) el.dataset.matchid = j.matchId;
+            });
+            calProgrammerSync();
+          }
+        });
+        principalProgrammer();
       }
       save(true); calProgrammerSync();
       clearTimeout(zone._majT);
-      zone._majT = setTimeout(() => { renderClassement(); renderCalGraphique(); }, 700);
+      zone._majT = setTimeout(() => { renderCalendrier(); renderClassement(); renderCalGraphique(); }, 700);
       return;
     }
     const c = ev.target.dataset.cl;
@@ -6016,7 +6038,13 @@ async function calSyncCharger() {
       return true;
     }
     const d = lignes[0].workspace_data || {};
-    if (Array.isArray(d.calendrier)) db.calendrier = d.calendrier;
+    if (Array.isArray(d.calendrier)) {
+      db.calendrier = d.calendrier.map(c => {
+        const lie = (c.matchId && db.matchs.find(m => m.id === c.matchId || m.supabaseId === c.matchId))
+          || db.matchs.find(m => m.date === c.date && m.adv === c.adv);
+        return lie ? Object.assign({}, c, { matchId: lie.supabaseId || lie.id }) : c;
+      });
+    }
     if (Array.isArray(d.classement)) db.classement = d.classement;
     if (Array.isArray(d.championnat)) db.championnat = d.championnat;
     try { localStorage.setItem('coachpro_cal_maj', lignes[0].updated_at || new Date().toISOString()); } catch (e) { }
@@ -6191,75 +6219,71 @@ function renderChampionnat() {
    et les rencontres saisies.
    ========================================================= */
 function pdfCalendrier() {
-  const liste = calTrier();
+  const liste = calTrier().slice().sort((a, b) => {
+    const ja = num(a.j), jb = num(b.j);
+    if (ja && jb && ja !== jb) return ja - jb;
+    return String(a.date || '').localeCompare(String(b.date || ''));
+  });
   const s = calStats();
-  if (!liste.length) return toast('Aucune journée au programme : clique d\'abord sur « Charger le programme de la saison ».', true);
+  if (!liste.length) return toast("Aucune journée au programme : clique d'abord sur « Ajouter une journée ».", true);
 
-  let h = kpiHTML([[s.g + '-' + s.p, 'Bilan de la saison'],
+  let h = '<p><b>USMA — Saison ' + esc(db.saison || '2026-2027') + '</b><br>Document généré le ' + frLong(todayISO()) + '</p>';
+  h += kpiHTML([[s.g + '-' + s.p, 'Bilan de la saison'],
     [s.pts, 'Points au classement'],
-    [nb(moy(s.pf, s.j)) + ' / ' + nb(moy(s.pc, s.j)), 'Marqués / encaissés par match'],
-    [(s.diff > 0 ? '+' : '') + s.diff, 'Différentiel de points']]);
+    [s.pf + ' / ' + s.pc, 'Points marqués / encaissés'],
+    [(s.diff > 0 ? '+' : '') + s.diff, 'Différentiel']]);
 
-  /* 1. programme annuel */
-  h += '<h2>1. Programme annuel et résultats</h2>';
+  h += '<h2>1. Calendrier et résultats</h2>';
   h += '<p>' + liste.length + ' rencontre(s) au programme, dont ' + s.j + ' jouée(s). '
-    + 'Le bilan est de ' + s.g + ' victoire(s) et ' + s.p + ' défaite(s).</p>';
-  h += tabHTML(['J.', 'Date', 'Adversaire', 'Lieu', 'Nous', 'Eux', 'Résultat', 'Marge'],
+    + s.g + ' victoire(s), ' + s.p + ' défaite(s). Les rencontres sans score sont indiquées « À jouer ».</p>';
+  h += tabHTML(['Journée', 'Date', 'Adversaire', 'Lieu', 'Score', 'Résultat', 'Écart'],
     liste.map((j, i) => {
       const r = calResultat(j);
-      const lbl = r === 'V' ? 'Victoire' : r === 'D' ? 'Défaite' : 'à jouer';
+      const lbl = r === 'V' ? 'Victoire' : r === 'D' ? 'Défaite' : 'À jouer';
       const marge = r ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
-      return [i + 1, fr(j.date), esc(j.adv || '—'), esc(j.lieu || '—'),
-        r ? num(j.nous) : '—', r ? num(j.eux) : '—', lbl, marge];
+      const score = r ? num(j.nous) + ' – ' + num(j.eux) : '—';
+      return [num(j.j) || (i + 1), fr(j.date), esc(j.adv || '—'), esc(j.lieu || '—'), score, lbl, marge];
     }));
 
-  /* 2. bilan détaillé */
   h += '<h2>2. Bilan de la saison</h2>';
-  h += tabHTML(['Indicateur', 'Valeur', 'Lecture'], [
-    ['Rencontres jouées', '<span class="num">' + s.j + '</span>', 'sur ' + liste.length + ' au programme'],
-    ['Victoires', '<span class="num">' + s.g + '</span>', (s.j ? nb(pct(s.g, s.j)) : 0) + ' % des rencontres'],
-    ['Défaites', '<span class="num">' + s.p + '</span>', 'à travailler'],
-    ['Points au classement', '<span class="num bold">' + s.pts + '</span>', '2 points par victoire, 1 par défaite ou nul'],
-    ['Points marqués', '<span class="num">' + s.pf + '</span>', nb(moy(s.pf, s.j)) + ' par match'],
-    ['Points encaissés', '<span class="num">' + s.pc + '</span>', nb(moy(s.pc, s.j)) + ' par match'],
-    ['Différentiel', '<span class="num">' + (s.diff > 0 ? '+' : '') + s.diff + '</span>', 'points marqués moins encaissés'],
-    ['À domicile', '<span class="num">' + calDep(s, 'Domicile') + '</span>', 'bilan à la maison'],
-    ['À l\'extérieur', '<span class="num">' + calDep(s, 'Extérieur') + '</span>', 'bilan en déplacement'],
+  h += tabHTML(['Indicateur', 'Valeur'], [
+    ['Rencontres jouées', s.j + ' / ' + liste.length],
+    ['Victoires', s.g], ['Défaites', s.p], ['Points au classement', s.pts],
+    ['Points marqués', s.pf], ['Points encaissés', s.pc],
+    ['Différentiel', (s.diff > 0 ? '+' : '') + s.diff],
+    ['À domicile', calDep(s, 'Domicile')], ["À l'extérieur", calDep(s, 'Extérieur')]
   ]);
 
-  /* 3. rencontres du championnat saisies */
   const ch = matchesChampionnat();
   if (ch.length) {
     h += '<h2>3. Rencontres du championnat</h2>';
-    h += '<p>' + ch.length + ' rencontre(s) saisie(s) pour l\'ensemble du championnat.</p>';
-    h += tabHTML(['J.', 'Équipe A', 'Résultat', 'Équipe B', 'Forfait', 'Pénalité'],
+    h += tabHTML(['J.', 'Équipe A', 'Score', 'Équipe B', 'Forfait', 'Pénalité'],
       ch.slice().sort((a, b) => num(a.j) - num(b.j)).map(m => [
         num(m.j), esc(m.a || '—'), num(m.sa) + ' – ' + num(m.sb), esc(m.b || '—'),
-        m.forfait ? 'équipe ' + m.forfait : '—', num(m.penalite) ? '−' + num(m.penalite) + ' point' : '—'
+        m.forfait ? 'équipe ' + m.forfait : '—', num(m.penalite) ? '−' + num(m.penalite) + ' point(s)' : '—'
       ]));
   }
 
-  /* 4. classement du championnat */
-  const cl = (Array.isArray(db.classement) ? db.classement : []).slice().sort((a, b) =>
-    num(b.pts) - num(a.pts) || num(b.diff) - num(a.diff) || num(b.pf) - num(a.pf));
-  if (cl.length) {
-    h += '<h2>4. Classement du championnat</h2>';
-    h += tabHTML(['#', 'Équipe', 'J', 'G', 'P', 'Forfaits', 'Pénalités', 'Pf', 'Pc', 'Diff', 'Pts'],
-      cl.map((e, i) => {
-        const nous = String(e.equipe || '').toUpperCase().indexOf('USMA') !== -1;
-        const ligne = [i + 1, esc(e.equipe || '—'), num(e.j), num(e.g), num(e.p),
-          num(e.forfaits), num(e.penalites),
-          num(e.pf), num(e.pc), (num(e.diff) > 0 ? '+' : '') + num(e.diff), num(e.pts)];
-        return ligne.map((v, k) => (nous && k === 1) ? '<b>' + v + '</b>' : v);
-      }));
-    h += '<p class="hint">Barème : victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point. '
-      + 'Le classement est trié aux points, puis au différentiel, puis aux points marqués.</p>';
-  }
-
-  h += '<p class="hint">Document généré depuis l\'onglet Calendrier &amp; Classement de Coach Toug. '
-    + 'Les résultats saisis sont conservés dans le club (Supabase) et accessibles depuis n\'importe quel appareil.</p>';
-
-  imprimer('Calendrier et classement — saison ' + (db.saison || ''), h);
+  // Always show a current USMA line in the PDF, based on the match results above.
+  let cl = (Array.isArray(db.classement) ? db.classement : []).map(e => Object.assign({}, e));
+  const usma = { id: 'usma-pdf', equipe: 'USMA', j: s.j, g: s.g, p: s.p, n: 0,
+    forfaits: 0, penalites: 0, pf: s.pf, pc: s.pc, diff: s.diff, pts: s.pts };
+  const indexUsma = cl.findIndex(e => String(e.equipe || '').toUpperCase().includes('USMA'));
+  if (indexUsma >= 0) cl[indexUsma] = Object.assign(cl[indexUsma], usma);
+  else cl.push(usma);
+  cl.sort((a, b) => num(b.pts) - num(a.pts) || num(b.diff) - num(a.diff) || num(b.pf) - num(a.pf));
+  h += '<h2>' + (ch.length ? '4.' : '3.') + ' Classement du championnat</h2>';
+  h += tabHTML(['#', 'Équipe', 'J', 'G', 'P', 'Forfaits', 'Pénalités', 'Pf', 'Pc', 'Diff', 'Pts'],
+    cl.map((e, i) => {
+      const nom = String(e.equipe || '—');
+      const ligne = [i + 1, esc(nom), num(e.j), num(e.g), num(e.p), num(e.forfaits), num(e.penalites),
+        num(e.pf), num(e.pc), (num(e.diff) > 0 ? '+' : '') + num(e.diff), num(e.pts)];
+      return ligne.map((v, k) => (nom.toUpperCase().includes('USMA') && k === 1) ? '<b>' + v + '</b>' : v);
+    }));
+  h += "<p class=\"hint\">Barème utilisé pour l'équipe USMA : victoire 2 points · défaite 1 point. "
+    + 'Le classement des autres équipes dépend des rencontres du championnat saisies.</p>';
+  h += "<p class=\"hint\">Document généré depuis Coach Toug Basketball Suite. Pour conserver le PDF : dans la fenêtre d'impression, choisis « Enregistrer au format PDF » comme destination.</p>";
+  imprimer('Calendrier, résultats et classement — saison ' + (db.saison || ''), h);
 }
 
 /* =========================================================

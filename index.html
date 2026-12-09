@@ -584,6 +584,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="panel-head"><h2>Nouveau match</h2></div>
           <div class="form-row">
             <input type="date" id="mDate">
+            <input id="mRound" type="number" min="1" max="40" placeholder="Journée" title="Numéro de journée" style="width:82px">
             <input id="mAdv" placeholder="Adversaire" class="w180">
             <select id="mLieu"><option>Domicile</option><option>Extérieur</option><option>Terrain neutre</option></select>
             <input id="mComp" placeholder="Compétition" class="w180">
@@ -1428,16 +1429,25 @@ function show(view) {
   if (view === 'seances') renderExos();
   if (view === 'donnees') renderStorageInfo();
   if (view === 'rapports') { renderRapports(); if (typeof renderRapAssiduiteInfo === 'function') renderRapAssiduiteInfo(); }
+  if (view === 'effectif') renderEffectif();
+  if (view === 'presences') renderPresence();
+  if (view === 'planning') renderPlanning();
+  if (view === 'notes') renderNotes();
+  if (view === 'tactique') { renderPlateau(); renderPalette(); renderPlays(); }
   if (view === 'admin') renderAdmin();
   if (view === 'moi') renderMoi();
   if (view === 'equipe') renderEquipeResultats();
   if (typeof garderPerimetreJoueuse === 'function') garderPerimetreJoueuse();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-$('#nav').addEventListener('click', e => {
-  const b = e.target.closest('.nav-item');
-  if (b) show(b.dataset.view);
-});
+function activerNavigation() {
+  const nav = document.getElementById('nav');
+  if (!nav || nav.dataset.navReady === '1') return;
+  nav.dataset.navReady = '1';
+  nav.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', ev => { ev.preventDefault(); if (btn.dataset.view) show(btn.dataset.view); }));
+  nav.addEventListener('click', e => { const b = e.target.closest('.nav-item'); if (b && b.dataset.view) show(b.dataset.view); });
+}
+activerNavigation();
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-goto]');
   if (!g) return;
@@ -1455,17 +1465,24 @@ document.addEventListener('click', e => {
 /* =========================================================
    EFFECTIF
    ========================================================= */
-$('#btnAddJoueur').addEventListener('click', () => {
+$('#btnAddJoueur').addEventListener('click', async () => {
   const nom = $('#jNom').value.trim();
-  if (!nom) return toast('Il faut un nom de joueur.', true);
-  db.joueurs.push({
-    id: uid(), nom, num: $('#jNum').value ? parseInt($('#jNum').value, 10) : 0,
-    poste: $('#jPoste').value, taille: num($('#jTaille').value, 0), naissance: $('#jNaissance').value,
-    dispo: true, note: ''
-  });
+  if (!nom) return toast('Il faut un nom de joueuse.', true);
+  const numero = Math.max(1, parseInt($('#jNum').value || '0', 10) || 0);
+  if (!numero) return toast('Indique un numéro de maillot.', true);
+  if (db.joueurs.some(j => num(j.num) === numero)) return toast('Ce numéro est déjà utilisé dans cet effectif, y compris les fiches archivées.', true);
+  const j = {
+    id: uid(), nom, num: numero, poste: $('#jPoste').value,
+    taille: num($('#jTaille').value, 0), naissance: $('#jNaissance').value,
+    dispo: true, actif: true, note: ''
+  };
+  db.joueurs.push(j);
   $('#jNom').value = ''; $('#jNum').value = ''; $('#jTaille').value = ''; $('#jNaissance').value = '';
   save(); renderEffectif(); renderDashboard();
-  toast('Joueur ajouté.');
+  const r = await syncEnregistrerJoueuse(j, true);
+  if (r && r.ok) { renderEffectif(); toast('Joueuse ajoutée et enregistrée dans Supabase.'); }
+  else if (r && r.local) toast('Joueuse ajoutée sur cet appareil ; synchronisation à la reconnexion.');
+  else toast('Joueuse ajoutée localement, envoi impossible : ' + ((r && r.erreur) || 'erreur'), true);
 });
 $('#filtreEffectif').addEventListener('input', renderEffectif);
 
@@ -1477,7 +1494,7 @@ function renderEffectif() {
     $('#tableEffectif').innerHTML = '<tbody><tr><td><div class="empty">Aucun joueur. Ajoute ton effectif ci-dessus — ou charge le « modèle de départ » dans l\'onglet Données.</div></td></tr></tbody>';
     return;
   }
-  let h = '<thead><tr><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Note</th><th></th></tr></thead><tbody>';
+  let h = '<thead><tr><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
   list.forEach(j => {
     h += `<tr data-id="${j.id}">
       <td class="num"><input data-f="num" type="number" value="${j.num}" style="width:56px"></td>
@@ -1486,35 +1503,42 @@ function renderEffectif() {
       <td class="num"><input data-f="taille" type="number" value="${j.taille || ''}" style="width:64px"></td>
       <td><input data-f="naissance" type="date" value="${j.naissance || ''}"></td>
       <td class="num"><input data-f="dispo" type="checkbox" ${j.dispo !== false ? 'checked' : ''}></td>
+      <td class="num"><input data-f="actif" type="checkbox" ${j.actif !== false ? 'checked' : ''} title="Joueuse active dans l'effectif"></td>
       <td><input data-f="note" value="${esc(j.note || '')}" placeholder="ex : capitaine" style="min-width:110px"></td>
-      <td class="actions"><button class="icon-btn" data-del title="Supprimer">✕</button></td>
+      <td class="actions"><button class="icon-btn" data-del title="Archiver la joueuse">⤓</button></td>
     </tr>`;
   });
   h += '</tbody>';
   $('#tableEffectif').innerHTML = h;
 }
 $('#tableEffectif').addEventListener('change', onEffectifEdit);
-$('#tableEffectif').addEventListener('input', onEffectifEdit);
-function onEffectifEdit(e) {
+async function onEffectifEdit(e) {
   const tr = e.target.closest('tr'); if (!tr) return;
   const j = db.joueurs.find(x => x.id === tr.dataset.id); if (!j) return;
   const f = e.target.dataset.f;
   if (f) {
-    if (f === 'dispo') j.dispo = e.target.checked;
+    if (f === 'dispo' || f === 'actif') j[f] = e.target.checked;
     else if (f === 'num' || f === 'taille') j[f] = e.target.value === '' ? 0 : parseInt(e.target.value, 10);
     else j[f] = e.target.value;
     save(true); renderDashboard();
+    if (['num','nom','poste','actif'].includes(f)) {
+      const r = await syncEnregistrerJoueuse(j, true);
+      if (r && r.erreur) toast('Modification locale ; erreur Supabase : ' + r.erreur, true);
+      else if (r && r.ok) toast('Fiche joueuse enregistrée.');
+    } else principalProgrammer();
   }
 }
-$('#tableEffectif').addEventListener('click', e => {
+$('#tableEffectif').addEventListener('click', async e => {
   if (!e.target.closest('[data-del]')) return;
   const tr = e.target.closest('tr');
-  const j = db.joueurs.find(x => x.id === tr.dataset.id);
-  if (!confirm('Supprimer ' + j.nom + ' ? Ses statistiques seront aussi supprimées.')) return;
-  db.joueurs = db.joueurs.filter(x => x.id !== j.id);
-  Object.keys(db.stats).forEach(k => { delete db.stats[k][j.id]; });
+  const j = db.joueurs.find(x => x.id === tr.dataset.id); if (!j) return;
+  if (!confirm('Archiver ' + j.nom + ' ? Ses présences et statistiques seront conservées.')) return;
+  j.actif = false;
   save(); renderEffectif(); renderDashboard();
-  toast('Joueur supprimé.');
+  const r = await syncEnregistrerJoueuse(j, true);
+  if (r && r.ok) toast('Joueuse archivée. Historique conservé.');
+  else if (r && r.local) toast('Archivage local en attente de synchronisation.');
+  else toast('Archivage local ; erreur Supabase : ' + ((r && r.erreur) || 'erreur'), true);
 });
 
 /* =========================================================
@@ -1716,25 +1740,37 @@ $('#planList').addEventListener('click', e => {
    MATCHS + FEUILLE DE MARQUE
    ========================================================= */
 $('#mDate').value = todayISO();
-$('#btnAddMatch').addEventListener('click', () => {
+$('#btnAddMatch').addEventListener('click', async () => {
   const adv = $('#mAdv').value.trim();
   if (!adv) return toast('Indique l\'adversaire.', true);
-  const m = { id: uid(), date: $('#mDate').value || todayISO(), adv, lieu: $('#mLieu').value, comp: $('#mComp').value.trim(), nous: 0, eux: 0, stats: {} };
+  const m = { id: uid(), journee: Math.max(0, parseInt($('#mRound').value || '0', 10) || 0), date: $('#mDate').value || todayISO(), adv, lieu: $('#mLieu').value, comp: $('#mComp').value.trim() || 'Championnat', nous: 0, eux: 0, stats: {} };
   db.matchs.push(m);
-  $('#mAdv').value = ''; $('#mComp').value = '';
-  save(); renderMatchs(); renderDashboard();
-  toast('Match créé — saisie des stats ci-dessous.');
+  if (m.journee && /championnat/i.test(m.comp) && !db.calendrier.some(c => num(c.j) === m.journee)) db.calendrier.push({ id: 'cal' + uid(), j: m.journee, date: m.date, adv: m.adv, lieu: m.lieu, nous: 0, eux: 0 });
+  $('#mAdv').value = ''; $('#mComp').value = ''; $('#mRound').value = '';
+  save(); renderMatchs(); renderDashboard(); renderCalendrier();
+  const r = await syncEnregistrerMatch(m, true);
+  if (r && r.ok) toast('Match créé et enregistré dans Supabase.');
+  else if (r && r.local) toast('Match créé localement ; synchronisation à la reconnexion.');
+  else toast('Match créé localement, synchronisation impossible : ' + ((r && r.erreur) || 'erreur'), true);
 });
-$('#btnResetLive').addEventListener('click', () => {
+$('#btnResetLive').addEventListener('click', async () => {
   const m = matchActif(); if (!m) return;
-  if (!confirm('Effacer toutes les statistiques de ce match ?')) return;
-  m.stats = {}; m.nous = 0; m.eux = 0;
-  save(); renderLive(); renderMatchs(); toast('Match réinitialisé.');
+  if (!confirm('Remettre ce match à zéro ? Les lignes historiques seront conservées et remises à zéro, sans suppression.')) return;
+  m.nous = 0; m.eux = 0;
+  m.stats = {};
+  db.joueurs.forEach(j => { m.stats[j.id] = { tirs2r:0,tirs2t:0,tirs3r:0,tirs3t:0,lfr:0,lft:0,rebO:0,rebD:0,pd:0,int:0,ctr:0,bp:0,fp:0,min:0 }; });
+  save(); renderLive(); renderMatchs(); renderStats();
+  const r = await syncEnregistrerMatch(m, true);
+  if (r && r.ok) toast('Match remis à zéro et synchronisé.');
+  else toast('Match remis à zéro localement ; synchronisation à vérifier.', true);
 });
-$('#btnSwap').addEventListener('click', () => {
+$('#btnSwap').addEventListener('click', async () => {
   const m = matchActif(); if (!m) return;
   const tmp = m.nous; m.nous = m.eux; m.eux = tmp;
-  save(); renderLive(); toast('Scores inversés.');
+  save(); renderLive(); renderMatchs(); renderDashboard();
+  const r = await syncEnregistrerMatch(m, true);
+  if (r && r.ok) toast('Scores inversés et enregistrés.');
+  else toast('Scores inversés localement ; synchronisation à vérifier.', true);
 });
 $('#btnSaveMatch').addEventListener('click', async () => {
   const m = matchActif(); if (!m) return;
@@ -1760,14 +1796,16 @@ function lireScores(m) {
   $('#' + id).addEventListener('input', () => { const m = matchActif(); if (m) { lireScores(m); renderMatchs(); renderDashboard(); } });
 });
 /* Recalcule le score de l'équipe à partir des statistiques saisies joueuse par joueuse. */
-$('#btnPtsEquipe').addEventListener('click', () => {
+$('#btnPtsEquipe').addEventListener('click', async () => {
   const m = matchActif(); if (!m) return;
-  const total = Object.values(m.stats).reduce((a, s) => a + pts(s), 0);
+  const total = Object.values(m.stats || {}).reduce((a, s) => a + pts(s), 0);
   if (!total) return toast('Aucune statistique de joueuse saisie pour ce match.', true);
   if (!confirm('Remplacer le score de l\'équipe (' + m.nous + ') par le total des points des joueuses (' + total + ') ?')) return;
   m.nous = total; $('#sbNous').value = total;
   save(); renderMatchs(); renderStats(); renderDashboard();
-  toast('Score recalculé : ' + total + ' points.');
+  const r = await syncEnregistrerMatch(m, true);
+  if (r && r.ok) toast('Score recalculé et enregistré : ' + total + ' points.');
+  else toast('Score recalculé localement ; synchronisation à vérifier.', true);
 });
 $('#liveMatch').addEventListener('change', () => { renderLive(); if (typeof renderConvocation === 'function') renderConvocation(); });
 function matchActif() {
@@ -1781,17 +1819,18 @@ function ligneStats(m, j) {
   ['int', 'ctr'].forEach(k => { if (s[k] === undefined) s[k] = 0; });
   return s;
 }
-function pts(s) { return Math.max(0, num(s.tirs2r) - num(s.tirs3r)) * 2 + num(s.tirs3r) * 3 + num(s.lfr); }
+function pts(s) { if (s && !s.boxscoreSaisi && s.ptsDirect !== undefined && s.ptsDirect !== null) return Math.max(0, num(s.ptsDirect)); return num(s && s.tirs2r) * 2 + num(s && s.tirs3r) * 3 + num(s && s.lfr); }
 
 function renderMatchs() {
-  const list = db.matchs.slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  const list = db.matchs.slice().sort((a, b) => (num(b.journee) - num(a.journee)) || (a.date < b.date ? 1 : -1));
   if (!list.length) {
     $('#tableMatchs').innerHTML = '<tbody><tr><td><div class="empty">Aucun match. Crée ton premier match ci-dessus.</div></td></tr></tbody>';
   } else {
-    let h = '<thead><tr><th>Date</th><th>Adversaire</th><th>Lieu</th><th>Compétition</th><th>Score</th><th>Résultat</th><th></th></tr></thead><tbody>';
+    let h = '<thead><tr><th>J.</th><th>Date</th><th>Adversaire</th><th>Lieu</th><th>Compétition</th><th>Score</th><th>Résultat</th><th></th></tr></thead><tbody>';
     list.forEach(m => {
       const res = m.nous === m.eux && !(m.nous || m.eux) ? '<span class="tag">à venir</span>' : (m.nous > m.eux ? '<span class="tag win">Victoire</span>' : m.nous < m.eux ? '<span class="tag loss">Défaite</span>' : '<span class="tag info">Nul</span>');
       h += `<tr>
+        <td><input type="number" min="1" max="40" data-mf="journee" data-id="${m.id}" value="${num(m.journee) || ''}" style="width:58px" title="Numéro de journée"></td>
         <td><input type="date" data-mf="date" data-id="${m.id}" value="${m.date}"></td>
         <td class="bold"><input data-mf="adv" data-id="${m.id}" value="${esc(m.adv)}" style="min-width:150px"></td>
         <td><select data-mf="lieu" data-id="${m.id}">${['Domicile', 'Extérieur', 'Terrain neutre'].map(l => `<option${l === m.lieu ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
@@ -1805,7 +1844,7 @@ function renderMatchs() {
     });
     $('#tableMatchs').innerHTML = h + '</tbody>';
   }
-  const opts = list.map(m => `<option value="${m.id}">${fr(m.date)} — ${esc(m.adv)} (${m.nous}-${m.eux})</option>`).join('');
+  const opts = list.map(m => `<option value="${m.id}">${m.journee ? 'J' + m.journee + ' · ' : ''}${fr(m.date)} — ${esc(m.adv)} (${m.nous}-${m.eux})</option>`).join('');
   const keep = $('#liveMatch').value;
   $('#liveMatch').innerHTML = opts || '<option value="">— aucun match —</option>';
   if (keep && list.some(m => m.id === keep)) $('#liveMatch').value = keep;
@@ -1813,18 +1852,33 @@ function renderMatchs() {
   renderStats();
   renderDashboard();
 }
-$('#tableMatchs').addEventListener('change', e => {
+$('#tableMatchs').addEventListener('change', async e => {
   const f = e.target.dataset.mf; if (!f) return;
   const m = db.matchs.find(x => x.id === e.target.dataset.id); if (!m) return;
-  m[f] = e.target.value;
+  const oldDate = m.date, oldAdv = m.adv;
+  if (f === 'journee') m.journee = Math.max(0, Math.min(40, parseInt(e.target.value || '0', 10) || 0));
+  else if (f === 'nous' || f === 'eux') m[f] = Math.max(0, Math.min(400, parseInt(e.target.value || '0', 10) || 0));
+  else m[f] = e.target.value;
+  const cal = db.calendrier.find(c => c.date === oldDate && c.adv === oldAdv) || db.calendrier.find(c => c.date === m.date && c.adv === m.adv);
+  if (cal) { const cf = f === 'journee' ? 'j' : f; if (['date','adv','lieu','nous','eux','journee'].includes(f)) cal[cf] = f === 'journee' ? m.journee : m[f]; calProgrammerSync(); }
   save(true); renderDashboard();
+  if (['date','adv','nous','eux','journee'].includes(f)) {
+    const r = await syncEnregistrerMatch(m, true);
+    if (r && r.ok) toast('Modification du match enregistrée dans Supabase.');
+    else if (r && !r.local) toast('Modification gardée localement : ' + ((r && r.erreur) || 'erreur'), true);
+  } else { principalProgrammer(); toast('Lieu/compétition enregistrés.'); }
 });
-$('#tableMatchs').addEventListener('click', e => {
+$('#tableMatchs').addEventListener('click', async e => {
   const d = e.target.closest('[data-delmatch]');
   if (d) {
-    if (!confirm('Supprimer ce match et ses statistiques ?')) return;
-    db.matchs = db.matchs.filter(m => m.id !== d.dataset.delmatch);
-    save(); renderMatchs(); toast('Match supprimé.');
+    if (!confirm('Archiver ce match ? Les statistiques restent conservées dans Supabase et aucune ligne ne sera supprimée.')) return;
+    const id = d.dataset.delmatch;
+    const r = await syncArchiverMatch(id);
+    db.matchs = db.matchs.filter(m => m.id !== id);
+    save(); renderMatchs(); renderStats(); renderCalendrier();
+    if (r && r.ok) toast('Match archivé. Statistiques historiques conservées.');
+    else if (r && r.local) toast('Match masqué ici ; archivage en attente de synchronisation.');
+    else toast('Archivage local, erreur Supabase : ' + ((r && r.erreur) || 'erreur'), true);
     return;
   }
   const o = e.target.closest('[data-open]');
@@ -1836,7 +1890,7 @@ $('#tableMatchs').addEventListener('click', e => {
 });
 
 const LIB = {
-  min: 'Minutes jouées', tirs2r: 'Tirs du champ réussis (2 pts + 3 pts)', tirs2t: 'Tirs du champ tentés (2 pts + 3 pts)',
+  min: 'Minutes jouées', tirs2r: 'Tirs à 2 points réussis', tirs2t: 'Tirs à 2 points tentés',
   tirs3r: 'Tirs à 3 points réussis', tirs3t: 'Tirs à 3 points tentés',
   lfr: 'Lancers francs réussis', lft: 'Lancers francs tentés', fp: 'Fautes personnelles',
   rebO: 'Rebonds offensifs', rebD: 'Rebonds défensifs', pd: 'Passes décisives',
@@ -1853,7 +1907,7 @@ function renderLive() {
   }
   $('#liveEmpty').classList.add('hidden');
   $('#liveBody').classList.remove('hidden');
-  $('#liveTitle').textContent = 'Feuille de marque — ' + m.adv + ' (' + fr(m.date) + ')';
+  $('#liveTitle').textContent = 'Feuille de marque — ' + (m.journee ? 'J' + m.journee + ' · ' : '') + m.adv + ' (' + fr(m.date) + ')';
   $('#sbAdvNom').textContent = 'Adversaire : ' + m.adv;
   $('#sbEtat').textContent = m.comp || m.lieu || 'Match';
   const nous = $('#sbNous'), adv = $('#sbAdv');
@@ -1920,14 +1974,15 @@ function renderLive() {
 }
 function majTotaux(m) {
   let t = { pts: 0, r2: 0, t2: 0, r3: 0, t3: 0, lfr: 0, lft: 0, ro: 0, rd: 0, pd: 0, int: 0, ctr: 0, bp: 0, fp: 0 };
-  Object.values(m.stats).forEach(s => {
-    const p = { pts: pts(s), r2: Math.max(0, s.tirs2r - s.tirs3r), t2: Math.max(0, s.tirs2t - s.tirs3t), r3: s.tirs3r, t3: s.tirs3t, lfr: s.lfr, lft: s.lft, ro: s.rebO, rd: s.rebD, pd: s.pd, int: s.int || 0, ctr: s.ctr || 0, bp: s.bp, fp: s.fp };
+  Object.values(m.stats || {}).forEach(s => {
+    const v = k => num(s && s[k], 0);
+    const p = { pts: pts(s || {}), r2: v('tirs2r'), t2: v('tirs2t'), r3: v('tirs3r'), t3: v('tirs3t'), lfr: v('lfr'), lft: v('lft'), ro: v('rebO'), rd: v('rebD'), pd: v('pd'), int: v('int'), ctr: v('ctr'), bp: v('bp'), fp: v('fp') };
     Object.keys(t).forEach(k => t[k] += num(p[k], 0));
   });
   const tire = t.r2 + t.r3;
   const loupe = (t.t2 + t.t3) - tire;
   $('#liveTotaux').innerHTML =
-    `Total équipe : <b>${t.pts} pts</b> · Tirs ${tire}/${t.t2 + t.t3 || '—'} (<b>${pctTxt(tire, Math.max(t.t2, t.t3))}</b>) · LF ${t.lfr}/${t.lft || '—'} (<b>${pctTxt(t.lfr, t.lft)}</b>) ·
+    `Total équipe : <b>${t.pts} pts</b> · Tirs ${tire}/${t.t2 + t.t3 || '—'} (<b>${pctTxt(tire, t.t2 + t.t3)}</b>) · LF ${t.lfr}/${t.lft || '—'} (<b>${pctTxt(t.lfr, t.lft)}</b>) ·
      Rebonds ${t.ro + t.rd} (off. ${t.ro}) · Passes décisives <b>${t.pd}</b> · Interceptions ${t.int} · Contres ${t.ctr} · Balles perdues ${t.bp} · Fautes ${t.fp}
      <span class="hint">Tirs manqués : ${loupe}</span>`;
 }
@@ -1936,6 +1991,10 @@ $('#tableLive').addEventListener('input', e => {
   const m = matchActif(); if (!m) return;
   const j = db.joueurs.find(x => x.id === inp.dataset.id); if (!j) return;
   const s = ligneStats(m, j);
+  if (['tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft'].includes(inp.dataset.k)) {
+    s.boxscoreSaisi = true;
+    delete s.ptsDirect;
+  }
   s[inp.dataset.k] = Math.max(0, parseInt(inp.value || '0', 10) || 0);
   const cellPts = $('#pts-' + j.id);
   if (cellPts) cellPts.textContent = pts(s);
@@ -1951,18 +2010,15 @@ function aggStats() {
   db.joueurs.forEach(j => agg[j.id] = { mj: 0, min: 0, t2r: 0, t2t: 0, t3r: 0, t3t: 0, lfr: 0, lft: 0, ro: 0, rd: 0, pd: 0, int: 0, ctr: 0, bp: 0, fp: 0, pts: 0 });
   db.matchs.forEach(m => {
     db.joueurs.forEach(j => {
-      const s = m.stats && m.stats[j.id];
-      if (!s) return;
-      const a = agg[j.id];
-      const tire = (s.tirs2t - s.tirs3t) + s.tirs3t;
-      if (tire + s.lft + s.rebO + s.rebD + s.pd + s.bp + s.fp + (s.int || 0) + (s.ctr || 0) === 0 && !s.min) return;
-      a.mj++; a.min += s.min;
-      a.t2r += Math.max(0, s.tirs2r - s.tirs3r); a.t2t += Math.max(0, s.tirs2t - s.tirs3t);
-      a.t3r += s.tirs3r; a.t3t += s.tirs3t;
-      a.lfr += s.lfr; a.lft += s.lft;
-      a.ro += s.rebO; a.rd += s.rebD; a.pd += s.pd; a.int += s.int || 0; a.ctr += s.ctr || 0;
-      a.bp += s.bp; a.fp += s.fp;
-      a.pts += pts(s);
+      const s = m.stats && m.stats[j.id]; if (!s) return;
+      const a = agg[j.id], v = k => num(s[k], 0);
+      const hasData = (!s.boxscoreSaisi && s.ptsDirect !== undefined && s.ptsDirect !== null && num(s.ptsDirect) > 0) || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k => v(k) > 0);
+      if (!hasData) return;
+      a.mj++; a.min += v('min');
+      a.t2r += v('tirs2r'); a.t2t += v('tirs2t');
+      a.t3r += v('tirs3r'); a.t3t += v('tirs3t'); a.lfr += v('lfr'); a.lft += v('lft');
+      a.ro += v('rebO'); a.rd += v('rebD'); a.pd += v('pd'); a.int += v('int'); a.ctr += v('ctr');
+      a.bp += v('bp'); a.fp += v('fp'); a.pts += pts(s);
     });
   });
   return agg;
@@ -1976,8 +2032,8 @@ function totauxEquipe() {
   db.matchs.forEach(m => {
     let tr = 0, tt = 0;
     Object.values(m.stats || {}).forEach(s => {
-      const t2r = Math.max(0, s.tirs2r - s.tirs3r), t2t = Math.max(0, s.tirs2t - s.tirs3t);
-      tr += t2r + s.tirs3r; tt += t2t + s.tirs3t;
+      const t2r = num(s.tirs2r), t2t = num(s.tirs2t);
+      tr += t2r + num(s.tirs3r); tt += t2t + num(s.tirs3t);
       t.points += pts(s);
       t.ro += num(s.rebO); t.rd += num(s.rebD); t.pd += num(s.pd);
       t.inter += num(s.int); t.ctr += num(s.ctr); t.bp += num(s.bp); t.fp += num(s.fp);
@@ -1992,7 +2048,7 @@ function totauxEquipe() {
   return t;
 }
 
-const moy = (v, mj) => (mj ? Math.round((v / mj) * 10) / 10 : 0);
+const moy = (v, mj) => (num(mj) ? Math.round((num(v) / num(mj)) * 10) / 10 : 0);
 
 /* Périmètre des statistiques : soit un match précis, soit toute la saison. */
 let statsPerimetre = '';
@@ -2011,7 +2067,7 @@ function renderStats() {
     const liste = db.matchs.slice().sort((a, b) => a.date < b.date ? 1 : -1);
     const garde = sel.value || statsPerimetre;
     sel.innerHTML = '<option value="">Toute la saison</option>' + liste.map(m =>
-      '<option value="' + esc(m.id) + '">' + fr(m.date) + ' — ' + esc(m.adv) + ' (' + m.nous + '-' + m.eux + ')</option>').join('');
+      '<option value="' + esc(m.id) + '">' + (m.journee ? 'J' + m.journee + ' · ' : '') + fr(m.date) + ' — ' + esc(m.adv) + ' (' + m.nous + '-' + m.eux + ')</option>').join('');
     if (garde && liste.some(m => m.id === garde)) sel.value = garde;
     statsPerimetre = sel.value;
   }
@@ -2019,7 +2075,7 @@ function renderStats() {
   const matchChoisi = statsPerimetre ? db.matchs.find(m => m.id === statsPerimetre) : null;
   const joues = matchChoisi ? 1 : db.matchs.filter(m => m.nous || m.eux).length;
   $('#statsInfo').textContent = matchChoisi
-    ? 'Match du ' + fr(matchChoisi.date) + ' contre ' + matchChoisi.adv + ' — seules les statistiques saisies pour cette rencontre apparaissent.'
+    ? (matchChoisi.journee ? 'J' + matchChoisi.journee + ' · ' : '') + 'Match du ' + fr(matchChoisi.date) + ' contre ' + matchChoisi.adv + ' — seules les statistiques saisies pour cette rencontre apparaissent.'
     : joues + ' match(s) avec score · ' + db.joueurs.length + ' joueuse(s) — cumul de la saison';
   if (!db.joueurs.length) {
     $('#tableStats').innerHTML = '<tbody><tr><td><div class="empty">Aucune donnée pour l\'instant.</div></td></tr></tbody>';
@@ -2054,7 +2110,7 @@ function renderStats() {
     : db.matchs.filter(m => m.nous || m.eux);
   t.enc = jouesM.reduce((s, m) => s + num(m.eux), 0);
   const tire = t.t2r + t.t3r, tent = t.t2t + t.t3t;
-  const V = db.matchs.filter(m => m.nous > m.eux).length, D = db.matchs.filter(m => m.nous < m.eux).length;
+  const V = db.matchs.filter(m => (m.nous || m.eux) && m.nous > m.eux).length, D = db.matchs.filter(m => (m.nous || m.eux) && m.nous < m.eux).length;
   let th = '<thead><tr><th>Indicateur</th><th>Valeur</th><th>Commentaire</th></tr></thead><tbody>';
   const line = (k, v, c) => `<tr><td class="bold">${k}</td><td class="num bold">${v}</td><td class="hint">${c}</td></tr>`;
   th += line('Bilan', V + ' V – ' + D + ' D', jouesM.length ? 'Sur ' + jouesM.length + ' match(s)' : 'Aucun match joué');
@@ -2082,8 +2138,9 @@ function renderStats() {
     matchs.forEach(m => {
       let p = 0, tr = 0, tt = 0, r3 = 0, t3t = 0, lr = 0, lt = 0, pd = 0, bp = 0, fp = 0;
       Object.values(m.stats || {}).forEach(s => {
-        p += pts(s); tr += Math.max(0, s.tirs2r - s.tirs3r) + s.tirs3r; tt += Math.max(0, s.tirs2t - s.tirs3t) + s.tirs3t;
-        r3 += s.tirs3r; t3t += s.tirs3t; lr += s.lfr; lt += s.lft; pd += s.pd; bp += s.bp; fp += s.fp;
+        const v = k => num(s && s[k], 0);
+        p += pts(s); tr += v('tirs2r') + v('tirs3r'); tt += v('tirs2t') + v('tirs3t');
+        r3 += v('tirs3r'); t3t += v('tirs3t'); lr += v('lfr'); lt += v('lft'); pd += v('pd'); bp += v('bp'); fp += v('fp');
       });
       acc.pts += p;
       const v1 = pctSimple(tr, tt); if (v1 !== null) { acc.tirs += v1; acc.nbTirs++; }
@@ -2607,11 +2664,11 @@ function convertirBackup(src) {
     brut.forEach(x => {
       const pid = map[x.playerId] || x.playerId;
       const pts = num(x.points, 0);
-      stats[pid] = { tirs2r: pts, tirs2t: pts, tirs3r: 0, tirs3t: 0, lfr: 0, lft: 0, rebO: 0,
+      stats[pid] = { ptsDirect: pts, tirs2r: 0, tirs2t: 0, tirs3r: 0, tirs3t: 0, lfr: 0, lft: 0, rebO: 0,
                      rebD: num(x.rebounds, 0), pd: num(x.assists, 0), int: num(x.steals, 0), ctr: 0,
                      bp: num(x.turnovers, 0), fp: Math.min(num(x.fouls, 0), 5), min: 0 };
     });
-    const total = Object.values(stats).reduce((s, x) => s + x.tirs2r, 0);
+    const total = Object.values(stats).reduce((s, x) => s + pts(x), 0);
     out.matchs.push({ id: mid, date: m.date, adv: String(m.opponent || '').split('—')[0].trim(),
                       lieu: 'Domicile', comp: 'Importé', nous: total || num(m['for'], 0),
                       eux: num(m.against, 0), stats });
@@ -2654,7 +2711,7 @@ $('#csvStats').addEventListener('click', () => {
   db.matchs.slice().sort((a, b) => a.date < b.date ? -1 : 1).forEach(m => {
     db.joueurs.forEach(j => {
       const s = m.stats && m.stats[j.id]; if (!s) return;
-      rows.push([m.date, m.adv, j.nom, s.min, Math.max(0, s.tirs2r - s.tirs3r), Math.max(0, s.tirs2t - s.tirs3t), s.tirs3r, s.tirs3t, s.lfr, s.lft, pts(s), s.rebO, s.rebD, s.pd, s.int || 0, s.ctr || 0, s.bp, s.fp]);
+      rows.push([m.date, m.adv, j.nom, s.min, num(s.tirs2r), num(s.tirs2t), s.tirs3r, s.tirs3t, s.lfr, s.lft, pts(s), s.rebO, s.rebD, s.pd, s.int || 0, s.ctr || 0, s.bp, s.fp]);
     });
   });
   download('statistiques-matchs.csv', csv(rows)); toast('Statistiques exportées.');
@@ -2698,8 +2755,8 @@ function renderDashboard() {
   // % global
   let r = 0, t = 0;
   db.matchs.forEach(m => Object.values(m.stats || {}).forEach(s => {
-    r += Math.max(0, s.tirs2r - s.tirs3r) + s.tirs3r;
-    t += Math.max(0, s.tirs2t - s.tirs3t) + s.tirs3t;
+    r += num(s.tirs2r) + num(s.tirs3r);
+    t += num(s.tirs2t) + num(s.tirs3t);
   }));
   const pGlob = pctSimple(r, t);
   $('#kpiPct').textContent = pGlob === null ? 'non suivi' : nb(pGlob) + '%';
@@ -3205,8 +3262,8 @@ function rapParMatch() {
       if (!s) return;
       const vide = ['min', 'tirs2t', 'tirs3t', 'lft', 'rebO', 'rebD', 'pd', 'bp', 'fp', 'int', 'ctr'].every(k => !num(s[k]));
       if (vide && !s.tirs2r && !s.tirs3r && !s.lfr) return;
-      const t2r = Math.max(0, s.tirs2r - s.tirs3r), t2t = Math.max(0, s.tirs2t - s.tirs3t);
-      tot.p += pts(s); tot.tr += t2r + s.tirs3r; tot.tt += t2t + s.tirs3t;
+      const t2r = num(s.tirs2r), t2t = num(s.tirs2t);
+      tot.p += pts(s); tot.tr += t2r + num(s.tirs3r); tot.tt += t2t + num(s.tirs3t);
       tot.r3 += s.tirs3r; tot.t3 += s.tirs3t; tot.lr += s.lfr; tot.lt += s.lft;
       tot.ro += s.rebO; tot.rd += s.rebD; tot.pd += s.pd; tot.inter += num(s.int); tot.ctr += num(s.ctr);
       tot.bp += s.bp; tot.fp += s.fp;
@@ -3715,8 +3772,8 @@ function rapUnMatch(idMatch, discret) {
   const tp = joueuses.reduce((a, j) => a + pts(st[j.id]), 0);
   const fautes = joueuses.reduce((a, j) => a + num(st[j.id].fp), 0);
 
-  function s2(j) { const s = st[j.id]; return Math.max(0, num(s.tirs2r) - num(s.tirs3r)) + num(s.tirs3r); }
-  function t2(j) { const s = st[j.id]; return Math.max(0, num(s.tirs2t) - num(s.tirs3t)) + num(s.tirs3t); }
+  function s2(j) { const s = st[j.id]; return num(s.tirs2r) + num(s.tirs3r); }
+  function t2(j) { const s = st[j.id]; return num(s.tirs2t) + num(s.tirs3t); }
 
   let h = kpiHTML([[m.nous + ' – ' + m.eux, res], [tp, 'Points des joueuses'],
     [fautes, 'Fautes de l\'équipe'],
@@ -3742,7 +3799,7 @@ function rapUnMatch(idMatch, discret) {
     h += tabHTML(['Joueuse', 'N°', 'Min', '2 pts', '3 pts', 'LF', 'Pts', 'Fautes', 'RO', 'RD', 'PD', 'Int', 'Ctr', 'BP'],
       joueuses.slice().sort((a, b) => pts(st[b.id]) - pts(st[a.id])).map(j => {
         const s = st[j.id];
-        const r2 = Math.max(0, num(s.tirs2r) - num(s.tirs3r)), t2b = Math.max(0, num(s.tirs2t) - num(s.tirs3t));
+        const r2 = num(s.tirs2r), t2b = num(s.tirs2t);
         return ['<b>' + esc(j.nom) + '</b>', j.num || '—', '<span class="num">' + num(s.min) + '</span>',
           '<span class="num">' + r2 + '/' + t2b + '</span>',
           '<span class="num">' + num(s.tirs3r) + '/' + num(s.tirs3t) + '</span>',
@@ -4418,7 +4475,7 @@ function principalConstruireDonnees() {
   const matchExtras = {};
   (db.matchs || []).forEach(m => {
     const id = m.supabaseId || m.id;
-    if (id) matchExtras[id] = { lieu: m.lieu || 'Domicile', comp: m.comp || 'Championnat', selection: m.selection || null };
+    if (id) matchExtras[id] = { lieu: m.lieu || 'Domicile', comp: m.comp || 'Championnat', selection: m.selection || null, journee: num(m.journee) || 0 };
   });
   ['joueurs', 'presences', 'matchs', 'blessures', 'stats', 'calendrier', 'classement', 'championnat']
     .forEach(k => { delete d[k]; });
@@ -4428,7 +4485,11 @@ function principalConstruireDonnees() {
 }
 
 function principalProgrammer() {
-  if (principalEnChargement || !estConnecte() || estJoueuse()) return;
+  if (principalEnChargement || estJoueuse()) return;
+  if (!estConnecte()) {
+    try { localStorage.setItem('coachpro_principal_pending', '1'); } catch (e) {}
+    return;
+  }
   clearTimeout(principalTimer);
   principalTimer = setTimeout(() => principalSauver(true), 2500);
 }
@@ -4445,6 +4506,7 @@ async function principalSauver(silencieux) {
         updated_at: new Date().toISOString()
       }])
     });
+    try { localStorage.removeItem('coachpro_principal_pending'); } catch (e) {}
     if (!silencieux) majEtatSync('Données de travail enregistrées dans le club.');
     return true;
   } catch (e) {
@@ -4460,6 +4522,8 @@ async function syncChargerTout() {
   if (typeof estConnecte !== 'function' || !estConnecte()) return false;
   majEtatSync('Chargement depuis le club…');
   try {
+    const localPrincipalPending = localStorage.getItem('coachpro_principal_pending') === '1';
+    const principalLocalEnAttente = principalConstruireDonnees();
     const localPrincipalMaj = Date.parse(localStorage.getItem('coachpro_maj') || '') || 0;
     const joueursExtrasLocaux = {};
     (db.joueurs || []).forEach(j => {
@@ -4475,7 +4539,7 @@ async function syncChargerTout() {
       sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id&order=player_number'),
       sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type&order=session_date'),
       sbTable('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late'),
-      sbTable('matches?team_id=eq.' + TEAM_ID + '&select=id,match_date,match_name,quarter_scores,quarter_lineups&order=match_date'),
+      sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
       sbTable('match_player_stats?club_id=eq.' + CLUB_ID + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
       sbTable('medical_records?club_id=eq.' + CLUB_ID + '&select=player_id,injury,injury_date,expected_return,actual_return,certificate_status,notes'),
       sbTable('coachpro_workspace?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID +
@@ -4486,7 +4550,7 @@ async function syncChargerTout() {
     const idsJoueursEquipe = new Set((membresJoueurs || []).map(x => x.player_id));
     db.joueurs = (joueurs || []).filter(j => idsJoueursEquipe.has(j.id)).map(j => ({
       id: j.id, nom: j.full_name, num: j.player_number, poste: j.position || '',
-      taille: 0, naissance: '', dispo: j.is_active !== false, note: '', supabase: true
+      taille: 0, naissance: '', dispo: true, actif: j.is_active !== false, note: '', supabase: true
     }));
 
     const parSeance = {};
@@ -4511,10 +4575,12 @@ async function syncChargerTout() {
       const st = {};
       lignes.forEach(s => {
         const boxSaisi = s.two_point_made !== null || s.three_point_made !== null || s.free_throw_made !== null;
-        const tirs2r = boxSaisi ? num(s.two_point_made) + num(s.three_point_made) : num(s.points);
-        const tirs2t = boxSaisi ? num(s.two_point_attempted) + num(s.three_point_attempted) : num(s.points);
+        const tirs2r = boxSaisi ? num(s.two_point_made) : 0;
+        const tirs2t = boxSaisi ? num(s.two_point_attempted) : 0;
         st[s.player_id] = {
           tirs2r: tirs2r, tirs2t: tirs2t,
+          ptsDirect: boxSaisi ? null : num(s.points),
+          boxscoreSaisi: boxSaisi,
           tirs3r: boxSaisi ? num(s.three_point_made) : 0,
           tirs3t: boxSaisi ? num(s.three_point_attempted) : 0,
           lfr: boxSaisi ? num(s.free_throw_made) : 0,
@@ -4531,6 +4597,7 @@ async function syncChargerTout() {
       (q || []).forEach(t => { nous += num(t.usma); eux += num(t.opponent); });
       const local = dejaLa[m.id];
       return { id: m.id, supabaseId: m.id, date: m.match_date,
+               journee: num(m.round_number) || 0,
                adv: String(m.match_name || '').split('—')[0].trim(),
                lieu: local ? local.lieu : 'Domicile', comp: local ? local.comp : 'Championnat',
                nous: nous, eux: eux, stats: st, supabase: true,
@@ -4542,11 +4609,12 @@ async function syncChargerTout() {
     const principalDistantMaj = Date.parse((lignePrincipal && lignePrincipal.updated_at) || '') || 0;
     // Si cet appareil possède un état local plus récent, on le conserve et on
     // le renvoie ensuite au club au lieu d'écraser silencieusement ses changements.
-    const garderLocalPrincipal = localPrincipalMaj > principalDistantMaj;
-    const principal = (!garderLocalPrincipal && lignePrincipal && lignePrincipal.workspace_data)
-      ? lignePrincipal.workspace_data : {};
-    const joueursExtras = garderLocalPrincipal ? joueursExtrasLocaux : (principal.joueursExtras || joueursExtrasLocaux);
-    const matchExtras = garderLocalPrincipal ? matchExtrasLocaux : (principal.matchExtras || matchExtrasLocaux);
+    // Les métadonnées de match (domicile/extérieur, compétition, convocations)
+    // sont la référence du club. L'horodatage local générique ne doit pas les écraser.
+    const garderLocalPrincipal = localPrincipalPending || !lignePrincipal || !lignePrincipal.workspace_data;
+    const principal = localPrincipalPending ? principalLocalEnAttente : (!garderLocalPrincipal ? lignePrincipal.workspace_data : {});
+    const joueursExtras = garderLocalPrincipal ? (principal.joueursExtras || joueursExtrasLocaux) : (principal.joueursExtras || joueursExtrasLocaux);
+    const matchExtras = garderLocalPrincipal ? (principal.matchExtras || matchExtrasLocaux) : (principal.matchExtras || matchExtrasLocaux);
     const donneesPrincipales = Object.assign({}, principal);
     ['joueurs', 'presences', 'matchs', 'blessures', 'stats', 'calendrier', 'classement', 'championnat',
      'joueursExtras', 'matchExtras'].forEach(k => { delete donneesPrincipales[k]; });
@@ -4555,6 +4623,7 @@ async function syncChargerTout() {
     db.matchs.forEach(m => {
       const ex = matchExtras[m.supabaseId || m.id];
       if (ex) Object.assign(m, ex);
+      if (!m.journee) m.journee = num(m.round_number || (ex && ex.journee)) || 0;
     });
 
     // médical : on ne garde qu'un indicateur, jamais le motif
@@ -4569,6 +4638,7 @@ async function syncChargerTout() {
     syncDispo = true;
     principalEnChargement = false;
     if (typeof save === 'function') save(true); renderAll(); if (typeof appliquerDroits === 'function') appliquerDroits();
+    if (localPrincipalPending) await principalSauver(true);
     majEtatSync('Chargé depuis le club : ' + db.joueurs.length + ' joueuses, ' + db.presences.length + ' séances, ' + db.matchs.length + ' matchs');
     return true;
   } catch (e) {
@@ -4626,6 +4696,56 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux)
 }
 
 /* =========================================================
+   ÉCRITURE : effectif — archivage réversible, historique conservé
+   ========================================================= */
+async function syncEnregistrerJoueuse(j, silencieux) {
+  if (!j) return { erreur: 'Fiche joueuse manquante' };
+  if (typeof estConnecte !== 'function' || !estConnecte()) {
+    mettreEnFile({ type: 'joueuse', joueuse: j });
+    return { local: true };
+  }
+  try {
+    const payload = {
+      player_number: Math.max(1, parseInt(j.num || '1', 10) || 1),
+      full_name: String(j.nom || '').trim(),
+      position: j.poste || null,
+      club_id: CLUB_ID,
+      is_active: j.actif !== false
+    };
+    if (!payload.full_name) throw new Error('Le nom de la joueuse est obligatoire.');
+    let pid = j.supabase ? j.id : null;
+    if (pid) {
+      await sbTable('players?id=eq.' + pid, { method: 'PATCH', body: JSON.stringify(payload) });
+    } else {
+      const created = await sbTable('players', { method: 'POST', body: JSON.stringify([payload]) });
+      if (!created || !created[0] || !created[0].id) throw new Error('Supabase n’a pas retourné l’identifiant de la joueuse.');
+      pid = created[0].id;
+      const oldId = j.id;
+      j.id = pid; j.supabase = true;
+      // Références locales : garder les historiques en les rattachant au nouvel UUID.
+      (db.presences || []).forEach(f => {
+        if (f.statuts && Object.prototype.hasOwnProperty.call(f.statuts, oldId)) { f.statuts[pid] = f.statuts[oldId]; delete f.statuts[oldId]; }
+        if (f.minutes && Object.prototype.hasOwnProperty.call(f.minutes, oldId)) { f.minutes[pid] = f.minutes[oldId]; delete f.minutes[oldId]; }
+        if (Array.isArray(f.presents)) f.presents = f.presents.map(x => x === oldId ? pid : x);
+      });
+      (db.matchs || []).forEach(m => { if (m.stats && m.stats[oldId]) { m.stats[pid] = m.stats[oldId]; delete m.stats[oldId]; } });
+      Object.keys(db.stats || {}).forEach(k => { if (db.stats[k] && db.stats[k][oldId]) { db.stats[k][pid] = db.stats[k][oldId]; delete db.stats[k][oldId]; } });
+    }
+    const membres = await sbTable('team_members?team_id=eq.' + TEAM_ID + '&player_id=eq.' + pid + '&select=id');
+    if (!membres || !membres.length) {
+      await sbTable('team_members', { method: 'POST', body: JSON.stringify([{ team_id: TEAM_ID, player_id: pid, member_role: 'player' }]) });
+    }
+    if (!silencieux) majEtatSync('Fiche de ' + j.nom + ' enregistrée.');
+    save(true);
+    return { ok: true, id: pid };
+  } catch (e) {
+    mettreEnFile({ type: 'joueuse', joueuse: j });
+    if (!silencieux) majEtatSync('Fiche joueuse en attente : ' + e.message);
+    return { erreur: e.message };
+  }
+}
+
+/* =========================================================
    ÉCRITURE : match et statistiques
    ========================================================= */
 async function syncEnregistrerMatch(m, silencieux) {
@@ -4638,7 +4758,7 @@ async function syncEnregistrerMatch(m, silencieux) {
     if (!mid) {
       try {
         const deja = await sbTable('matches?team_id=eq.' + TEAM_ID +
-          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&select=id');
+          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&is_archived=eq.false&select=id');
         if (deja && deja.length) mid = deja[0].id;
       } catch (e) { /* si la recherche échoue, on tentera la création */ }
     }
@@ -4646,7 +4766,7 @@ async function syncEnregistrerMatch(m, silencieux) {
       try {
         const cree = await sbTable('matches', {
           method: 'POST',
-          body: JSON.stringify([{ match_name: m.adv, match_date: m.date,
+          body: JSON.stringify([{ match_name: m.adv, match_date: m.date, round_number: num(m.journee) || null, is_archived: false,
                                   quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
                                   created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
         });
@@ -4654,7 +4774,7 @@ async function syncEnregistrerMatch(m, silencieux) {
       } catch (err) {
         // le match vient d'être créé ailleurs, ou la contrainte d'unicité a joué : on le relit
         const deja2 = await sbTable('matches?team_id=eq.' + TEAM_ID +
-          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&select=id');
+          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&is_archived=eq.false&select=id');
         if (deja2 && deja2.length) mid = deja2[0].id;
         else throw err;
       }
@@ -4662,21 +4782,24 @@ async function syncEnregistrerMatch(m, silencieux) {
     if (mid) {
       await sbTable('matches?id=eq.' + mid, {
         method: 'PATCH',
-        body: JSON.stringify({ match_name: m.adv, match_date: m.date,
+        body: JSON.stringify({ match_name: m.adv, match_date: m.date, round_number: num(m.journee) || null,
           quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
-          club_id: CLUB_ID, team_id: TEAM_ID })
+          club_id: CLUB_ID, team_id: TEAM_ID, is_archived: false })
       });
     }
     const lignes = Object.keys(m.stats || {}).map(pid => {
       const s = m.stats[pid] || {};
+      const detailsTirsSaisis = s.boxscoreSaisi === true || (s.ptsDirect == null && ['tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft'].some(k => num(s[k]) > 0));
       return {
         match_id: mid, player_id: pid,
         points: pts(s), fouls: num(s.fp), rebounds: num(s.rebO) + num(s.rebD),
         assists: num(s.pd), steals: num(s.int), turnovers: num(s.bp),
-        two_point_made: Math.max(0, num(s.tirs2r) - num(s.tirs3r)),
-        two_point_attempted: Math.max(0, num(s.tirs2t) - num(s.tirs3t)),
-        three_point_made: num(s.tirs3r), three_point_attempted: num(s.tirs3t),
-        free_throw_made: num(s.lfr), free_throw_attempted: num(s.lft),
+        two_point_made: detailsTirsSaisis ? num(s.tirs2r) : null,
+        two_point_attempted: detailsTirsSaisis ? num(s.tirs2t) : null,
+        three_point_made: detailsTirsSaisis ? num(s.tirs3r) : null,
+        three_point_attempted: detailsTirsSaisis ? num(s.tirs3t) : null,
+        free_throw_made: detailsTirsSaisis ? num(s.lfr) : null,
+        free_throw_attempted: detailsTirsSaisis ? num(s.lft) : null,
         offensive_rebounds: num(s.rebO), defensive_rebounds: num(s.rebD),
         blocks: num(s.ctr), minutes_played: num(s.min),
         updated_by: maSession.user.id, club_id: CLUB_ID
@@ -4697,6 +4820,20 @@ async function syncEnregistrerMatch(m, silencieux) {
   }
 }
 
+async function syncArchiverMatch(matchId, supabaseIdFourni) {
+  const m = db.matchs.find(x => x.id === matchId);
+  const supabaseId = supabaseIdFourni || (m && (m.supabaseId || (m.supabase ? m.id : null)));
+  if (!supabaseId) return { ok: true, local: true };
+  if (!estConnecte()) { mettreEnFile({ type: 'archiver_match', matchId, supabaseId }); return { local: true }; }
+  try {
+    await sbTable('matches?id=eq.' + supabaseId, { method: 'PATCH', body: JSON.stringify({ is_archived: true }) });
+    return { ok: true };
+  } catch (e) {
+    mettreEnFile({ type: 'archiver_match', matchId, supabaseId });
+    return { erreur: e.message };
+  }
+}
+
 /* =========================================================
    REPRISE DE LA FILE D'ATTENTE
    ========================================================= */
@@ -4713,6 +4850,8 @@ async function syncViderFile(manuel) {
       let resultat = null;
       if (a.type === 'feuille') resultat = await syncEnregistrerFeuille(a.date, a.label, a.statuts, a.minutes, true);
       else if (a.type === 'match') resultat = await syncEnregistrerMatch(a.match, true);
+      else if (a.type === 'joueuse') resultat = await syncEnregistrerJoueuse(a.joueuse, true);
+      else if (a.type === 'archiver_match') resultat = await syncArchiverMatch(a.matchId, a.supabaseId);
       else { restant.push(a); continue; }
       if (resultat && resultat.ok) ok++;
       else restant.push(a);
@@ -5194,7 +5333,7 @@ async function renderComptesJoueuses() {
    Chaque sélection peut porter un motif, et un PDF récapitulatif
    peut être généré pour la feuille de match.
    ========================================================= */
-let NB_CONVOQUES = 12;
+const NB_CONVOQUES = 12;
 
 /* Motifs prédéfinis : cocher va plus vite que taper au bord du terrain. */
 const MOTIFS_CONVOQUEE = ['Assiduité à l\'entraînement', 'Forme du moment', 'Retour de blessure',
@@ -5235,7 +5374,7 @@ function apercuJoueuse(jid) {
   return {
     taux: c.total ? Math.round(c.presence / c.total * 1000) / 10 : 0,
     presence: c.presence, total: c.total, injustifiee: c.injustifiee || 0,
-    pointsParMatch: agg && agg.mj ? moy(agg.points, agg.mj) : 0,
+    pointsParMatch: agg && agg.mj ? moy(agg.pts, agg.mj) : 0,
     matchs: agg ? agg.mj : 0,
     fautesParMatch: agg && agg.mj ? moy(agg.fp, agg.mj) : 0
   };
@@ -5255,8 +5394,8 @@ function renderConvocation() {
   let h = '<div class="panel-head" style="margin-bottom:10px">'
     + '<div><b>' + esc(m.adv) + '</b> — ' + frLong(m.date) + '</div>'
     + '<div class="panel-tools">'
-    + '<label class="hint">Joueuses sur la feuille :</label> '
-    + '<input type="number" id="convNb" min="5" max="20" value="' + NB_CONVOQUES + '" style="width:70px">'
+    + '<label class="hint">Maximum sur la feuille :</label> '
+    + '<b>' + NB_CONVOQUES + '</b> '
     + '<span class="hint">' + convoquees.length + ' sélectionnée(s), ' + (restant > 0 ? restant + ' place(s) libre(s)' : 'complet') + '</span>'
     + '</div></div>';
 
@@ -5344,12 +5483,6 @@ function initConvocationUI() {
       return;
     }
     if (ev.target.closest('#convPdf')) { pdfFeuilleDeMatch(); return; }
-  });
-  zone.addEventListener('change', ev => {
-    if (ev.target.id === 'convNb') {
-      const v = parseInt(ev.target.value, 10);
-      if (v >= 5 && v <= 20) { NB_CONVOQUES = v; save(true); renderConvocation(); }
-    }
   });
   zone.addEventListener('change', ev => {
     const box = ev.target.closest('input[type=checkbox][data-motif]');
@@ -5506,7 +5639,7 @@ function renderCalendrier() {
           : '<span class="tag">à jouer</span>';
       const marge = r ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
       h += '<tr>'
-        + '<td class="num">' + (i + 1) + '</td>'
+        + '<td class="num"><input type="number" min="1" max="40" data-cal="j" data-id="' + esc(j.id) + '" value="' + (num(j.j) || (i + 1)) + '" style="width:54px" title="Numéro de journée"></td>'
         + '<td><input type="date" data-cal="date" data-id="' + esc(j.id) + '" value="' + esc(j.date || '') + '"></td>'
         + '<td><input data-cal="adv" data-id="' + esc(j.id) + '" value="' + esc(j.adv || '') + '" style="min-width:170px"></td>'
         + '<td><select data-cal="lieu" data-id="' + esc(j.id) + '">'
@@ -5650,6 +5783,7 @@ function renderCalGraphique() {
 function calAjouterJournee(date, adv, lieu) {
   calDuSaison().push({
     id: 'cal' + Date.now().toString(36),
+    j: (calDuSaison().reduce((mx, x) => Math.max(mx, num(x.j)), 0) + 1),
     date: date || todayISO(),
     adv: adv || 'Adversaire à nommer',
     lieu: lieu || 'Domicile',
@@ -5667,6 +5801,7 @@ function calChargerProgramme() {
     if (existantes.indexOf(cle) !== -1) return;
     calDuSaison().push({
       id: 'cal' + Math.abs(hash(m.id)).toString(36),
+      j: num(m.journee) || (calDuSaison().length + 1),
       date: m.date, adv: m.adv, lieu: m.lieu || 'Domicile',
       nous: num(m.nous), eux: num(m.eux)
     });
@@ -5768,13 +5903,25 @@ function initCalendrierUI() {
     }
   });
 
-  zone.addEventListener('input', ev => {
+  zone.addEventListener('change', ev => {
     const f = ev.target.dataset.cal;
     if (f) {
       const j = calDuSaison().find(x => x.id === ev.target.dataset.id);
       if (!j) return;
       if (f === 'nous' || f === 'eux') j[f] = Math.max(0, Math.min(400, parseInt(ev.target.value || '0', 10) || 0));
+      else if (f === 'j') j.j = Math.max(1, Math.min(40, parseInt(ev.target.value || '1', 10) || 1));
       else j[f] = ev.target.value;
+      let mm = db.matchs.find(m => m.date === j.date && m.adv === j.adv) || db.matchs.find(m => num(m.journee) === num(j.j));
+      if (!mm && j.date && j.adv && j.adv !== 'Adversaire à nommer') {
+        mm = { id: uid(), journee: num(j.j) || 0, date: j.date, adv: j.adv,
+          lieu: j.lieu || 'Domicile', comp: 'Championnat', nous: num(j.nous), eux: num(j.eux), stats: {} };
+        db.matchs.push(mm);
+      }
+      if (mm) {
+        if (f === 'j') mm.journee = j.j; else mm[f] = j[f];
+        if (['date','adv','nous','eux','j'].includes(f)) syncEnregistrerMatch(mm, true);
+        else principalProgrammer();
+      }
       save(true); calProgrammerSync();
       clearTimeout(zone._majT);
       zone._majT = setTimeout(() => { renderClassement(); renderCalGraphique(); }, 700);
@@ -5806,7 +5953,10 @@ let calSyncTimer = null;
 /* --- écriture différée : on regroupe les frappes --- */
 function calProgrammerSync() {
   try { localStorage.setItem('coachpro_cal_maj', new Date().toISOString()); } catch (e) { }
-  if (typeof estConnecte !== 'function' || !estConnecte()) return;
+  if (typeof estConnecte !== 'function' || !estConnecte()) {
+    try { localStorage.setItem('coachpro_cal_pending', '1'); } catch (e) {}
+    return;
+  }
   clearTimeout(calSyncTimer);
   calSyncTimer = setTimeout(calSyncPousser, 2500);
 }
@@ -5840,7 +5990,7 @@ async function calSyncPousser(silencieux) {
         }])
       });
     }
-    try { localStorage.setItem('coachpro_cal_maj', new Date().toISOString()); } catch (e) { }
+    try { localStorage.setItem('coachpro_cal_maj', new Date().toISOString()); localStorage.removeItem('coachpro_cal_pending'); } catch (e) { }
     if (!silencieux) toast('Calendrier et classement enregistrés dans le club.');
     return true;
   } catch (e) {
@@ -5859,9 +6009,9 @@ async function calSyncCharger() {
       if (localStorage.getItem('coachpro_cal_maj')) await calSyncPousser(true);
       return false;
     }
-    const remoteMaj = Date.parse(lignes[0].updated_at || '') || 0;
-    const localMaj = Date.parse(localStorage.getItem('coachpro_cal_maj') || '') || 0;
-    if (localMaj > remoteMaj) {
+    // Seules les modifications explicitement faites hors ligne peuvent
+    // reprendre priorité ; un ancien horodatage local ne remplace rien.
+    if (localStorage.getItem('coachpro_cal_pending') === '1') {
       await calSyncPousser(true);
       return true;
     }

@@ -448,10 +448,6 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <button class="nav-item" data-view="donnees">💾 Données</button>
     </nav>
     <div class="side-foot">
-      <div class="side-club">
-        <label>Mon club</label>
-        <input id="clubName" placeholder="Nom du club">
-      </div>
       <button class="ghost sm" id="btnSauver">💾 Sauvegarder</button>
       <button class="ghost sm" id="btnCloud">☁️ Synchroniser maintenant</button>
       <div class="saved" id="lastSaved">Sauvegarde automatique active</div>
@@ -847,6 +843,14 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           </div>
           <div id="adminCorps"></div>
         </div>
+
+        <div class="panel" id="liaisonZone">
+          <div class="panel-head">
+            <h2>Créer les comptes des joueuses</h2>
+            <span class="hint">Réservé à l'entraîneur</span>
+          </div>
+          <div id="comptesCorps"></div>
+        </div>
       </section>
 
       <!-- ============ RAPPORTS ============ -->
@@ -947,7 +951,6 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <label class="file-btn">⬆️ Importer une sauvegarde
                 <input type="file" id="importFile" accept=".json" hidden>
               </label>
-              <button class="ghost" id="btnModele">📥 Modèle de départ (exemple de club)</button>
               <button class="danger" id="btnWipe">🗑️ Tout effacer</button>
             </div>
             <div class="hint" id="storageInfo"></div>
@@ -970,11 +973,10 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           </div>
           <p class="hint mb">L'application fonctionne toujours en local. Quand le cloud est configuré et joignable, tes données sont aussi envoyées sur ton projet Supabase, ce qui te permet de les retrouver sur un autre appareil. Sans réseau au gymnase, tout continue de fonctionner : les modifications partent dès que la connexion revient.</p>
           <div class="row-btns">
-            <button class="primary" id="btnCloudPush">⬆️ Envoyer mes données vers le cloud</button>
-            <button class="ghost" id="btnCloudPull">⬇️ Charger les données du cloud</button>
-            <button class="ghost" id="btnCloudSql">🧩 Voir le script SQL de création de la table</button>
+            <button class="ghost" id="btnCloudPull">⬇️ Charger les données du club</button>
           </div>
           <div class="hint" id="cloudLog"></div>
+          <div class="row-btns" id="envoiGroupe" style="margin-top:12px"></div>
           <div class="cloud-etat" id="syncEtat">Mode local</div>
           <div class="hint">Modifications en attente : <b id="syncNb">0</b></div>
         </div>
@@ -1303,6 +1305,18 @@ const fr = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekda
 const frLong = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const num = (v, d) => { const n = parseFloat(v); return isNaN(n) ? (d || 0) : n; };
 const pct = (a, b) => (!b ? 0 : Math.round((a / b) * 1000) / 10);
+/* Affichage d'un pourcentage : « non suivi » quand les tentatives n'ont pas été
+   saisies, et jamais une valeur supérieure à 100 % (donnée incomplète). */
+function pctTxt(reussi, tente, suffixe) {
+  const r = num(reussi), t = num(tente);
+  if (!t || r > t) return '<span class="hint">non suivi</span>';
+  return nb(pct(r, t)) + ' %';
+}
+function pctSimple(reussi, tente) {
+  const r = num(reussi), t = num(tente);
+  if (!t || r > t) return null;
+  return pct(r, t);
+}
 const uniq = (a) => Array.from(new Set(a));
 
 /* ---------------- État ---------------- */
@@ -1912,7 +1926,7 @@ function majTotaux(m) {
   const tire = t.r2 + t.r3;
   const loupe = (t.t2 + t.t3) - tire;
   $('#liveTotaux').innerHTML =
-    `Total équipe : <b>${t.pts} pts</b> · Tirs ${tire}/${t.t2 + t.t3} (<b>${pct(tire, t.t2 + t.t3)}%</b>) · LF ${t.lfr}/${t.lft} (<b>${pct(t.lfr, t.lft)}%</b>) ·
+    `Total équipe : <b>${t.pts} pts</b> · Tirs ${tire}/${t.t2 + t.t3 || '—'} (<b>${pctTxt(tire, Math.max(t.t2, t.t3))}</b>) · LF ${t.lfr}/${t.lft || '—'} (<b>${pctTxt(t.lfr, t.lft)}</b>) ·
      Rebonds ${t.ro + t.rd} (off. ${t.ro}) · Passes décisives <b>${t.pd}</b> · Interceptions ${t.int} · Contres ${t.ctr} · Balles perdues ${t.bp} · Fautes ${t.fp}
      <span class="hint">Tirs manqués : ${loupe}</span>`;
 }
@@ -2020,9 +2034,9 @@ function renderStats() {
     const tire = a.t2r + a.t3r, tent = a.t2t + a.t3t;
     h += `<tr><td class="bold">${j.num ? '<span class="tag">' + j.num + '</span>' : ''}${esc(j.nom)}</td>
       <td class="num">${a.mj}</td><td class="num">${a.min}</td><td class="num bold">${a.pts}</td><td class="num bold">${moy(a.pts, a.mj)}</td>
-      <td class="num">${tire}/${tent}</td><td class="num">${pct(tire, tent)}%</td>
-      <td class="num">${a.t3r}/${a.t3t}</td><td class="num">${pct(a.t3r, a.t3t)}%</td>
-      <td class="num">${a.lfr}/${a.lft}</td><td class="num">${pct(a.lfr, a.lft)}%</td>
+      <td class="num">${tire}/${tent || '—'}</td><td class="num">${pctTxt(tire, tent)}</td>
+      <td class="num">${a.t3r}/${a.t3t || '—'}</td><td class="num">${pctTxt(a.t3r, a.t3t)}</td>
+      <td class="num">${a.lfr}/${a.lft || '—'}</td><td class="num">${pctTxt(a.lfr, a.lft)}</td>
       <td class="num">${a.ro}</td><td class="num">${a.rd}</td><td class="num">${a.pd}</td><td class="num">${a.int}</td>
       <td class="num">${a.ctr}</td><td class="num">${a.bp}</td><td class="num">${a.fp}</td></tr>`;
   });
@@ -2045,9 +2059,13 @@ function renderStats() {
   th += line('Bilan', V + ' V – ' + D + ' D', jouesM.length ? 'Sur ' + jouesM.length + ' match(s)' : 'Aucun match joué');
   th += line('Points marqués / match', moy(t.pts, jouesM.length || 1), 'Moyenne sur les matchs joués');
   th += line('Points encaissés / match', moy(t.enc, jouesM.length || 1), 'Différentiel : ' + (moy(t.pts - t.enc, jouesM.length || 1)));
-  th += line('% de réussite aux tirs', pct(tire, tent) + ' %', tire + ' réussis sur ' + tent + ' tentés');
-  th += line('% à 3 points', pct(t.t3r, t.t3t) + ' %', t.t3r + '/' + t.t3t + ' — ' + (tent ? Math.round(t.t3t / tent * 100) : 0) + '% des tirs');
-  th += line('% lancers francs', pct(t.lfr, t.lft) + ' %', t.lfr + '/' + t.lft);
+  const pTir = pctSimple(tire, tent), p3 = pctSimple(t.t3r, t.t3t), pLF = pctSimple(t.lfr, t.lft);
+  th += line('% de réussite aux tirs', pTir === null ? 'non suivi' : nb(pTir) + ' %',
+    pTir === null ? 'les tentatives n\'ont pas été saisies pour ces matchs' : tire + ' réussis sur ' + tent + ' tentés');
+  th += line('% à 3 points', p3 === null ? 'non suivi' : nb(p3) + ' %',
+    p3 === null ? 'tentatives non saisies' : t.t3r + '/' + t.t3t);
+  th += line('% lancers francs', pLF === null ? 'non suivi' : nb(pLF) + ' %',
+    pLF === null ? 'tentatives non saisies' : t.lfr + '/' + t.lft);
   th += line('Passes décisives', t.pd, 'Soit ' + moy(t.pd, jouesM.length || 1) + ' par match');
   th += line('Rebonds', t.ro + t.rd, 'Dont ' + t.ro + ' offensifs');
   th += line('Balles perdues', t.bp, 'Ratio passes/pertes : ' + (t.bp ? Math.round(t.pd / t.bp * 100) / 100 : '—'));
@@ -2056,20 +2074,24 @@ function renderStats() {
   $('#tableTeamStats').innerHTML = th + '</tbody>';
 
   // moyennes équipe par match (chips)
-  const chips = (arr, titre) => titre + ' : ' + arr.map(x => `Pts ${x.pts} · Tirs ${x.tirs}% · 3pts ${x.t3}% · LF ${x.lf}% · PD ${x.pd} · BP ${x.bp} · F ${x.fp}`).join(' | ');
+  const chips = (arr, titre) => titre + ' : ' + arr.map(x => `Pts ${x.pts} · Tirs ${x.tirs === null ? 'non suivi' : x.tirs + ' %'} · 3pts ${x.t3 === null ? 'non suivi' : x.t3 + ' %'} · LF ${x.lf === null ? 'non suivi' : x.lf + ' %'} · PD ${x.pd} · BP ${x.bp} · F ${x.fp}`).join(' | ');
   const moyenneEq = (matchs) => {
     if (!matchs.length) return [];
-    const acc = { pts: 0, tirs: 0, t3: 0, lf: 0, pd: 0, bp: 0, fp: 0 };
+    const acc = { pts: 0, tirs: 0, t3: 0, lf: 0, pd: 0, bp: 0, fp: 0, nbTirs: 0, nbT3: 0, nbLF: 0 };
     matchs.forEach(m => {
       let p = 0, tr = 0, tt = 0, r3 = 0, t3t = 0, lr = 0, lt = 0, pd = 0, bp = 0, fp = 0;
       Object.values(m.stats || {}).forEach(s => {
         p += pts(s); tr += Math.max(0, s.tirs2r - s.tirs3r) + s.tirs3r; tt += Math.max(0, s.tirs2t - s.tirs3t) + s.tirs3t;
         r3 += s.tirs3r; t3t += s.tirs3t; lr += s.lfr; lt += s.lft; pd += s.pd; bp += s.bp; fp += s.fp;
       });
-      acc.pts += p; acc.tirs += pct(tr, tt); acc.t3 += pct(r3, t3t); acc.lf += pct(lr, lt); acc.pd += pd; acc.bp += bp; acc.fp += fp;
+      acc.pts += p;
+      const v1 = pctSimple(tr, tt); if (v1 !== null) { acc.tirs += v1; acc.nbTirs++; }
+      const v2 = pctSimple(r3, t3t); if (v2 !== null) { acc.t3 += v2; acc.nbT3++; }
+      const v3 = pctSimple(lr, lt); if (v3 !== null) { acc.lf += v3; acc.nbLF++; }
+      acc.pd += pd; acc.bp += bp; acc.fp += fp;
     });
     const n = matchs.length;
-    return [{ pts: Math.round(acc.pts / n), tirs: Math.round(acc.tirs / n), t3: Math.round(acc.t3 / n), lf: Math.round(acc.lf / n), pd: Math.round(acc.pd / n), bp: Math.round(acc.bp / n), fp: Math.round(acc.fp / n) }];
+    return [{ pts: Math.round(acc.pts / n), pd: Math.round(acc.pd / n), bp: Math.round(acc.bp / n), fp: Math.round(acc.fp / n), tirs: acc.nbTirs ? Math.round(acc.tirs / acc.nbTirs) : null, t3: acc.nbT3 ? Math.round(acc.t3 / acc.nbT3) : null, lf: acc.nbLF ? Math.round(acc.lf / acc.nbLF) : null }];
   };
   const dom = moyenneEq(db.matchs.filter(m => m.lieu === 'Domicile' && (m.nous || m.eux)));
   const ext = moyenneEq(db.matchs.filter(m => m.lieu === 'Extérieur' && (m.nous || m.eux)));
@@ -2621,11 +2643,6 @@ $('#btnWipe').addEventListener('click', () => {
   db.exos = exosBase();
   save(); renderAll(); toast('Tout a été effacé.');
 });
-$('#btnModele').addEventListener('click', () => {
-  if (!confirm('Charger un club d\'exemple (14 joueurs, matchs, séances) ? Tes données actuelles seront remplacées.')) return;
-  db = donneesExemple();
-  save(); renderAll(); toast('Modèle chargé — modifie ou supprime ce que tu veux.');
-});
 $('#csvJoueurs').addEventListener('click', () => {
   const rows = [['N°', 'Nom', 'Poste', 'Taille (cm)', 'Naissance', 'Disponible', 'Note']];
   db.joueurs.forEach(j => rows.push([j.num, j.nom, j.poste, j.taille, j.naissance, j.dispo === false ? 'Non' : 'Oui', j.note]));
@@ -2683,8 +2700,9 @@ function renderDashboard() {
     r += Math.max(0, s.tirs2r - s.tirs3r) + s.tirs3r;
     t += Math.max(0, s.tirs2t - s.tirs3t) + s.tirs3t;
   }));
-  $('#kpiPct').textContent = pct(r, t) + '%';
-  $('#kpiPctSub').textContent = r + '/' + t + ' tirs réussis';
+  const pGlob = pctSimple(r, t);
+  $('#kpiPct').textContent = pGlob === null ? 'non suivi' : nb(pGlob) + '%';
+  $('#kpiPctSub').textContent = t ? r + '/' + t + ' tirs réussis' : 'tentatives non saisies';
 
   // matchs récents
   const rec = db.matchs.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5);
@@ -2730,7 +2748,7 @@ function renderDashboard() {
   const top = db.joueurs.map(j => ({ j, a: agg[j.id] })).sort((x, y) => y.a.pts - x.a.pts).slice(0, 5);
   $('#dashTop').innerHTML = top.length && top[0].a.pts ? top.map(({ j, a }, i) => `
     <div class="mini-row">
-      <div class="m-l"><b>${i + 1}. ${esc(j.nom)}</b><span class="m-sub">${a.mj} match(s) · ${pct(a.t2r + a.t3r, a.t2t + a.t3t)}% aux tirs</span></div>
+      <div class="m-l"><b>${i + 1}. ${esc(j.nom)}</b><span class="m-sub">${a.mj} match(s) · ${pctTxt(a.t2r + a.t3r, a.t2t + a.t3t)} aux tirs</span></div>
       <div class="m-r">${a.pts} pts <span class="hint">(${moy(a.pts, a.mj)}/m)</span></div>
     </div>`).join('') : '<div class="hint">Saisis des statistiques de match pour voir le classement.</div>';
 
@@ -2767,7 +2785,8 @@ function absHeavy(abs, total) { return total ? abs / total > 0.3 : false; }
 function chargerFeuille() { renderPresence(); }
 
 function renderAll() {
-  $('#clubName').value = db.club || '';
+  const elClub2 = document.getElementById('clubName');
+  if (elClub2) elClub2.value = db.club || '';
   $('#season').value = db.saison || '';
   $('#presDate').value = $('#presDate').value || todayISO();
   renderEffectif(); renderPresence(); renderPlanning(); renderMatchs();
@@ -2776,7 +2795,8 @@ function renderAll() {
 }
 
 /* champs club / saison */
-$('#clubName').addEventListener('input', e => { db.club = e.target.value; save(true); });
+const elClub = document.getElementById('clubName');
+if (elClub) elClub.addEventListener('input', e => { db.club = e.target.value; save(true); });
 $('#season').addEventListener('input', e => { db.saison = e.target.value; save(true); });
 $('#btnSauver').addEventListener('click', () => { save(); toast('Données sauvegardées.'); });
 
@@ -3920,7 +3940,7 @@ let profil = null;         // ligne de la table profiles
 let modeJoueuse = false;   // true : interface en lecture seule sur ses données
 
 /* --- requêtes Supabase avec le jeton de l'utilisateur connecté --- */
-async function sbAuth(chemin, options) {
+async function sbAuth(chemin, options, sansSecondEssai) {
   const r = await fetch(SUPABASE_URL + chemin, Object.assign({
     headers: Object.assign({
       'apikey': SUPABASE_KEY,
@@ -3932,6 +3952,11 @@ async function sbAuth(chemin, options) {
   try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = { raw: txt }; }
   if (!r.ok) {
     const msg = (data && (data.error_description || data.msg || data.message || data.hint)) || ('Erreur ' + r.status);
+    // Jeton expiré : on renouvelle la session et on relance la requête une fois.
+    if (!sansSecondEssai && /jwt expired|invalid claim|token is expired|401/i.test(msg)) {
+      const ok = await authRenouveler(true);
+      if (ok) return await sbAuth(chemin, options, true);
+    }
     throw new Error(msg);
   }
   return data;
@@ -3952,6 +3977,7 @@ async function authConnexion(email, pwd) {
   maSession = data;
   localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user }));
   await chargerProfil();
+  if (typeof authSurveiller === 'function') authSurveiller();
   return data;
 }
 
@@ -3989,6 +4015,10 @@ async function authRestaurer() {
       if (u && u.id) { maSession.user = u; }
     } catch (e) {
       // jeton expiré : on tente un rafraîchissement
+      if (typeof authRenouveler === 'function' && await authRenouveler(true)) {
+        await chargerProfil();
+        return true;
+      }
       if (s.refresh_token) {
         const d = await sbAuth('/auth/v1/token?grant_type=refresh_token', {
           method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token })
@@ -3998,6 +4028,7 @@ async function authRestaurer() {
       } else { throw e; }
     }
     await chargerProfil();
+    if (typeof authSurveiller === 'function') authSurveiller();
     return true;
   } catch (e) {
     localStorage.removeItem(AUTH_STORAGE);
@@ -4366,6 +4397,49 @@ async function classementJoueuse() {
   return [];
 }
 
+
+/* =========================================================
+   RENOUVELLEMENT AUTOMATIQUE DE LA SESSION
+   Le jeton d'accès expire au bout d'une heure : sans renouvellement,
+   l'application renvoie « JWT expired » et les onglets se vident.
+   On le rafraîchit en silence, et on le retente aussi après un échec.
+   ========================================================= */
+let authMinuteur = null;
+
+async function authRenouveler(silencieux) {
+  const brut = localStorage.getItem(AUTH_STORAGE);
+  if (!brut) return false;
+  let stocke = null;
+  try { stocke = JSON.parse(brut); } catch (e) { return false; }
+  if (!stocke || !stocke.refresh_token) return false;
+  try {
+    const d = await sbAuth('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', body: JSON.stringify({ refresh_token: stocke.refresh_token })
+    });
+    if (!d || !d.access_token) return false;
+    maSession = d;
+    localStorage.setItem(AUTH_STORAGE,
+      JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user }));
+    if (!silencieux) toast('Session prolongée.');
+    return true;
+  } catch (e) {
+    if (!silencieux) toast('Session expirée : reconnecte-toi.', true);
+    return false;
+  }
+}
+
+/* Relance le jeton toutes les 40 minutes, tant que l'application est ouverte. */
+function authSurveiller() {
+  clearInterval(authMinuteur);
+  authMinuteur = setInterval(() => {
+    if (typeof estConnecte === 'function' && estConnecte()) authRenouveler(true);
+  }, 40 * 60 * 1000);
+  // et au retour sur l'onglet, si l'application est restée ouverte longtemps
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && typeof estConnecte === 'function' && estConnecte()) authRenouveler(true);
+  });
+}
+
 /* =========================================================
    SYNCHRONISATION AVEC LES VRAIES TABLES SUPABASE
    Remplace l'ancienne table coachpro_etat : l'application écrit
@@ -4493,7 +4567,7 @@ async function syncChargerTout() {
 /* =========================================================
    ÉCRITURE : feuille de présence vers sessions + attendance
    ========================================================= */
-async function syncEnregistrerFeuille(date, label, statuts, minutes) {
+async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux) {
   if (typeof estConnecte !== 'function' || !estConnecte()) {
     mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes });
     return { local: true };
@@ -4523,12 +4597,12 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes) {
     }));
     if (lignes.length) await sbTable('attendance', { method: 'POST', body: JSON.stringify(lignes) });
     syncDispo = true;
-    majEtatSync('Feuille du ' + date + ' enregistrée dans le club.');
+    if (!silencieux) majEtatSync('Feuille du ' + date + ' enregistrée dans le club.');
     return { ok: true, id: sid };
   } catch (e) {
     syncDispo = false;
     mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes });
-    majEtatSync('Envoi impossible, mis en attente : ' + e.message);
+    if (!silencieux) majEtatSync('Envoi impossible, mis en attente : ' + e.message);
     return { erreur: e.message };
   } finally { syncEnCours = false; }
 }
@@ -4536,20 +4610,45 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes) {
 /* =========================================================
    ÉCRITURE : match et statistiques
    ========================================================= */
-async function syncEnregistrerMatch(m) {
+async function syncEnregistrerMatch(m, silencieux) {
   if (typeof estConnecte !== 'function' || !estConnecte()) { mettreEnFile({ type: 'match', match: m }); return { local: true }; }
   syncEnvoi = true;
   try {
     let mid = m.supabaseId;
+    // La table matches interdit deux rencontres au même nom et à la même date :
+    // on cherche donc d'abord si le match existe déjà, pour le mettre à jour au lieu de le créer en double.
     if (!mid) {
-      const cree = await sbTable('matches', {
-        method: 'POST',
-        body: JSON.stringify([{ match_name: m.adv, match_date: m.date,
-                                quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
-                                created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
+      try {
+        const deja = await sbTable('matches?team_id=eq.' + TEAM_ID +
+          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&select=id');
+        if (deja && deja.length) mid = deja[0].id;
+      } catch (e) { /* si la recherche échoue, on tentera la création */ }
+    }
+    if (!mid) {
+      try {
+        const cree = await sbTable('matches', {
+          method: 'POST',
+          body: JSON.stringify([{ match_name: m.adv, match_date: m.date,
+                                  quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
+                                  created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
+        });
+        mid = cree[0].id;
+      } catch (err) {
+        // le match vient d'être créé ailleurs, ou la contrainte d'unicité a joué : on le relit
+        const deja2 = await sbTable('matches?team_id=eq.' + TEAM_ID +
+          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&select=id');
+        if (deja2 && deja2.length) mid = deja2[0].id;
+        else throw err;
+      }
+    }
+    if (mid) {
+      await sbTable('matches?id=eq.' + mid, {
+        method: 'PATCH',
+        body: JSON.stringify({ quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]) })
       });
-      mid = cree[0].id;
-    } else {
+      await sbTable('match_player_stats?match_id=eq.' + mid, { method: 'DELETE' });
+    }
+    if (false) {
       await sbTable('matches?id=eq.' + mid, {
         method: 'PATCH',
         body: JSON.stringify({ match_name: m.adv, match_date: m.date,
@@ -4565,11 +4664,11 @@ async function syncEnregistrerMatch(m) {
     }));
     if (lignes.length) await sbTable('match_player_stats', { method: 'POST', body: JSON.stringify(lignes) });
     m.supabaseId = mid;
-    majEtatSync('Match enregistré dans le club.');
+    if (!silencieux) majEtatSync('Match enregistré dans le club.');
     return { ok: true, id: mid };
   } catch (e) {
     mettreEnFile({ type: 'match', match: m });
-    majEtatSync('Match mis en attente : ' + e.message);
+    if (!silencieux) majEtatSync('Match mis en attente : ' + e.message);
     return { erreur: e.message };
   }
 }
@@ -4603,9 +4702,9 @@ window.addEventListener('offline', () => { syncDispo = false; majEtatSync('Hors 
 
 /* --- boutons de l'onglet Données --- */
 function initSyncUI() {
-  const pousser = document.getElementById('btnCloudPush');
+  const pousser = null;
   const tirer = document.getElementById('btnCloudPull');
-  const sql = document.getElementById('btnCloudSql');
+  const sql = null;
   if (pousser) pousser.addEventListener('click', async () => {
     const log = document.getElementById('cloudLog');
     log.textContent = 'Envoi en cours…';
@@ -4631,6 +4730,69 @@ function initSyncUI() {
   });
   majEtatSync();
   if (typeof estConnecte === 'function' && estConnecte()) syncChargerTout();
+}
+
+
+/* =========================================================
+   ENVOI GROUPÉ
+   Un seul bouton pour pousser dans Supabase tout ce qui est
+   enregistré localement : les matchs (avec leurs statistiques)
+   et les feuilles de présence. Un compteur suit la progression.
+   ========================================================= */
+async function syncToutEnvoyer() {
+  if (typeof estConnecte !== 'function' || !estConnecte()) {
+    return toast('Connecte-toi avec ton compte entraîneur pour envoyer au club.', true);
+  }
+  const zone = document.getElementById('envoiProgres') || document.getElementById('envoiGroupe');
+  const dire = t => { if (zone) zone.innerHTML = t; };
+
+  const matchs = db.matchs.filter(m => m.nous || m.eux
+    || Object.values(m.stats || {}).some(x => Object.values(x).some(v => num(v))));
+  const feuilles = db.presences.filter(p => p.statuts && Object.keys(p.statuts).length);
+
+  if (!matchs.length && !feuilles.length) return toast('Rien à envoyer : aucune donnée locale.', true);
+  if (!confirm('Envoyer au club : ' + matchs.length + ' match(s) et ' + feuilles.length +
+    ' feuille(s) de présence ?\n\nCela peut prendre une minute.')) return;
+
+  let okM = 0, okF = 0, err = 0;
+  dire('<b>Envoi en cours…</b>');
+
+  for (let i = 0; i < matchs.length; i++) {
+    dire('<b>Matchs :</b> ' + (i + 1) + ' / ' + matchs.length + ' — ' + esc(matchs[i].adv || ''));
+    const r = await syncEnregistrerMatch(matchs[i], true);
+    if (r && r.ok) okM++; else err++;
+    await new Promise(res => setTimeout(res, 250));
+  }
+  for (let i = 0; i < feuilles.length; i++) {
+    const f = feuilles[i];
+    dire('<b>Feuilles de présence :</b> ' + (i + 1) + ' / ' + feuilles.length + ' — ' + fr(f.date));
+    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true);
+    if (r && r.ok) okF++; else err++;
+    await new Promise(res => setTimeout(res, 250));
+  }
+
+  dire('<b>Terminé.</b> ' + okM + ' match(s) et ' + okF + ' feuille(s) envoyés au club' +
+    (err ? ' · <span style="color:#ef5b5b">' + err + ' échec(s)</span>' : '') + '.');
+  toast(err ? (okM + okF) + ' élément(s) envoyé(s), ' + err + ' en échec.' : 'Tout est envoyé au club.');
+  if (typeof syncChargerTout === 'function') setTimeout(syncChargerTout, 800);
+}
+
+/* Interface du bouton, dans l'onglet Données. */
+function initEnvoiGroupe() {
+  const zone = document.getElementById('envoiProgres') || document.getElementById('envoiGroupe');
+  if (zone && !document.getElementById('btnToutEnvoyer')) {
+    zone.innerHTML = '<button class="primary" id="btnToutEnvoyer">📤 Tout envoyer au club (matchs + présences)</button>'
+      + '<div class="hint" style="margin-top:7px">Envoie dans Supabase tous tes matchs et toutes tes feuilles de présence '
+      + 'enregistrés sur cet appareil. À utiliser une fois après avoir saisi hors connexion.</div>'
+      + '<div id="envoiProgres" class="hint" style="margin-top:7px"></div>';
+    document.getElementById('btnToutEnvoyer').addEventListener('click', () => {
+      const b = document.getElementById('btnToutEnvoyer');
+      b.disabled = true; b.textContent = '⏳ Envoi en cours…';
+      window._envoiZone = document.getElementById('envoiProgres');
+      const old = document.getElementById('envoiGroupe');
+      syncToutEnvoyer().finally(() => { b.disabled = false; b.textContent = '📤 Tout envoyer au club (matchs + présences)'; });
+    });
+  }
 }
 
 /* ---- L'ancien module de synchronisation a été remplacé par sync.js ----
@@ -4767,6 +4929,7 @@ async function adminClic(ev) {
       });
       toast('Compte relié à la fiche de la joueuse.');
       renderAdmin();
+      if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses();
     } catch (e) {
       relier.disabled = false; relier.textContent = 'Relier';
       toast('Liaison impossible : ' + e.message, true);
@@ -4813,7 +4976,9 @@ async function adminClic(ev) {
 /* --- branchement de l'onglet --- */
 function initAdminUI() {
   const vue = document.getElementById('view-admin');
-  if (vue) renderAdmin();
+  if (!vue) return;
+  renderAdmin();
+  if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses();
 }
 
 
@@ -4860,6 +5025,140 @@ function adminErreur(message) {
         + '  with check (can_manage_player_record(id) or auth_user_id is null);')
     + '</pre>' +
     '<div class="row-btns"><button class="ghost" data-close>Fermer</button></div>');
+}
+
+/* =========================================================
+   PRÉPARATION DES COMPTES DES JOUEUSES
+   L'application ne peut pas créer un compte Supabase à ta place :
+   cela demande la clé service_role, qui n'a rien à faire dans un
+   fichier HTML. Elle prépare donc tout ce qu'il faut recopier dans
+   Supabase, puis relie les comptes en un clic.
+   ========================================================= */
+
+/* Génère une adresse email à partir du nom, sans accent ni espace. */
+function emailPourJoueuse(j, domaine) {
+  const base = String(j.full_name || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+  return (base || 'joueuse' + (j.player_number || '')) + '@' + (domaine || 'usma-basket.dz');
+}
+
+/* Écran listant les 17 comptes à créer, prêts à recopier. */
+async function renderComptesJoueuses() {
+  const zone = document.getElementById('comptesCorps');
+  if (!zone) return;
+  if (!estConnecte()) { zone.innerHTML = '<div class="empty">Connecte-toi pour préparer les comptes.</div>'; return; }
+
+  zone.innerHTML = '<div class="empty">Chargement des fiches…</div>';
+  let joueurs = [];
+  try {
+    joueurs = await sbTable('players?club_id=eq.' + CLUB_ID +
+      '&select=id,player_number,full_name,email,auth_user_id&order=player_number');
+  } catch (e) {
+    zone.innerHTML = '<div class="empty">Lecture impossible : ' + esc(e.message) +
+      '</div><div class="row-btns"><button class="ghost sm" id="comptesReessayer">Réessayer</button></div>';
+    return;
+  }
+  if (!joueurs || !joueurs.length) { zone.innerHTML = '<div class="empty">Aucune joueuse dans l\'effectif du club.</div>'; return; }
+
+  const domaine = 'usma-basket.dz';
+  const l = joueurs.map(j => ({
+    num: j.player_number, nom: j.full_name, id: j.id,
+    mail: j.email || emailPourJoueuse(j, domaine),
+    lie: !!j.auth_user_id
+  }));
+  const restants = l.filter(x => !x.lie).length;
+
+  let h = kpiHTML([[l.length, 'Joueuses du club'], [l.length - restants, 'Compte relié'],
+    [restants, 'Comptes à créer']]);
+
+  h += '<h2>1. Comment créer les comptes</h2><p>L\'application ne peut pas créer un compte à ta place : '
+    + 'cela demande la clé <b>service_role</b>, celle qui donne tous les droits, et elle n\'a rien à faire '
+    + 'dans un fichier HTML. En revanche, tout le travail de préparation est fait ici : tu n\'as plus qu\'à '
+    + 'recopier les adresses dans Supabase.</p>'
+    + '<div class="box"><p style="margin:0"><b>Dans Supabase :</b> menu <b>Authentication</b> → <b>Users</b> → '
+    + 'bouton <b>Add user</b> → <b>Create new user</b>. Saisis l\'adresse email de la joueuse et un mot de passe '
+    + 'provisoire, puis coche <b>Auto Confirm User</b> pour que le compte soit actif immédiatement, sans email de '
+    + 'confirmation à attendre. Répète pour chaque ligne ci-dessous, puis reviens ici pour relier les comptes.</p></div>';
+
+  h += '<h2>2. Les comptes à créer</h2>';
+  h += '<div class="form-row" style="margin-bottom:10px">'
+    + '<label class="hint">Domaine des emails :</label>'
+    + '<input id="comptesDomaine" value="' + esc(domaine) + '" class="w200">'
+    + '<button class="ghost sm" id="comptesMaj">Recalculer les adresses</button>'
+    + '<button class="primary sm" id="comptesCopier">Copier la liste (email + mot de passe)</button>'
+    + '<button class="ghost sm" id="comptesCsv">⬇️ Exporter en CSV</button>'
+    + '</div>';
+
+  h += '<div class="table-wrap"><table class="data-table"><thead><tr>'
+    + '<th>N°</th><th>Joueuse</th><th>Adresse email du compte</th><th>Mot de passe provisoire</th><th>État</th>'
+    + '</tr></thead><tbody>';
+  l.forEach(x => {
+    const mdp = 'USMA' + (x.num || '') + '-' + String(x.nom || '').split(' ')[0].toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '') + '26';
+    h += '<tr>'
+      + '<td class="num">' + (x.num || '—') + '</td>'
+      + '<td class="bold">' + esc(x.nom) + '</td>'
+      + '<td><input data-cm="mail" data-id="' + esc(x.id) + '" value="' + esc(x.mail) + '" style="min-width:230px"></td>'
+      + '<td><code style="font-size:12px">' + esc(mdp) + '</code></td>'
+      + '<td>' + (x.lie ? '<span class="tag win">compte relié</span>' : '<span class="tag">à créer</span>') + '</td>'
+      + '</tr>';
+  });
+  h += '</tbody></table></div>';
+
+  h += '<h2>3. Relier les comptes</h2><p>Une fois les comptes créés dans Supabase, reviens dans l\'onglet '
+    + '<b>Comptes &amp; accès</b> et relie chaque joueuse à son compte : la liste déroulante propose automatiquement '
+    + 'tous les comptes créés.</p>'
+    + '<div class="row-btns"><button class="primary sm" id="comptesVersLiaison">Aller à la liaison des comptes</button></div>';
+
+  h += '<p class="hint">Le mot de passe provisoire est construit sur un modèle simple, pour que tu puisses le '
+    + 'distribuer de vive voix : <b>USMA</b> + le numéro + <b>-</b> + le prénom + <b>26</b>. Chaque joueuse le change '
+    + 'ensuite depuis l\'écran de connexion.</p>';
+
+  zone.innerHTML = h;
+
+  const getDom = () => (document.getElementById('comptesDomaine') || {}).value || domaine;
+  document.getElementById('comptesMaj').addEventListener('click', async () => {
+    const d = getDom();
+    try {
+      for (const x of l) {
+        if (x.lie) continue;
+        const mail = emailPourJoueuse({ full_name: x.nom, player_number: x.num }, d);
+        await sbTable('players?id=eq.' + x.id, { method: 'PATCH', body: JSON.stringify({ email: mail }) });
+      }
+      toast('Adresses email enregistrées sur les fiches.');
+      renderComptesJoueuses();
+    } catch (e) { toast('Enregistrement impossible : ' + e.message, true); }
+  });
+
+  document.getElementById('comptesCopier').addEventListener('click', async () => {
+    const d = getDom();
+    const texte = l.map(x => {
+      const mail = emailPourJoueuse({ full_name: x.nom, player_number: x.num }, d);
+      const mdp = 'USMA' + (x.num || '') + '-' + String(x.nom).split(' ')[0].toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '') + '26';
+      return (x.num || '') + '\t' + x.nom + '\t' + mail + '\t' + mdp;
+    }).join('\n');
+    try { await navigator.clipboard.writeText(texte); toast('Liste copiée : colle-la où tu veux.'); }
+    catch (e) { toast('Copie impossible : sélectionne le tableau et copie à la main.', true); }
+  });
+
+  document.getElementById('comptesCsv').addEventListener('click', () => {
+    const d = getDom();
+    const lignes = [['N°', 'Joueuse', 'Email du compte', 'Mot de passe provisoire', 'État']];
+    l.forEach(x => {
+      const mail = emailPourJoueuse({ full_name: x.nom, player_number: x.num }, d);
+      const mdp = 'USMA' + (x.num || '') + '-' + String(x.nom).split(' ')[0].toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '') + '26';
+      lignes.push([x.num || '', x.nom, mail, mdp, x.lie ? 'compte relié' : 'à créer']);
+    });
+    download('comptes-joueuses.csv', lignes.map(r => r.join(';')).join('\r\n'));
+    toast('Liste exportée.');
+  });
+
+  document.getElementById('comptesVersLiaison').addEventListener('click', () => {
+    document.getElementById('liaisonZone').scrollIntoView({ behavior: 'smooth' });
+  });
 }
 
 /* =========================================================
@@ -5775,6 +6074,7 @@ function pdfCalendrier() {
   if (typeof initSyncUI === 'function') initSyncUI();
   if (typeof initConvocationUI === 'function') initConvocationUI(); if (typeof verrouillerPourJoueuse === 'function') verrouillerPourJoueuse();
   if (typeof initCalendrierUI === 'function') initCalendrierUI();
+  if (typeof initEnvoiGroupe === 'function') initEnvoiGroupe();
   if (typeof calSyncCharger === 'function' && typeof estConnecte === 'function' && estConnecte()) calSyncCharger();
 
   if (!db.joueurs.length && !db.matchs.length) {

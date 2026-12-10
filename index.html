@@ -417,6 +417,40 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .abs-item.ko{background:rgba(239,91,91,.16);color:#f08a8a}
 .abs-item.mid{background:rgba(176,124,255,.16);color:#c9a5ff}
 
+
+
+/* ---------- Espace joueuse : présentation personnelle ---------- */
+.player-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,rgba(215,25,32,.13),rgba(17,17,17,.04));margin:4px 0 18px}
+.player-hero .ph-left{display:flex;align-items:center;gap:15px;min-width:0}
+.player-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:16px;display:grid;place-items:center;background:rgba(215,25,32,.17);font-size:27px}
+.player-hero h2{margin:0 0 5px;font-size:21px}.player-hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.player-number{font-weight:800;color:var(--orange);font-size:14px;white-space:nowrap}
+.player-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.player-kpi{padding:16px 17px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);min-width:0}
+.player-kpi span{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.player-kpi strong{display:block;font-size:25px;letter-spacing:-.5px;line-height:1.1;overflow-wrap:anywhere}
+.player-kpi small{display:block;margin-top:7px;color:var(--muted);font-size:11px;line-height:1.35}
+.player-section{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin:0 0 16px;min-width:0}
+.player-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+.player-section-head h2{margin:0;font-size:17px}.player-section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.player-status-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:12px 0}
+.player-status{padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);min-width:0}
+.player-status b{display:block;font-size:20px;margin-bottom:4px}.player-status span{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+.player-status.abs b{color:#e78b8b}.player-status.warn b{color:#e6b75f}.player-status.good b{color:#69c39b}
+.player-note{padding:11px 13px;border-radius:11px;background:var(--panel2);color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
+.player-bar{height:9px;background:var(--line);border-radius:30px;overflow:hidden;margin:10px 0 5px}
+.player-bar>span{display:block;height:100%;border-radius:30px;background:var(--green);max-width:100%}
+.player-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.player-tag.good{background:rgba(44,174,117,.14);color:#65c99a}.player-tag.warn{background:rgba(224,164,59,.14);color:#e7b75c}.player-tag.bad{background:rgba(220,75,75,.14);color:#e78b8b}
+.player-highlight{font-weight:800;color:var(--orange)}
+.player-rank{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--panel2);font-size:11px;font-weight:800}
+.player-table-wrap{width:100%;overflow-x:auto;border-radius:11px}
+.player-table-wrap table{min-width:560px;margin:0}
+.player-empty{padding:17px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;text-align:center;line-height:1.5}
+.player-subtitle{font-size:13px;color:var(--muted);margin:5px 0 0}
+@media(max-width:760px){.player-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.player-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-hero{padding:17px;align-items:flex-start}.player-hero h2{font-size:18px}.player-number{font-size:12px}}
+@media(max-width:420px){.player-kpis{gap:8px}.player-kpi{padding:13px}.player-kpi strong{font-size:22px}.player-section{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -2836,24 +2870,20 @@ function renderDashboard() {
   if (typeof masquerCollectifPourJoueuse === 'function') masquerCollectifPourJoueuse();
   // Top marqueurs : jamais visible par une joueuse (données de ses coéquipières).
   if (typeof estJoueuse === 'function' && estJoueuse()) {
-    $('#dashTop').innerHTML = '<div class="hint">Le classement des marqueuses est réservé à l\'entraîneur. '
-      + 'Tes propres statistiques figurent dans « Ma fiche &amp; mes absences ».</div>';
-    $('#dashPresence').innerHTML = '<div class="hint">La fréquentation du groupe est visible par l\'entraîneur. '
-      + 'Ton taux de présence personnel figure dans « Ma fiche ».</div>';
     $('#kpiJoueurs').textContent = '—';
-    $('#kpiJoueursSub').textContent = 'effectif réservé à l\'entraîneur';
-    $('#kpiPpm').textContent = '—';
-    $('#kpiPpmSub').textContent = 'détail réservé à l\'entraîneur';
+    $('#kpiJoueursSub').textContent = 'effectif réservé à l’entraîneur';
+    $('#kpiBilan').textContent = '…';
+    $('#kpiBilanSub').textContent = 'chargement du bilan de l’équipe';
+    $('#kpiPpm').textContent = '…';
+    $('#kpiPpmSub').textContent = 'chargement de tes statistiques';
     $('#kpiPct').textContent = '—';
-    $('#kpiPctSub').textContent = 'détail réservé à l\'entraîneur';
-    $('#kpiAlertes').textContent = '—';
-    $('#kpiAlertesSub').textContent = 'réservé à l\'entraîneur';
-    $('#kpiBilan').textContent = '—';
-    $('#kpiBilanSub').textContent = 'bilan de l\'équipe réservé à l\'entraîneur';
+    $('#kpiPctSub').textContent = 'pourcentages visibles lorsque les tirs sont renseignés';
+    $('#kpiAlertes').textContent = '…';
+    $('#kpiAlertesSub').textContent = 'chargement de tes absences';
     $('#recordBadge').textContent = 'Mes données';
-    $('#dashMatchs').innerHTML = '<div class="hint">Les rencontres de l\'équipe sont visibles dans '
-      + '« Résultats de mon équipe », sans le détail de tes coéquipières.</div>';
+    $('#dashMatchs').innerHTML = '<div class="hint">Chargement de tes derniers matchs…</div>';
     $('#dashProchains').innerHTML = '<div class="hint">Le planning est géré par ton entraîneur.</div>';
+    rendreDashboardJoueuse();
     return;
   }
   const agg = aggStats();
@@ -2893,6 +2923,59 @@ function renderDashboard() {
   $('#kpiAlertes').textContent = alertes.length;
   $('#kpiAlertesSub').textContent = alertes.length ? alertes[0].slice(0, 34) + (alertes[0].length > 34 ? '…' : '') : 'aucune alerte';
 }
+async function rendreDashboardJoueuse() {
+  const moi = await maFicheJoueuse();
+  if (!moi) {
+    $('#dashTop').innerHTML = '<div class="hint">Relie ton compte à ta fiche joueuse pour afficher tes statistiques.</div>';
+    $('#dashPresence').innerHTML = '<div class="hint">Ton historique personnel apparaîtra ici après la liaison du compte.</div>';
+    return;
+  }
+  let pres = [], stats = [], matchs = [];
+  try { pres = await sbAuth('/rest/v1/attendance?player_id=eq.' + moi.id + '&select=status,session_id', { headers: authHeaders() }); } catch(e) {}
+  try { stats = await sbAuth('/rest/v1/match_player_stats?player_id=eq.' + moi.id + '&select=match_id,points,two_point_made,two_point_attempted,three_point_made,three_point_attempted', { headers: authHeaders() }); } catch(e) {}
+  try { matchs = await sbAuth('/rest/v1/matches?team_id=eq.' + (moi.team_id || TEAM_ID) + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores&order=match_date.desc', { headers: authHeaders() }); } catch(e) {}
+  const byId = {}; (matchs || []).forEach(m => { byId[m.id] = m; });
+  const mine = (stats || []).filter(x => byId[x.match_id]);
+  const totalPts = mine.reduce((a,x) => a + num(x.points), 0);
+  const avgPts = mine.length ? moy(totalPts, mine.length) : 0;
+  const scored = mine.reduce((a,x) => a + num(x.two_point_made) + num(x.three_point_made), 0);
+  const attempted = mine.reduce((a,x) => a + num(x.two_point_attempted) + num(x.three_point_attempted), 0);
+  const counts = {}; (pres || []).forEach(x => { counts[x.status] = (counts[x.status] || 0) + 1; });
+  const presenceTotal = (pres || []).length;
+  const presenceRate = presenceTotal ? pct((counts.present || 0) + (counts.late || 0), presenceTotal) : 0;
+  const games = (matchs || []).map(m => Object.assign({},m,totalScoreMatch(m))).filter(m => m.joue);
+  const w = games.filter(m=>m.nous>m.eux).length, l = games.filter(m=>m.nous<m.eux).length;
+  $('#kpiBilan').textContent = w + '-' + l;
+  $('#kpiBilanSub').textContent = games.length + ' match(s) joué(s) par l’équipe';
+  $('#kpiPpm').textContent = mine.length ? nb(avgPts) : '—';
+  $('#kpiPpmSub').textContent = totalPts + ' points · ' + mine.length + ' fiche(s) de match';
+  $('#kpiPct').textContent = attempted ? nb(pct(scored,attempted)) + '%' : '—';
+  $('#kpiPctSub').textContent = attempted ? scored + '/' + attempted + ' tirs renseignés' : 'tirs non encore renseignés';
+  $('#kpiAlertes').textContent = counts.absent_unjustified || 0;
+  $('#kpiAlertesSub').textContent = 'absence(s) injustifiée(s) personnelle(s)';
+  $('#recordBadge').textContent = w + ' V – ' + l + ' D';
+
+  const leaders = await chargerTopMarqueusesJoueuse(moi.team_id, 5);
+  $('#dashTop').innerHTML = leaders.length ? leaders.slice(0,5).map((r,i) =>
+    '<div class="mini-row"><div class="m-l"><b>' + (i+1) + '. ' + esc(r.player_name || '—') + '</b><span class="m-sub">' +
+    num(r.matches_with_stats) + ' fiche(s) · ' + nb(moy(num(r.total_points),num(r.matches_with_stats))) + ' pts/fiche</span></div>' +
+    '<div class="m-r"><b>' + num(r.total_points) + ' pts</b></div></div>').join('') :
+    '<div class="hint">Le top marqueuses sera affiché lorsque les statistiques de match seront saisies.</div>';
+
+  $('#dashPresence').innerHTML = '<div class="mini-row"><div class="m-l"><b>Mon taux de présence</b><span class="m-sub">' +
+    ((counts.present||0)+(counts.late||0)) + ' présence(s) effective(s) sur ' + presenceTotal + ' séance(s)</span></div>' +
+    '<div class="m-r"><b>' + (presenceTotal ? nb(presenceRate)+'%' : '—') + '</b></div></div>' +
+    '<div class="mini-row"><div class="m-l"><b>Absences justifiées</b></div><div class="m-r">' + (counts.absent_justified||0) + '</div></div>' +
+    '<div class="mini-row"><div class="m-l"><b>Absences injustifiées</b></div><div class="m-r">' + (counts.absent_unjustified||0) + '</div></div>' +
+    '<div class="mini-row"><div class="m-l"><b>Blessures / indisponibilités</b></div><div class="m-r">' + (counts.injured||0) + '</div></div>';
+
+  const rec = games.slice().sort((a,b)=>a.match_date < b.match_date ? 1 : -1).slice(0,5);
+  $('#dashMatchs').innerHTML = rec.length ? rec.map(m => '<div class="mini-row"><div class="m-l"><b>' +
+    esc(String(m.match_name || 'Match').split('—')[0].trim()) + '</b><span class="m-sub">' + fr(m.match_date) + '</span></div>' +
+    '<div class="m-r">' + m.nous + '–' + m.eux + ' <span class="tag ' + (m.nous>m.eux?'win':m.nous<m.eux?'loss':'info') + '">' +
+    (m.nous>m.eux?'V':m.nous<m.eux?'D':'N') + '</span></div></div>').join('') : '<div class="hint">Aucun match terminé.</div>';
+}
+
 function absHeavy(abs, total) { return total ? abs / total > 0.3 : false; }
 function chargerFeuille() { renderPresence(); }
 
@@ -4149,135 +4232,256 @@ async function maFicheJoueuse() {
   if (!estConnecte()) return null;
   try {
     const l = await sbAuth('/rest/v1/players?auth_user_id=eq.' + maSession.user.id +
-      '&select=id,player_number,full_name,position,club_id,team_id', { headers: authHeaders() });
-    return (l && l[0]) || null;
-  } catch (e) { return null; }
+      '&select=id,player_number,full_name,position,club_id,email', { headers: authHeaders() });
+    const joueuse = (l && l[0]) || null;
+    if (!joueuse) return null;
+    // L'appartenance d'équipe est stockée dans team_members, pas dans players.
+    const memberships = await sbAuth('/rest/v1/team_members?player_id=eq.' + joueuse.id +
+      '&member_role=eq.player&select=team_id,created_at&order=created_at.desc&limit=1',
+      { headers: authHeaders() });
+    joueuse.team_id = memberships && memberships[0] ? memberships[0].team_id : null;
+    return joueuse;
+  } catch (e) { console.warn('Lecture fiche joueuse impossible:', e); return null; }
+}
+
+/* --- petits composants de présentation réservés à l'espace joueuse --- */
+function playerSection(titre, sousTitre, contenu) {
+  return '<section class="player-section"><div class="player-section-head"><div><h2>' + titre + '</h2>' +
+    (sousTitre ? '<p>' + sousTitre + '</p>' : '') + '</div></div>' + contenu + '</section>';
+}
+function playerKpis(items) {
+  return '<div class="player-kpis">' + items.map(x => '<div class="player-kpi"><span>' + x[0] +
+    '</span><strong>' + x[1] + '</strong><small>' + (x[2] || '') + '</small></div>').join('') + '</div>';
+}
+function statusJoueuse(status) {
+  const map = {
+    present: ['Présente', 'good'], late: ['Retard', 'warn'], injured: ['Blessée', 'warn'],
+    absent_justified: ['Absence justifiée', 'warn'], absent_unjustified: ['Absence injustifiée', 'bad']
+  };
+  return map[status] || [status || 'Non renseigné', ''];
+}
+async function chargerTopMarqueusesJoueuse(teamId, limite) {
+  if (!teamId) return [];
+  try {
+    return await sbAuth('/rest/v1/rpc/get_my_team_top_scorers', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify({ p_limit: limite || 5 })
+    }) || [];
+  } catch (e) {
+    console.warn('Top marqueuses indisponible:', e);
+    return [];
+  }
+}
+function tableauTopMarqueuses(rows) {
+  if (!rows || !rows.length) return '<div class="player-empty">Le classement des marqueuses sera visible dès que les feuilles de match contiendront leurs statistiques.</div>';
+  return '<div class="player-table-wrap">' + tabHTML(['#', 'Joueuse', 'Points', 'Fiches renseignées', 'Moyenne'],
+    rows.map((r, i) => [
+      '<span class="player-rank">' + (i + 1) + '</span>',
+      '<b>' + esc(r.player_name || '—') + '</b>',
+      '<b class="player-highlight">' + num(r.total_points) + '</b>',
+      num(r.matches_with_stats),
+      nb(moy(num(r.total_points), num(r.matches_with_stats)))
+    ])) + '</div>';
+}
+function totalScoreMatch(m) {
+  let nous = 0, eux = 0, q = m && m.quarter_scores;
+  if (typeof q === 'string') { try { q = JSON.parse(q); } catch (e) { q = []; } }
+  (Array.isArray(q) ? q : []).forEach(t => { nous += num(t.usma); eux += num(t.opponent); });
+  return { nous, eux, joue: !!(nous || eux) };
 }
 
 /* --- vue « ma fiche » : ses présences et ses statistiques --- */
 async function renderMoi() {
   const zone = document.getElementById('moiCorps');
   if (!zone) return;
-  zone.innerHTML = '<div class="empty">Chargement de tes données…</div>';
+  zone.innerHTML = '<div class="empty">Chargement de ton espace personnel…</div>';
   const moi = await maFicheJoueuse();
   if (!moi) {
-    zone.innerHTML = '<div class="empty">Ton compte n\'est pas encore relié à une fiche de joueuse. ' +
-      'Demande à ton entraîneur de faire le lien avec ton adresse email.</div>';
+    zone.innerHTML = '<div class="player-empty">Ton compte n’est pas encore relié à une fiche de joueuse. Demande à ton entraîneur de vérifier le lien du compte dans « Comptes & accès ».</div>';
     return;
   }
-  let pres = [], stats = [];
-  try { pres = await sbAuth('/rest/v1/attendance?player_id=eq.' + moi.id + '&select=status,minutes_late,session_id', { headers: authHeaders() }); } catch (e) { }
-  try { stats = await sbAuth('/rest/v1/match_player_stats?player_id=eq.' + moi.id + '&select=match_id,points,fouls,rebounds,assists,steals,turnovers', { headers: authHeaders() }); } catch (e) { }
+
+  let pres = [], stats = [], matchs = [], sessions = [];
+  try {
+    pres = await sbAuth('/rest/v1/attendance?player_id=eq.' + moi.id +
+      '&select=status,minutes_late,session_id,created_at', { headers: authHeaders() });
+  } catch (e) { console.warn('Présences personnelles indisponibles:', e); }
+  try {
+    stats = await sbAuth('/rest/v1/match_player_stats?player_id=eq.' + moi.id +
+      '&select=match_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,minutes_played',
+      { headers: authHeaders() });
+  } catch (e) { console.warn('Statistiques personnelles indisponibles:', e); }
+  try {
+    matchs = await sbAuth('/rest/v1/matches?team_id=eq.' + (moi.team_id || TEAM_ID) +
+      '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores&order=match_date.desc',
+      { headers: authHeaders() });
+  } catch (e) { console.warn('Rencontres personnelles indisponibles:', e); }
+
+  const sessionsIds = Array.from(new Set((pres || []).map(p => p.session_id).filter(Boolean)));
+  if (sessionsIds.length) {
+    try {
+      sessions = await sbAuth('/rest/v1/sessions?id=in.(' + sessionsIds.join(',') +
+        ')&select=id,session_date,session_type', { headers: authHeaders() });
+    } catch (e) { console.warn('Dates des séances indisponibles:', e); }
+  }
+  const sessionById = {};
+  (sessions || []).forEach(x => { sessionById[x.id] = x; });
+  const matchById = {};
+  (matchs || []).forEach(m => { matchById[m.id] = m; });
+  const statsActives = (stats || []).filter(x => !!matchById[x.match_id]);
 
   const c = {};
   (pres || []).forEach(p => { c[p.status] = (c[p.status] || 0) + 1; });
-  const N = (pres || []).length;
-  const eff = (c.present || 0) + (c.late || 0);
-  let h = kpiHTML([[moi.player_number || '—', 'Mon numéro'], [moi.position || '—', 'Mon poste'],
-    [N, 'Séances suivies'], [nb(pct(eff, N)) + ' %', 'Ma présence']]);
+  const totalSeances = (pres || []).length;
+  const presenceEffective = (c.present || 0) + (c.late || 0);
+  const tauxPresence = totalSeances ? pct(presenceEffective, totalSeances) : 0;
+  const totalAbsences = (c.absent_justified || 0) + (c.absent_unjustified || 0);
 
-  h += '<h2>1. Mes absences</h2>';
-  h += tabHTML(['Motif', 'Nombre', 'Lecture'], [
-    ['Présente', '<span class="num">' + (c.present || 0) + '</span>', 'séances suivies normalement'],
-    ['Retard', '<span class="num">' + (c.late || 0) + '</span>', 'présence effective, ponctualité à surveiller'],
-    ['Blessée', '<span class="num">' + (c.injured || 0) + '</span>', 'indisponibilité médicale, ce n\'est pas une absence'],
-    ['Absence justifiée', '<span class="num">' + (c.absent_justified || 0) + '</span>', 'prévenue à l\'avance'],
-    ['Absence injustifiée', '<span class="num">' + (c.absent_unjustified || 0) + '</span>', 'sans nouvelle : à éviter'],
+  const tot = statsActives.reduce((a, x) => ({
+    pts: a.pts + num(x.points), f: a.f + num(x.fouls), r: a.r + num(x.rebounds),
+    pd: a.pd + num(x.assists), i: a.i + num(x.steals), bp: a.bp + num(x.turnovers),
+    min: a.min + num(x.minutes_played),
+    t2r: a.t2r + num(x.two_point_made), t2t: a.t2t + num(x.two_point_attempted),
+    t3r: a.t3r + num(x.three_point_made), t3t: a.t3t + num(x.three_point_attempted),
+    lfr: a.lfr + num(x.free_throw_made), lft: a.lft + num(x.free_throw_attempted)
+  }), { pts:0, f:0, r:0, pd:0, i:0, bp:0, min:0, t2r:0, t2t:0, t3r:0, t3t:0, lfr:0, lft:0 });
+  const matchsAvecStat = statsActives.length;
+  const moyennePts = matchsAvecStat ? moy(tot.pts, matchsAvecStat) : 0;
+  const tirsTent = tot.t2t + tot.t3t;
+  const tirsReussis = tot.t2r + tot.t3r;
+  const pourcentageTirs = tirsTent ? pct(tirsReussis, tirsTent) : null;
+
+  let h = '<div class="player-hero"><div class="ph-left"><div class="player-avatar">🏀</div><div><h2>' +
+    esc(moi.full_name || profil?.full_name || 'Mon espace') + '</h2><p>Mon espace personnel · Saison ' +
+    esc(db.saison || '2026-2027') + ' · Tes informations privées</p></div></div><div class="player-number">N° ' +
+    esc(moi.player_number || '—') + '</div></div>';
+  h += playerKpis([
+    ['Mon taux de présence', totalSeances ? nb(tauxPresence) + '%' : '—', presenceEffective + ' présence(s) effective(s) sur ' + totalSeances + ' séance(s)'],
+    ['Mes absences', String(totalAbsences), (c.absent_justified || 0) + ' justifiée(s) · ' + (c.absent_unjustified || 0) + ' injustifiée(s)'],
+    ['Mes points', String(tot.pts), matchsAvecStat + ' fiche(s) de match renseignée(s)'],
+    ['Points / match', matchsAvecStat ? nb(moyennePts) : '—', 'Sur les matchs avec une fiche statistique']
   ]);
-  h += '<p>Ta présence effective est de <b>' + eff + ' séances sur ' + N + '</b>, soit <b>' + nb(pct(eff, N)) +
-    ' %</b>. Les séances marquées « blessée » ne comptent pas comme des absences.</p>';
 
-  /* Les rencontres de l'équipe, pour dater chaque ligne de statistiques. */
-  const parId = {};
-  try {
-    const ms = await sbAuth('/rest/v1/matches?team_id=eq.' + TEAM_ID +
-      '&select=id,match_date,match_name,quarter_scores', { headers: authHeaders() });
-    (ms || []).forEach(m => { parId[m.id] = m; });
-  } catch (e) { }
+  let presContenu = '<div class="player-status-grid">' +
+    '<div class="player-status good"><b>' + (c.present || 0) + '</b><span>Présences</span></div>' +
+    '<div class="player-status warn"><b>' + (c.late || 0) + '</b><span>Retards</span></div>' +
+    '<div class="player-status warn"><b>' + (c.injured || 0) + '</b><span>Indisponibilités blessure</span></div>' +
+    '<div class="player-status warn"><b>' + (c.absent_justified || 0) + '</b><span>Absences justifiées</span></div>' +
+    '<div class="player-status abs"><b>' + (c.absent_unjustified || 0) + '</b><span>Absences injustifiées</span></div>' +
+    '</div>' +
+    '<div class="player-bar"><span style="width:' + Math.max(0, Math.min(100, tauxPresence)) + '%"></span></div>' +
+    '<p class="player-subtitle">Présence effective : <b>' + presenceEffective + ' / ' + totalSeances + '</b> · <b>' +
+    (totalSeances ? nb(tauxPresence) + '%' : 'non calculé') + '</b>. Les blessures sont suivies séparément et ne sont pas comptées comme absences.</p>';
 
-  h += '<h2>2. Mes matchs joués</h2>';
-  if ((stats || []).length) {
-    const tot = stats.reduce((a, s) => ({
-      pts: a.pts + num(s.points), f: a.f + num(s.fouls), r: a.r + num(s.rebounds),
-      pd: a.pd + num(s.assists), i: a.i + num(s.steals), bp: a.bp + num(s.turnovers)
-    }), { pts: 0, f: 0, r: 0, pd: 0, i: 0, bp: 0 });
-    const mj = stats.length;
-    h += tabHTML(['Matchs joués', 'Points', 'Pts/match', 'Fautes', 'Rebonds', 'Passes', 'Interceptions', 'Pertes'],
-      [[mj, '<span class="num"><b>' + tot.pts + '</b></span>', '<span class="num"><b>' + nb(moy(tot.pts, mj)) + '</b></span>',
-        '<span class="num">' + tot.f + '</span>', '<span class="num">' + tot.r + '</span>', '<span class="num">' + tot.pd + '</span>',
-        '<span class="num">' + tot.i + '</span>', '<span class="num">' + tot.bp + '</span>']]);
-
-    /* Le détail rencontre par rencontre : ta ligne uniquement. */
-    const lignes = stats.map(s => {
-      const m = parId[s.match_id] || {};
-      return {
-        date: m.match_date || '', adv: String(m.match_name || '').split('—')[0].trim() || '—',
-        pts: num(s.points), f: num(s.fouls), r: num(s.rebounds),
-        pd: num(s.assists), i: num(s.steals), bp: num(s.turnovers)
-      };
-    }).sort((x, y) => x.date < y.date ? 1 : -1);
-    h += '<h3 style="margin:16px 0 8px">Détail de mes rencontres</h3>';
-    h += tabHTML(['Date', 'Adversaire', 'Points', 'Fautes', 'Rebonds', 'Passes', 'Inter.', 'Pertes'],
-      lignes.map(l => [fr(l.date), esc(l.adv),
-        '<span class="num"><b>' + l.pts + '</b></span>', '<span class="num">' + l.f + '</span>',
-        '<span class="num">' + l.r + '</span>', '<span class="num">' + l.pd + '</span>',
-        '<span class="num">' + l.i + '</span>', '<span class="num">' + l.bp + '</span>']));
-    h += '<p class="hint">Le détail des tirs (2 points, 3 points, lancers francs) n\'est pas encore suivi : '
-      + 'il le sera à partir du prochain match saisi avec ces colonnes.</p>';
+  const absRows = (pres || []).filter(p => !['present'].includes(p.status))
+    .sort((a,b) => {
+      const da = (sessionById[a.session_id] || {}).session_date || a.created_at || '';
+      const dbb = (sessionById[b.session_id] || {}).session_date || b.created_at || '';
+      return da < dbb ? 1 : -1;
+    });
+  if (absRows.length) {
+    presContenu += '<h3 style="margin:18px 0 9px">Historique de mes absences, retards et blessures</h3>';
+    presContenu += '<div class="player-table-wrap">' + tabHTML(['Date', 'Séance', 'Statut', 'Retard'], absRows.map(p => {
+      const sess = sessionById[p.session_id] || {};
+      const st = statusJoueuse(p.status);
+      return [fr(sess.session_date || (p.created_at || '').slice(0,10)), esc(sess.session_type || 'Séance'),
+        '<span class="player-tag ' + st[1] + '">' + st[0] + '</span>', p.status === 'late' ? num(p.minutes_late) + ' min' : '—'];
+    })) + '</div>';
   } else {
-    h += '<p>Aucune statistique de match enregistrée pour toi pour l\'instant. Tes statistiques personnelles '
-      + 'apparaîtront ici dès que ton entraîneur aura saisi une feuille de marque où tu figures.</p>';
+    presContenu += '<div class="player-empty">Aucune absence, aucun retard ni blessure enregistré dans ton historique.</div>';
   }
+  h += playerSection('Ma fiche d’assiduité', 'Consulte tes présences et les séances manquées.', presContenu);
+
+  let statContenu = '';
+  if (statsActives.length) {
+    statContenu += '<div class="player-status-grid">' +
+      '<div class="player-status good"><b>' + tot.pts + '</b><span>Points marqués</span></div>' +
+      '<div class="player-status"><b>' + nb(moyennePts) + '</b><span>Points / fiche de match</span></div>' +
+      '<div class="player-status"><b>' + tot.r + '</b><span>Rebonds</span></div>' +
+      '<div class="player-status"><b>' + tot.pd + '</b><span>Passes décisives</span></div>' +
+      '<div class="player-status"><b>' + tot.i + '</b><span>Interceptions</span></div>' +
+    '</div>';
+    statContenu += '<div class="player-table-wrap">' + tabHTML(['Date', 'Adversaire', 'Points', 'Fautes', 'Rebonds', 'Passes', 'Interceptions', 'Pertes de balle'],
+      statsActives.map(x => {
+        const m = matchById[x.match_id] || {};
+        return [fr(m.match_date), esc(String(m.match_name || 'Match').split('—')[0].trim()),
+          '<b class="player-highlight">' + num(x.points) + '</b>', num(x.fouls), num(x.rebounds), num(x.assists), num(x.steals), num(x.turnovers)];
+      }).sort((a,b) => String(a[0]).localeCompare(String(b[0]))).reverse()) + '</div>';
+    statContenu += '<div class="player-note">Les pourcentages de tirs sont calculés uniquement lorsque les tirs tentés et réussis sont renseignés. ' +
+      (pourcentageTirs === null ? 'Le détail des tirs n’est pas encore disponible dans tes fiches actuelles.' : 'Réussite aux tirs : ' + nb(pourcentageTirs) + '%.') +
+      (tot.min ? ' Temps de jeu cumulé enregistré : ' + tot.min + ' minutes.' : ' Les minutes jouées ne sont pas encore renseignées.') + '</div>';
+  } else {
+    statContenu = '<div class="player-empty">Aucune statistique personnelle n’est encore enregistrée sur les matchs actifs.</div>';
+  }
+  h += playerSection('Mes statistiques de match', 'Uniquement tes performances individuelles.', statContenu);
   zone.innerHTML = h;
 }
+
 
 /* --- vue « résultats de mon équipe » : sans les données des coéquipières --- */
 async function renderEquipeResultats() {
   const zone = document.getElementById('equipeCorps');
   if (!zone) return;
-  zone.innerHTML = '<div class="empty">Chargement…</div>';
+  zone.innerHTML = '<div class="empty">Chargement des résultats de ton équipe…</div>';
   const moi = await maFicheJoueuse();
+  if (!moi || !moi.team_id) {
+    zone.innerHTML = '<div class="player-empty">Ton compte est relié, mais aucune équipe n’est associée à ta fiche. Demande à ton entraîneur de vérifier ton affectation à l’équipe.</div>';
+    return;
+  }
   let matchs = [];
   try {
-    const filtre = moi && moi.team_id ? 'team_id=eq.' + moi.team_id + '&' : '';
-    matchs = await sbAuth('/rest/v1/matches?' + filtre + 'select=match_date,match_name,quarter_scores&order=match_date.desc', { headers: authHeaders() });
-  } catch (e) { }
-  if (!matchs || !matchs.length) { zone.innerHTML = '<div class="empty">Aucun match enregistré pour ton équipe.</div>'; return; }
-  let v = 0, d = 0, n = 0;
-  const lignes = (matchs || []).map(m => {
-    let nous = 0, eux = 0;
-    let q = m.quarter_scores;
-    if (typeof q === 'string') { try { q = JSON.parse(q); } catch (e) { q = []; } }
-    (q || []).forEach(t => { nous += num(t.usma); eux += num(t.opponent); });
-    if (nous || eux) { if (nous > eux) v++; else if (nous < eux) d++; else n++; }
-    return [fr(m.match_date), esc(String(m.match_name || '').split('—')[0].trim()),
-      '<span class="num"><b>' + nous + ' – ' + eux + '</b></span>',
-      (nous || eux) ? (nous > eux ? '<span class="tag win">Victoire</span>' : nous < eux ? '<span class="tag loss">Défaite</span>' : '<span class="tag info">Nul</span>') : '<span class="tag">à venir</span>'];
-  });
-  let h = kpiHTML([[v + '-' + d, 'Bilan de l\'équipe'], [matchs.length, 'Matchs'], [v, 'Victoires'], [d, 'Défaites']]);
-  h += '<h2>Mes rencontres</h2>' + tabHTML(['Date', 'Adversaire', 'Score', 'Résultat'], lignes);
+    matchs = await sbAuth('/rest/v1/matches?team_id=eq.' + moi.team_id +
+      '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores&order=match_date.desc',
+      { headers: authHeaders() });
+  } catch (e) {
+    zone.innerHTML = '<div class="player-empty">Impossible de charger les résultats de l’équipe pour le moment.</div>';
+    return;
+  }
+  const parsed = (matchs || []).map(m => Object.assign({}, m, totalScoreMatch(m)));
+  const joues = parsed.filter(m => m.joue);
+  const v = joues.filter(m => m.nous > m.eux).length;
+  const d = joues.filter(m => m.nous < m.eux).length;
+  const n = joues.filter(m => m.nous === m.eux).length;
+  const pointsPour = joues.reduce((a,m) => a + m.nous, 0);
+  const pointsContre = joues.reduce((a,m) => a + m.eux, 0);
+  const moyennePour = joues.length ? moy(pointsPour, joues.length) : 0;
+  const top = await chargerTopMarqueusesJoueuse(moi.team_id, 5);
 
-  /* Le classement du championnat, sans aucune donnée nominative. */
+  let h = '<div class="player-hero"><div class="ph-left"><div class="player-avatar">🏀</div><div><h2>Résultats de mon équipe</h2><p>' +
+    esc(db.club || 'USMA') + ' · ' + esc(db.saison || '2026-2027') + ' · Rencontres actives uniquement</p></div></div>' +
+    '<span class="player-tag good">Lecture seule</span></div>';
+  h += playerKpis([
+    ['Bilan', v + ' V – ' + d + ' D', n ? n + ' match(s) nul(s)' : 'Résultats officiels enregistrés'],
+    ['Matchs joués', String(joues.length), 'Rencontres actives terminées'],
+    ['Points / match', nb(moyennePour), 'Moyenne de l’équipe'],
+    ['Différence', (pointsPour - pointsContre > 0 ? '+' : '') + (pointsPour - pointsContre), pointsPour + ' marqués · ' + pointsContre + ' encaissés']
+  ]);
+
+  const lignes = parsed.map(m => [fr(m.match_date), esc(String(m.match_name || '').split('—')[0].trim()),
+    '<b>' + m.nous + ' – ' + m.eux + '</b>',
+    m.joue ? (m.nous > m.eux ? '<span class="player-tag good">Victoire</span>' :
+      m.nous < m.eux ? '<span class="player-tag bad">Défaite</span>' : '<span class="player-tag">Nul</span>') : '<span class="player-tag">À jouer</span>']);
+  h += playerSection('Mes rencontres', 'Les matchs archivés et doublons ne sont pas comptabilisés.',
+    lignes.length ? '<div class="player-table-wrap">' + tabHTML(['Date', 'Adversaire', 'Score USMA – adversaire', 'Résultat'], lignes) + '</div>' :
+      '<div class="player-empty">Aucun match actif enregistré.</div>');
+
+  h += playerSection('Top marqueuses de mon équipe', 'Classement limité aux points inscrits. Les autres statistiques personnelles des joueuses restent privées.', tableauTopMarqueuses(top));
+
+  /* Le classement du championnat reste identique : uniquement les résultats des équipes. */
   const cl = (typeof classementJoueuse === 'function') ? await classementJoueuse() : [];
   if (cl.length) {
-    const tri = cl.slice().sort((x, y) =>
-      num(y.pts) - num(x.pts) || num(y.diff) - num(x.diff) || num(y.pf) - num(x.pf));
-    h += '<h2>Classement du championnat</h2>';
-    h += tabHTML(['#', 'Équipe', 'J', 'G', 'P', 'Forfaits', 'Pénalités', 'Pf', 'Pc', 'Diff', 'Pts'],
-      tri.map((e, i) => {
-        const nous = String(e.equipe || '').toUpperCase().indexOf('USMA') !== -1;
-        const ligne = [i + 1, esc(e.equipe || '—'), num(e.j), num(e.g), num(e.p),
-          num(e.forfaits), num(e.penalites), num(e.pf), num(e.pc),
-          (num(e.diff) > 0 ? '+' : '') + num(e.diff), num(e.pts)];
-        return ligne.map((v2, k) => (nous && k === 1) ? '<b>' + v2 + '</b>' : v2);
-      }));
-    h += '<p class="hint">Barème : victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point.</p>';
+    const tri = cl.slice().sort((x, y) => num(y.pts) - num(x.pts) || num(y.diff) - num(x.diff) || num(y.pf) - num(x.pf));
+    h += playerSection('Classement du championnat', 'Classement collectif de la compétition.',
+      '<div class="player-table-wrap">' + tabHTML(['#', 'Équipe', 'J', 'G', 'P', 'Forfaits', 'Pénalités', 'Pf', 'Pc', 'Diff', 'Pts'],
+        tri.map((e,i) => {
+          const usma = String(e.equipe || '').toUpperCase().indexOf('USMA') !== -1;
+          const vals = [i+1, esc(e.equipe || '—'), num(e.j), num(e.g), num(e.p), num(e.forfaits), num(e.penalites), num(e.pf), num(e.pc),
+            (num(e.diff)>0?'+':'')+num(e.diff), num(e.pts)];
+          return vals.map((x,k) => usma && k===1 ? '<b class="player-highlight">'+x+'</b>' : x);
+        })) + '</div><div class="player-note">Barème : victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point.</div>');
   }
-
-  h += '<p class="hint">Tu vois les résultats de ton équipe et le classement du championnat. '
-    + 'Les statistiques détaillées de tes coéquipières ne sont pas accessibles depuis ton compte.</p>';
   zone.innerHTML = h;
 }
+
 
 /* --- branchement des boutons de l'écran de connexion --- */
 function initAuthUI() {

@@ -5282,18 +5282,38 @@ function renderCloud() {
 /* =========================================================
    ADMINISTRATION DU CLUB
    Relie chaque joueuse à son compte Supabase (players.auth_user_id),
-   et prépare les invitations par email. Sans ce lien, une joueuse
+   prépare les inscriptions et suit les connexions des comptes joueuses. Sans ce lien, une joueuse
    connectée ne peut voir aucune donnée : les règles RLS
    s'appuient sur auth_user_id pour l'autoriser.
    ========================================================= */
 let listeComptes = [];   // { id, email, created_at }
 let listeJoueuses = [];  // { id, player_number, full_name, position, auth_user_id, email }
+let listeActivitesConnexion = [];
+let erreurSuiviConnexions = '';
 
-/* --- lecture : les comptes créés et les joueuses du club --- */
+function formatDateConnexion(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function libelleEtatCompteJoueuse(status) {
+  const labels = {
+    linked: 'Compte relié',
+    email_missing: 'Email à recueillir',
+    account_not_created: 'Email enregistré – compte à créer',
+    email_confirmation_pending: 'Confirmation email en attente',
+    account_waiting_link: 'Compte créé – liaison à faire'
+  };
+  return labels[status] || 'État non disponible';
+}
+
+/* --- lecture : les comptes, les joueuses et les connexions Auth --- */
 async function adminCharger() {
   if (!estConnecte()) return { erreur: 'Connecte-toi d\'abord.' };
   const zone = document.getElementById('adminCorps');
-  if (zone) zone.innerHTML = '<div class="empty">Chargement des comptes…</div>';
+  if (zone) zone.innerHTML = '<div class="empty">Chargement des comptes et des connexions…</div>';
   try {
     const [joueurs, profils] = await Promise.all([
       sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,auth_user_id,email&order=player_number'),
@@ -5301,6 +5321,15 @@ async function adminCharger() {
     ]);
     listeJoueuses = joueurs || [];
     listeComptes = profils || [];
+    listeActivitesConnexion = [];
+    erreurSuiviConnexions = '';
+    try {
+      listeActivitesConnexion = await sbAuth('/rest/v1/rpc/get_team_player_login_activity', {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify({ p_team_id: TEAM_ID })
+      }) || [];
+    } catch (e) {
+      erreurSuiviConnexions = e.message || 'Lecture du suivi indisponible.';
+    }
     return { ok: true };
   } catch (e) {
     return { erreur: e.message };
@@ -5321,8 +5350,12 @@ async function renderAdmin() {
   const relies = listeJoueuses.filter(j => j.auth_user_id).length;
   const libres = listeComptes.filter(c => c.role === 'player' && !listeJoueuses.some(j => j.auth_user_id === c.id));
 
+  const connexionsConnues = listeActivitesConnexion.filter(a => a.last_login_at).length;
+  const suiviInstalle = listeActivitesConnexion.filter(a => Number(a.login_count || 0) > 0).length;
   let h = kpiHTML([[listeJoueuses.length, 'Joueuses du club'], [relies, 'Comptes reliés'],
-    [listeJoueuses.length - relies, 'Sans compte'], [libres.length, 'Comptes non attribués']]);
+    [listeJoueuses.length - relies, 'Sans compte'], [libres.length, 'Comptes non attribués'],
+    [connexionsConnues, 'Déjà connectées']]);
+  h += '<p class="hint mb">Le suivi automatique démarre à partir de cette version. Pour les connexions antérieures, CoachPro affiche la dernière connexion connue par Supabase, mais ne reconstitue pas une première connexion ni un ancien nombre de connexions.</p>';
 
   h += '<h2>1. Comment ça marche</h2><p>Une joueuse voit ses présences et ses statistiques seulement si son compte '
     + 'est relié à sa fiche. Tant que le lien n\'est pas fait, elle peut se connecter mais ne verra aucune donnée — '
@@ -5351,7 +5384,40 @@ async function renderAdmin() {
   });
   h += '</tbody></table>';
 
-  h += '<h2>3. Comptes en attente d\'attribution</h2>';
+  h += '<div class="panel-head" style="margin-top:22px"><h2>3. Suivi des connexions des 17 joueuses</h2>'
+    + '<button class="ghost sm" data-refresh-activity>↻ Actualiser</button></div>';
+  if (erreurSuiviConnexions) {
+    h += '<p class="hint">Suivi indisponible : ' + esc(erreurSuiviConnexions) + '</p>';
+  } else {
+    h += '<div style="overflow-x:auto"><table class="data-table"><thead><tr>'
+      + '<th>N°</th><th>Joueuse</th><th>Email du compte</th><th>État</th><th>Inscription</th>'
+      + '<th>Email confirmé</th><th>1re connexion suivie</th><th>Dernière connexion connue</th><th>Connexions suivies</th><th>Historique</th>'
+      + '</tr></thead><tbody>';
+    listeJoueuses.forEach(j => {
+      const a = listeActivitesConnexion.find(x => x.player_id === j.id) || {};
+      const statut = libelleEtatCompteJoueuse(a.account_status);
+      const etatClass = a.account_status === 'linked' ? 'win'
+        : (a.account_status === 'account_waiting_link' || a.account_status === 'email_confirmation_pending') ? 'info' : '';
+      const premiere = a.first_tracked_login_at ? formatDateConnexion(a.first_tracked_login_at)
+        : a.last_login_at ? 'Antérieure au suivi' : 'Pas encore observée';
+      const nbConnexions = Number(a.login_count || 0) > 0 ? String(a.login_count)
+        : a.last_login_at ? 'Historique non suivi' : '0';
+      h += '<tr><td class="num">' + (j.player_number || '—') + '</td>'
+        + '<td class="bold">' + esc(j.full_name) + '</td>'
+        + '<td>' + esc(a.player_email || j.email || '—') + '</td>'
+        + '<td><span class="tag ' + etatClass + '">' + esc(statut) + '</span></td>'
+        + '<td>' + formatDateConnexion(a.account_created_at) + '</td>'
+        + '<td>' + (a.email_confirmed ? '<span class="tag win">Confirmé</span>' : a.account_created_at ? '<span class="tag info">En attente</span>' : '—') + '</td>'
+        + '<td>' + premiere + '</td>'
+        + '<td>' + formatDateConnexion(a.last_login_at) + '</td>'
+        + '<td class="num">' + nbConnexions + '</td>'
+        + '<td><button class="ghost sm" data-login-history="' + esc(j.id) + '" data-player-name="' + esc(j.full_name) + '">Voir</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<p class="hint">« Connexions suivies » compte les connexions enregistrées depuis l’activation du suivi. « Dernière connexion connue » utilise la date Supabase si une connexion avait déjà eu lieu avant cette mise à jour.</p>';
+  }
+
+  h += '<h2>4. Comptes en attente d\'attribution</h2>';
   if (libres.length) {
     h += tabHTML(['Email', 'Nom', 'Rôle', 'Créé le'],
       libres.map(c => [esc(c.email || '—'), esc(c.full_name || '—'),
@@ -5363,7 +5429,7 @@ async function renderAdmin() {
     h += '<p>Aucun compte en attente. Soit toutes tes joueuses sont reliées, soit aucune n\'a encore créé son compte.</p>';
   }
 
-  h += '<h2>4. Ajouter une adresse email à une fiche</h2>';
+  h += '<h2>5. Ajouter une adresse email à une fiche</h2>';
   h += '<p>Renseigner l\'email d\'une joueuse sur sa fiche permet de la reconnaître facilement au moment de la relier. '
     + 'Ce n\'est pas obligatoire, mais c\'est plus lisible qu\'un identifiant technique.</p>';
   h += '<div class="form-row"><select id="adminChoixJoueuse" style="min-width:220px">'
@@ -5371,7 +5437,7 @@ async function renderAdmin() {
     + '</select><input id="adminEmail" type="email" placeholder="email de la joueuse" style="min-width:240px">'
     + '<button class="primary sm" id="adminEmailGo">Enregistrer l\'email</button></div>';
 
-  h += '<h2>5. Sauvegarde des liens</h2>';
+  h += '<h2>6. Sauvegarde des liens</h2>';
   h += '<p class="hint">Les liens sont écrits directement dans la table <b>players</b> de ton projet Supabase, '
     + 'colonne <b>auth_user_id</b>. Aucune donnée n\'est stockée dans l\'application.</p>'
     + '<div class="row-btns"><button class="ghost sm" id="adminExportLiens">⬇️ Exporter la liste des liens (CSV)</button></div>';
@@ -5386,6 +5452,40 @@ async function adminClic(ev) {
   const detacher = ev.target.closest('[data-detacher]');
   const emailGo = ev.target.closest('#adminEmailGo');
   const exportLiens = ev.target.closest('#adminExportLiens');
+  const refreshActivity = ev.target.closest('[data-refresh-activity]');
+  const loginHistory = ev.target.closest('[data-login-history]');
+
+  if (loginHistory) {
+    const playerId = loginHistory.dataset.loginHistory;
+    const playerName = loginHistory.dataset.playerName || 'Joueuse';
+    loginHistory.disabled = true;
+    loginHistory.textContent = 'Lecture…';
+    try {
+      const history = await sbAuth('/rest/v1/rpc/get_team_player_login_history', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ p_team_id: TEAM_ID, p_player_id: playerId, p_limit: 30 })
+      });
+      const rows = (history || []).map(x => [formatDateConnexion(x.signed_in_at)]);
+      openModal('<h3>Historique des connexions — ' + esc(playerName) + '</h3>'
+        + (rows.length ? tabHTML(['Date et heure'], rows)
+          : '<p class="empty">Aucune connexion n’a encore été enregistrée dans l’historique détaillé. Les dates antérieures à l’activation du suivi ne peuvent pas être reconstituées.</p>')
+        + '<p class="hint">Historique des 30 dernières connexions connues depuis l’activation du suivi.</p>'
+        + '<div class="row-btns"><button class="ghost" data-close>Fermer</button></div>');
+    } catch (e) {
+      toast('Historique indisponible : ' + e.message, true);
+      loginHistory.disabled = false;
+      loginHistory.textContent = 'Voir';
+    }
+    return;
+  }
+
+  if (refreshActivity) {
+    refreshActivity.disabled = true;
+    refreshActivity.textContent = 'Actualisation…';
+    await renderAdmin();
+    toast('Suivi des connexions actualisé.');
+    return;
+  }
 
   if (relier) {
     const jid = relier.dataset.relier;

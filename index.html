@@ -344,10 +344,10 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .auth-card h2{font-size:17px;margin:0 0 6px}
 .auth-form label{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:11px 0 4px}
 .auth-form input{width:100%}
-.auth-form #authGo{width:100%;margin-top:16px}
-.auth-form .ghost{width:100%;margin-top:8px}
-.auth-radio{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--txt);text-transform:none;letter-spacing:0}
-.auth-radio input{width:15px;height:15px;accent-color:var(--orange)}
+.auth-form #authGo,.auth-form #authCreer{width:100%;margin-top:16px}
+.auth-form #authSwitch{width:100%;margin-top:9px}
+.auth-form #authRegisterHelp{margin:10px 0 2px;line-height:1.5}
+.auth-form [hidden]{display:none!important}
 .auth-user{margin-top:6px}
 
 /* ---------- bandeau de rôle ---------- */
@@ -1038,24 +1038,20 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
     <p class="hint mb" id="authMessage">Connecte-toi avec ton compte du club.</p>
 
     <div class="auth-form" id="authForm">
-      <label>Adresse email</label>
-      <input id="authEmail" type="email" placeholder="ton.email@exemple.com" autocomplete="username">
-      <label>Mot de passe</label>
-      <input id="authPwd" type="password" placeholder="••••••••" autocomplete="current-password">
-      <div class="form-row" id="authRoleRow">
-        <label class="auth-radio"><input type="radio" name="authRole" value="coach" checked> Entraîneur / admin</label>
-        <label class="auth-radio"><input type="radio" name="authRole" value="player"> Joueuse</label>
-      </div>
-      <button class="primary" id="authGo">Se connecter</button>
-      <button class="ghost sm" id="authCreer">Créer un compte entraîneur</button>
-      <button class="ghost sm" id="authLocal">Continuer sans connexion (local)</button>
+      <label for="authEmail">Adresse email</label>
+      <input id="authEmail" type="email" placeholder="ton.email@exemple.com" autocomplete="username" required>
+      <label for="authPwd">Mot de passe</label>
+      <input id="authPwd" type="password" placeholder="Ton mot de passe" autocomplete="current-password" required>
+      <p class="hint" id="authRegisterHelp" hidden>Pour créer un espace joueuse, utilise exactement l’adresse email que tu as communiquée à ton entraîneur pour ta fiche USMA. Mot de passe : 6 caractères minimum.</p>
+      <button class="primary" id="authGo" type="button">Se connecter</button>
+      <button class="primary hidden" id="authCreer" type="button">Créer mon compte joueuse</button>
+      <button class="ghost sm" id="authSwitch" type="button">Créer un compte joueuse</button>
     </div>
 
     <div class="auth-user hidden" id="authUserBox">
       <p><b id="authQui"></b><br><small class="hint" id="authRoleInfo"></small></p>
       <div class="row-btns">
         <button class="ghost" id="authDeconnexion">Se déconnecter</button>
-        <button class="ghost hidden" id="authVersLocal">Travailler en local</button>
       </div>
     </div>
 
@@ -4181,7 +4177,6 @@ function majEcranAuth() {
       : plateformeAdmin
         ? 'Administrateur central — accès aux clubs autorisés.'
         : 'Compte entraîneur — accès à ton club et à tes équipes.');
-    document.getElementById('authVersLocal').classList.remove('hidden');
   } else {
     form.classList.remove('hidden');
     usr.classList.add('hidden');
@@ -4509,28 +4504,59 @@ async function renderEquipeResultats() {
 }
 
 
-/* --- branchement des boutons de l'écran de connexion --- */
+/* --- écran d'accès simplifié : connexion coach ou création d'un compte joueuse --- */
+let modeEcranAuth = 'login';
+function afficherModeEcranAuth(mode) {
+  modeEcranAuth = mode === 'signup' ? 'signup' : 'login';
+  const inscription = modeEcranAuth === 'signup';
+  const titre = document.getElementById('authTitre');
+  const message = document.getElementById('authMessage');
+  const boutonLogin = document.getElementById('authGo');
+  const boutonSignup = document.getElementById('authCreer');
+  const bascule = document.getElementById('authSwitch');
+  const aide = document.getElementById('authRegisterHelp');
+  const mdp = document.getElementById('authPwd');
+  if (titre) titre.textContent = inscription ? 'Créer un compte joueuse' : 'Connexion';
+  if (message) message.textContent = inscription
+    ? 'Crée ton accès personnel CoachPro avec l’adresse email enregistrée sur ta fiche joueuse.'
+    : 'Connecte-toi avec ton compte USMA. Le système reconnaît automatiquement ton rôle.';
+  if (boutonLogin) boutonLogin.classList.toggle('hidden', inscription);
+  if (boutonSignup) boutonSignup.classList.toggle('hidden', !inscription);
+  if (bascule) bascule.textContent = inscription ? 'J’ai déjà un compte — Se connecter' : 'Créer un compte joueuse';
+  if (aide) aide.hidden = !inscription;
+  if (mdp) mdp.autocomplete = inscription ? 'new-password' : 'current-password';
+  const etat = document.getElementById('authEtat');
+  if (etat) etat.textContent = '';
+}
+
 function initAuthUI() {
+  afficherModeEcranAuth('login');
+  document.getElementById('authSwitch').addEventListener('click', () => {
+    afficherModeEcranAuth(modeEcranAuth === 'login' ? 'signup' : 'login');
+  });
+
   document.getElementById('authGo').addEventListener('click', async () => {
-    const e = document.getElementById('authEmail').value.trim();
+    const emailInput = document.getElementById('authEmail');
+    const e = emailInput.value.trim();
     const p = document.getElementById('authPwd').value;
     const etat = document.getElementById('authEtat');
-    if (!e || !p) { etat.textContent = 'Renseigne ton email et ton mot de passe.'; return; }
+    if (!emailInput.checkValidity() || !e || !p) { etat.textContent = 'Renseigne une adresse email valide et ton mot de passe.'; return; }
     etat.textContent = 'Connexion…';
     try {
       await authConnexion(e, p);
-      const roleVoulu = (document.querySelector('input[name=authRole]:checked') || {}).value;
-      modeJoueuse = (profil && profil.role === 'player') || roleVoulu === 'player';
+      // Le rôle vient uniquement du profil Supabase, jamais d'un choix dans le formulaire.
+      modeJoueuse = !!(profil && profil.role === 'player');
       etat.textContent = 'Connecté.';
       fermerEcranAuth();
-      if (typeof majBandeauRole === 'function') if (typeof majBandeauRole === 'function') majBandeauRole(); if (typeof appliquerDroits === 'function') appliquerDroits();
+      if (typeof majBandeauRole === 'function') majBandeauRole();
+      if (typeof appliquerDroits === 'function') appliquerDroits();
       toast('Bienvenue ' + ((profil && profil.full_name) || e));
       if (estJoueuse()) {
         await renderMoi();
-        await calSyncCharger();
+        if (typeof calSyncCharger === 'function') await calSyncCharger();
       } else {
         await syncChargerTout();
-        await calSyncCharger();
+        if (typeof calSyncCharger === 'function') await calSyncCharger();
         await syncViderFile(false);
         if (typeof renderAll === 'function') renderAll();
       }
@@ -4538,48 +4564,55 @@ function initAuthUI() {
       etat.textContent = 'Connexion impossible : ' + err.message;
     }
   });
+
   document.getElementById('authCreer').addEventListener('click', async () => {
-    const e = document.getElementById('authEmail').value.trim();
+    const emailInput = document.getElementById('authEmail');
+    const e = emailInput.value.trim();
     const p = document.getElementById('authPwd').value;
     const etat = document.getElementById('authEtat');
-    if (!e || p.length < 6) { etat.textContent = 'Email valide et mot de passe de 6 caractères minimum.'; return; }
-    etat.textContent = 'Création du compte…';
+    if (!emailInput.checkValidity() || !e || p.length < 6) {
+      etat.textContent = 'Saisis une adresse email valide et un mot de passe de 6 caractères minimum.';
+      return;
+    }
+    etat.textContent = 'Création du compte joueuse…';
     try {
       const resultat = await authInscription(e, p);
       if (resultat && resultat.access_token && resultat.user) {
         maSession = resultat;
         localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: resultat.access_token, refresh_token: resultat.refresh_token, user: resultat.user }));
         await chargerProfil();
-        if (profil && profil.role === 'player') {
-          const liaison = await authLierFicheParEmail();
-          if (liaison && liaison.status === 'linked') await chargerProfil();
+        if (!profil || profil.role !== 'player') {
+          throw new Error('Ce formulaire est réservé aux comptes joueuses. Pour le compte entraîneur, utilise ton accès existant.');
+        }
+        const liaison = await authLierFicheParEmail();
+        if (liaison && (liaison.status === 'linked' || liaison.status === 'already_linked')) {
+          await chargerProfil();
+          toast('Compte créé et fiche joueuse reliée.');
+        } else {
+          toast('Compte créé. La fiche sera reliée lorsque ton email correspondra à celui enregistré par l’entraîneur.');
         }
         if (typeof authSurveiller === 'function') authSurveiller();
-        modeJoueuse = !!(profil && profil.role === 'player');
+        modeJoueuse = true;
         fermerEcranAuth();
         if (typeof majBandeauRole === 'function') majBandeauRole();
         if (typeof appliquerDroits === 'function') appliquerDroits();
-        if (estJoueuse()) await renderMoi();
-        toast('Compte créé. Bienvenue dans ton espace joueuse.');
+        await renderMoi();
       } else {
-        etat.textContent = 'Compte créé. Confirme ton adresse email si Supabase le demande, puis connecte-toi avec cette même adresse. Ta fiche sera reliée automatiquement.';
+        afficherModeEcranAuth('login');
+        etat.textContent = 'Compte créé. Vérifie ta boîte email, confirme ton adresse, puis reviens ici pour te connecter.';
       }
-    } catch (err) { etat.textContent = 'Création impossible : ' + err.message; }
+    } catch (err) {
+      etat.textContent = 'Création impossible : ' + err.message;
+    }
   });
-  document.getElementById('authLocal').addEventListener('click', () => {
-    modeJoueuse = false;
-    fermerEcranAuth(); if (typeof majBandeauRole === 'function') majBandeauRole(); if (typeof appliquerDroits === 'function') appliquerDroits();
-    toast('Mode local : les données restent sur cet appareil.');
-  });
+
   document.getElementById('authDeconnexion').addEventListener('click', () => {
     authDeconnexion();
-    majEcranAuth(); if (typeof majBandeauRole === 'function') majBandeauRole(); if (typeof appliquerDroits === 'function') appliquerDroits();
+    afficherModeEcranAuth('login');
+    majEcranAuth();
+    if (typeof majBandeauRole === 'function') majBandeauRole();
+    if (typeof appliquerDroits === 'function') appliquerDroits();
     toast('Déconnecté.');
-  });
-  document.getElementById('authVersLocal').addEventListener('click', () => {
-    modeJoueuse = false;
-    fermerEcranAuth(); if (typeof majBandeauRole === 'function') majBandeauRole(); if (typeof appliquerDroits === 'function') appliquerDroits();
-    toast('Travail en local.');
   });
 }
 

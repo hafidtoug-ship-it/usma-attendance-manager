@@ -1480,7 +1480,7 @@ function show(view) {
   if (view === 'planning') renderPlanning();
   if (view === 'notes') renderNotes();
   if (view === 'tactique') { renderPlateau(); renderPalette(); renderPlays(); }
-  if (view === 'admin') renderAdmin();
+  if (view === 'admin') { renderAdmin(); if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses(); }
   if (view === 'moi') renderMoi();
   if (view === 'equipe') renderEquipeResultats();
   if (typeof garderPerimetreJoueuse === 'function') garderPerimetreJoueuse();
@@ -4054,6 +4054,21 @@ function authHeaders() {
   };
 }
 
+/* --- liaison automatique et sécurisée entre le compte et la fiche joueuse --- */
+async function authLierFicheParEmail() {
+  if (!estConnecte()) return null;
+  try {
+    return await sbAuth('/rest/v1/rpc/link_my_player_profile_by_email', {
+      method: 'POST', headers: authHeaders(), body: '{}'
+    });
+  } catch (e) {
+    // Une adresse non encore enregistrée ou un ancien compte reste utilisable :
+    // la joueuse voit un message d'aide plutôt qu'une erreur de connexion.
+    console.warn('Liaison automatique non effectuée :', e);
+    return { status: 'pending', message: e.message };
+  }
+}
+
 /* --- connexion --- */
 async function authConnexion(email, pwd) {
   const data = await sbAuth('/auth/v1/token?grant_type=password', {
@@ -4062,6 +4077,17 @@ async function authConnexion(email, pwd) {
   maSession = data;
   localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user }));
   await chargerProfil();
+  // Une joueuse qui utilise l'adresse enregistrée sur sa fiche est reliée automatiquement.
+  // Cette fonction RPC ne reçoit aucun identifiant de joueuse du navigateur.
+  if (profil && profil.role === 'player') {
+    const liaison = await authLierFicheParEmail();
+    if (liaison && liaison.status === 'linked') {
+      await chargerProfil();
+      toast('Ton compte est maintenant relié à ta fiche joueuse.');
+    } else if (liaison && liaison.status === 'ambiguous_email') {
+      console.warn('Plusieurs fiches correspondent à cette adresse : liaison manuelle nécessaire.');
+    }
+  }
   if (typeof authSurveiller === 'function') authSurveiller();
   return data;
 }
@@ -4519,8 +4545,25 @@ function initAuthUI() {
     if (!e || p.length < 6) { etat.textContent = 'Email valide et mot de passe de 6 caractères minimum.'; return; }
     etat.textContent = 'Création du compte…';
     try {
-      await authInscription(e, p);
-      etat.textContent = 'Compte créé. Vérifie ta boîte mail si une confirmation est demandée, puis connecte-toi.';
+      const resultat = await authInscription(e, p);
+      if (resultat && resultat.access_token && resultat.user) {
+        maSession = resultat;
+        localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: resultat.access_token, refresh_token: resultat.refresh_token, user: resultat.user }));
+        await chargerProfil();
+        if (profil && profil.role === 'player') {
+          const liaison = await authLierFicheParEmail();
+          if (liaison && liaison.status === 'linked') await chargerProfil();
+        }
+        if (typeof authSurveiller === 'function') authSurveiller();
+        modeJoueuse = !!(profil && profil.role === 'player');
+        fermerEcranAuth();
+        if (typeof majBandeauRole === 'function') majBandeauRole();
+        if (typeof appliquerDroits === 'function') appliquerDroits();
+        if (estJoueuse()) await renderMoi();
+        toast('Compte créé. Bienvenue dans ton espace joueuse.');
+      } else {
+        etat.textContent = 'Compte créé. Confirme ton adresse email si Supabase le demande, puis connecte-toi avec cette même adresse. Ta fiche sera reliée automatiquement.';
+      }
     } catch (err) { etat.textContent = 'Création impossible : ' + err.message; }
   });
   document.getElementById('authLocal').addEventListener('click', () => {
@@ -5456,137 +5499,153 @@ function adminErreur(message) {
 }
 
 /* =========================================================
-   PRÉPARATION DES COMPTES DES JOUEUSES
-   L'application ne peut pas créer un compte Supabase à ta place :
-   cela demande la clé service_role, qui n'a rien à faire dans un
-   fichier HTML. Elle prépare donc tout ce qu'il faut recopier dans
-   Supabase, puis relie les comptes en un clic.
+   COMPTES DES JOUEUSES — ADRESSES RÉELLES ET AUTO-LIAISON
+   Aucun faux email et aucun mot de passe provisoire n'est généré.
+   Les joueuses créent elles-mêmes leur mot de passe depuis l'écran de connexion.
+   Après connexion, Supabase relie leur compte à la fiche qui porte exactement
+   la même adresse email grâce à une fonction RPC sécurisée.
    ========================================================= */
-
-/* Génère une adresse email à partir du nom, sans accent ni espace. */
-function emailPourJoueuse(j, domaine) {
-  const base = String(j.full_name || '')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
-  return (base || 'joueuse' + (j.player_number || '')) + '@' + (domaine || 'usma-basket.dz');
-}
-
-/* Écran listant les 17 comptes à créer, prêts à recopier. */
 async function renderComptesJoueuses() {
   const zone = document.getElementById('comptesCorps');
   if (!zone) return;
-  if (!estConnecte()) { zone.innerHTML = '<div class="empty">Connecte-toi pour préparer les comptes.</div>'; return; }
+  if (!estConnecte() || (profil && profil.role !== 'coach' && !plateformeAdmin)) {
+    zone.innerHTML = '<div class="empty">Cette gestion est réservée à l’entraîneur.</div>';
+    return;
+  }
 
-  zone.innerHTML = '<div class="empty">Chargement des fiches…</div>';
+  zone.innerHTML = '<div class="empty">Chargement des 17 fiches…</div>';
   let joueurs = [];
   try {
     joueurs = await sbTable('players?club_id=eq.' + CLUB_ID +
-      '&select=id,player_number,full_name,email,auth_user_id&order=player_number');
+      '&select=id,player_number,full_name,email,auth_user_id,is_active&order=player_number');
   } catch (e) {
     zone.innerHTML = '<div class="empty">Lecture impossible : ' + esc(e.message) +
       '</div><div class="row-btns"><button class="ghost sm" id="comptesReessayer">Réessayer</button></div>';
+    const retry = document.getElementById('comptesReessayer');
+    if (retry) retry.addEventListener('click', renderComptesJoueuses);
     return;
   }
-  if (!joueurs || !joueurs.length) { zone.innerHTML = '<div class="empty">Aucune joueuse dans l\'effectif du club.</div>'; return; }
+  joueurs = joueurs || [];
+  if (!joueurs.length) {
+    zone.innerHTML = '<div class="empty">Aucune joueuse dans l’effectif USMA.</div>';
+    return;
+  }
 
-  const domaine = 'usma-basket.dz';
-  const l = joueurs.map(j => ({
-    num: j.player_number, nom: j.full_name, id: j.id,
-    mail: j.email || emailPourJoueuse(j, domaine),
-    lie: !!j.auth_user_id
-  }));
-  const restants = l.filter(x => !x.lie).length;
+  const actifs = joueurs.filter(j => j.is_active !== false);
+  const relies = actifs.filter(j => !!j.auth_user_id).length;
+  const adresses = actifs.filter(j => !j.auth_user_id && !!String(j.email || '').trim()).length;
+  const sansAdresse = actifs.filter(j => !j.auth_user_id && !String(j.email || '').trim()).length;
 
-  let h = kpiHTML([[l.length, 'Joueuses du club'], [l.length - restants, 'Compte relié'],
-    [restants, 'Comptes à créer']]);
+  let h = '<div class="player-kpis">' +
+    '<div class="player-kpi"><span>Joueuses actives</span><strong>' + actifs.length + '</strong><small>Effectif du club</small></div>' +
+    '<div class="player-kpi"><span>Comptes reliés</span><strong>' + relies + '</strong><small>Accès personnel opérationnel</small></div>' +
+    '<div class="player-kpi"><span>Email enregistré</span><strong>' + adresses + '</strong><small>Prêtes à créer leur compte</small></div>' +
+    '<div class="player-kpi"><span>Email à recueillir</span><strong>' + sansAdresse + '</strong><small>À demander à la joueuse</small></div></div>';
 
-  h += '<h2>1. Comment créer les comptes</h2><p>L\'application ne peut pas créer un compte à ta place : '
-    + 'cela demande la clé <b>service_role</b>, celle qui donne tous les droits, et elle n\'a rien à faire '
-    + 'dans un fichier HTML. En revanche, tout le travail de préparation est fait ici : tu n\'as plus qu\'à '
-    + 'recopier les adresses dans Supabase.</p>'
-    + '<div class="box"><p style="margin:0"><b>Dans Supabase :</b> menu <b>Authentication</b> → <b>Users</b> → '
-    + 'bouton <b>Add user</b> → <b>Create new user</b>. Saisis l\'adresse email de la joueuse et un mot de passe '
-    + 'provisoire, puis coche <b>Auto Confirm User</b> pour que le compte soit actif immédiatement, sans email de '
-    + 'confirmation à attendre. Répète pour chaque ligne ci-dessous, puis reviens ici pour relier les comptes.</p></div>';
+  h += '<div class="player-note" style="margin:12px 0 18px"><b>Fonctionnement sécurisé :</b> enregistre l’adresse email personnelle réelle de chaque joueuse. ' +
+    'Elle choisit elle-même son mot de passe avec le bouton « Créer un compte » de l’écran de connexion. Après confirmation éventuelle et première connexion, ' +
+    'l’application associe automatiquement son compte à sa fiche si l’adresse correspond exactement. Aucun mot de passe n’est stocké ici.</div>';
+  if (actifs.some(j => j.auth_user_id && /@toug\.com$/i.test(String(j.email || '').trim()))) {
+    h += '<div class="player-note" style="margin:12px 0 18px;border-left:4px solid var(--warning,#c58b28)"><b>Adresse à régulariser :</b> le compte déjà relié de Nedri Sabrina conserve son identifiant et son historique. L’adresse « @toug.com » actuellement enregistrée ne doit pas être considérée comme une boîte email fonctionnelle. Ne détache pas ce compte et ne la remplace pas par une adresse inventée ; il faudra mettre à jour l’adresse de connexion de ce compte avec la vraie adresse de Nedri, puis confirmer le changement.</div>';
+  }
 
-  h += '<h2>2. Les comptes à créer</h2>';
-  h += '<div class="form-row" style="margin-bottom:10px">'
-    + '<label class="hint">Domaine des emails :</label>'
-    + '<input id="comptesDomaine" value="' + esc(domaine) + '" class="w200">'
-    + '<button class="ghost sm" id="comptesMaj">Recalculer les adresses</button>'
-    + '<button class="primary sm" id="comptesCopier">Copier la liste (email + mot de passe)</button>'
-    + '<button class="ghost sm" id="comptesCsv">⬇️ Exporter en CSV</button>'
-    + '</div>';
-
-  h += '<div class="table-wrap"><table class="data-table"><thead><tr>'
-    + '<th>N°</th><th>Joueuse</th><th>Adresse email du compte</th><th>Mot de passe provisoire</th><th>État</th>'
-    + '</tr></thead><tbody>';
-  l.forEach(x => {
-    const mdp = 'USMA' + (x.num || '') + '-' + String(x.nom || '').split(' ')[0].toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '') + '26';
-    h += '<tr>'
-      + '<td class="num">' + (x.num || '—') + '</td>'
-      + '<td class="bold">' + esc(x.nom) + '</td>'
-      + '<td><input data-cm="mail" data-id="' + esc(x.id) + '" value="' + esc(x.mail) + '" style="min-width:230px"></td>'
-      + '<td><code style="font-size:12px">' + esc(mdp) + '</code></td>'
-      + '<td>' + (x.lie ? '<span class="tag win">compte relié</span>' : '<span class="tag">à créer</span>') + '</td>'
-      + '</tr>';
+  h += '<h2>1. Enregistrer les adresses email personnelles</h2>' +
+    '<p class="hint">Ne mets pas d’adresse inventée ou d’adresse générique. Il faut une boîte email à laquelle la joueuse a réellement accès pour recevoir les confirmations et récupérer son compte.</p>';
+  h += '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+    '<th>N°</th><th>Joueuse</th><th>Adresse email réelle</th><th>État du compte</th><th>Action</th>' +
+    '</tr></thead><tbody>';
+  actifs.forEach(j => {
+    const lie = !!j.auth_user_id;
+    const mail = String(j.email || '');
+    const domaineNonConfirme = /@toug\.com$/i.test(mail.trim());
+    const etat = lie
+      ? (domaineNonConfirme
+        ? '<span class="tag info">Compte relié · email à régulariser</span>'
+        : '<span class="tag win">Compte relié</span>')
+      : (mail.trim()
+        ? '<span class="tag info">Email enregistré · inscription à faire</span>'
+        : '<span class="tag">Email à recueillir</span>');
+    h += '<tr data-account-player="' + esc(j.id) + '">' +
+      '<td class="num">' + (j.player_number || '—') + '</td>' +
+      '<td class="bold">' + esc(j.full_name) + '</td>' +
+      '<td><input type="email" data-account-email="' + esc(j.id) + '" value="' + esc(mail) + '" ' +
+      (lie ? 'disabled title="Le compte est déjà lié. Ne modifie pas son adresse ici."' : 'placeholder="email personnel réel"') +
+      ' style="min-width:230px;width:100%"></td>' +
+      '<td>' + etat + '</td>' +
+      '<td>' + (lie ? '<span class="hint">Aucune action nécessaire</span>' :
+        '<button class="primary sm" data-save-account-email="' + esc(j.id) + '">Enregistrer</button>') + '</td>' +
+      '</tr>';
   });
   h += '</tbody></table></div>';
 
-  h += '<h2>3. Relier les comptes</h2><p>Une fois les comptes créés dans Supabase, reviens dans l\'onglet '
-    + '<b>Comptes &amp; accès</b> et relie chaque joueuse à son compte : la liste déroulante propose automatiquement '
-    + 'tous les comptes créés.</p>'
-    + '<div class="row-btns"><button class="primary sm" id="comptesVersLiaison">Aller à la liaison des comptes</button></div>';
+  h += '<h2>2. Création du compte par chaque joueuse</h2>' +
+    '<ol class="account-steps">' +
+    '<li>La joueuse ouvre l’application sur son téléphone.</li>' +
+    '<li>Elle choisit « Créer un compte » et saisit l’adresse email enregistrée sur sa fiche.</li>' +
+    '<li>Elle choisit son propre mot de passe (au moins 6 caractères, de préférence long et unique).</li>' +
+    '<li>Elle confirme son email si Supabase le demande, puis se connecte.</li>' +
+    '<li>CoachPro relie automatiquement son compte à sa fiche et affiche uniquement ses données personnelles.</li>' +
+    '</ol>' +
+    '<div class="row-btns"><button class="primary sm" id="comptesCopierConsignes">Copier les consignes à envoyer aux joueuses</button>' +
+    '<button class="ghost sm" id="comptesCsv">Exporter la liste des emails et états (CSV)</button>' +
+    '<button class="ghost sm" id="comptesActualiser">Actualiser les états</button></div>';
 
-  h += '<p class="hint">Le mot de passe provisoire est construit sur un modèle simple, pour que tu puisses le '
-    + 'distribuer de vive voix : <b>USMA</b> + le numéro + <b>-</b> + le prénom + <b>26</b>. Chaque joueuse le change '
-    + 'ensuite depuis l\'écran de connexion.</p>';
-
+  h += '<h2>3. Suivi des accès</h2><p class="hint">Une joueuse déjà reliée conserve son compte et son historique. Les autres sont ajoutées progressivement dès que leur adresse email réelle est connue et qu’elles terminent leur inscription. Tu peux aussi utiliser la liaison manuelle dans le tableau « Comptes & accès » pour les comptes créés avant l’enregistrement de leur email.</p>';
   zone.innerHTML = h;
 
-  const getDom = () => (document.getElementById('comptesDomaine') || {}).value || domaine;
-  document.getElementById('comptesMaj').addEventListener('click', async () => {
-    const d = getDom();
-    try {
-      for (const x of l) {
-        if (x.lie) continue;
-        const mail = emailPourJoueuse({ full_name: x.nom, player_number: x.num }, d);
-        await sbTable('players?id=eq.' + x.id, { method: 'PATCH', body: JSON.stringify({ email: mail }) });
+  zone.onclick = async function(ev) {
+    const saveBtn = ev.target.closest('[data-save-account-email]');
+    const csvBtn = ev.target.closest('#comptesCsv');
+    const copyBtn = ev.target.closest('#comptesCopierConsignes');
+    const reloadBtn = ev.target.closest('#comptesActualiser');
+
+    if (saveBtn) {
+      const pid = saveBtn.getAttribute('data-save-account-email');
+      const input = zone.querySelector('[data-account-email="' + pid + '"]');
+      const mail = input ? input.value.trim().toLowerCase() : '';
+      if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) {
+        return toast('Adresse email invalide. Vérifie-la avant l’enregistrement.', true);
       }
-      toast('Adresses email enregistrées sur les fiches.');
-      renderComptesJoueuses();
-    } catch (e) { toast('Enregistrement impossible : ' + e.message, true); }
-  });
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Enregistrement…';
+      try {
+        await sbTable('players?id=eq.' + pid, {
+          method: 'PATCH',
+          body: JSON.stringify({ email: mail || null })
+        });
+        toast(mail ? 'Adresse email enregistrée sur la fiche.' : 'Adresse email retirée de la fiche.');
+        await renderComptesJoueuses();
+        if (typeof renderAdmin === 'function') await renderAdmin();
+      } catch (e) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Enregistrer';
+        toast('Enregistrement impossible : ' + e.message, true);
+      }
+      return;
+    }
 
-  document.getElementById('comptesCopier').addEventListener('click', async () => {
-    const d = getDom();
-    const texte = l.map(x => {
-      const mail = emailPourJoueuse({ full_name: x.nom, player_number: x.num }, d);
-      const mdp = 'USMA' + (x.num || '') + '-' + String(x.nom).split(' ')[0].toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '') + '26';
-      return (x.num || '') + '\t' + x.nom + '\t' + mail + '\t' + mdp;
-    }).join('\n');
-    try { await navigator.clipboard.writeText(texte); toast('Liste copiée : colle-la où tu veux.'); }
-    catch (e) { toast('Copie impossible : sélectionne le tableau et copie à la main.', true); }
-  });
+    if (csvBtn) {
+      const rows = [['Numero', 'Joueuse', 'Email reel', 'Etat du compte']];
+      actifs.forEach(j => rows.push([j.player_number || '', j.full_name || '', j.email || '',
+        j.auth_user_id ? 'Compte relie' : (j.email ? 'Email enregistre - inscription a faire' : 'Email a recueillir')]));
+      download('USMA-comptes-joueuses-suivi.csv', rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n'));
+      toast('Liste de suivi exportée sans mot de passe.');
+      return;
+    }
 
-  document.getElementById('comptesCsv').addEventListener('click', () => {
-    const d = getDom();
-    const lignes = [['N°', 'Joueuse', 'Email du compte', 'Mot de passe provisoire', 'État']];
-    l.forEach(x => {
-      const mail = emailPourJoueuse({ full_name: x.nom, player_number: x.num }, d);
-      const mdp = 'USMA' + (x.num || '') + '-' + String(x.nom).split(' ')[0].toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '') + '26';
-      lignes.push([x.num || '', x.nom, mail, mdp, x.lie ? 'compte relié' : 'à créer']);
-    });
-    download('comptes-joueuses.csv', lignes.map(r => r.join(';')).join('\r\n'));
-    toast('Liste exportée.');
-  });
+    if (copyBtn) {
+      const avecEmail = actifs.filter(j => !j.auth_user_id && String(j.email || '').trim());
+      const texte = avecEmail.map(j =>
+        'Bonjour ' + j.full_name + ',\n\nPour accéder à ton espace personnel CoachPro USMA, ouvre l’application, choisis « Créer un compte » et utilise cette adresse : ' + j.email + '. Choisis toi-même un mot de passe personnel et conserve-le en sécurité. Si une confirmation email est demandée, valide-la puis connecte-toi avec la même adresse. Ton compte sera associé à ta fiche et tu pourras consulter tes présences, tes absences, tes statistiques et les résultats de l’équipe.\n'
+      ).join('\n----------------------\n');
+      if (!texte) return toast('Aucune adresse email enregistrée pour les joueuses sans compte.', true);
+      try { await navigator.clipboard.writeText(texte); toast('Consignes copiées pour les joueuses avec une adresse enregistrée.'); }
+      catch (e) { toast('Copie impossible : utilise l’export CSV.', true); }
+      return;
+    }
 
-  document.getElementById('comptesVersLiaison').addEventListener('click', () => {
-    document.getElementById('liaisonZone').scrollIntoView({ behavior: 'smooth' });
-  });
+    if (reloadBtn) await renderComptesJoueuses();
+  };
 }
 
 /* =========================================================

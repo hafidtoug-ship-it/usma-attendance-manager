@@ -577,6 +577,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <h2>Séance du jour</h2>
             <div class="panel-tools">
               <input type="date" id="presDate">
+              <input type="time" id="presTime" aria-label="Heure de la séance" title="Heure de la séance">
               <input id="presLabel" placeholder="Thème de la séance" class="w200">
               <button class="primary" id="btnPresSave">Enregistrer la feuille</button>
             </div>
@@ -1615,11 +1616,12 @@ $('#btnPresSave').addEventListener('click', async () => {
   const rec = feuilleDuJour();
   if (!rec) return;
   rec.label = $('#presLabel').value.trim();
+  rec.sessionTime = $('#presTime').value || '';
   db.presences = db.presences.filter(p => p.date !== rec.date);
   db.presences.push(rec);
   save(); renderPresence(); renderDashboard();
   if (typeof syncEnregistrerFeuille === 'function') {
-    const r = await syncEnregistrerFeuille(rec.date, rec.label, rec.statuts, rec.minutes);
+    const r = await syncEnregistrerFeuille(rec.date, rec.label, rec.statuts, rec.minutes, false, rec.sessionTime);
     if (r && r.ok) toast('Feuille de présence enregistrée et envoyée au club.');
     else if (r && r.local) toast('Feuille enregistrée. Elle partira au club dès que tu seras connecté.');
     else toast('Feuille enregistrée sur cet appareil — envoi au club impossible pour le moment.', true);
@@ -1671,6 +1673,7 @@ function renderPresence() {
   const d = $('#presDate').value || todayISO();
   const rec = db.presences.find(p => p.date === d);
   $('#presLabel').value = rec && rec.label ? rec.label : '';
+  $('#presTime').value = rec && rec.sessionTime ? rec.sessionTime : '';
   if (rec) assurerStatuts(rec);
   const nb = {}; STATUTS.forEach(s => nb[s.k] = 0);
   if (!db.joueurs.length) {
@@ -5003,9 +5006,9 @@ async function syncChargerTout() {
 /* =========================================================
    ÉCRITURE : feuille de présence vers sessions + attendance
    ========================================================= */
-async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux) {
+async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux, sessionTime) {
   if (typeof estConnecte !== 'function' || !estConnecte()) {
-    mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes });
+    mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes, sessionTime: sessionTime });
     return { local: true };
   }
   syncEnCours = true; majEtatSync('Envoi de la feuille…');
@@ -5015,10 +5018,11 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux)
     let sid;
     if (seances && seances.length) {
       sid = seances[0].id;
+      if (sessionTime || label) await sbTable('sessions?id=eq.' + sid, { method: 'PATCH', body: JSON.stringify({ session_time: sessionTime || null, session_type: label || 'Entraînement' }) });
     } else {
       const cree = await sbTable('sessions', {
         method: 'POST',
-        body: JSON.stringify([{ session_date: date, session_type: label || 'Entraînement',
+        body: JSON.stringify([{ session_date: date, session_type: label || 'Entraînement', session_time: sessionTime || null,
                                 created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
       });
       sid = cree[0].id;
@@ -5040,7 +5044,7 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux)
     return { ok: true, id: sid };
   } catch (e) {
     syncDispo = false;
-    mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes });
+    mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes, sessionTime: sessionTime });
     if (!silencieux) majEtatSync('Envoi impossible, mis en attente : ' + e.message);
     return { erreur: e.message };
   } finally { syncEnCours = false; }
@@ -5203,7 +5207,7 @@ async function syncViderFile(manuel) {
   for (const a of fileAttente.slice()) {
     try {
       let resultat = null;
-      if (a.type === 'feuille') resultat = await syncEnregistrerFeuille(a.date, a.label, a.statuts, a.minutes, true);
+      if (a.type === 'feuille') resultat = await syncEnregistrerFeuille(a.date, a.label, a.statuts, a.minutes, true, a.sessionTime);
       else if (a.type === 'match') resultat = await syncEnregistrerMatch(a.match, true);
       else if (a.type === 'joueuse') resultat = await syncEnregistrerJoueuse(a.joueuse, true);
       else if (a.type === 'archiver_match') resultat = await syncArchiverMatch(a.matchId, a.supabaseId);
@@ -5286,7 +5290,7 @@ async function syncToutEnvoyer() {
   for (let i = 0; i < feuilles.length; i++) {
     const f = feuilles[i];
     dire('<b>Feuilles de présence :</b> ' + (i + 1) + ' / ' + feuilles.length + ' — ' + fr(f.date));
-    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true);
+    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true, f.sessionTime);
     if (r && r.ok) okF++; else err++;
     await new Promise(res => setTimeout(res, 250));
   }

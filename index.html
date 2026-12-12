@@ -561,6 +561,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <span class="hint" id="effectifCount"></span>
             </div>
           </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
+            <label for="teamPhotoUrl" class="hint">Photo de groupe (URL) :</label>
+            <input id="teamPhotoUrl" placeholder="https://…" class="grow">
+            <img id="teamPhotoPreview" alt="Photo de groupe" style="display:none;max-height:100px;max-width:220px;object-fit:contain;border-radius:10px">
+          </div>
           <div class="table-wrap"><table class="data-table" id="tableEffectif"></table></div>
         </div>
       </section>
@@ -1527,6 +1532,7 @@ $('#btnAddJoueur').addEventListener('click', async () => {
   else toast('Joueuse ajoutée localement, envoi impossible : ' + ((r && r.erreur) || 'erreur'), true);
 });
 $('#filtreEffectif').addEventListener('input', renderEffectif);
+$('#teamPhotoUrl').addEventListener('change', e => { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL de photo invalide (http/https).',true);e.target.value=db.teamPhotoUrl||'';return;} db.teamPhotoUrl=u; const im=$('#teamPhotoPreview'); im.src=u; im.style.display=u?'block':'none'; principalProgrammer(); });
 
 function renderEffectif() {
   const f = $('#filtreEffectif').value.toLowerCase().trim();
@@ -1536,9 +1542,10 @@ function renderEffectif() {
     $('#tableEffectif').innerHTML = '<tbody><tr><td><div class="empty">Aucun joueur. Ajoute ton effectif ci-dessus — ou charge le « modèle de départ » dans l\'onglet Données.</div></td></tr></tbody>';
     return;
   }
-  let h = '<thead><tr><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
+  let h = '<thead><tr><th>Photo</th><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
   list.forEach(j => {
     h += `<tr data-id="${j.id}">
+      <td><div style="display:flex;align-items:center;gap:6px"><img src="${esc(j.photo_url || '')}" alt="" onerror="this.style.display='none'" style="width:52px;height:62px;object-fit:cover;border-radius:8px;${j.photo_url ? '' : 'display:none;'}"><input data-f="photo_url" value="${esc(j.photo_url || '')}" placeholder="URL photo" style="width:100px"></div></td>
       <td class="num"><input data-f="num" type="number" value="${j.num}" style="width:56px"></td>
       <td class="bold"><input data-f="nom" value="${esc(j.nom)}" style="width:100%;min-width:130px"></td>
       <td><select data-f="poste">${['Meneur', 'Arrière', 'Ailier', 'Ailier fort', 'Pivot'].map(p => `<option${p === j.poste ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
@@ -1560,6 +1567,7 @@ async function onEffectifEdit(e) {
   const f = e.target.dataset.f;
   if (f) {
     if (f === 'dispo' || f === 'actif') j[f] = e.target.checked;
+    else if (f === 'photo_url') { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL photo invalide (http/https).',true);e.target.value=j.photo_url||'';return;} j.photo_url=u; }
     else if (f === 'num' || f === 'taille') j[f] = e.target.value === '' ? 0 : parseInt(e.target.value, 10);
     else j[f] = e.target.value;
     save(true); renderDashboard();
@@ -1568,6 +1576,7 @@ async function onEffectifEdit(e) {
       if (r && r.erreur) toast('Modification locale ; erreur Supabase : ' + r.erreur, true);
       else if (r && r.ok) toast('Fiche joueuse enregistrée.');
     } else principalProgrammer();
+    if (f === 'photo_url') { principalProgrammer(); renderEffectif(); }
   }
 }
 $('#tableEffectif').addEventListener('click', async e => {
@@ -4326,6 +4335,7 @@ async function renderMoi() {
     return;
   }
 
+  const moiPhoto = (db.joueurs.find(j => String(j.id) === String(moi.id)) || {}).photo_url || '';
   let pres = [], stats = [], matchs = [], sessions = [];
   try {
     pres = await sbAuth('/rest/v1/attendance?player_id=eq.' + moi.id +
@@ -4376,7 +4386,7 @@ async function renderMoi() {
   const tirsReussis = tot.t2r + tot.t3r;
   const pourcentageTirs = tirsTent ? pct(tirsReussis, tirsTent) : null;
 
-  let h = '<div class="player-hero"><div class="ph-left"><div class="player-avatar">🏀</div><div><h2>' +
+  let h = '<div class="player-hero"><div class="ph-left"><div class="player-avatar">' + (moiPhoto ? '<img src="' + esc(moiPhoto) + '" alt="Photo de profil" onerror="this.parentNode.textContent=\'🏀\'" style="width:100%;height:100%;object-fit:cover;border-radius:16px">' : '🏀') + '</div><div><h2>' +
     esc(moi.full_name || profil?.full_name || 'Mon espace') + '</h2><p>Mon espace personnel · Saison ' +
     esc(db.saison || '2026-2027') + ' · Tes informations privées</p></div></div><div class="player-number">N° ' +
     esc(moi.player_number || '—') + '</div></div>';
@@ -4809,7 +4819,7 @@ function principalConstruireDonnees() {
   const d = JSON.parse(JSON.stringify(db || {}));
   const joueursExtras = {};
   (db.joueurs || []).forEach(j => {
-    joueursExtras[j.id] = { taille: num(j.taille), naissance: j.naissance || '', note: j.note || '' };
+    joueursExtras[j.id] = { taille: num(j.taille), naissance: j.naissance || '', note: j.note || '', photo_url: j.photo_url || '' };
   });
   const matchExtras = {};
   (db.matchs || []).forEach(m => {
@@ -4866,7 +4876,7 @@ async function syncChargerTout() {
     const localPrincipalMaj = Date.parse(localStorage.getItem('coachpro_maj') || '') || 0;
     const joueursExtrasLocaux = {};
     (db.joueurs || []).forEach(j => {
-      if (j && j.id) joueursExtrasLocaux[j.id] = { taille: num(j.taille), naissance: j.naissance || '', note: j.note || '' };
+      if (j && j.id) joueursExtrasLocaux[j.id] = { taille: num(j.taille), naissance: j.naissance || '', note: j.note || '', photo_url: j.photo_url || '' };
     });
     const matchExtrasLocaux = {};
     (db.matchs || []).forEach(m => {
@@ -4959,6 +4969,7 @@ async function syncChargerTout() {
     ['joueurs', 'presences', 'matchs', 'blessures', 'stats', 'calendrier', 'classement', 'championnat',
      'joueursExtras', 'matchExtras'].forEach(k => { delete donneesPrincipales[k]; });
     Object.assign(db, donneesPrincipales);
+    if ($('#teamPhotoUrl')) { $('#teamPhotoUrl').value = db.teamPhotoUrl || ''; $('#teamPhotoPreview').src = db.teamPhotoUrl || ''; $('#teamPhotoPreview').style.display = db.teamPhotoUrl ? 'block' : 'none'; }
     db.joueurs.forEach(j => { if (joueursExtras[j.id]) Object.assign(j, joueursExtras[j.id]); });
     db.matchs.forEach(m => {
       const ex = matchExtras[m.supabaseId || m.id];

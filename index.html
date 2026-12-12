@@ -1688,6 +1688,13 @@ function renderPresence() {
         <span class="num-badge">${j.num || '–'}</span>
         <span class="att-nom">${esc(j.nom)}<br><small class="hint">${j.poste}${j.dispo === false ? ' · indisponible' : ''}</small></span>
         <span class="statut">${def.lbl}</span>
+        <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
+          <select class="att-motif" data-id="${j.id}" aria-label="Motif absence" style="max-width:105px;font-size:11px">
+            <option value="">Motif…</option><option value="Études" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Études' ? 'selected' : ''}>Études</option><option value="Maladie" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Maladie' ? 'selected' : ''}>Maladie</option><option value="Familial" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Familial' ? 'selected' : ''}>Familial</option><option value="Autre" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Autre' ? 'selected' : ''}>Autre</option>
+          </select>
+          <input type="file" class="att-file" data-id="${j.id}" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Justificatif" style="max-width:130px;font-size:10px">
+          ${rec && rec.justificatifs && rec.justificatifs[j.id] && rec.justificatifs[j.id].url ? `<a href="${esc(rec.justificatifs[j.id].url)}" target="_blank" rel="noopener">Voir</a>` : ''}
+        </span>
       </div>`;
     }).join('');
     const tot = db.joueurs.length;
@@ -1721,6 +1728,42 @@ function renderPresence() {
   }
   renderDashboard();
 }
+$('#presList').addEventListener('change', async e => {
+  const motifEl = e.target.closest('.att-motif');
+  if (motifEl) {
+    const rec = feuilleDuJour(); if (!rec) return;
+    rec.motifsJoueuses = rec.motifsJoueuses || {};
+    rec.motifsJoueuses[motifEl.dataset.id] = motifEl.value;
+    save(); return;
+  }
+  const input = e.target.closest('.att-file');
+  if (!input || !input.files || !input.files[0]) return;
+  const file = input.files[0], pid = input.dataset.id;
+  if (file.size > 5*1024*1024 || !['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)) {
+    toast('Format JPG/PNG/WebP/PDF accepté, maximum 5 Mo.', true); input.value=''; return;
+  }
+  if (!estConnecte()) { toast('Connecte-toi pour déposer un justificatif privé.', true); input.value=''; return; }
+  const rec = feuilleDuJour(); if (!rec) return;
+  rec.label = $('#presLabel').value.trim(); rec.sessionTime = $('#presTime').value || '';
+  const saved = await syncEnregistrerFeuille(rec.date,rec.label,rec.statuts,rec.minutes,false,rec.sessionTime);
+  if (!saved || !saved.ok || !saved.id) { toast('Enregistre la feuille avant le justificatif.',true); input.value=''; return; }
+  const ext = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'file';
+  const path = TEAM_ID + '/absences/' + pid + '/' + rec.date + '-' + uid() + '.' + ext;
+  const motif = (rec.motifsJoueuses || {})[pid] || 'Autre';
+  try {
+    await sbAuth('/storage/v1/object/coachpro-private/' + path,{method:'POST',headers:Object.assign({},authHeaders(),{'Content-Type':file.type,'x-upsert':'false'}),body:file});
+    const notes = JSON.stringify({motif:motif,attachment_path:path,attachment_name:file.name});
+    await sbTable('attendance?on_conflict=session_id,player_id',{method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates,return=minimal'},authHeaders()),body:JSON.stringify([{session_id:saved.id,player_id:pid,status:'absent_justified',minutes_late:0,club_id:CLUB_ID,notes:notes}])});
+    const signed = await sbAuth('/storage/v1/object/sign/coachpro-private/' + path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});
+    const url = SUPABASE_URL + (signed.signedURL || signed.signedUrl || '');
+    rec.justificatifs = rec.justificatifs || {}; rec.justificatifs[pid] = {path:path,name:file.name,motif:motif,url:url};
+    rec.motifsJoueuses = rec.motifsJoueuses || {}; rec.motifsJoueuses[pid] = motif;
+    rec.statuts[pid] = 'excusee'; majPresents(rec); save(); renderPresence();
+    toast('Justificatif déposé. Lien privé valable 1 heure.');
+  } catch(err) { toast('Échec du dépôt : ' + err.message,true); }
+  input.value='';
+});
+
 $('#presList').addEventListener('click', e => {
   const item = e.target.closest('.att-item'); if (!item) return;
   const rec = feuilleDuJour(); if (!rec) return;

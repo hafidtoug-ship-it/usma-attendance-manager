@@ -465,6 +465,16 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .dashboard-club-hero .club-hero-copy p{font-size:14px;letter-spacing:.15px}
 .dashboard-club-hero .ghost{align-self:center;white-space:normal}
 @media(max-width:820px){.main>.dashboard-club-hero{margin:10px 12px 0;min-height:unset;padding:13px;border-radius:15px}.dashboard-club-hero img{width:68px;height:68px}.dashboard-club-hero .club-hero-copy h2{font-size:20px;line-height:1.18}.dashboard-club-hero .club-hero-copy p{font-size:12px}.dashboard-club-hero .ghost{margin-top:3px}}
+
+.main-navigation{padding:8px 18px 2px;background:var(--panel);border-bottom:1px solid var(--line)}
+.main-navigation nav#nav{display:flex;flex-wrap:wrap;gap:7px;overflow:visible;padding:8px 0;align-content:flex-start}
+.main-navigation .nav-item{flex:0 0 auto;width:auto;min-width:130px;white-space:normal;text-align:left}
+.main-navigation .nav-group{margin:0 0 8px}
+.main-navigation .nav-group-title{padding:7px 10px 4px}
+.main>.side-foot{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 18px;border-top:0;border-bottom:1px solid var(--line);background:var(--panel)}
+.dashboard-season-row .topbar-side{padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+@media(max-width:820px){.main-navigation{padding:7px 10px 0}.main-navigation nav#nav{gap:5px;padding:7px 0}.main-navigation .nav-item{flex:0 0 calc(50% - 5px);width:calc(50% - 5px);min-width:0;text-align:left;box-sizing:border-box;line-height:1.25;padding:10px 9px;font-size:12px}.main-navigation .dashboard-nav-home{flex:0 0 100%!important;width:100%!important;text-align:center!important}.main-navigation .nav-group{display:contents}.main-navigation .nav-group-title{flex:0 0 100%;width:100%;box-sizing:border-box}.main>.side-foot{padding:8px 12px;justify-content:flex-start}.dashboard-season-row .topbar-side{padding:11px 14px}}
+
 </style>
 </head>
 <body>
@@ -479,6 +489,17 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
         <span>Basketball Suite</span>
       </div>
     </div>
+
+
+  </aside>
+
+  <main class="main">
+    <div class="club-hero dashboard-club-hero" id="clubHero"><img id="clubHeroPhoto" alt="Photo de groupe USMA" src="usma_logo_transparent.png"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p>Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="effectif">Modifier la photo de groupe</button></div>
+    <header class="topbar">
+      <h1 id="viewTitle">Tableau de bord</h1>
+
+    </header>
+    <div class="main-navigation">
     <nav id="nav">
       <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
@@ -486,18 +507,14 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
       <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
     </nav>
+</div>
     <div class="side-foot">
       <button class="ghost sm" id="btnSauver">💾 Sauvegarder</button>
       <button class="ghost sm" id="btnCloud">☁️ Synchroniser maintenant</button>
       <div class="saved" id="lastSaved">Sauvegarde automatique active</div>
       <div class="cloud-etat" id="cloudEtat">Cloud : en attente</div>
     </div>
-  </aside>
-
-  <main class="main">
-    <div class="club-hero dashboard-club-hero" id="clubHero"><img id="clubHeroPhoto" alt="Photo de groupe USMA" src="usma_logo_transparent.png"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p>Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="effectif">Modifier la photo de groupe</button></div>
-    <header class="topbar">
-      <h1 id="viewTitle">Tableau de bord</h1>
+    <div class="dashboard-season-row">
       <div class="topbar-side">
         <div class="season-box">
           <label>Saison</label>
@@ -505,7 +522,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
         </div>
         <div class="record" id="recordBadge">0 V – 0 D</div>
       </div>
-    </header>
+</div>
 
     <div class="content">
 

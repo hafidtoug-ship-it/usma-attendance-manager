@@ -1807,6 +1807,7 @@ $('#btnAddPlan').addEventListener('click', () => {
   if (!d) return toast('Choisis une date.', true);
   const item = { id: uid(), date: d, heure: $('#pHeure').value || '', type: $('#pType').value, lieu: $('#pLieu').value.trim(), note: $('#pNote').value.trim() };
   db.planning.push(item);
+  if (estConnecte()) calSyncPousser(true);
   $('#pHeure').value = ''; $('#pLieu').value = ''; $('#pNote').value = '';
   save(); renderPlanning(); renderDashboard();
   toast('Ajouté au planning.');
@@ -1831,6 +1832,7 @@ function renderPlanning() {
 $('#planList').addEventListener('click', e => {
   const b = e.target.closest('[data-delplan]'); if (!b) return;
   db.planning = db.planning.filter(p => p.id !== b.dataset.delplan);
+  if (estConnecte()) calSyncPousser(true);
   save(); renderPlanning(); toast('Supprimé du planning.');
 });
 
@@ -4630,8 +4632,8 @@ function initAuthUI() {
       if (typeof appliquerDroits === 'function') appliquerDroits();
       toast('Bienvenue ' + ((profil && profil.full_name) || e));
       if (estJoueuse()) {
-        await renderMoi();
         if (typeof calSyncCharger === 'function') await calSyncCharger();
+        await renderMoi();
       } else {
         await syncChargerTout();
         if (typeof calSyncCharger === 'function') await calSyncCharger();
@@ -4703,8 +4705,8 @@ async function initAuth() {
     fermerEcranAuth();
     if (typeof majBandeauRole === 'function') majBandeauRole(); if (typeof appliquerDroits === 'function') appliquerDroits();
     if (estJoueuse()) {
-      await renderMoi();
       await calSyncCharger();
+      await renderMoi();
     } else {
       await syncChargerTout();
       await calSyncCharger();
@@ -6536,6 +6538,7 @@ async function calSyncPousser(silencieux) {
     calendrier: calDuSaison(),
     classement: Array.isArray(db.classement) ? db.classement : [],
     championnat: matchesChampionnat(),
+    planning: Array.isArray(db.planning) ? db.planning : [],
     maj: new Date().toISOString()
   };
   try {
@@ -6577,8 +6580,7 @@ async function calSyncPousser(silencieux) {
 async function calSyncCharger(silencieux) {
   if (typeof estConnecte !== 'function' || !estConnecte()) return false;
   try {
-    const filtre = 'club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID +
-      '&owner_id=eq.' + encodeURIComponent(maSession.user.id) + '&workspace_key=eq.' + WS_CLE;
+    const filtre = 'club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID + '&workspace_key=eq.' + WS_CLE;
     const lignes = await sbTable('coachpro_workspace?' + filtre + '&select=workspace_data,updated_at');
     const d = lignes && lignes[0] ? (lignes[0].workspace_data || {}) : {};
     const calendrierDistant = Array.isArray(d.calendrier) ? d.calendrier : [];
@@ -6635,7 +6637,10 @@ async function calSyncCharger(silencieux) {
 
     if (Array.isArray(d.classement) && d.classement.length) db.classement = d.classement;
     if (Array.isArray(d.championnat)) db.championnat = d.championnat;
+    if (Array.isArray(d.planning)) db.planning = d.planning;
     if (typeof save === 'function') save(true);
+    if (typeof estJoueuse === 'function' && estJoueuse()) await renderMoi();
+    else if (typeof estJoueuse === 'function' && !estJoueuse()) await calSyncPousser(true);
     renderCalendrier();
     if (typeof renderChampionnat === 'function') renderChampionnat();
     if (!silencieux) toast(db.calendrier.length + ' journée(s) chargée(s) depuis le club.');

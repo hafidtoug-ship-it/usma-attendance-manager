@@ -468,7 +468,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       </div>
     </div>
     <nav id="nav">
-      <div class="nav-group"><div class="nav-group-title">PILOTAGE</div><button class="nav-item active" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="calendrier">🗓️ Calendrier &amp; Classement</button></div>
+      <div class="nav-group"><div class="nav-group-title">PILOTAGE</div><button class="nav-item active" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="alertes">🔔 Alertes</button><button class="nav-item" data-view="calendrier">🗓️ Calendrier &amp; Classement</button></div>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
@@ -504,7 +504,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
           <div class="kpi"><span>Points / match</span><strong id="kpiPpm">0</strong><small id="kpiPpmSub">0 encaissé</small></div>
           <div class="kpi"><span>Taux de réussite</span><strong id="kpiPct">0%</strong><small id="kpiPctSub">aux tirs</small></div>
-          <div class="kpi warn"><span>Alertes</span><strong id="kpiAlertes">0</strong><small id="kpiAlertesSub">fautes / présences</small></div>
+          <div class="kpi warn" data-goto="alertes" style="cursor:pointer"><span>Alertes · ouvrir</span><strong id="kpiAlertes">0</strong><small id="kpiAlertesSub">fautes / présences</small></div>
         </div>
 
         <div class="dashboard-modules panel"><div class="panel-head"><h2>Accès rapide · Centre de pilotage</h2><span class="hint">Modules existants</span></div><div class="dashboard-module-grid"><button data-goto="effectif">👥<span>Effectif</span></button><button data-goto="presences">✅<span>Présences</span></button><button data-goto="planning">📅<span>Planning</span></button><button data-goto="matchs">🏀<span>Matchs</span></button><button data-goto="stats">📈<span>Statistiques</span></button><button data-goto="objectifs">🎯<span>Objectifs</span></button><button data-goto="tactique">🗺️<span>Tactique</span></button><button data-goto="seances">📋<span>Séances</span></button><button data-goto="notes">📝<span>Scouting</span></button><button data-goto="rapports">📄<span>Rapports PDF</span></button></div></div>
@@ -530,6 +530,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <div id="dashPresence" class="mini-list"></div>
           </div>
         </div>
+      </section>
+
+      <!-- ============ ALERTES ============ -->
+      <section class="view" id="view-alertes">
+        <div class="panel"><div class="panel-head"><h2>🔔 Centre des alertes</h2><span class="hint">Alertes calculées à partir des présences, matchs et disponibilités</span></div><div class="kpi-grid"><div class="kpi warn"><span>Alertes actives</span><strong id="alertCount">0</strong><small>À examiner par le coach</small></div></div><div id="alertList" class="mini-list"></div></div>
       </section>
 
       <!-- ============ EFFECTIF ============ -->
@@ -2895,6 +2900,18 @@ function renderObjectifs(){
 }
 $('#btnObjAdd')?.addEventListener('click',()=>{const joueuseId=$('#objJoueuse').value,titre=$('#objTitre').value.trim();if(!joueuseId||!titre)return toast('Choisis une joueuse et indique son objectif.',true);db.objectifs=db.objectifs||[];db.objectifs.push({id:uid(),joueuseId,titre,categorie:$('#objCategorie').value,cible:$('#objCible').value.trim(),echeance:$('#objEcheance').value,progression:0,statut:'En cours',bilan:'',createdAt:new Date().toISOString()});$('#objTitre').value='';$('#objCible').value='';save();renderObjectifs();toast('Objectif individuel ajouté.');});
 
+function renderAlerts() {
+  const alerts=[];
+  const total=db.joueurs.length||1;
+  const fouls={};
+  (db.matchs||[]).forEach(m=>Object.entries(m.stats||{}).forEach(([id,st])=>{fouls[id]=fouls[id]||{fp:0,mj:0};fouls[id].fp+=num(st.fp);fouls[id].mj++;}));
+  Object.entries(fouls).forEach(([id,v])=>{const j=db.joueurs.find(x=>x.id===id);if(j&&v.mj>=2&&v.fp/v.mj>=4)alerts.push({type:'Discipline',text:`${j.nom} : ${Math.round(v.fp/v.mj*10)/10} fautes par match (risque de sortie)`,date:'',severity:'Attention'});});
+  (db.presences||[]).slice(-6).forEach(p=>{const abs=db.joueurs.filter(j=>!(p.presents||[]).includes(j.id));if(absHeavy(abs.length,total))alerts.push({type:'Assiduité',text:`${fr(p.date)} : ${abs.length} absentes sur ${total}`,date:p.date,severity:'Attention'});});
+  const indispo=db.joueurs.filter(j=>j.dispo===false);if(indispo.length)alerts.push({type:'Disponibilité',text:'Joueuses indisponibles : '+indispo.map(j=>j.nom).join(', '),date:'',severity:'Important'});
+  const count=$('#alertCount');if(count)count.textContent=alerts.length;
+  const list=$('#alertList');if(list)list.innerHTML=alerts.length?alerts.map(a=>`<div class="mini-row"><div class="m-l"><b>${esc(a.type)} · ${esc(a.severity)}</b><span class="m-sub">${esc(a.text)}</span></div><div class="m-r">${a.date?fr(a.date):'À traiter'}</div></div>`).join(''):'<div class="hint">Aucune alerte active détectée. Le tableau se met à jour selon les données enregistrées.</div>';
+}
+
 function renderDashboard() {
   if ($('#clubHeroPhoto')) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; $('#clubHeroSeason').textContent='SAISON '+(db.saison||$('#season').value||'2026–2027'); $('#clubHeroName').textContent=(db.club||'USMA')+' · SENIOR DAMES'; }
   $('#kpiJoueurs').textContent = db.joueurs.length;
@@ -3054,7 +3071,7 @@ function renderAll() {
   $('#presDate').value = $('#presDate').value || todayISO();
   renderEffectif(); renderPresence(); renderPlanning(); renderMatchs();
   renderStats(); renderPct(); renderPlateau(); renderPalette(); renderPlays();
-  renderExos(); renderNotes(); renderDashboard(); renderStorageInfo();
+  renderExos(); renderNotes(); renderDashboard(); renderAlerts(); renderStorageInfo();
 }
 
 /* champs club / saison */

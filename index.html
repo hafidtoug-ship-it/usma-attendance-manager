@@ -1866,10 +1866,15 @@ function pts(s) { if (s && !s.boxscoreSaisi && s.ptsDirect !== undefined && s.pt
 /* Renvoie une version unique des matchs pour tous les bilans et listes.
    Une rencontre peut apparaître deux fois dans les anciennes sauvegardes après
    une reprogrammation. On conserve la fiche qui possède le plus de statistiques. */
-function adversaireNormalise(nom) {
-  return String(nom || '').split('—')[0].trim().toUpperCase()
+function equipeNormalisee(nom) {
+  // Clé technique stable : neutralise casse, accents et espaces sans
+  // fusionner des abréviations distinctes (ex. NBS et NB Staoueli).
+  return String(nom || '').trim().toUpperCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, ' ');
+}
+function adversaireNormalise(nom) {
+  return equipeNormalisee(String(nom || '').split('—')[0]);
 }
 function cleMatch(m) {
   const comp = /championnat/i.test(String(m.comp || '')) ? 'championnat' : String(m.comp || '').trim().toLowerCase();
@@ -6605,11 +6610,16 @@ function matchesChampionnatComplet() {
     if (!calJouee(c) || !String(c.adv || '').trim()) return;
     const round = num(c.j);
     const adv = adversaireNormalise(c.adv);
+    const dateCalendrier = String(c.date || '').trim();
     const dejaSaisi = lignes.some(m => {
       const a = adversaireNormalise(m.a), b = adversaireNormalise(m.b);
       const estUsma = a === 'USMA' || b === 'USMA';
       const autre = a === 'USMA' ? b : b === 'USMA' ? a : '';
-      return estUsma && (round && num(m.j) === round || autre === adv);
+      const roundMatch = round > 0 && num(m.j) > 0 && num(m.j) === round;
+      const dateMatch = dateCalendrier && String(m.date || '').trim() === dateCalendrier;
+      // Ne pas dédupliquer seulement sur l'adversaire : USMA peut le jouer
+      // à plusieurs journées. Priorité à la journée, sinon date + adversaire.
+      return estUsma && autre === adv && (roundMatch || (!round && dateMatch));
     });
     if (!dejaSaisi) lignes.push({
       id: 'auto-usma-' + String(c.id || round), j: round || 0,
@@ -6635,10 +6645,11 @@ function champAjouter(journee, a, b, sa, sb, forfait) {
 function calcClassementAuto() {
   const equipes = {};
   const assurer = nom => {
-    const n = String(nom || '').trim();
-    if (!n) return null;
-    if (!equipes[n]) equipes[n] = { equipe: n, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
-    return equipes[n];
+    const n = String(nom || '').trim().replace(/\s+/g, ' ');
+    const cle = equipeNormalisee(n);
+    if (!cle) return null;
+    if (!equipes[cle]) equipes[cle] = { equipe: n, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
+    return equipes[cle];
   };
   matchesChampionnatComplet().forEach(m => {
     const A = assurer(m.a), B = assurer(m.b);
@@ -6666,7 +6677,7 @@ function calcClassementAuto() {
   });
   // les équipes déjà présentes mais sans rencontre conservent leur ligne
   (Array.isArray(db.classement) ? db.classement : []).forEach(e => {
-    if (e.equipe && !equipes[e.equipe] && String(e.equipe).trim()) assurer(e.equipe);
+    if (e.equipe && String(e.equipe).trim() && !equipes[equipeNormalisee(e.equipe)]) assurer(e.equipe);
   });
   Object.values(equipes).forEach(e => {
     e.diff = e.pf - e.pc;

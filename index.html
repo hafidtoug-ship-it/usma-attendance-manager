@@ -604,7 +604,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       </section>
 
       <!-- OBJECTIFS INDIVIDUELS -->
-      <section class="view" id="view-objectifs"><div class="panel"><div class="panel-head"><h2>Créer un objectif individuel</h2><span class="hint">Objectif mesurable, échéance et bilan</span></div><div class="form-row"><select id="objJoueuse" class="w220"><option value="">Choisir une joueuse</option></select><input id="objTitre" placeholder="Objectif individuel" class="grow"><select id="objCategorie"><option>Technique</option><option>Tactique</option><option>Physique</option><option>Mental</option><option>Présence</option></select><input id="objCible" placeholder="Indicateur / cible" class="w180"><input type="date" id="objEcheance"><button class="primary" id="btnObjAdd">+ Ajouter</button></div></div><div class="panel"><div class="panel-head"><h2>Suivi des objectifs</h2></div><div class="table-wrap"><table class="data-table" id="tableObjectifs"></table></div></div></section>
+      <section class="view" id="view-objectifs"><div class="panel"><div class="panel-head"><h2>Créer un objectif individuel</h2><span class="hint">Objectif mesurable, échéance et bilan</span></div><div class="form-row"><select id="objJoueuse" class="w220"><option value="">Choisir une joueuse</option></select><input id="objTitre" placeholder="Objectif individuel" class="grow"><select id="objCategorie"><option>Technique</option><option>Tactique</option><option>Physique</option><option>Mental</option><option>Présence</option></select><input id="objCible" placeholder="Indicateur / cible" class="w180"><input type="date" id="objEcheance"><button class="primary" id="btnObjAdd">+ Ajouter</button></div></div><div class="panel"><div class="panel-head"><h2>Suivi des objectifs</h2></div><div class="table-wrap"><table class="data-table" id="tableObjectifs"></table></div></div><div class="panel"><div class="panel-head"><h2>Réponses des joueuses · objectifs CoachPro</h2><span class="hint">Réponses reçues depuis leur espace personnel</span></div><div class="table-wrap"><table class="data-table" id="tableReponsesObjectifs"></table></div></div></section>
 
       <!-- ============ PRESENCES ============ -->
       <section class="view" id="view-presences">
@@ -633,6 +633,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="panel-head"><h2>Historique des séances</h2></div>
           <div class="table-wrap"><table class="data-table" id="tablePresenceHist"></table></div>
         </div>
+        <div class="panel"><div class="panel-head"><h2>Justificatifs transmis par les joueuses</h2><span class="hint">À examiner et valider</span></div><div id="coachJustifsZone"></div></div>
       </section>
 
       <!-- ============ PLANNING ============ -->
@@ -1766,7 +1767,25 @@ function renderPresence() {
     $('#tablePresenceHist').innerHTML = h + '</tbody>';
   }
   renderDashboard();
+  chargerDemandesJustificatifsCoach();
 }
+async function chargerDemandesJustificatifsCoach(){
+ const zone=$('#coachJustifsZone');if(!zone||estJoueuse()||!estConnecte())return;
+ try{
+ const rows=await sbAuth('/rest/v1/absence_justifications?team_id=eq.'+TEAM_ID+'&select=id,session_id,player_id,reason,message,status,staff_response,attachment_path,created_at&order=created_at.desc',{headers:authHeaders()});
+ if(!rows||!rows.length){zone.innerHTML='<div class="empty">Aucune demande reçue.</div>';return;}
+ const ids=[...new Set(rows.map(r=>r.player_id))],sids=[...new Set(rows.map(r=>r.session_id))];
+ const ps=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});
+ const ss=await sbAuth('/rest/v1/sessions?id=in.('+sids.join(',')+')&select=id,session_date,session_time,session_type',{headers:authHeaders()});const pm={},sm={};(ps||[]).forEach(x=>pm[x.id]=x);(ss||[]).forEach(x=>sm[x.id]=x);
+ let html='<div class="table-wrap"><table class="data-table"><thead><tr><th>Joueuse / séance</th><th>Motif & message</th><th>Pièce jointe</th><th>Décision</th></tr></thead><tbody>';
+ for(const r of rows){const p=pm[r.player_id]||{},s=sm[r.session_id]||{};let link='—';if(r.attachment_path){try{const z=await sbAuth('/storage/v1/object/sign/coachpro-private/'+r.attachment_path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const u=z.signedURL||z.signedUrl||'';if(u)link='<a href="'+esc(SUPABASE_URL+u)+'" target="_blank" rel="noopener">Ouvrir</a>';}catch(e){link='Lien indisponible';}}
+ html+='<tr><td><b>'+esc(p.full_name||'Joueuse')+'</b><div class="hint">'+esc(fr(s.session_date||'')+' '+String(s.session_time||'').slice(0,5)+' · '+(s.session_type||'Séance'))+'</div></td><td>'+esc(({medical:'Médical',transport:'Transport',family:'Familial',school_work:'Études / travail',other:'Autre'})[r.reason]||r.reason)+'<p style="white-space:pre-wrap">'+esc(r.message||'—')+'</p></td><td>'+link+'</td><td>'+(r.status==='pending'?'<textarea rows="2" maxlength="1000" data-jresp="'+esc(r.id)+'" placeholder="Réponse coach"></textarea><button class="primary sm" data-jdec="approved" data-jid="'+esc(r.id)+'">Accepter</button> <button class="ghost sm" data-jdec="rejected" data-jid="'+esc(r.id)+'">Refuser</button>':'<span class="player-tag">'+esc(r.status==='approved'?'Acceptée':'Refusée')+'</span><p>'+esc(r.staff_response||'—')+'</p>')+'</td></tr>';
+ }
+ zone.innerHTML=html+'</tbody></table></div>';
+ zone.querySelectorAll('[data-jdec]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.jid,status=b.dataset.jdec,response=(zone.querySelector('[data-jresp="'+id+'"]')||{}).value||'';b.disabled=true;try{await sbAuth('/rest/v1/absence_justifications?id=eq.'+id,{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify({status,staff_response:response,reviewed_by:maSession.user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()})});toast(status==='approved'?'Demande acceptée.':'Demande refusée.');chargerDemandesJustificatifsCoach();}catch(e){toast('Décision impossible : '+e.message,true);b.disabled=false;}}));
+ }catch(e){zone.innerHTML='<div class="empty">Chargement impossible : '+esc(e.message)+'</div>';}
+}
+
 $('#presList').addEventListener('change', async e => {
   const motifEl = e.target.closest('.att-motif');
   if (motifEl) {
@@ -2931,7 +2950,20 @@ function renderObjectifs(){
  const rows=(db.objectifs||[]).slice().sort((a,b)=>(a.echeance||'').localeCompare(b.echeance||''));
  $('#tableObjectifs').innerHTML=rows.length?`<thead><tr><th>Joueuse</th><th>Objectif</th><th>Catégorie</th><th>Cible</th><th>Échéance</th><th>Progression %</th><th>Statut</th><th>Bilan coach</th><th></th></tr></thead><tbody>${rows.map(o=>{const j=db.joueurs.find(x=>x.id===o.joueuseId);return `<tr><td>${esc(j?j.nom:'Joueuse archivée')}</td><td>${esc(o.titre)}</td><td>${esc(o.categorie)}</td><td>${esc(o.cible||'—')}</td><td>${fr(o.echeance||'')}</td><td><input type="number" min="0" max="100" value="${num(o.progression)}" data-op="${esc(o.id)}" style="width:70px"></td><td><select data-os="${esc(o.id)}"><option ${o.statut==='En cours'?'selected':''}>En cours</option><option ${o.statut==='Atteint'?'selected':''}>Atteint</option><option ${o.statut==='À revoir'?'selected':''}>À revoir</option></select></td><td><input data-ob="${esc(o.id)}" value="${esc(o.bilan||'')}" placeholder="Observation"></td><td><button class="ghost sm" data-oe="${esc(o.id)}">Enregistrer</button></td></tr>`}).join('')}</tbody>`:'<tbody><tr><td colspan="9">Pas encore d’objectif individuel.</td></tr></tbody>';
  $$('[data-oe]').forEach(b=>b.onclick=()=>{const o=db.objectifs.find(x=>x.id===b.dataset.oe);if(!o)return;o.progression=Math.max(0,Math.min(100,num($(`[data-op="${o.id}"]`).value)));o.statut=$(`[data-os="${o.id}"]`).value;o.bilan=$(`[data-ob="${o.id}"]`).value;save();renderObjectifs();toast('Objectif mis à jour.');});
+ chargerReponsesObjectifsCoach();
 }
+async function chargerReponsesObjectifsCoach(){
+ const table=$('#tableReponsesObjectifs');if(!table||estJoueuse()||!estConnecte())return;
+ try{const reps=await sbAuth('/rest/v1/player_goal_responses?team_id=eq.'+TEAM_ID+'&select=id,goal_id,player_id,response,updated_at&order=updated_at.desc',{headers:authHeaders()});
+ if(!reps||!reps.length){table.innerHTML='<tbody><tr><td colspan="4">Aucune réponse reçue pour le moment.</td></tr></tbody>';return;}
+ const goalIds=[...new Set(reps.map(x=>x.goal_id))],playerIds=[...new Set(reps.map(x=>x.player_id))];
+ const goals=await sbAuth('/rest/v1/player_development_goals?id=in.('+goalIds.join(',')+')&select=id,title',{headers:authHeaders()});
+ const players=await sbAuth('/rest/v1/players?id=in.('+playerIds.join(',')+')&select=id,full_name',{headers:authHeaders()});
+ const gm={},pm={};(goals||[]).forEach(x=>gm[x.id]=x.title);(players||[]).forEach(x=>pm[x.id]=x.full_name);
+ table.innerHTML='<thead><tr><th>Joueuse</th><th>Objectif</th><th>Réponse / bilan</th><th>Dernière mise à jour</th></tr></thead><tbody>'+reps.map(r=>'<tr><td>'+esc(pm[r.player_id]||'Joueuse')+'</td><td>'+esc(gm[r.goal_id]||'Objectif')+'</td><td style="white-space:pre-wrap">'+esc(r.response||'—')+'</td><td>'+esc(fr((r.updated_at||'').slice(0,10)))+'</td></tr>').join('')+'</tbody>';
+ }catch(e){table.innerHTML='<tbody><tr><td colspan="4">Impossible de charger les réponses : '+esc(e.message)+'</td></tr></tbody>';}
+}
+
 $('#btnObjAdd')?.addEventListener('click',()=>{const joueuseId=$('#objJoueuse').value,titre=$('#objTitre').value.trim();if(!joueuseId||!titre)return toast('Choisis une joueuse et indique son objectif.',true);db.objectifs=db.objectifs||[];db.objectifs.push({id:uid(),joueuseId,titre,categorie:$('#objCategorie').value,cible:$('#objCible').value.trim(),echeance:$('#objEcheance').value,progression:0,statut:'En cours',bilan:'',createdAt:new Date().toISOString()});$('#objTitre').value='';$('#objCible').value='';save();renderObjectifs();toast('Objectif individuel ajouté.');});
 
 function renderAlerts() {
@@ -4444,7 +4476,8 @@ async function renderMoi() {
     return;
   }
 
-  const moiPhoto = (db.joueurs.find(j => String(j.id) === String(moi.id)) || {}).photo_url || '';
+  let moiPhoto = (db.joueurs.find(j => String(j.id) === String(moi.id)) || db.joueurs.find(j => String(j.nom || '').trim().toLowerCase() === String(moi.full_name || '').trim().toLowerCase()) || {}).photo_url || '';
+  try { const media=await sbAuth('/rest/v1/player_media_assets?player_id=eq.'+moi.id+'&select=photo_path&limit=1',{headers:authHeaders()}); if(media&&media[0]&&media[0].photo_path){const sig=await sbAuth('/storage/v1/object/sign/coachpro-private/'+media[0].photo_path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const sp=sig.signedURL||sig.signedUrl||'';if(sp)moiPhoto=SUPABASE_URL+sp;} } catch(e){console.warn('Photo privée joueuse non disponible',e);}
   let pres = [], stats = [], matchs = [], sessions = [];
   try {
     pres = await sbAuth('/rest/v1/attendance?player_id=eq.' + moi.id +
@@ -4506,9 +4539,19 @@ async function renderMoi() {
     ['Points / match', matchsAvecStat ? nb(moyennePts) : '—', 'Sur les matchs avec une fiche statistique']
   ]);
 
+  // Objectifs personnels: les politiques RLS Supabase filtrent la fiche sur la joueuse connectée.
+  let objectifsPerso=[], reponsesPerso=[];
+  try {
+    objectifsPerso=await sbAuth('/rest/v1/player_development_goals?player_id=eq.'+moi.id+'&team_id=eq.'+(moi.team_id||TEAM_ID)+'&select=id,title,category,baseline_value,current_value,target_value,direction,unit,due_date,status,coach_note&order=due_date.asc',{headers:authHeaders()});
+    reponsesPerso=await sbAuth('/rest/v1/player_goal_responses?player_id=eq.'+moi.id+'&select=goal_id,response,updated_at',{headers:authHeaders()});
+  } catch(e){console.warn('Objectifs joueuse indisponibles',e);}
+  const repMap={};(reponsesPerso||[]).forEach(r=>repMap[r.goal_id]=r);
+  const goalsHtml=objectifsPerso.length?objectifsPerso.map(g=>{const r=repMap[g.id]||{};const progress=(g.target_value!=null&&num(g.target_value)!==num(g.baseline_value))?Math.max(0,Math.min(100,Math.round((g.direction==='decrease'?(num(g.baseline_value)-num(g.current_value)):(num(g.current_value)-num(g.baseline_value)))/(g.direction==='decrease'?(num(g.baseline_value)-num(g.target_value)):(num(g.target_value)-num(g.baseline_value)))*100))):null;return `<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>${esc(g.title)}</b><div class="hint">${esc(g.category||'Objectif')} · Échéance ${esc(fr(g.due_date||''))} · ${esc(g.status==='achieved'?'Atteint':g.status==='paused'?'En pause':g.status==='cancelled'?'Annulé':'En cours')}</div>${progress!==null?`<div class="player-bar"><span style="width:${progress}%"></span></div><small class="hint">Progression indicative : ${progress}% (${esc(String(g.current_value??'—'))}/${esc(String(g.target_value??'—'))} ${esc(g.unit||'')})</small>`:''}${g.coach_note?`<p class="player-note">Note du coach : ${esc(g.coach_note)}</p>`:''}<label class="hint" style="display:block;margin:12px 0 5px">Ma réponse / mon bilan</label><textarea rows="3" maxlength="2000" data-goal-response="${esc(g.id)}" placeholder="Mes progrès, mon travail, mes difficultés…">${esc(r.response||'')}</textarea><button class="primary sm" data-save-goal-response="${esc(g.id)}" style="margin-top:8px">Envoyer ma réponse</button><small class="hint" style="margin-left:8px">${r.updated_at?'Réponse le '+esc(fr(r.updated_at.slice(0,10))):'Pas encore de réponse'}</small></article>`;}).join(''):'<div class="player-empty">Aucun objectif individuel publié pour ton profil.</div>';
+  h += playerSection('Mes objectifs individuels','Objectifs fixés par le coach · réponds et fais ton bilan.',goalsHtml);
+
   // Planning visible dans la fiche privée joueuse : séances et matchs à venir.
-  const planningJoueuse = (db.planning || []).filter(p => p && p.date >= todayISO())
-    .slice().sort((a,b) => (String(a.date) + String(a.heure || '')).localeCompare(String(b.date) + String(b.heure || '')));
+  let planningJoueuse = (db.planning || []).filter(p => p && p.date >= todayISO()).slice().sort((a,b) => (String(a.date) + String(a.heure || '')).localeCompare(String(b.date) + String(b.heure || '')));
+  try { if(moi.team_id){const ss=await sbAuth('/rest/v1/sessions?team_id=eq.'+moi.team_id+'&session_date=gte.'+todayISO()+'&select=id,session_date,session_time,session_type,session_location,schedule_note&order=session_date.asc,session_time.asc',{headers:authHeaders()});const rows=(ss||[]).map(x=>({id:'session-'+x.id,date:x.session_date,heure:String(x.session_time||'').slice(0,5),type:x.session_type||'Séance',lieu:x.session_location||'',note:x.schedule_note||''}));const keys=new Set(planningJoueuse.map(x=>String(x.date)+'|'+String(x.heure||'')+'|'+String(x.type||'').toLowerCase()));rows.forEach(x=>{const k=String(x.date)+'|'+String(x.heure||'')+'|'+String(x.type||'').toLowerCase();if(!keys.has(k)){planningJoueuse.push(x);keys.add(k);}});planningJoueuse.sort((a,b)=>(String(a.date)+String(a.heure||'')).localeCompare(String(b.date)+String(b.heure||'')));}} catch(e){console.warn('Planning Supabase non disponible',e);}
   let planningContenu = '';
   if (planningJoueuse.length) {
     planningContenu = '<div class="player-schedule-list">' + planningJoueuse.map(p =>
@@ -4552,6 +4595,14 @@ async function renderMoi() {
   }
   h += playerSection('Ma fiche d’assiduité', 'Consulte tes présences et les séances manquées.', presContenu);
 
+  let demandesJustif=[], sessionsForJustif=[];
+  try{demandesJustif=await sbAuth('/rest/v1/absence_justifications?player_id=eq.'+moi.id+'&select=id,session_id,reason,message,status,staff_response,created_at&order=created_at.desc',{headers:authHeaders()});}catch(e){console.warn('Justificatifs',e);}
+  try{sessionsForJustif=await sbAuth('/rest/v1/sessions?team_id=eq.'+(moi.team_id||TEAM_ID)+'&session_date=gte.'+todayISO()+'&select=id,session_date,session_time,session_type&order=session_date.asc',{headers:authHeaders()});}catch(e){}
+  const optJustif=(sessionsForJustif||[]).map(x=>`<option value="${esc(x.id)}">${esc(fr(x.session_date)+' '+String(x.session_time||'').slice(0,5)+' · '+(x.session_type||'Séance'))}</option>`).join('');
+  const histJustif=demandesJustif.length?'<div class="player-table-wrap">'+tabHTML(['Envoyée le','Motif','État','Réponse coach'],demandesJustif.map(d=>[fr((d.created_at||'').slice(0,10)),esc(({medical:'Médical',transport:'Transport',family:'Familial',school_work:'Études / travail',other:'Autre'})[d.reason]||d.reason),'<span class="player-tag '+(d.status==='approved'?'good':d.status==='rejected'?'bad':'warn')+'">'+esc(d.status==='approved'?'Acceptée':d.status==='rejected'?'Refusée':'En attente')+'</span>',esc(d.staff_response||'—')]))+'</div>':'<div class="player-empty">Aucun justificatif envoyé.</div>';
+  const formJustif=`<div class="panel" style="padding:14px;margin:10px 0"><h3>Envoyer un justificatif d’absence</h3><p class="hint">Sélectionne la séance, le motif et joins un PDF ou une photo (5 Mo maximum).</p><div class="form-row"><select id="joueuseJustifSession" class="grow"><option value="">Sélectionner une séance</option>${optJustif}</select><select id="joueuseJustifMotif"><option value="medical">Maladie / médical</option><option value="family">Familial</option><option value="school_work">Études / travail</option><option value="transport">Transport</option><option value="other">Autre</option></select></div><textarea id="joueuseJustifMessage" rows="3" maxlength="1500" placeholder="Message au coach (facultatif)"></textarea><input id="joueuseJustifFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" style="margin:8px 0"><button class="primary" id="btnJoueuseJustif">Envoyer le justificatif</button><div id="joueuseJustifEtat" class="hint" style="margin-top:8px"></div></div>`;
+  h += playerSection('Mes justificatifs','Demandes envoyées au coach et état de validation.',formJustif+histJustif);
+
   let statContenu = '';
   if (statsActives.length) {
     statContenu += '<div class="player-status-grid">' +
@@ -4575,6 +4626,22 @@ async function renderMoi() {
   }
   h += playerSection('Mes statistiques de match', 'Uniquement tes performances individuelles.', statContenu);
   zone.innerHTML = h;
+  zone.querySelectorAll('[data-save-goal-response]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const goalId=btn.dataset.saveGoalResponse,field=zone.querySelector('[data-goal-response="'+goalId+'"]');if(!field)return;
+    btn.disabled=true;btn.textContent='Envoi…';
+    try{await sbAuth('/rest/v1/player_goal_responses?on_conflict=goal_id,player_id',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{goal_id:goalId,player_id:moi.id,club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,response:field.value.trim(),updated_at:new Date().toISOString()}])});toast('Réponse envoyée au coach.');await renderMoi();}
+    catch(e){toast('Envoi impossible : '+e.message,true);btn.disabled=false;btn.textContent='Envoyer ma réponse';}
+  }));
+  const btnJ=zone.querySelector('#btnJoueuseJustif');if(btnJ)btnJ.addEventListener('click',async()=>{
+    const sessionId=zone.querySelector('#joueuseJustifSession').value,reason=zone.querySelector('#joueuseJustifMotif').value,message=zone.querySelector('#joueuseJustifMessage').value.trim(),file=zone.querySelector('#joueuseJustifFile').files[0],state=zone.querySelector('#joueuseJustifEtat');
+    if(!sessionId){state.textContent='Sélectionne la séance.';return;}if(!file){state.textContent='Joins un document ou une photo.';return;}if(file.size>5242880){state.textContent='Fichier supérieur à 5 Mo.';return;}if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){state.textContent='Format non autorisé.';return;}
+    btnJ.disabled=true;state.textContent='Téléversement en cours…';
+    try{const ext=(file.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf',path=(moi.team_id||TEAM_ID)+'/absences/'+moi.id+'/'+sessionId+'-'+Date.now()+'.'+ext;
+      await sbAuth('/storage/v1/object/coachpro-private/'+path,{method:'POST',headers:Object.assign({},authHeaders(),{'Content-Type':file.type,'x-upsert':'false'}),body:file});
+      await sbAuth('/rest/v1/absence_justifications',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify([{club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,session_id:sessionId,player_id:moi.id,submitted_by:maSession.user.id,reason,message,attachment_path:path,status:'pending'}])});
+      toast('Justificatif envoyé, en attente de validation.');await renderMoi();
+    }catch(e){state.textContent='Échec : '+e.message;btnJ.disabled=false;}
+  });
 }
 
 

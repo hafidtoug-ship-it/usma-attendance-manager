@@ -4443,6 +4443,22 @@ async function renderMoi() {
     ['Points / match', matchsAvecStat ? nb(moyennePts) : '—', 'Sur les matchs avec une fiche statistique']
   ]);
 
+  // Planning visible dans la fiche privée joueuse : séances et matchs à venir.
+  const planningJoueuse = (db.planning || []).filter(p => p && p.date >= todayISO())
+    .slice().sort((a,b) => (String(a.date) + String(a.heure || '')).localeCompare(String(b.date) + String(b.heure || '')));
+  let planningContenu = '';
+  if (planningJoueuse.length) {
+    planningContenu = '<div class="player-schedule-list">' + planningJoueuse.map(p =>
+      '<div class="player-schedule-item" style="display:flex;gap:12px;align-items:flex-start;padding:12px;border-bottom:1px solid var(--border, #ddd)">' +
+      '<div class="player-schedule-date" style="min-width:92px;font-weight:700">' + esc(fr(p.date)) + (p.heure ? '<br><span>' + esc(p.heure) + '</span>' : '') + '</div>' +
+      '<div style="flex:1;min-width:0"><b>' + esc(p.type || 'Événement') + '</b>' +
+      (p.lieu ? '<div class="hint">📍 ' + esc(p.lieu) + '</div>' : '') +
+      (p.note ? '<div style="margin-top:4px">' + esc(p.note) + '</div>' : '') + '</div></div>').join('') + '</div>';
+  } else {
+    planningContenu = '<div class="player-empty">Aucun entraînement ou match à venir n’est actuellement publié dans le planning du club.</div>';
+  }
+  h += playerSection('Mon planning', 'Les prochaines séances et rencontres publiées par le coach.', planningContenu);
+
   let presContenu = '<div class="player-status-grid">' +
     '<div class="player-status good"><b>' + (c.present || 0) + '</b><span>Présences</span></div>' +
     '<div class="player-status warn"><b>' + (c.late || 0) + '</b><span>Retards</span></div>' +

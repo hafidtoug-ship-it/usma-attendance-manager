@@ -256,6 +256,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 /* ---------- Mobile ---------- */
 @media(max-width:820px){
   .app{flex-direction:column}
+.club-hero{display:flex;align-items:center;gap:18px;min-height:150px;padding:18px 22px;margin-bottom:18px;border-radius:18px;color:#fff;background:linear-gradient(115deg,#171717,#4a0710 65%,#a20d24);overflow:hidden;box-shadow:0 8px 22px #0002}.club-hero img{width:112px;height:112px;object-fit:contain;background:#ffffff12;border-radius:14px;padding:8px;flex:none}.club-hero-copy{flex:1;min-width:0}.club-hero-copy h2{margin:6px 0;font-size:clamp(20px,3vw,30px);font-weight:850}.club-hero-copy p{margin:0;color:#f4dfe2}.club-season{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#ffccd3}.club-hero .ghost{color:white;border-color:#ffffff55}@media(max-width:600px){.club-hero{gap:12px;padding:14px;flex-wrap:wrap}.club-hero img{width:76px;height:76px}.club-hero .ghost{width:100%}}
   .sidebar{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap}
   nav{display:flex;gap:6px;overflow-x:auto;padding:8px;width:100%;flex:0 0 100%}
   .nav-item{white-space:nowrap;margin:0;padding:8px 12px;font-size:13px}
@@ -468,6 +469,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
     <nav id="nav">
       <button class="nav-item active" data-view="dashboard">📊 Tableau de bord</button>
       <button class="nav-item" data-view="effectif">👥 Effectif</button>
+      <button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button>
       <button class="nav-item" data-view="presences">✅ Présences</button>
       <button class="nav-item" data-view="planning">📅 Planning</button>
       <button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button>
@@ -505,6 +507,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
+        <div class="club-hero" id="clubHero"><img id="clubHeroPhoto" alt="Photo de groupe USMA" src="usma_logo_transparent.png"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p>Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="effectif">Modifier la photo de groupe</button></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -569,6 +572,9 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="table-wrap"><table class="data-table" id="tableEffectif"></table></div>
         </div>
       </section>
+
+      <!-- OBJECTIFS INDIVIDUELS -->
+      <section class="view" id="view-objectifs"><div class="panel"><div class="panel-head"><h2>Créer un objectif individuel</h2><span class="hint">Objectif mesurable, échéance et bilan</span></div><div class="form-row"><select id="objJoueuse" class="w220"><option value="">Choisir une joueuse</option></select><input id="objTitre" placeholder="Objectif individuel" class="grow"><select id="objCategorie"><option>Technique</option><option>Tactique</option><option>Physique</option><option>Mental</option><option>Présence</option></select><input id="objCible" placeholder="Indicateur / cible" class="w180"><input type="date" id="objEcheance"><button class="primary" id="btnObjAdd">+ Ajouter</button></div></div><div class="panel"><div class="panel-head"><h2>Suivi des objectifs</h2></div><div class="table-wrap"><table class="data-table" id="tableObjectifs"></table></div></div></section>
 
       <!-- ============ PRESENCES ============ -->
       <section class="view" id="view-presences">
@@ -1359,7 +1365,7 @@ const uniq = (a) => Array.from(new Set(a));
 /* ---------------- État ---------------- */
 const DEFAULT_STATE = {
   club: '', saison: '2026-2027',
-  joueurs: [], presences: [], planning: [], matchs: [], stats: {},
+  joueurs: [], presences: [], planning: [], matchs: [], stats: {}, objectifs: [],
   pctZones: { interieur: { r: 0, t: 0 }, moyenne: { r: 0, t: 0 }, exterieur: { r: 0, t: 0 }, lancers: { r: 0, t: 0 } },
   plays: [], seances: [], exos: [], notes: [], seanceCourante: { titre: '', lignes: [] },
   calendrier: [], classement: [], championnat: []
@@ -1451,13 +1457,14 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès'
+  admin: 'Comptes & accès', objectifs: 'Objectifs individuels'
 };
 function show(view) {
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
   $('#viewTitle').textContent = TITRES[view] || view;
   if (view === 'dashboard') renderDashboard();
+  if (view === 'objectifs') renderObjectifs();
   if (view === 'stats') renderStats();
   if (view === 'calendrier') {
     renderCalendrier();
@@ -2887,7 +2894,16 @@ function closeModal() { $('#modalBack').classList.add('hidden'); }
 $('#modalBack').addEventListener('click', e => { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+function renderObjectifs(){
+ const sel=$('#objJoueuse');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>`<option value="${esc(j.id)}">${esc(j.nom)}</option>`).join('');if(db.joueurs.some(j=>j.id===old))sel.value=old;
+ const rows=(db.objectifs||[]).slice().sort((a,b)=>(a.echeance||'').localeCompare(b.echeance||''));
+ $('#tableObjectifs').innerHTML=rows.length?`<thead><tr><th>Joueuse</th><th>Objectif</th><th>Catégorie</th><th>Cible</th><th>Échéance</th><th>Progression %</th><th>Statut</th><th>Bilan coach</th><th></th></tr></thead><tbody>${rows.map(o=>{const j=db.joueurs.find(x=>x.id===o.joueuseId);return `<tr><td>${esc(j?j.nom:'Joueuse archivée')}</td><td>${esc(o.titre)}</td><td>${esc(o.categorie)}</td><td>${esc(o.cible||'—')}</td><td>${fr(o.echeance||'')}</td><td><input type="number" min="0" max="100" value="${num(o.progression)}" data-op="${esc(o.id)}" style="width:70px"></td><td><select data-os="${esc(o.id)}"><option ${o.statut==='En cours'?'selected':''}>En cours</option><option ${o.statut==='Atteint'?'selected':''}>Atteint</option><option ${o.statut==='À revoir'?'selected':''}>À revoir</option></select></td><td><input data-ob="${esc(o.id)}" value="${esc(o.bilan||'')}" placeholder="Observation"></td><td><button class="ghost sm" data-oe="${esc(o.id)}">Enregistrer</button></td></tr>`}).join('')}</tbody>`:'<tbody><tr><td colspan="9">Pas encore d’objectif individuel.</td></tr></tbody>';
+ $$('[data-oe]').forEach(b=>b.onclick=()=>{const o=db.objectifs.find(x=>x.id===b.dataset.oe);if(!o)return;o.progression=Math.max(0,Math.min(100,num($(`[data-op="${o.id}"]`).value)));o.statut=$(`[data-os="${o.id}"]`).value;o.bilan=$(`[data-ob="${o.id}"]`).value;save();renderObjectifs();toast('Objectif mis à jour.');});
+}
+$('#btnObjAdd')?.addEventListener('click',()=>{const joueuseId=$('#objJoueuse').value,titre=$('#objTitre').value.trim();if(!joueuseId||!titre)return toast('Choisis une joueuse et indique son objectif.',true);db.objectifs=db.objectifs||[];db.objectifs.push({id:uid(),joueuseId,titre,categorie:$('#objCategorie').value,cible:$('#objCible').value.trim(),echeance:$('#objEcheance').value,progression:0,statut:'En cours',bilan:'',createdAt:new Date().toISOString()});$('#objTitre').value='';$('#objCible').value='';save();renderObjectifs();toast('Objectif individuel ajouté.');});
+
 function renderDashboard() {
+  if ($('#clubHeroPhoto')) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; $('#clubHeroSeason').textContent='SAISON '+(db.saison||$('#season').value||'2026–2027'); $('#clubHeroName').textContent=(db.club||'USMA')+' · SENIOR DAMES'; }
   $('#kpiJoueurs').textContent = db.joueurs.length;
   $('#kpiJoueursSub').textContent = db.joueurs.filter(j => j.dispo !== false).length + ' disponibles';
   const matchsAffiches = matchsUniques();

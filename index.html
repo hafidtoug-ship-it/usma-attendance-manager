@@ -504,7 +504,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button></div>
-      <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
+      <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
       <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
     </nav>
 </div>
@@ -635,6 +635,8 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
         </div>
         <div class="panel"><div class="panel-head"><h2>Justificatifs transmis par les joueuses</h2><span class="hint">À examiner et valider</span></div><div id="coachJustifsZone"></div></div>
       </section>
+
+      <section class="view" id="view-medical"><div class="panel"><div class="panel-head"><h2>Suivi médical des joueuses</h2><span class="hint">Données confidentielles · espace coach</span></div><div class="form-row"><select id="medPlayer" class="w220"><option value="">Choisir une joueuse</option></select><input id="medInjury" class="grow" placeholder="Blessure / motif médical"><input type="date" id="medDate"><input type="date" id="medReturn" title="Retour prévu"><select id="medCert"><option value="pending">Certificat en attente</option><option value="received">Certificat reçu</option><option value="not_required">Non requis</option></select></div><textarea id="medNotes" rows="3" placeholder="Notes coach confidentielles"></textarea><button class="primary" id="btnMedSave">Enregistrer le suivi</button></div><div class="panel"><div class="panel-head"><h2>Dossiers médicaux existants</h2></div><div class="table-wrap"><table class="data-table" id="tableMedical"></table></div></div></section>
 
       <!-- ============ PLANNING ============ -->
       <section class="view" id="view-planning">
@@ -1520,6 +1522,7 @@ function show(view) {
   if (view === 'effectif') renderEffectif();
   if (view === 'presences') renderPresence();
   if (view === 'planning') renderPlanning();
+  if (view === 'medical') renderMedical();
   if (view === 'notes') renderNotes();
   if (view === 'tactique') { renderPlateau(); renderPalette(); renderPlays(); }
   if (view === 'admin') { renderAdmin(); if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses(); }
@@ -1586,7 +1589,7 @@ function renderEffectif() {
   let h = '<thead><tr><th>Photo</th><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
   list.forEach(j => {
     h += `<tr data-id="${j.id}">
-      <td><div style="display:flex;align-items:center;gap:6px"><img src="${esc(j.photo_url || '')}" alt="" onerror="this.style.display='none'" style="width:52px;height:62px;object-fit:cover;border-radius:8px;${j.photo_url ? '' : 'display:none;'}"><input data-f="photo_url" value="${esc(j.photo_url || '')}" placeholder="URL photo" style="width:100px"></div></td>
+      <td><div style="display:flex;align-items:center;gap:6px"><img src="${esc(j.photo_url || '')}" alt="Photo ${esc(j.nom)}" onerror="this.style.display='none'" style="width:52px;height:62px;object-fit:cover;border-radius:8px;${j.photo_url ? '' : 'display:none;'}"><label class="ghost sm" style="display:inline-block;cursor:pointer;max-width:110px">📷 Choisir photo<input data-player-photo="${esc(j.id)}" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100px;font-size:11px"></label></div></td>
       <td class="num"><input data-f="num" type="number" value="${j.num}" style="width:56px"></td>
       <td class="bold"><input data-f="nom" value="${esc(j.nom)}" style="width:100%;min-width:130px"></td>
       <td><select data-f="poste">${['Meneur', 'Arrière', 'Ailier', 'Ailier fort', 'Pivot'].map(p => `<option${p === j.poste ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
@@ -1600,7 +1603,25 @@ function renderEffectif() {
   });
   h += '</tbody>';
   $('#tableEffectif').innerHTML = h;
+  chargerPhotosEffectif();
 }
+async function chargerPhotosEffectif(){try{if(!estConnecte()||estJoueuse())return;const assets=await sbAuth('/rest/v1/player_media_assets?team_id=eq.'+TEAM_ID+'&select=player_id,photo_path',{headers:authHeaders()});if(!assets||!assets.length)return;const ids=assets.map(a=>a.player_id);const players=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});for(const a of assets){if(!a.photo_path)continue;const p=(players||[]).find(x=>x.id===a.player_id);const j=p&&db.joueurs.find(x=>String(x.nom).trim().toLowerCase()===String(p.full_name).trim().toLowerCase());const row=j&&$('#tableEffectif tr[data-id="'+j.id+'"]');const img=row&&row.querySelector('img');if(!img)continue;const sig=await sbAuth('/storage/v1/object/sign/coachpro-private/'+a.photo_path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const url=sig.signedURL||sig.signedUrl;if(url){img.src=SUPABASE_URL+url;img.style.display='block';}}}catch(e){console.warn('Photos effectif indisponibles',e);}}
+$('#tableEffectif').addEventListener('change', async e => {
+ const input=e.target.closest('[data-player-photo]');if(!input||!input.files||!input.files[0])return;
+ const file=input.files[0],j=db.joueurs.find(x=>String(x.id)===String(input.dataset.playerPhoto));if(!j)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){toast('Photo JPG, PNG ou WEBP de 5 Mo maximum.',true);input.value='';return;}
+ input.disabled=true;
+ try{
+  const matches=await sbAuth('/rest/v1/players?club_id=eq.'+CLUB_ID+'&full_name=eq.'+encodeURIComponent(j.nom)+'&select=id,club_id&limit=3',{headers:authHeaders()});
+  if(!matches||!matches.length)throw new Error('Fiche Supabase correspondante introuvable pour '+j.nom+'. Vérifie que le nom de l’effectif correspond au profil joueur.');
+  if(matches.length>1)throw new Error('Plusieurs profils portent ce nom; impossible d’associer la photo sans ambiguïté.');
+  const p=matches[0],path=TEAM_ID+'/players/'+p.id+'/photo-'+Date.now()+'.'+(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');
+  await sbAuth('/storage/v1/object/coachpro-private/'+path,{method:'POST',headers:Object.assign({},authHeaders(),{'Content-Type':file.type,'x-upsert':'true'}),body:file});
+  await sbAuth('/rest/v1/player_media_assets?on_conflict=player_id',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{player_id:p.id,club_id:p.club_id,team_id:TEAM_ID,photo_path:path,updated_by:maSession.user.id,updated_at:new Date().toISOString()}])});
+  const signed=await sbAuth('/storage/v1/object/sign/coachpro-private/'+path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const u=signed.signedURL||signed.signedUrl;if(!u)throw new Error('Photo téléchargée, mais lien aperçu indisponible.');
+  j.photo_url=SUPABASE_URL+u;save(true);renderEffectif();toast('Photo téléchargée et liée au profil de '+j.nom+'.');
+ }catch(err){toast('Téléchargement photo : '+err.message,true);}finally{input.disabled=false;input.value='';}
+});
 $('#tableEffectif').addEventListener('change', onEffectifEdit);
 async function onEffectifEdit(e) {
   const tr = e.target.closest('tr'); if (!tr) return;
@@ -1856,6 +1877,9 @@ function saveAttendanceSoft() {
   save(true);
 }
 
+async function renderMedical(){const sel=$('#medPlayer');if(!sel)return;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>'<option>'+esc(j.nom)+'</option>').join('');$('#tableMedical').innerHTML='<tbody><tr><td>Chargement…</td></tr></tbody>';try{const rows=await sbAuth('/rest/v1/medical_records?club_id=eq.'+CLUB_ID+'&select=id,player_id,injury,injury_date,expected_return,certificate_status,notes&order=injury_date.desc',{headers:authHeaders()});const ids=[...new Set((rows||[]).map(r=>r.player_id))];let ps=[];if(ids.length)ps=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});const nm={};(ps||[]).forEach(p=>nm[p.id]=p.full_name);let h='<thead><tr><th>Joueuse</th><th>Motif</th><th>Date</th><th>Retour prévu</th><th>Certificat</th><th>Notes</th></tr></thead><tbody>';for(const r of rows||[])h+='<tr><td>'+esc(nm[r.player_id]||'—')+'</td><td>'+esc(r.injury||'—')+'</td><td>'+esc(r.injury_date||'—')+'</td><td>'+esc(r.expected_return||'—')+'</td><td>'+esc(({pending:'En attente',received:'Reçu',not_required:'Non requis'})[r.certificate_status]||r.certificate_status)+'</td><td>'+esc(r.notes||'—')+'</td></tr>';$('#tableMedical').innerHTML=h+'</tbody>';}catch(e){$('#tableMedical').innerHTML='<tbody><tr><td>Erreur lecture médicale : '+esc(e.message)+'</td></tr></tbody>';}}
+$('#btnMedSave').addEventListener('click',async()=>{const name=$('#medPlayer').value,injury=$('#medInjury').value.trim();if(!name||!injury)return toast('Choisis une joueuse et indique le motif.',true);try{const ps=await sbAuth('/rest/v1/players?club_id=eq.'+CLUB_ID+'&full_name=eq.'+encodeURIComponent(name)+'&select=id&limit=2',{headers:authHeaders()});if(!ps||ps.length!==1)throw new Error('Profil Supabase non trouvé de façon unique.');await sbAuth('/rest/v1/medical_records',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify([{player_id:ps[0].id,club_id:CLUB_ID,injury,injury_date:$('#medDate').value||todayISO(),expected_return:$('#medReturn').value||null,certificate_status:$('#medCert').value,notes:$('#medNotes').value.trim(),updated_by:maSession.user.id}])});$('#medInjury').value='';$('#medNotes').value='';toast('Suivi médical enregistré.');renderMedical();}catch(e){toast('Enregistrement refusé : '+e.message,true);}});
+
 /* =========================================================
    PLANNING
    ========================================================= */
@@ -1869,8 +1893,25 @@ $('#btnAddPlan').addEventListener('click', () => {
   $('#pHeure').value = ''; $('#pLieu').value = ''; $('#pNote').value = '';
   save(); renderPlanning(); renderDashboard();
   toast('Ajouté au planning.');
+  // Publie aussi la séance dans Supabase pour qu'elle soit sélectionnable
+  // par les joueuses lors de l'envoi d'un justificatif.
+  if (estConnecte() && !estJoueuse()) synchroniserSeancePlanning(item);
 });
+async function synchroniserSeancePlanning(item,silent=false){
+ try{
+  const date=item.date,heure=item.heure||null,type=item.type||'Entraînement';
+  const q='/rest/v1/sessions?team_id=eq.'+TEAM_ID+'&session_date=eq.'+date+'&select=id,session_time,session_type';
+  const found=await sbAuth(q,{headers:authHeaders()});
+  const duplicate=(found||[]).some(x=>String(x.session_time||'').slice(0,5)===String(heure||'').slice(0,5)&&String(x.session_type||'')===type);
+  if(duplicate){if(!silent)toast('Séance déjà synchronisée pour les joueuses.');return;}
+  await sbAuth('/rest/v1/sessions',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify([{club_id:CLUB_ID,team_id:TEAM_ID,session_date:date,session_time:heure,session_type:type,session_location:item.lieu||null,schedule_note:item.note||null,created_by:maSession.user.id}])});
+  if(!silent)toast('Séance publiée pour les joueuses et les justificatifs.');
+ }catch(e){toast('Planning local enregistré, mais publication Supabase échouée : '+e.message,true);}
+}
 function renderPlanning() {
+  if (estConnecte() && !estJoueuse() && Array.isArray(db.planning) && db.planning.length) {
+    db.planning.forEach(item => synchroniserSeancePlanning(item, true));
+  }
   const list = db.planning.slice().sort((a, b) => (a.date + (a.heure || '')) < (b.date + (b.heure || '')) ? -1 : 1);
   if (!list.length) { $('#planList').innerHTML = '<div class="empty">Planning vide. Ajoute ta prochaine séance.</div>'; return; }
   const t = todayISO();

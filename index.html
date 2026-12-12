@@ -452,6 +452,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 @media(max-width:760px){.player-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.player-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-hero{padding:17px;align-items:flex-start}.player-hero h2{font-size:18px}.player-number{font-size:12px}}
 @media(max-width:420px){.player-kpis{gap:8px}.player-kpi{padding:13px}.player-kpi strong{font-size:22px}.player-section{padding:14px}}
 
+.nav-group{margin:0 0 13px}.nav-group-title{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--muted);padding:8px 12px 5px}.nav-group .nav-item{width:100%;text-align:left}.dashboard-module-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.dashboard-module-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 8px;min-height:76px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--txt);font-size:21px;cursor:pointer}.dashboard-module-grid button span{font-size:12px;font-weight:650}.dashboard-module-grid button:hover{border-color:var(--orange);transform:translateY(-1px)}@media(max-width:760px){.nav-group{display:contents}.nav-group-title{width:100%;flex-basis:100%;padding:4px 8px}.dashboard-module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -467,21 +468,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       </div>
     </div>
     <nav id="nav">
-      <button class="nav-item active" data-view="dashboard">📊 Tableau de bord</button>
-      <button class="nav-item" data-view="effectif">👥 Effectif</button>
-      <button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button>
-      <button class="nav-item" data-view="presences">✅ Présences</button>
-      <button class="nav-item" data-view="planning">📅 Planning</button>
-      <button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button>
-      <button class="nav-item" data-view="calendrier">🗓️ Calendrier &amp; Classement</button>
-      <button class="nav-item" data-view="stats">📈 Statistiques</button>
-      <button class="nav-item" data-view="pct">🎯 Calculateur %</button>
-      <button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button>
-      <button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button>
-      <button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button>
-      <button class="nav-item" data-view="rapports">📄 Rapports PDF</button>
-      <button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button>
-      <button class="nav-item" data-view="donnees">💾 Données</button>
+      <div class="nav-group"><div class="nav-group-title">PILOTAGE</div><button class="nav-item active" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="calendrier">🗓️ Calendrier &amp; Classement</button></div>
+      <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
+      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button></div>
+      <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
+      <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
     </nav>
     <div class="side-foot">
       <button class="ghost sm" id="btnSauver">💾 Sauvegarder</button>
@@ -515,6 +506,8 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="kpi"><span>Taux de réussite</span><strong id="kpiPct">0%</strong><small id="kpiPctSub">aux tirs</small></div>
           <div class="kpi warn"><span>Alertes</span><strong id="kpiAlertes">0</strong><small id="kpiAlertesSub">fautes / présences</small></div>
         </div>
+
+        <div class="dashboard-modules panel"><div class="panel-head"><h2>Accès rapide · Centre de pilotage</h2><span class="hint">Modules existants</span></div><div class="dashboard-module-grid"><button data-goto="effectif">👥<span>Effectif</span></button><button data-goto="presences">✅<span>Présences</span></button><button data-goto="planning">📅<span>Planning</span></button><button data-goto="matchs">🏀<span>Matchs</span></button><button data-goto="stats">📈<span>Statistiques</span></button><button data-goto="objectifs">🎯<span>Objectifs</span></button><button data-goto="tactique">🗺️<span>Tactique</span></button><button data-goto="seances">📋<span>Séances</span></button><button data-goto="notes">📝<span>Scouting</span></button><button data-goto="rapports">📄<span>Rapports PDF</span></button></div></div>
 
         <div class="grid2">
           <div class="panel">

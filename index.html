@@ -422,7 +422,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 /* ---------- Espace joueuse : présentation personnelle ---------- */
 .player-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,rgba(215,25,32,.13),rgba(17,17,17,.04));margin:4px 0 18px}
 .player-hero .ph-left{display:flex;align-items:center;gap:15px;min-width:0}
-.player-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:16px;display:grid;place-items:center;background:rgba(215,25,32,.17);font-size:27px}
+.player-avatar{width:88px;height:88px;flex:0 0 88px;border-radius:16px;display:grid;place-items:center;background:rgba(215,25,32,.17);font-size:27px;overflow:hidden}.player-avatar img{width:100%;height:100%;object-fit:cover;border-radius:16px}
 .player-hero h2{margin:0 0 5px;font-size:21px}.player-hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .player-number{font-weight:800;color:var(--orange);font-size:14px;white-space:nowrap}
 .player-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
@@ -1684,11 +1684,11 @@ function renderPresence() {
       const st = statutDe(rec, j.id);
       nb[st] = (nb[st] || 0) + 1;
       const def = STATUTS.find(s => s.k === st) || STATUTS[0];
-      return `<div class="att-item ${def.cls}" data-id="${j.id}" title="Clique pour changer le statut">
+      return `<div class="att-item ${def.cls}" data-id="${j.id}" title="Utilise les boutons pour confirmer le statut">
         <span class="num-badge">${j.num || '–'}</span>
-        <span class="att-nom">${esc(j.nom)}<br><small class="hint">${j.poste}${j.dispo === false ? ' · indisponible' : ''}</small></span>
+        <span class="att-nom" style="display:flex;align-items:center;gap:8px">${j.photo_url ? `<img src="${esc(j.photo_url)}" alt="Photo ${esc(j.nom)}" onerror="this.style.display='none'" style="width:44px;height:52px;object-fit:cover;border-radius:7px">` : ''}<span>${esc(j.nom)}<br><small class="hint">${j.poste}${j.dispo === false ? ' · indisponible' : ''}</small></span></span>
         <span class="statut">${def.lbl}</span>
-        <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
+        <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-att-status="present" data-id="${j.id}" style="font-size:10px;padding:5px 7px">✓ Présente</button><button type="button" class="btn btn-sm" data-att-status="excusee" data-id="${j.id}" style="font-size:10px;padding:5px 7px">Justifier</button>
           <select class="att-motif" data-id="${j.id}" aria-label="Motif absence" style="max-width:105px;font-size:11px">
             <option value="">Motif…</option><option value="Études" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Études' ? 'selected' : ''}>Études</option><option value="Maladie" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Maladie' ? 'selected' : ''}>Maladie</option><option value="Familial" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Familial' ? 'selected' : ''}>Familial</option><option value="Autre" ${rec && rec.motifsJoueuses && rec.motifsJoueuses[j.id] === 'Autre' ? 'selected' : ''}>Autre</option>
           </select>
@@ -1765,12 +1765,13 @@ $('#presList').addEventListener('change', async e => {
 });
 
 $('#presList').addEventListener('click', e => {
+  const explicit = e.target.closest('[data-att-status]');
   const item = e.target.closest('.att-item'); if (!item) return;
   const rec = feuilleDuJour(); if (!rec) return;
   assurerStatuts(rec);
-  const id = item.dataset.id;
-  const i = STATUTS.findIndex(s => s.k === (rec.statuts[id] || 'present'));
-  rec.statuts[id] = STATUTS[(i + 1) % STATUTS.length].k;
+  const id = explicit ? explicit.dataset.id : item.dataset.id;
+  if (explicit) rec.statuts[id] = explicit.dataset.attStatus;
+  else { const i = STATUTS.findIndex(s => s.k === (rec.statuts[id] || 'present')); rec.statuts[id] = STATUTS[(i + 1) % STATUTS.length].k; }
   majPresents(rec);
   rec.label = $('#presLabel').value.trim();
   db.presences = db.presences.filter(p => p.date !== rec.date);

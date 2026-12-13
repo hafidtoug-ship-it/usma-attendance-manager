@@ -648,6 +648,10 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="panel-head"><h2>Calendrier</h2><span class="hint">Les 30 prochains jours d'abord, l'historique en dessous.</span></div>
           <div id="planList" class="timeline"></div>
         </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Réponses des joueuses · Suivi des objectifs</h2><span class="hint">Consulter et modifier leurs bilans depuis le planning.</span><button class="sm" id="btnRefreshPlanningResponses">Actualiser</button></div>
+          <div class="table-wrap"><table class="data-table" id="planningGoalResponses"></table></div>
+        </div>
       </section>
 
       <!-- ============ MATCHS ============ -->
@@ -1519,7 +1523,7 @@ function show(view) {
   if (view === 'rapports') { renderRapports(); if (typeof renderRapAssiduiteInfo === 'function') renderRapAssiduiteInfo(); }
   if (view === 'effectif') renderEffectif();
   if (view === 'presences') renderPresence();
-  if (view === 'planning') renderPlanning();
+  if (view === 'planning') { renderPlanning(); if(typeof chargerReponsesObjectifsCoach==='function') chargerReponsesObjectifsCoach('planningGoalResponses'); }
   if (view === 'medical') renderMedical();
   if (view === 'notes') renderNotes();
   if (view === 'tactique') { renderPlateau(); renderPalette(); renderPlays(); }
@@ -3044,8 +3048,8 @@ function renderObjectifs(){
  chargerReponsesObjectifsCoach();
 }
 $('#objHistoriqueJoueuse')?.addEventListener('change',renderObjectifs);
-async function chargerReponsesObjectifsCoach(){
- const table=$('#tableReponsesObjectifs');if(!table||estJoueuse()||!estConnecte())return;
+async function chargerReponsesObjectifsCoach(tableId='tableReponsesObjectifs'){
+ const table=$('#'+tableId);if(!table||estJoueuse()||!estConnecte())return;
  try{const reps=await sbAuth('/rest/v1/player_goal_responses?team_id=eq.'+TEAM_ID+'&select=id,goal_id,player_id,response,updated_at&order=updated_at.desc',{headers:authHeaders()});
  if(!reps||!reps.length){table.innerHTML='<tbody><tr><td colspan="4">Aucune réponse reçue pour le moment.</td></tr></tbody>';return;}
  const goalIds=[...new Set(reps.map(x=>x.goal_id))],playerIds=[...new Set(reps.map(x=>x.player_id))];
@@ -3053,9 +3057,11 @@ async function chargerReponsesObjectifsCoach(){
  const players=await sbAuth('/rest/v1/players?id=in.('+playerIds.join(',')+')&select=id,full_name',{headers:authHeaders()});
  const gm={},pm={};(goals||[]).forEach(x=>gm[x.id]=x.title);(players||[]).forEach(x=>pm[x.id]=x.full_name);
  table.innerHTML='<thead><tr><th>Joueuse</th><th>Objectif</th><th>Réponse / bilan (modifiable)</th><th>Dernière mise à jour</th><th></th></tr></thead><tbody>'+reps.map(r=>'<tr><td>'+esc(pm[r.player_id]||'Joueuse')+'</td><td>'+esc(gm[r.goal_id]||'Objectif')+'</td><td><textarea data-repedit="'+esc(r.id)+'" rows="3" style="min-width:260px;width:100%;white-space:pre-wrap">'+esc(r.response||'')+'</textarea></td><td>'+esc(fr((r.updated_at||'').slice(0,10)))+'</td><td><button class="primary sm" data-repsave="'+esc(r.id)+'">Modifier / Enregistrer</button></td></tr>').join('')+'</tbody>';
- $$('[data-repsave]').forEach(b=>b.onclick=async()=>{const id=b.dataset.repsave,field=$(`[data-repedit="${id}"]`);if(!field)return;try{await sbAuth('/rest/v1/player_goal_responses?id=eq.'+id,{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify({response:field.value.trim(),updated_at:new Date().toISOString()})});toast('Réponse / bilan modifié et enregistré.');await chargerReponsesObjectifsCoach();}catch(e){toast('Modification impossible : '+e.message,true);}});
+ table.querySelectorAll('[data-repsave]').forEach(b=>b.onclick=async()=>{const id=b.dataset.repsave,field=table.querySelector(`[data-repedit="${id}"]`);if(!field)return;try{await sbAuth('/rest/v1/player_goal_responses?id=eq.'+id,{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify({response:field.value.trim(),updated_at:new Date().toISOString()})});toast('Réponse / bilan modifié et enregistré.');await chargerReponsesObjectifsCoach(tableId);}catch(e){toast('Modification impossible : '+e.message,true);}});
  }catch(e){table.innerHTML='<tbody><tr><td colspan="4">Impossible de charger les réponses : '+esc(e.message)+'</td></tr></tbody>';}
 }
+
+$('#btnRefreshPlanningResponses')?.addEventListener('click',()=>chargerReponsesObjectifsCoach('planningGoalResponses'));
 
 $('#btnObjAdd')?.addEventListener('click',()=>{const joueuseId=$('#objJoueuse').value,titre=$('#objTitre').value.trim();if(!joueuseId||!titre)return toast('Choisis une joueuse et indique son objectif.',true);db.objectifs=db.objectifs||[];db.objectifs.push({id:uid(),joueuseId,titre,categorie:$('#objCategorie').value,cible:$('#objCible').value.trim(),echeance:$('#objEcheance').value,progression:0,statut:'En cours',bilan:'',createdAt:new Date().toISOString()});$('#objTitre').value='';$('#objCible').value='';save();renderObjectifs();toast('Objectif individuel ajouté.');});
 

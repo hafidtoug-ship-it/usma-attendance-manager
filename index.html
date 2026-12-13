@@ -4361,6 +4361,9 @@ async function authRestaurer() {
       // jeton expiré : on tente un rafraîchissement
       if (typeof authRenouveler === 'function' && await authRenouveler(true)) {
         await chargerProfil();
+        // Reprend aussi la surveillance automatique après une restauration
+        // par refresh token (cas d'une ouverture après expiration du JWT).
+        if (typeof authSurveiller === 'function') authSurveiller();
         return true;
       }
       if (s.refresh_token) {

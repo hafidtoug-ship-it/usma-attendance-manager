@@ -1605,7 +1605,7 @@ function renderEffectif() {
   $('#tableEffectif').innerHTML = h;
   chargerPhotosEffectif();
 }
-async function chargerPhotosEffectif(){try{if(!estConnecte()||estJoueuse())return;const assets=await sbAuth('/rest/v1/player_media_assets?team_id=eq.'+TEAM_ID+'&select=player_id,photo_path',{headers:authHeaders()});if(!assets||!assets.length)return;const ids=assets.map(a=>a.player_id);const players=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});for(const a of assets){if(!a.photo_path)continue;const p=(players||[]).find(x=>x.id===a.player_id);const j=p&&db.joueurs.find(x=>String(x.nom).trim().toLowerCase()===String(p.full_name).trim().toLowerCase());const row=j&&$('#tableEffectif tr[data-id="'+j.id+'"]');const img=row&&row.querySelector('img');if(!img)continue;const sig=await sbAuth('/storage/v1/object/sign/coachpro-private/'+a.photo_path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const url=sig.signedURL||sig.signedUrl;if(url){img.src=SUPABASE_URL+url;img.style.display='block';}}}catch(e){console.warn('Photos effectif indisponibles',e);}}
+async function chargerPhotosEffectif(){try{if(!estConnecte()||estJoueuse())return;const assets=await sbAuth('/rest/v1/player_media_assets?team_id=eq.'+TEAM_ID+'&select=player_id,photo_path',{headers:authHeaders()});if(!assets||!assets.length)return;const ids=assets.map(a=>a.player_id);const players=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});for(const a of assets){if(!a.photo_path)continue;const p=(players||[]).find(x=>x.id===a.player_id);const j=p&&db.joueurs.find(x=>String(x.nom).trim().toLowerCase()===String(p.full_name).trim().toLowerCase());const row=j&&$('#tableEffectif tr[data-id="'+j.id+'"]');const img=row&&row.querySelector('img');if(!img)continue;const sig=await sbAuth('/storage/v1/object/sign/coachpro-private/'+a.photo_path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const url=sig.signedURL||sig.signedUrl;if(url){img.src=urlPhotoSig(url);img.style.display='block';}}}catch(e){console.warn('Photos effectif indisponibles',e);}}
 $('#tableEffectif').addEventListener('change', async e => {
  const input=e.target.closest('[data-player-photo]');if(!input||!input.files||!input.files[0])return;
  const file=input.files[0],j=db.joueurs.find(x=>String(x.id)===String(input.dataset.playerPhoto));if(!j)return;
@@ -3252,6 +3252,7 @@ function donneesExemple() {
    file d'attente et pousse les données dès que le réseau revient.
    ========================================================= */
 const SUPABASE_URL = 'https://zwlatbukmunifussdber.supabase.co';
+function urlPhotoSig(signed){if(!signed)return '';if(/^https?:\/\//i.test(signed))return signed;const p=String(signed).startsWith('/storage/v1/')?signed:String(signed).startsWith('/object/')?'/storage/v1'+signed:'/storage/v1/'+String(signed).replace(/^\//,'');return SUPABASE_URL+p;}
 const SUPABASE_KEY = 'sb_publishable_DA0ah_EGpte69p6bngFEDg_ViYDW43Y';
 let cloudActif = false;
 let cloudEnAttente = false;
@@ -4518,7 +4519,7 @@ async function renderMoi() {
   }
 
   let moiPhoto = (db.joueurs.find(j => String(j.id) === String(moi.id)) || db.joueurs.find(j => String(j.nom || '').trim().toLowerCase() === String(moi.full_name || '').trim().toLowerCase()) || {}).photo_url || '';
-  try { const media=await sbAuth('/rest/v1/player_media_assets?player_id=eq.'+moi.id+'&select=photo_path&limit=1',{headers:authHeaders()}); if(media&&media[0]&&media[0].photo_path){const sig=await sbAuth('/storage/v1/object/sign/coachpro-private/'+media[0].photo_path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const sp=sig.signedURL||sig.signedUrl||'';if(sp)moiPhoto=SUPABASE_URL+sp;} } catch(e){console.warn('Photo privée joueuse non disponible',e);}
+  try { const media=await sbAuth('/rest/v1/player_media_assets?player_id=eq.'+moi.id+'&select=photo_path&limit=1',{headers:authHeaders()}); if(media&&media[0]&&media[0].photo_path){const sig=await sbAuth('/storage/v1/object/sign/coachpro-private/'+media[0].photo_path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});const sp=sig.signedURL||sig.signedUrl||'';if(sp)moiPhoto=urlPhotoSig(sp);} } catch(e){console.warn('Photo privée joueuse non disponible',e);}
   let pres = [], stats = [], matchs = [], sessions = [];
   try {
     pres = await sbAuth('/rest/v1/attendance?player_id=eq.' + moi.id +

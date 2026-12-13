@@ -212,6 +212,18 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .cf-hoop-left{left:4.2%}.cf-hoop-right{right:4.2%}
 .cf-backboard{position:absolute;top:43%;height:14%;width:3px;background:#f4f5f6;z-index:2}
 .cf-backboard-left{left:2.2%}.cf-backboard-right{right:2.2%}
+/* Ajustement du tracé basket et variante demi-terrain */
+.cf-three{width:48%;height:90%;top:50%;border-radius:50%;transform:translateY(-50%)}
+.cf-three-left{left:-25%}.cf-three-right{right:-25%}
+.court-full.court-half{aspect-ratio:15/14;max-width:680px;margin-inline:auto}
+.court-full.court-half .cf-center-line,.court-full.court-half .cf-center-circle,.court-full.court-half:after{display:none}
+.court-full.court-half .cf-paint-left{left:auto;right:0;top:28%;width:28%;height:44%}
+.court-full.court-half .cf-paint-right,.court-full.court-half .cf-free-left,.court-full.court-half .cf-free-right,.court-full.court-half .cf-three-left,.court-full.court-half .cf-backboard-left{display:none}
+.court-full.court-half .cf-three-right{display:block;right:-36%;width:88%;height:128%;top:50%;border-radius:50%;transform:translateY(-50%)}
+.court-full.court-half .cf-hoop-right{right:3%;top:50%}
+.court-full.court-half .cf-backboard-right{right:1.5%;top:43%;height:14%}
+.court-full.court-half .cf-hoop-left{display:none}
+.court-full.court-half .cf-free-circle{right:13%;left:auto;top:50%;width:24%;transform:translateY(-50%)}
 .piece{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;cursor:grab;user-select:none;border:2px solid #fff3;box-shadow:0 3px 9px rgba(0,0,0,.45);z-index:5}
 .piece.attack{background:#f27b21;color:#14181f}
 .piece.defense{background:#4c9aff;color:#0d1117}
@@ -826,7 +838,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <button class="primary sm" id="btnPlaySave">💾 Enregistrer le système</button>
             </div>
           </div>
-          <div class="panel-tools" style="flex-wrap:wrap;margin:10px 0 14px"><select id="tacticPreset" class="w220"><option value="">📚 Systèmes modèles…</option><option value="horns">Horns attaque</option><option value="pickroll">Pick & Roll</option><option value="repick">Pick & Repick</option><option value="sideline">Remise latérale</option><option value="baseline">Remise fond</option><option value="pressbreak">Sortie de pression</option><option value="transition">Transition rapide</option><option value="packline">Pack Line</option><option value="zone23">Zone 2-3</option><option value="zone131">Zone 1-3-1</option></select><button class="ghost sm" id="btnTacticStep">➕ Ajouter étape</button><button class="ghost sm" id="btnTacticBack">◀ Précédente</button><button class="ghost sm" id="btnTacticNext">Suivante ▶</button><button class="primary sm" id="btnTacticPlay">▶ Lire</button><button class="ghost sm" id="btnTacticStop">⏸ Pause</button><button class="ghost sm" id="btnTacticGif">🎞 Export GIF</button><span id="tacticStepInfo" class="hint">Étape 1 / 1</span></div><p class="hint mb">Place les pièces et ajoute les étapes. Lis l’animation ou exporte ton système en GIF.</p>
+          <div class="panel-tools" style="flex-wrap:wrap;margin:10px 0 14px"><label for="courtType" class="hint">Type de terrain</label><select id="courtType" class="w220"><option value="full">Terrain complet (28 × 15 m)</option><option value="half">Demi-terrain (14 × 15 m)</option></select><select id="tacticPreset" class="w220"><option value="">📚 Systèmes modèles…</option><option value="horns">Horns attaque</option><option value="pickroll">Pick & Roll</option><option value="repick">Pick & Repick</option><option value="sideline">Remise latérale</option><option value="baseline">Remise fond</option><option value="pressbreak">Sortie de pression</option><option value="transition">Transition rapide</option><option value="packline">Pack Line</option><option value="zone23">Zone 2-3</option><option value="zone131">Zone 1-3-1</option></select><button class="ghost sm" id="btnTacticStep">➕ Ajouter étape</button><button class="ghost sm" id="btnTacticBack">◀ Précédente</button><button class="ghost sm" id="btnTacticNext">Suivante ▶</button><button class="primary sm" id="btnTacticPlay">▶ Lire</button><button class="ghost sm" id="btnTacticStop">⏸ Pause</button><button class="ghost sm" id="btnTacticGif">🎞 Export GIF</button><span id="tacticStepInfo" class="hint">Étape 1 / 1</span></div><p class="hint mb">Place les pièces et ajoute les étapes. Lis l’animation ou exporte ton système en GIF.</p>
           <div class="tactic-wrap">
             <div class="court-full" id="courtFull" aria-label="Terrain basketball complet">
               <div class="cf-center-circle"></div><div class="cf-center-line"></div>
@@ -2643,6 +2655,10 @@ $('#playList').addEventListener('click', e => {
 
 $('#btnTacticGif')?.addEventListener('click',()=>{if(tacticFrames.length<2)return toast('Ajoute au moins deux étapes avant le GIF.',true);if(typeof GIF==='undefined')return toast('Module GIF non chargé. Vérifie la connexion internet.',true);const rect=$('#courtFull').getBoundingClientRect(),c=document.createElement('canvas'),scale=2;c.width=Math.round(rect.width*scale);c.height=Math.round(rect.height*scale);const ctx=c.getContext('2d'),gif=new GIF({workers:2,quality:10,width:c.width,height:c.height,workerScript:'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'});tacticFrames.forEach(frame=>{ctx.fillStyle='#c9945d';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#f8f5ed';ctx.lineWidth=3;ctx.strokeRect(5,5,c.width-10,c.height-10);ctx.beginPath();ctx.moveTo(c.width/2,0);ctx.lineTo(c.width/2,c.height);ctx.stroke();ctx.beginPath();ctx.arc(c.width/2,c.height/2,c.height*.12,0,Math.PI*2);ctx.stroke();frame.forEach(p=>{const d=PIECES.find(z=>z.id===p.piece)||PIECES[0],x=p.x/100*c.width,y=p.y/100*c.height;ctx.beginPath();ctx.arc(x,y,c.width*.035,0,Math.PI*2);ctx.fillStyle=d.type==='defense'?'#4c9aff':d.type==='ball'?'#ff6b00':d.type==='screen'?'#8b98a8':'#f27b21';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#151b22';ctx.font=`bold ${Math.round(c.width*.025)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.label,x,y);});gif.addFrame(c,{copy:true,delay:900});});gif.on('finished',blob=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=($('#playName').value||'systeme-basket').replace(/[^a-z0-9-_]/gi,'-')+'.gif';a.click();URL.revokeObjectURL(u);toast('GIF exporté.');});gif.render();});
 /* TACTICAL PLAYBACK */
+
+const courtTypeSelect=$('#courtType');
+function setCourtType(){const court=$('#courtFull');court.classList.toggle('court-half',courtTypeSelect?.value==='half');court.style.aspectRatio=courtTypeSelect?.value==='half'?'15/14':'28/15';}
+courtTypeSelect?.addEventListener('change',setCourtType);setCourtType();
 let tacticFrames=[JSON.parse(JSON.stringify(plateau))],tacticFrameIndex=0,tacticTimer=null;
 const tacticClone=a=>JSON.parse(JSON.stringify(a||[]));
 function tacticShow(i){tacticFrameIndex=Math.max(0,Math.min(tacticFrames.length-1,i));plateau=tacticClone(tacticFrames[tacticFrameIndex]);renderPlateau();const el=$('#tacticStepInfo');if(el)el.textContent=`Étape ${tacticFrameIndex+1} / ${tacticFrames.length}`;}

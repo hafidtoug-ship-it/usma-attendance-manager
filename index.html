@@ -1770,7 +1770,7 @@ function renderPresence() {
     $('#tablePresenceHist').innerHTML = '<tbody><tr><td><div class="empty">Aucune séance enregistrée.</div></td></tr></tbody>';
   } else {
     const total = db.joueurs.length || 1;
-    let h = '<thead><tr><th>Date</th><th>Thème</th><th>Présentes</th><th>Taux</th><th>Retard</th><th>Blessées</th><th>Injustifiées</th><th>Excusées</th><th>Examinées</th><th>Détail</th></tr></thead><tbody>';
+    let h = '<thead><tr><th>Date</th><th>Thème</th><th>Présentes</th><th>Taux</th><th>Retard</th><th>Blessées</th><th>Injustifiées</th><th>Excusées</th><th>Examinées</th><th>Détail</th><th>Action</th></tr></thead><tbody>';
     hist.forEach(p => {
       assurerStatuts(p);
       const par = k => db.joueurs.filter(j => statutDe(p, j.id) === k);
@@ -1783,13 +1783,21 @@ function renderPresence() {
         <td class="num" title="${esc(liste('injustifiee'))}">${par('injustifiee').length}</td>
         <td class="num" title="${esc(liste('excusee'))}">${par('excusee').length}</td>
         <td class="num" title="${esc(liste('examinee'))}">${par('examinee').length}</td>
-        <td class="hint">${esc(liste('injustifiee') !== '—' ? 'Injustifiées : ' + liste('injustifiee') : (liste('blessee') !== '—' ? 'Blessées : ' + liste('blessee') : liste('excusee') !== '—' ? 'Excusées : ' + liste('excusee') : '—'))}</td></tr>`;
+        <td class="hint">${esc(liste('injustifiee') !== '—' ? 'Injustifiées : ' + liste('injustifiee') : (liste('blessee') !== '—' ? 'Blessées : ' + liste('blessee') : liste('excusee') !== '—' ? 'Excusées : ' + liste('excusee') : '—'))}</td>
+        <td><button class="danger sm" data-delete-presence-session="${esc(p.id)}">🗑️ Supprimer</button></td></tr>`;
     });
     $('#tablePresenceHist').innerHTML = h + '</tbody>';
   }
   renderDashboard();
   chargerDemandesJustificatifsCoach();
 }
+$('#tablePresenceHist').addEventListener('click', ev => {
+  const btn=ev.target.closest('[data-delete-presence-session]'); if(!btn) return;
+  const id=btn.dataset.deletePresenceSession, rec=db.presences.find(x=>String(x.id)===String(id)); if(!rec) return;
+  const date=fr(rec.date), label=rec.label||'Séance';
+  if(!confirm('SUPPRESSION DE FEUILLE DE PRÉSENCE\n\nSupprimer « '+label+' » du '+date+' ?\n\nLes statuts, motifs et justificatifs enregistrés dans cette feuille seront supprimés. Les données des matchs/statistiques de match restent intactes. Action définitive.')) return;
+  db.presences=db.presences.filter(x=>String(x.id)!==String(id)); save(); renderPresence(); toast('Feuille de présence supprimée.');
+});
 async function chargerDemandesJustificatifsCoach(){
  const zone=$('#coachJustifsZone');if(!zone||estJoueuse()||!estConnecte())return;
  try{
@@ -5730,10 +5738,10 @@ async function renderAdmin() {
 
   h += '<h2>4. Comptes en attente d\'attribution</h2>';
   if (libres.length) {
-    h += tabHTML(['Email', 'Nom', 'Rôle', 'Créé le'],
+    h += tabHTML(['Email', 'Nom', 'Rôle', 'Créé le', 'Action'],
       libres.map(c => [esc(c.email || '—'), esc(c.full_name || '—'),
-        '<span class="tag ' + (c.role === 'coach' ? 'win' : 'info') + '">' + esc(c.role || 'player') + '</span>',
-        '—']));
+        '<span class="tag info">' + esc(c.role || 'player') + '</span>', '—',
+        '<button class="danger sm" data-delete-unassigned-account="' + esc(c.id) + '" data-delete-account-email="' + esc(c.email || '') + '">🗑️ Supprimer</button>']));
     h += '<p class="hint">Ces comptes existent mais ne sont reliés à aucune fiche. Si un compte joueuse apparaît ici '
       + 'alors que tu viens de la relier, recharge la page.</p>';
   } else {
@@ -5765,6 +5773,15 @@ async function adminClic(ev) {
   const exportLiens = ev.target.closest('#adminExportLiens');
   const refreshActivity = ev.target.closest('[data-refresh-activity]');
   const loginHistory = ev.target.closest('[data-login-history]');
+  const deleteUnassigned = ev.target.closest('[data-delete-unassigned-account]');
+  if (deleteUnassigned) {
+    const uid=deleteUnassigned.dataset.deleteUnassignedAccount, email=deleteUnassigned.dataset.deleteAccountEmail || 'email inconnu';
+    if (!confirm('SUPPRESSION DÉFINITIVE\n\nSupprimer le compte joueuse non attribué « '+email+' » ?\n\nSeul le compte de connexion sera supprimé. Action irréversible. Les comptes reliés ou référencés seront bloqués par la sécurité Supabase.')) return;
+    deleteUnassigned.disabled=true; deleteUnassigned.textContent='Suppression…';
+    try { await sbAuth('/rest/v1/rpc/delete_unlinked_player_auth_account',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_user_id:uid})}); toast('Compte non attribué supprimé.'); await renderAdmin(); }
+    catch(e) { deleteUnassigned.disabled=false; deleteUnassigned.textContent='🗑️ Supprimer'; toast('Suppression refusée : '+e.message,true); }
+    return;
+  }
 
   if (loginHistory) {
     const playerId = loginHistory.dataset.loginHistory;

@@ -1898,7 +1898,7 @@ function saveAttendanceSoft() {
   save(true);
 }
 
-async function renderMedical(){const sel=$('#medPlayer');if(!sel)return;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>'<option>'+esc(j.nom)+'</option>').join('');$('#tableMedical').innerHTML='<tbody><tr><td>Chargement…</td></tr></tbody>';try{const rows=await sbAuth('/rest/v1/medical_records?club_id=eq.'+CLUB_ID+'&select=id,player_id,injury,injury_date,expected_return,certificate_status,notes&order=injury_date.desc',{headers:authHeaders()});const ids=[...new Set((rows||[]).map(r=>r.player_id))];let ps=[];if(ids.length)ps=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});const nm={};(ps||[]).forEach(p=>nm[p.id]=p.full_name);let h='<thead><tr><th>Joueuse</th><th>Motif</th><th>Date</th><th>Retour prévu</th><th>Certificat</th><th>Notes</th></tr></thead><tbody>';for(const r of rows||[])h+='<tr><td>'+esc(nm[r.player_id]||'—')+'</td><td>'+esc(r.injury||'—')+'</td><td>'+esc(r.injury_date||'—')+'</td><td>'+esc(r.expected_return||'—')+'</td><td>'+esc(({pending:'En attente',received:'Reçu',not_required:'Non requis'})[r.certificate_status]||r.certificate_status)+'</td><td>'+esc(r.notes||'—')+'</td></tr>';$('#tableMedical').innerHTML=h+'</tbody>';}catch(e){$('#tableMedical').innerHTML='<tbody><tr><td>Erreur lecture médicale : '+esc(e.message)+'</td></tr></tbody>';}}
+async function renderMedical(){const sel=$('#medPlayer');if(!sel)return;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>'<option>'+esc(j.nom)+'</option>').join('');$('#tableMedical').innerHTML='<tbody><tr><td>Chargement…</td></tr></tbody>';try{const rows=await sbAuth('/rest/v1/medical_records?club_id=eq.'+CLUB_ID+'&select=id,player_id,injury,injury_date,expected_return,certificate_status,notes&order=injury_date.desc',{headers:authHeaders()});const ids=[...new Set((rows||[]).map(r=>r.player_id))];let ps=[];if(ids.length)ps=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});const nm={};(ps||[]).forEach(p=>nm[p.id]=p.full_name);let h='<thead><tr><th>Joueuse</th><th>Motif</th><th>Date</th><th>Retour prévu</th><th>Certificat</th><th>Notes</th><th>Action</th></tr></thead><tbody>';for(const r of rows||[])h+='<tr><td>'+esc(nm[r.player_id]||'—')+'</td><td><input data-mi="'+esc(r.id)+'" value="'+esc(r.injury||'')+'"></td><td><input type="date" data-md="'+esc(r.id)+'" value="'+esc(r.injury_date||'')+'"></td><td><input type="date" data-mr="'+esc(r.id)+'" value="'+esc(r.expected_return||'')+'"></td><td><select data-mc="'+esc(r.id)+'"><option value="pending" '+(r.certificate_status==='pending'?'selected':'')+'>En attente</option><option value="received" '+(r.certificate_status==='received'?'selected':'')+'>Reçu</option><option value="not_required" '+(r.certificate_status==='not_required'?'selected':'')+'>Non requis</option></select></td><td><textarea data-mn="'+esc(r.id)+'">'+esc(r.notes||'')+'</textarea></td><td><button class="ghost sm" data-ms="'+esc(r.id)+'">Modifier</button></td></tr>';$('#tableMedical').innerHTML=h+'</tbody>';$$('[data-ms]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.ms;try{await sbAuth('/rest/v1/medical_records?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify({injury:$('[data-mi="'+id+'"]').value,injury_date:$('[data-md="'+id+'"]').value||null,expected_return:$('[data-mr="'+id+'"]').value||null,certificate_status:$('[data-mc="'+id+'"]').value,notes:$('[data-mn="'+id+'"]').value.trim(),updated_by:maSession.user.id})});toast('Historique médical modifié.');renderMedical();}catch(e){toast('Modification refusée : '+e.message,true);}});}catch(e){$('#tableMedical').innerHTML='<tbody><tr><td>Erreur lecture médicale : '+esc(e.message)+'</td></tr></tbody>';}}
 $('#btnMedSave').addEventListener('click',async()=>{const name=$('#medPlayer').value,injury=$('#medInjury').value.trim();if(!name||!injury)return toast('Choisis une joueuse et indique le motif.',true);try{const ps=await sbAuth('/rest/v1/players?club_id=eq.'+CLUB_ID+'&full_name=eq.'+encodeURIComponent(name)+'&select=id&limit=2',{headers:authHeaders()});if(!ps||ps.length!==1)throw new Error('Profil Supabase non trouvé de façon unique.');await sbAuth('/rest/v1/medical_records',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify([{player_id:ps[0].id,club_id:CLUB_ID,injury,injury_date:$('#medDate').value||todayISO(),expected_return:$('#medReturn').value||null,certificate_status:$('#medCert').value,notes:$('#medNotes').value.trim(),updated_by:maSession.user.id}])});$('#medInjury').value='';$('#medNotes').value='';toast('Suivi médical enregistré.');renderMedical();}catch(e){toast('Enregistrement refusé : '+e.message,true);}});
 
 /* =========================================================
@@ -3025,8 +3025,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 function renderObjectifs(){
  const sel=$('#objJoueuse');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>`<option value="${esc(j.id)}">${esc(j.nom)}</option>`).join('');if(db.joueurs.some(j=>j.id===old))sel.value=old;
  const rows=(db.objectifs||[]).slice().sort((a,b)=>(a.echeance||'').localeCompare(b.echeance||''));
- $('#tableObjectifs').innerHTML=rows.length?`<thead><tr><th>Joueuse</th><th>Objectif</th><th>Catégorie</th><th>Cible</th><th>Échéance</th><th>Progression %</th><th>Statut</th><th>Bilan coach</th><th></th></tr></thead><tbody>${rows.map(o=>{const j=db.joueurs.find(x=>x.id===o.joueuseId);return `<tr><td>${esc(j?j.nom:'Joueuse archivée')}</td><td>${esc(o.titre)}</td><td>${esc(o.categorie)}</td><td>${esc(o.cible||'—')}</td><td>${fr(o.echeance||'')}</td><td><input type="number" min="0" max="100" value="${num(o.progression)}" data-op="${esc(o.id)}" style="width:70px"></td><td><select data-os="${esc(o.id)}"><option ${o.statut==='En cours'?'selected':''}>En cours</option><option ${o.statut==='Atteint'?'selected':''}>Atteint</option><option ${o.statut==='À revoir'?'selected':''}>À revoir</option></select></td><td><input data-ob="${esc(o.id)}" value="${esc(o.bilan||'')}" placeholder="Observation"></td><td><button class="ghost sm" data-oe="${esc(o.id)}">Enregistrer</button></td></tr>`}).join('')}</tbody>`:'<tbody><tr><td colspan="9">Pas encore d’objectif individuel.</td></tr></tbody>';
- $$('[data-oe]').forEach(b=>b.onclick=()=>{const o=db.objectifs.find(x=>x.id===b.dataset.oe);if(!o)return;o.progression=Math.max(0,Math.min(100,num($(`[data-op="${o.id}"]`).value)));o.statut=$(`[data-os="${o.id}"]`).value;o.bilan=$(`[data-ob="${o.id}"]`).value;save();renderObjectifs();toast('Objectif mis à jour.');});
+ $('#tableObjectifs').innerHTML=rows.length?`<thead><tr><th>Joueuse</th><th>Objectif</th><th>Catégorie</th><th>Cible</th><th>Échéance</th><th>Progression %</th><th>Statut</th><th>Bilan coach</th><th></th></tr></thead><tbody>${rows.map(o=>{const j=db.joueurs.find(x=>x.id===o.joueuseId);return `<tr><td>${esc(j?j.nom:'Joueuse archivée')}</td><td><input data-ot="${esc(o.id)}" value="${esc(o.titre||'')}"></td><td><select data-oc="${esc(o.id)}">${['Technique','Tactique','Physique','Mental','Présence'].map(c=>`<option ${o.categorie===c?'selected':''}>${c}</option>`).join('')}</select></td><td><input data-ocible="${esc(o.id)}" value="${esc(o.cible||'')}"></td><td><input type="date" data-oecheance="${esc(o.id)}" value="${esc(o.echeance||'')}"></td><td><input type="number" min="0" max="100" value="${num(o.progression)}" data-op="${esc(o.id)}" style="width:70px"></td><td><select data-os="${esc(o.id)}"><option ${o.statut==='En cours'?'selected':''}>En cours</option><option ${o.statut==='Atteint'?'selected':''}>Atteint</option><option ${o.statut==='À revoir'?'selected':''}>À revoir</option></select></td><td><input data-ob="${esc(o.id)}" value="${esc(o.bilan||'')}" placeholder="Observation"></td><td><button class="ghost sm" data-oe="${esc(o.id)}">Enregistrer</button></td></tr>`}).join('')}</tbody>`:'<tbody><tr><td colspan="9">Pas encore d’objectif individuel.</td></tr></tbody>';
+ $$('[data-oe]').forEach(b=>b.onclick=()=>{const o=db.objectifs.find(x=>x.id===b.dataset.oe);if(!o)return;o.titre=$(`[data-ot="${o.id}"]`).value.trim();o.categorie=$(`[data-oc="${o.id}"]`).value;o.cible=$(`[data-ocible="${o.id}"]`).value.trim();o.echeance=$(`[data-oecheance="${o.id}"]`).value;o.progression=Math.max(0,Math.min(100,num($(`[data-op="${o.id}"]`).value)));o.statut=$(`[data-os="${o.id}"]`).value;o.bilan=$(`[data-ob="${o.id}"]`).value;save();renderObjectifs();toast('Objectif mis à jour.');});
  chargerReponsesObjectifsCoach();
 }
 async function chargerReponsesObjectifsCoach(){
@@ -6381,9 +6381,10 @@ function calDuSaison() {
 function calTrier() {
   return calDuSaison().slice().sort((a, b) => num(a.j)-num(b.j) || String(a.date || '').localeCompare(String(b.date || '')) || String(a.adv || '').localeCompare(String(b.adv || '')));
 }
-function calJouee(j) { return j && (num(j.nous) || num(j.eux)); }
+function calJouee(j) { return !!j && (['Remportée','Perdue','Forfait'].includes(j.statut) || j.statut==='Jouée' || (j.statut!=='Non jouée' && (num(j.nous) || num(j.eux)))); }
 function calResultat(j) {
   if (!calJouee(j)) return null;
+  if (j.statut==='Remportée') return 'V'; if (j.statut==='Perdue') return 'D'; if (j.statut==='Forfait') return 'F';
   const n = num(j.nous), e = num(j.eux);
   if (n > e) return 'V';
   if (n < e) return 'D';
@@ -6398,8 +6399,9 @@ function calStats() {
     s.j++;
     const n = num(j.nous), e = num(j.eux);
     s.pf += n; s.pc += e;
-    if (n > e) { s.g++; s.pts += 2; }
-    else if (n < e) { s.p++; s.pts += 1; }
+    if (j.statut==='Forfait') { s.forfaits++; }
+    else if (n > e || j.statut==='Remportée') { s.g++; s.pts += 2; }
+    else if (n < e || j.statut==='Perdue') { s.p++; s.pts += 1; }
     // score égal : rencontre non comptabilisée, un match de basket ne finit pas à égalité
   });
   s.diff = s.pf - s.pc;
@@ -6419,7 +6421,7 @@ function renderCalendrier() {
       + 'ou sur « Ajouter une journée ».</div></td></tr></tbody>';
   } else {
     let h = '<thead><tr><th>J.</th><th>Date</th><th>Adversaire</th><th>Lieu</th>'
-      + '<th>Nous</th><th>Eux</th><th>Résultat</th><th>Marge</th><th></th></tr></thead><tbody>';
+      + '<th>Nous</th><th>Eux</th><th>Statut rencontre</th><th>Résultat</th><th>Marge</th><th></th></tr></thead><tbody>';
     liste.forEach((j, i) => {
       const matchLie = (j.matchId && db.matchs.find(m => m.id === j.matchId || m.supabaseId === j.matchId))
         || db.matchs.find(m => m.date === j.date && m.adv === j.adv);
@@ -6427,9 +6429,8 @@ function renderCalendrier() {
       if (matchIdAttr) j.matchId = matchIdAttr;
       const lien = ' data-matchid="' + esc(matchIdAttr) + '"';
       const r = calResultat(j);
-      const badge = r === 'V' ? '<span class="tag win">Victoire</span>'
-        : r === 'D' ? '<span class="tag loss">Défaite</span>'
-          : '<span class="tag">à jouer</span>';
+      const badge = r === 'V' ? '<span class="tag win">Victoire</span>' : r === 'D' ? '<span class="tag loss">Défaite</span>' : r === 'F' ? '<span class="tag loss">Forfait</span>' : '<span class="tag">à jouer</span>';
+      const stat=j.statut||((num(j.nous)||num(j.eux))?'Jouée':'Non jouée');
       const marge = r ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
       h += '<tr>'
         + '<td class="num"><input type="number" min="1" max="40" data-cal="j" data-id="' + esc(j.id) + '"' + lien + ' value="' + (num(j.j) || (i + 1)) + '" style="width:54px" title="Numéro de journée"></td>'
@@ -6440,6 +6441,7 @@ function renderCalendrier() {
         + '</select></td>'
         + '<td class="num"><input type="number" min="0" data-cal="nous" data-id="' + esc(j.id) + '"' + lien + ' value="' + num(j.nous) + '" style="width:58px"></td>'
         + '<td class="num"><input type="number" min="0" data-cal="eux" data-id="' + esc(j.id) + '"' + lien + ' value="' + num(j.eux) + '" style="width:58px"></td>'
+        + '<td><select data-cal="statut" data-id="' + esc(j.id) + '"' + lien + '>' + ['Non jouée','Jouée','Remportée','Perdue','Forfait'].map(x=>'<option'+(x===stat?' selected':'')+'>'+x+'</option>').join('') + '</select></td>'
         + '<td>' + badge + '</td>'
         + '<td class="num">' + marge + '</td>'
         + '<td class="actions"><button class="icon-btn" data-calDel="' + esc(j.id) + '" title="Supprimer">✕</button></td>'
@@ -6717,7 +6719,7 @@ function initCalendrierUI() {
       let mm = db.matchs.find(m => m.id === ev.target.dataset.matchid || m.supabaseId === ev.target.dataset.matchid)
         || (j.matchId ? db.matchs.find(m => m.id === j.matchId || m.supabaseId === j.matchId) : null);
       if (!mm) mm = db.matchs.find(m => m.date === j.date && m.adv === j.adv);
-      if (!mm && j.date && j.adv && j.adv !== 'Adversaire à nommer') {
+      if (!mm && f !== 'statut' && j.date && j.adv && j.adv !== 'Adversaire à nommer') {
         mm = { id: uid(), journee: num(j.j) || 0, date: j.date, adv: j.adv,
           lieu: j.lieu || 'Domicile', comp: 'Championnat', nous: num(j.nous), eux: num(j.eux), stats: {} };
         db.matchs.push(mm);
@@ -6727,7 +6729,7 @@ function initCalendrierUI() {
         zone.querySelectorAll('[data-cal][data-id]').forEach(el => {
           if (el.dataset.id === j.id) el.dataset.matchid = mm.id || mm.supabaseId || '';
         });
-        if (f === 'j') mm.journee = j.j; else mm[f] = j[f];
+        if (f === 'j') mm.journee = j.j; else if (['date','adv','lieu','nous','eux'].includes(f)) mm[f] = j[f];
         // Save both the relational match (scores, date, opponent, round) and its extras (venue/competition).
         syncEnregistrerMatch(mm, true).then(res => {
           if (res && res.ok) {

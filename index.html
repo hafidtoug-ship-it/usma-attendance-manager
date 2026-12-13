@@ -1928,11 +1928,27 @@ function renderPlanning() {
   };
   $('#planList').innerHTML = bloc(futurs, 'À venir', false) + bloc(passes, 'Historique', true);
 }
-$('#planList').addEventListener('click', e => {
+$('#planList').addEventListener('click', async e => {
   const b = e.target.closest('[data-delplan]'); if (!b) return;
-  db.planning = db.planning.filter(p => p.id !== b.dataset.delplan);
-  if (estConnecte()) calSyncPousser(true);
-  save(); renderPlanning(); toast('Supprimé du planning.');
+  const item = db.planning.find(p => String(p.id) === String(b.dataset.delplan)); if (!item) return;
+  if (!confirm('Supprimer cette séance du planning ? La séance publiée correspondante, ses pointages et justificatifs seront également supprimés. Action définitive.')) return;
+  b.disabled = true;
+  try {
+    if (estConnecte() && !estJoueuse()) {
+      const date=item.date, heure=String(item.heure||'').slice(0,5), type=String(item.type||'Entraînement');
+      const rows=await sbAuth('/rest/v1/sessions?team_id=eq.'+TEAM_ID+'&session_date=eq.'+date+'&select=id,session_time,session_type',{headers:authHeaders()});
+      const linked=(rows||[]).filter(x=>String(x.session_time||'').slice(0,5)===heure && String(x.session_type||'')===type);
+      for (const sess of linked) {
+        const sid=sess.id;
+        await sbAuth('/rest/v1/attendance?session_id=eq.'+sid,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
+        await sbAuth('/rest/v1/absence_justifications?session_id=eq.'+sid,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
+        await sbAuth('/rest/v1/sessions?id=eq.'+sid,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
+      }
+    }
+    db.planning=db.planning.filter(p=>String(p.id)!==String(b.dataset.delplan));
+    if(estConnecte()) await calSyncPousser(true);
+    save(); renderPlanning(); toast('Séance supprimée du planning et de sa publication liée.');
+  } catch(err) { b.disabled=false; toast('Suppression refusée ou incomplète par Supabase : '+err.message,true); }
 });
 
 /* =========================================================
@@ -5968,7 +5984,7 @@ async function renderComptesJoueuses() {
       ' style="min-width:230px;width:100%"></td>' +
       '<td>' + etat + '</td>' +
       '<td>' + (lie ? '<span class="hint">Aucune action nécessaire</span>' :
-        '<button class="primary sm" data-save-account-email="' + esc(j.id) + '">Enregistrer</button>') + '</td>' +
+        '<button class="primary sm" data-save-account-email="' + esc(j.id) + '">Enregistrer</button> ' + (mail.trim() ? '<button class="ghost sm" data-remove-account-email="' + esc(j.id) + '">Retirer email</button>' : '')) + '</td>' +
       '</tr>';
   });
   h += '</tbody></table></div>';
@@ -5990,10 +6006,21 @@ async function renderComptesJoueuses() {
 
   zone.onclick = async function(ev) {
     const saveBtn = ev.target.closest('[data-save-account-email]');
+    const removeEmailBtn = ev.target.closest('[data-remove-account-email]');
     const csvBtn = ev.target.closest('#comptesCsv');
     const copyBtn = ev.target.closest('#comptesCopierConsignes');
     const reloadBtn = ev.target.closest('#comptesActualiser');
 
+    if (removeEmailBtn) {
+      const pid = removeEmailBtn.getAttribute('data-remove-account-email');
+      const player = actifs.find(j => String(j.id) === String(pid));
+      if (!player || player.auth_user_id) return toast('Retrait impossible : compte lié ou fiche introuvable.', true);
+      if (!confirm('Retirer l’email ' + String(player.email || '') + ' de la fiche de ' + player.full_name + ' ? Le profil et les historiques seront conservés.')) return;
+      removeEmailBtn.disabled = true;
+      try { await sbTable('players?id=eq.' + pid, {method:'PATCH',body:JSON.stringify({email:null})}); toast('Email retiré; fiche et historiques conservés.'); await renderComptesJoueuses(); if (typeof renderAdmin === 'function') await renderAdmin(); }
+      catch(e) { removeEmailBtn.disabled=false; toast('Retrait impossible : '+e.message,true); }
+      return;
+    }
     if (saveBtn) {
       const pid = saveBtn.getAttribute('data-save-account-email');
       const input = zone.querySelector('[data-account-email="' + pid + '"]');

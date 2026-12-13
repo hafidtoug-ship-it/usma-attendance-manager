@@ -604,7 +604,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       </section>
 
       <!-- OBJECTIFS INDIVIDUELS -->
-      <section class="view" id="view-objectifs"><div class="panel"><div class="panel-head"><h2>Créer un objectif individuel</h2><span class="hint">Objectif mesurable, échéance et bilan</span></div><div class="form-row"><select id="objJoueuse" class="w220"><option value="">Choisir une joueuse</option></select><input id="objTitre" placeholder="Objectif individuel" class="grow"><select id="objCategorie"><option>Technique</option><option>Tactique</option><option>Physique</option><option>Mental</option><option>Présence</option></select><input id="objCible" placeholder="Indicateur / cible" class="w180"><input type="date" id="objEcheance"><button class="primary" id="btnObjAdd">+ Ajouter</button></div></div><div class="panel"><div class="panel-head"><h2>Suivi des objectifs</h2></div><div class="table-wrap"><table class="data-table" id="tableObjectifs"></table></div></div><div class="panel"><div class="panel-head"><h2>Réponses des joueuses · objectifs CoachPro</h2><span class="hint">Réponses reçues depuis leur espace personnel</span></div><div class="table-wrap"><table class="data-table" id="tableReponsesObjectifs"></table></div></div></section>
+      <section class="view" id="view-objectifs"><div class="panel"><div class="panel-head"><h2>Créer un objectif individuel</h2><span class="hint">Objectif mesurable, échéance et bilan</span></div><div class="form-row"><select id="objJoueuse" class="w220"><option value="">Choisir une joueuse</option></select><input id="objTitre" placeholder="Objectif individuel" class="grow"><select id="objCategorie"><option>Technique</option><option>Tactique</option><option>Physique</option><option>Mental</option><option>Présence</option></select><input id="objCible" placeholder="Indicateur / cible" class="w180"><input type="date" id="objEcheance"><button class="primary" id="btnObjAdd">+ Ajouter</button></div></div><div class="panel"><div class="panel-head"><h2>Fiche individuelle · Historique des objectifs</h2><select id="objHistoriqueJoueuse" class="w220"><option value="">Toutes les joueuses</option></select></div><div class="table-wrap"><table class="data-table" id="tableObjectifs"></table></div></div><div class="panel"><div class="panel-head"><h2>Réponses des joueuses · objectifs CoachPro</h2><span class="hint">Réponses reçues depuis leur espace personnel</span></div><div class="table-wrap"><table class="data-table" id="tableReponsesObjectifs"></table></div></div></section>
 
       <!-- ============ PRESENCES ============ -->
       <section class="view" id="view-presences">
@@ -3023,12 +3023,13 @@ $('#modalBack').addEventListener('click', e => { if (e.target === e.currentTarge
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 function renderObjectifs(){
- const sel=$('#objJoueuse');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>`<option value="${esc(j.id)}">${esc(j.nom)}</option>`).join('');if(db.joueurs.some(j=>j.id===old))sel.value=old;
- const rows=(db.objectifs||[]).slice().sort((a,b)=>(a.echeance||'').localeCompare(b.echeance||''));
+ const sel=$('#objJoueuse');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>`<option value="${esc(j.id)}">${esc(j.nom)}</option>`).join('');if(db.joueurs.some(j=>j.id===old))sel.value=old;const hist=$('#objHistoriqueJoueuse');if(hist){const hv=hist.value;hist.innerHTML='<option value="">Toutes les joueuses</option>'+db.joueurs.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nom)+'</option>').join('');if(db.joueurs.some(j=>j.id===hv))hist.value=hv;}
+ const rows=(db.objectifs||[]).filter(o=>!hist||!hist.value||o.joueuseId===hist.value).slice().sort((a,b)=>(a.echeance||'').localeCompare(b.echeance||''));
  $('#tableObjectifs').innerHTML=rows.length?`<thead><tr><th>Joueuse</th><th>Objectif</th><th>Catégorie</th><th>Cible</th><th>Échéance</th><th>Progression %</th><th>Statut</th><th>Bilan coach</th><th></th></tr></thead><tbody>${rows.map(o=>{const j=db.joueurs.find(x=>x.id===o.joueuseId);return `<tr><td>${esc(j?j.nom:'Joueuse archivée')}</td><td><input data-ot="${esc(o.id)}" value="${esc(o.titre||'')}"></td><td><select data-oc="${esc(o.id)}">${['Technique','Tactique','Physique','Mental','Présence'].map(c=>`<option ${o.categorie===c?'selected':''}>${c}</option>`).join('')}</select></td><td><input data-ocible="${esc(o.id)}" value="${esc(o.cible||'')}"></td><td><input type="date" data-oecheance="${esc(o.id)}" value="${esc(o.echeance||'')}"></td><td><input type="number" min="0" max="100" value="${num(o.progression)}" data-op="${esc(o.id)}" style="width:70px"></td><td><select data-os="${esc(o.id)}"><option ${o.statut==='En cours'?'selected':''}>En cours</option><option ${o.statut==='Atteint'?'selected':''}>Atteint</option><option ${o.statut==='À revoir'?'selected':''}>À revoir</option></select></td><td><input data-ob="${esc(o.id)}" value="${esc(o.bilan||'')}" placeholder="Observation"></td><td><button class="ghost sm" data-oe="${esc(o.id)}">Enregistrer</button></td></tr>`}).join('')}</tbody>`:'<tbody><tr><td colspan="9">Pas encore d’objectif individuel.</td></tr></tbody>';
  $$('[data-oe]').forEach(b=>b.onclick=()=>{const o=db.objectifs.find(x=>x.id===b.dataset.oe);if(!o)return;o.titre=$(`[data-ot="${o.id}"]`).value.trim();o.categorie=$(`[data-oc="${o.id}"]`).value;o.cible=$(`[data-ocible="${o.id}"]`).value.trim();o.echeance=$(`[data-oecheance="${o.id}"]`).value;o.progression=Math.max(0,Math.min(100,num($(`[data-op="${o.id}"]`).value)));o.statut=$(`[data-os="${o.id}"]`).value;o.bilan=$(`[data-ob="${o.id}"]`).value;save();renderObjectifs();toast('Objectif mis à jour.');});
  chargerReponsesObjectifsCoach();
 }
+$('#objHistoriqueJoueuse')?.addEventListener('change',renderObjectifs);
 async function chargerReponsesObjectifsCoach(){
  const table=$('#tableReponsesObjectifs');if(!table||estJoueuse()||!estConnecte())return;
  try{const reps=await sbAuth('/rest/v1/player_goal_responses?team_id=eq.'+TEAM_ID+'&select=id,goal_id,player_id,response,updated_at&order=updated_at.desc',{headers:authHeaders()});
@@ -6666,7 +6667,7 @@ function initCalendrierUI() {
     if (ev.target.closest('#chAjouter')) {
       const g = id => document.getElementById(id).value;
       if (!g('chA').trim() || !g('chB').trim()) return toast('Renseigne les deux équipes.', true);
-      champAjouter(g('chJ'), g('chA').trim(), g('chB').trim(), g('chSA'), g('chSB'), g('chForfait'));
+      champAjouter(g('chJ'), g('chA').trim(), g('chB').trim(), g('chSA'), g('chSB'), g('chForfait'), g('chStatut'));
       ['chA', 'chB', 'chSA', 'chSB'].forEach(id => { document.getElementById(id).value = ''; });
       toast('Rencontre ajoutée : le classement est recalculé.');
       return;
@@ -6964,12 +6965,12 @@ function matchesChampionnatComplet() {
 }
 
 /* Ajoute une rencontre : journée, équipe A, équipe B, scores. */
-function champAjouter(journee, a, b, sa, sb, forfait) {
+function champAjouter(journee, a, b, sa, sb, forfait, statut) {
   matchesChampionnat().push({
     id: 'ch' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
     j: num(journee, 0) || (matchesChampionnat().length + 1),
     a: a || '', b: b || '', sa: num(sa, 0), sb: num(sb, 0),
-    forfait: forfait || '', penalite: 0
+    forfait: forfait || '', statut: statut || 'Jouée', penalite: 0
   });
   save(true); calProgrammerSync(); renderChampionnat(); renderClassementAuto();
 }
@@ -6985,6 +6986,7 @@ function calcClassementAuto() {
     return equipes[cle];
   };
   matchesChampionnatComplet().forEach(m => {
+    if (m.statut === 'Non jouée' || m.statut === 'À jouer') return;
     const A = assurer(m.a), B = assurer(m.b);
     const sa = num(m.sa), sb = num(m.sb);
     if (A) { A.pf += sa; A.pc += sb; }
@@ -7051,6 +7053,7 @@ function renderChampionnat() {
     + '<span class="slash">–</span>'
     + '<input id="chSB" type="number" min="0" placeholder="score" style="width:74px">'
     + '<input id="chB" list="chEquipes" placeholder="Équipe B" style="min-width:130px">'
+    + '<select id="chStatut"><option value="Jouée">Jouée / résultat saisi</option><option value="Non jouée">Non jouée / à venir</option></select>'
     + '<select id="chForfait"><option value="">Pas de forfait</option><option value="A">Forfait équipe A</option>'
     + '<option value="B">Forfait équipe B</option></select>'
     + '<button class="primary sm" id="chAjouter">+ Ajouter la rencontre</button>'
@@ -7062,7 +7065,7 @@ function renderChampionnat() {
       + 'Ajoute ici les autres matchs du championnat pour obtenir le classement complet.</div>';
   } else {
     h += '<div class="table-wrap"><table class="data-table"><thead><tr><th>J.</th><th>Équipe A</th><th>A</th>'
-      + '<th>B</th><th>Équipe B</th><th>Forfait</th><th>Pénalité</th><th></th></tr></thead><tbody>';
+      + '<th>B</th><th>Équipe B</th><th>Statut</th><th>Forfait</th><th>Pénalité</th><th></th></tr></thead><tbody>';
     liste.forEach(m => {
       h += '<tr>'
         + '<td class="num">' + num(m.j) + '</td>'
@@ -7070,6 +7073,7 @@ function renderChampionnat() {
         + '<td class="num"><input type="number" min="0" data-ch="sa" data-id="' + esc(m.id) + '" value="' + num(m.sa) + '" style="width:60px"></td>'
         + '<td class="num"><input type="number" min="0" data-ch="sb" data-id="' + esc(m.id) + '" value="' + num(m.sb) + '" style="width:60px"></td>'
         + '<td><input data-ch="b" data-id="' + esc(m.id) + '" value="' + esc(m.b || '') + '" style="min-width:110px"></td>'
+        + '<td><select data-ch="statut" data-id="' + esc(m.id) + '">' + ['Jouée','Non jouée'].map(v=>'<option value="'+v+'"'+((m.statut||'Jouée')===v?' selected':'')+'>'+v+'</option>').join('') + '</select></td>'
         + '<td><select data-ch="forfait" data-id="' + esc(m.id) + '">'
         + ['', 'A', 'B'].map(v => '<option value="' + v + '"' + (m.forfait === v ? ' selected' : '') + '>'
           + (v === '' ? 'non' : 'équipe ' + v) + '</option>').join('') + '</select></td>'

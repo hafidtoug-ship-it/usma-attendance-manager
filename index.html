@@ -622,9 +622,9 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div id="presRecap" class="recap"></div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head"><h2>Historique des séances</h2></div>
-          <div class="table-wrap"><table class="data-table" id="tablePresenceHist"></table></div>
+        <div class="panel" id="presenceHistoryTogglePanel">
+          <div class="panel-head"><h2>Historique des séances</h2><button class="ghost sm" id="btnTogglePresenceHistory" aria-expanded="false">Afficher l’historique</button></div>
+          <div class="table-wrap" id="presenceHistoryContent" style="display:none"><table class="data-table" id="tablePresenceHist"></table></div>
         </div>
         <div class="panel"><div class="panel-head"><h2>Justificatifs transmis par les joueuses</h2><span class="hint">À examiner et valider</span></div><div id="coachJustifsZone"></div></div>
       </section>
@@ -1670,6 +1670,14 @@ $('#presAll').addEventListener('click', () => {
   db.presences = db.presences.filter(p => p.date !== rec.date);
   db.presences.push(rec);
   save(); renderPresence(); toast('Toutes présentes enregistrées.');
+});
+$('#btnTogglePresenceHistory').addEventListener('click', () => {
+  const content = $('#presenceHistoryContent');
+  const button = $('#btnTogglePresenceHistory');
+  const visible = content.style.display !== 'none';
+  content.style.display = visible ? 'none' : 'block';
+  button.textContent = visible ? 'Afficher l’historique' : 'Masquer l’historique';
+  button.setAttribute('aria-expanded', String(!visible));
 });
 $('#btnPresNew').addEventListener('click', () => {
   db.presences = db.presences.filter(p => p.date !== $('#presDate').value);

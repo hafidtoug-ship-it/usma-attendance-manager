@@ -1791,12 +1791,25 @@ function renderPresence() {
   renderDashboard();
   chargerDemandesJustificatifsCoach();
 }
-$('#tablePresenceHist').addEventListener('click', ev => {
+$('#tablePresenceHist').addEventListener('click', async ev => {
   const btn=ev.target.closest('[data-delete-presence-session]'); if(!btn) return;
   const id=btn.dataset.deletePresenceSession, rec=db.presences.find(x=>String(x.id)===String(id)); if(!rec) return;
   const date=fr(rec.date), label=rec.label||'Séance';
-  if(!confirm('SUPPRESSION DE FEUILLE DE PRÉSENCE\n\nSupprimer « '+label+' » du '+date+' ?\n\nLes statuts, motifs et justificatifs enregistrés dans cette feuille seront supprimés. Les données des matchs/statistiques de match restent intactes. Action définitive.')) return;
-  db.presences=db.presences.filter(x=>String(x.id)!==String(id)); save(); renderPresence(); toast('Feuille de présence supprimée.');
+  if(!confirm('SUPPRESSION DE FEUILLE DE PRÉSENCE\n\nSupprimer « '+label+' » du '+date+' ?\n\nLa séance et ses pointages/justificatifs seront supprimés de Supabase pour éviter qu’elle réapparaisse à la reconnexion. Les statistiques de match restent intactes. Action définitive.')) return;
+  btn.disabled=true;
+  try {
+    if(estConnecte() && !estJoueuse()) {
+      const sid=String(rec.id);
+      await sbAuth('/rest/v1/attendance?session_id=eq.'+encodeURIComponent(sid),{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
+      await sbAuth('/rest/v1/absence_justifications?session_id=eq.'+encodeURIComponent(sid),{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
+      const deleted=await sbAuth('/rest/v1/sessions?id=eq.'+encodeURIComponent(sid)+'&team_id=eq.'+TEAM_ID,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'})});
+      if(!Array.isArray(deleted)||!deleted.length) throw new Error('Supabase n’a confirmé aucune suppression de séance. Vérifie les droits RLS ou l’identifiant.');
+    }
+    db.presences=db.presences.filter(x=>String(x.id)!==String(id));
+    // Retirer aussi la séance locale correspondante pour qu’un rendu du planning ne la republie pas.
+    db.planning=db.planning.filter(x=>!(String(x.date)===String(rec.date) && String(x.type||'')===String(rec.label||'') && String(x.heure||'').slice(0,5)===String(rec.heure||'').slice(0,5)));
+    save(); renderPresence(); if(typeof renderPlanning==='function')renderPlanning(); toast('Feuille et séance supprimées durablement.');
+  } catch(err) { btn.disabled=false; toast('Suppression non confirmée par Supabase : '+err.message,true); }
 });
 async function chargerDemandesJustificatifsCoach(){
  const zone=$('#coachJustifsZone');if(!zone||estJoueuse()||!estConnecte())return;
@@ -1917,9 +1930,8 @@ async function synchroniserSeancePlanning(item,silent=false){
  }catch(e){toast('Planning local enregistré, mais publication Supabase échouée : '+e.message,true);}
 }
 function renderPlanning() {
-  if (estConnecte() && !estJoueuse() && Array.isArray(db.planning) && db.planning.length) {
-    db.planning.forEach(item => synchroniserSeancePlanning(item, true));
-  }
+  // Ne jamais republier automatiquement le planning local à chaque affichage :
+  // une séance supprimée du serveur serait recréée à la reconnexion.
   const list = db.planning.slice().sort((a, b) => (a.date + (a.heure || '')) < (b.date + (b.heure || '')) ? -1 : 1);
   if (!list.length) { $('#planList').innerHTML = '<div class="empty">Planning vide. Ajoute ta prochaine séance.</div>'; return; }
   const t = todayISO();
@@ -4607,6 +4619,7 @@ async function renderMoi() {
     esc(moi.full_name || profil?.full_name || 'Mon espace') + '</h2><p>Mon espace personnel · Saison ' +
     esc(db.saison || '2026-2027') + ' · Tes informations privées</p></div></div><div class="player-number">N° ' +
     esc(moi.player_number || '—') + '</div></div>';
+  h += '<div class=\"panel\" style=\"padding:12px;margin:10px 0\"><b>Ma photo de profil</b><p class=\"hint\">Tu peux modifier ta photo personnelle (JPG, PNG ou WEBP · 5 Mo maximum). Elle sera visible dans ta fiche joueuse.</p><input id=\"joueusePhotoProfil\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\"><button class=\"primary sm\" id=\"btnJoueusePhotoProfil\" style=\"margin-top:8px\">Changer ma photo</button><div id=\"joueusePhotoEtat\" class=\"hint\" style=\"margin-top:6px\"></div></div>';
   h += playerKpis([
     ['Mon taux de présence', totalSeances ? nb(tauxPresence) + '%' : '—', presenceEffective + ' présence(s) effective(s) sur ' + totalSeances + ' séance(s)'],
     ['Mes absences', String(totalAbsences), (c.absent_justified || 0) + ' justifiée(s) · ' + (c.absent_unjustified || 0) + ' injustifiée(s)'],
@@ -4702,6 +4715,17 @@ async function renderMoi() {
   }
   h += playerSection('Mes statistiques de match', 'Uniquement tes performances individuelles.', statContenu);
   zone.innerHTML = h;
+  const photoInput=zone.querySelector('#joueusePhotoProfil'),photoBtn=zone.querySelector('#btnJoueusePhotoProfil'),photoState=zone.querySelector('#joueusePhotoEtat');
+  if(photoBtn)photoBtn.addEventListener('click',async()=>{
+    const file=photoInput&&photoInput.files&&photoInput.files[0];if(!file){photoState.textContent='Choisis une photo avant de continuer.';return;}
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){photoState.textContent='Format JPG, PNG ou WEBP accepté, 5 Mo maximum.';return;}
+    photoBtn.disabled=true;photoBtn.textContent='Téléversement…';photoState.textContent='Enregistrement de ta photo en cours…';
+    try{const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=(moi.team_id||TEAM_ID)+'/players/'+moi.id+'/photo-'+Date.now()+'.'+ext;
+      await sbAuth('/storage/v1/object/coachpro-private/'+path,{method:'POST',headers:Object.assign({},authHeaders(),{'Content-Type':file.type,'x-upsert':'false'}),body:file});
+      await sbAuth('/rest/v1/player_media_assets?on_conflict=player_id',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{player_id:moi.id,club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,photo_path:path,updated_by:maSession.user.id,updated_at:new Date().toISOString()}])});
+      toast('Ta photo de profil a été mise à jour.');await renderMoi();
+    }catch(e){photoState.textContent='Échec de la mise à jour : '+e.message;photoBtn.disabled=false;photoBtn.textContent='Changer ma photo';}
+  });
   zone.querySelectorAll('[data-save-goal-response]').forEach(btn=>btn.addEventListener('click',async()=>{
     const goalId=btn.dataset.saveGoalResponse,field=zone.querySelector('[data-goal-response="'+goalId+'"]');if(!field)return;
     btn.disabled=true;btn.textContent='Envoi…';

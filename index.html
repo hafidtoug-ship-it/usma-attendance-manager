@@ -196,16 +196,22 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 /* ---------- Tactics ---------- */
 .tactic-wrap{display:grid;grid-template-columns:1fr 285px;gap:18px}
 @media(max-width:900px){.tactic-wrap{grid-template-columns:1fr}}
-.court-full{
-  position:relative;width:100%;aspect-ratio:28/15;background:#1a2330;border:2px solid #3b485a;border-radius:12px;overflow:hidden;
-  background-image:linear-gradient(#1a2330,#1a2330);
-}
-.cf-hoop{position:absolute;left:50%;transform:translateX(-50%);top:50%;width:9px;height:9px;background:var(--orange);border-radius:50%;z-index:2}
-.cf-paint{position:absolute;left:50%;transform:translateX(-50%);top:27.5%;width:11%;height:45%;border:1.5px solid #46556a;border-radius:2px}
-.cf-arc{position:absolute;left:50%;transform:translateX(-50%);top:50%;width:24%;aspect-ratio:1;border:1.5px solid #46556a;border-radius:50%;margin-top:-12%}
-.cf-line{position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:#46556a}
-.cf-key-l{position:absolute;left:8%;top:50%;width:14%;height:1.5px;background:#46556a}
-.cf-key-r{position:absolute;right:8%;top:50%;width:14%;height:1.5px;background:#46556a}
+.court-full{position:relative;width:100%;aspect-ratio:28/15;background:#176b43;border:3px solid #f4f5f6;border-radius:2px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff35}
+/* Terrain de basketball complet : lignes, cercle central, raquettes, lancers francs et arcs 3 points */
+.court-full:before,.court-full:after{content:"";position:absolute;top:0;bottom:0;width:1.4px;background:#f4f5f6}
+.court-full:before{left:0}.court-full:after{right:0}
+.cf-center-line{position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:#f4f5f6;transform:translateX(-50%)}
+.cf-center-circle{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border:1.5px solid #f4f5f6;border-radius:50%;transform:translate(-50%,-50%)}
+.cf-paint{position:absolute;top:30%;width:16%;height:40%;border:1.5px solid #f4f5f6;background:#ffffff08}
+.cf-paint-left{left:0}.cf-paint-right{right:0}
+.cf-free-circle{position:absolute;top:50%;width:12%;aspect-ratio:1;border:1.5px solid #f4f5f6;border-radius:50%;transform:translateY(-50%)}
+.cf-free-left{left:8%}.cf-free-right{right:8%}
+.cf-three{position:absolute;top:50%;width:30%;height:84%;border:1.5px solid #f4f5f6;border-radius:50%;transform:translateY(-50%)}
+.cf-three-left{left:-16%}.cf-three-right{right:-16%}
+.cf-hoop{position:absolute;top:50%;width:12px;height:12px;border:2px solid #ff8b32;border-radius:50%;background:transparent;transform:translateY(-50%);z-index:2}
+.cf-hoop-left{left:4.2%}.cf-hoop-right{right:4.2%}
+.cf-backboard{position:absolute;top:43%;height:14%;width:3px;background:#f4f5f6;z-index:2}
+.cf-backboard-left{left:2.2%}.cf-backboard-right{right:2.2%}
 .piece{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;cursor:grab;user-select:none;border:2px solid #fff3;box-shadow:0 3px 9px rgba(0,0,0,.45);z-index:5}
 .piece.attack{background:#f27b21;color:#14181f}
 .piece.defense{background:#4c9aff;color:#0d1117}
@@ -822,13 +828,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           </div>
           <div class="panel-tools" style="flex-wrap:wrap;margin:10px 0 14px"><select id="tacticPreset" class="w220"><option value="">📚 Systèmes modèles…</option><option value="horns">Horns attaque</option><option value="pickroll">Pick & Roll</option><option value="repick">Pick & Repick</option><option value="sideline">Remise latérale</option><option value="baseline">Remise fond</option><option value="pressbreak">Sortie de pression</option><option value="transition">Transition rapide</option><option value="packline">Pack Line</option><option value="zone23">Zone 2-3</option><option value="zone131">Zone 1-3-1</option></select><button class="ghost sm" id="btnTacticStep">➕ Ajouter étape</button><button class="ghost sm" id="btnTacticBack">◀ Précédente</button><button class="ghost sm" id="btnTacticNext">Suivante ▶</button><button class="primary sm" id="btnTacticPlay">▶ Lire</button><button class="ghost sm" id="btnTacticStop">⏸ Pause</button><button class="ghost sm" id="btnTacticGif">🎞 Export GIF</button><span id="tacticStepInfo" class="hint">Étape 1 / 1</span></div><p class="hint mb">Place les pièces et ajoute les étapes. Lis l’animation ou exporte ton système en GIF.</p>
           <div class="tactic-wrap">
-            <div class="court-full" id="courtFull">
-              <div class="cf-hoop"></div>
-              <div class="cf-paint"></div>
-              <div class="cf-arc"></div>
-              <div class="cf-line"></div>
-              <div class="cf-key-l"></div>
-              <div class="cf-key-r"></div>
+            <div class="court-full" id="courtFull" aria-label="Terrain basketball complet">
+              <div class="cf-center-circle"></div><div class="cf-center-line"></div>
+              <div class="cf-paint cf-paint-left"></div><div class="cf-paint cf-paint-right"></div>
+              <div class="cf-free-circle cf-free-left"></div><div class="cf-free-circle cf-free-right"></div>
+              <div class="cf-three cf-three-left"></div><div class="cf-three cf-three-right"></div>
+              <div class="cf-hoop cf-hoop-left"></div><div class="cf-hoop cf-hoop-right"></div>
+              <div class="cf-backboard cf-backboard-left"></div><div class="cf-backboard cf-backboard-right"></div>
             </div>
             <div class="palette">
               <div class="pal-group"><label>Pièces</label>

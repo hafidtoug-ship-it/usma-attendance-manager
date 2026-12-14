@@ -997,8 +997,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <div class="rap-card">
               <div class="rap-ico">🧾</div>
               <h4>Bilan par joueuse</h4>
-              <p>Une fiche par joueuse avec sa situation chiffrée et une ligne « À retenir » calculée par rapport à la moyenne du groupe. Fait pour être remis en main propre.</p>
-              <button class="mini" data-rap="bilanjoueuses">Générer</button>
+              <p>Choisis une joueuse pour générer sa fiche individuelle, avec sa situation chiffrée et une ligne « À retenir » calculée par rapport à la moyenne du groupe.</p>
+              <div class="form-row" style="margin-top:10px">
+                <select id="rapJoueuseChoix" class="w220"><option value="">Choisir une joueuse</option></select>
+                <button class="mini" data-rap="bilanjoueuses">Générer la fiche</button>
+              </div>
             </div>
             <div class="rap-card">
               <div class="rap-ico">🗓️</div>
@@ -3751,6 +3754,21 @@ function renderRapports() {
   if (typeof renderRapAssiduiteInfo === 'function') renderRapAssiduiteInfo();
   $('#rapInfo').textContent = db.joueurs.length + ' joueur(s) · ' + db.matchs.length + ' match(s) · ' +
     db.presences.length + ' séance(s) · ' + db.planning.length + ' échéance(s)';
+
+  const sel = document.getElementById('rapJoueuseChoix');
+  if (sel) {
+    const valeurActuelle = sel.value;
+    sel.innerHTML = '<option value="">Choisir une joueuse</option>';
+    db.joueurs.slice().sort((a, b) => String(a.nom || '').localeCompare(String(b.nom || ''), 'fr'))
+      .forEach(j => {
+        const opt = document.createElement('option');
+        opt.value = j.id;
+        opt.textContent = (j.num ? '#' + j.num + ' — ' : '') + (j.nom || 'Joueuse sans nom');
+        sel.appendChild(opt);
+      });
+    if (db.joueurs.some(j => String(j.id) === String(valeurActuelle))) sel.value = valeurActuelle;
+    sel.disabled = !db.joueurs.length;
+  }
 }
 $('#view-rapports').addEventListener('click', e => {
   const b = e.target.closest('[data-rap]');
@@ -3758,15 +3776,21 @@ $('#view-rapports').addEventListener('click', e => {
   ({ general: rapGeneral, absences: rapAbsences, matchs: rapParMatch,
      planning: rapPlanning, vierge: rapVierge,
      assiduite: rapAssiduite, detailpres: rapDetailPresences,
-     bilanjoueuses: rapBilanJoueuses,
+     bilanjoueuses: () => {
+       const sel = document.getElementById('rapJoueuseChoix');
+       rapBilanJoueuses(sel ? sel.value : '');
+     },
      tousmatchs: rapTousLesMatchs })[b.dataset.rap]();
 });
 $('#btnRapTous').addEventListener('click', () => {
+  const sel = document.getElementById('rapJoueuseChoix');
+  const joueuseId = sel ? sel.value : '';
+  if (!joueuseId) return toast('Sélectionne une joueuse pour générer les quatre rapports.', true);
   rapGeneral();
   setTimeout(rapAbsences, 400);
   setTimeout(rapParMatch, 800);
-  setTimeout(rapBilanJoueuses, 1200);
-  toast('Les rapports s\'ouvrent dans des onglets : enregistre chacun en PDF.');
+  setTimeout(() => rapBilanJoueuses(joueuseId), 1200);
+  toast('Les quatre rapports s\'ouvrent : enregistre chacun en PDF.');
 });
 $('#btnPdfMatch').addEventListener('click', () => {
   if (typeof pdfDuMatchActif === 'function') pdfDuMatchActif();
@@ -3777,9 +3801,12 @@ $('#rapMatchGo').addEventListener('click', () => {
   if (typeof rapUnMatch === 'function') rapUnMatch(sel.value);
 });
 $('#btnRapAssiduite').addEventListener('click', () => {
+  const sel = document.getElementById('rapJoueuseChoix');
+  const joueuseId = sel ? sel.value : '';
+  if (!joueuseId) return toast('Sélectionne une joueuse pour générer sa fiche d\'assiduité.', true);
   rapAssiduite();
   setTimeout(rapDetailPresences, 500);
-  setTimeout(rapBilanJoueuses, 1000);
+  setTimeout(() => rapBilanJoueuses(joueuseId), 1000);
   toast('Les trois rapports d\'assiduité s\'ouvrent : enregistre chacun en PDF.');
 });
 
@@ -3997,85 +4024,99 @@ function rapDetailPresences() {
 }
 
 /* ---------- 3. BILAN PAR JOUEUSE ---------- */
-function rapBilanJoueuses() {
+function rapBilanJoueuses(joueuseId) {
   if (!db.presences.length) return toast('Aucune feuille de présence enregistrée.', true);
+  if (!joueuseId) return toast('Sélectionne une joueuse avant de générer sa fiche.', true);
+
+  const joueuse = db.joueurs.find(j => String(j.id) === String(joueuseId));
+  if (!joueuse) return toast('La joueuse sélectionnée est introuvable. Actualise la page et réessaie.', true);
+
   const N = db.presences.length;
   const agg = {};
   db.joueurs.forEach(j => { agg[j.id] = compteAssiduite(j.id); });
-  const moyInj = db.joueurs.length ? Math.round(db.joueurs.reduce((s, j) => s + agg[j.id].injustifiee, 0) / db.joueurs.length * 10) / 10 : 0;
-  const sur90 = db.joueurs.filter(j => agg[j.id].taux >= 90).length, sous50 = db.joueurs.filter(j => agg[j.id].taux < 50).length;
+  const c = agg[joueuse.id];
+  const moyInj = db.joueurs.length
+    ? db.joueurs.reduce((s, j) => s + agg[j.id].injustifiee, 0) / db.joueurs.length : 0;
+  const moyTaux = db.joueurs.length
+    ? db.joueurs.reduce((s, j) => s + agg[j.id].taux, 0) / db.joueurs.length : 0;
+  const moyRetards = db.joueurs.length
+    ? db.joueurs.reduce((s, j) => s + agg[j.id].retard, 0) / db.joueurs.length : 0;
 
-  let h = kpiHTML([[N, 'Séances de la période'], [db.joueurs.length, 'Joueuses suivies'],
-    [sur90, 'Au-dessus de 90 % de présence'], [sous50, 'Sous 50 % de présence']]);
-  h += '<h2>1. Fiches individuelles</h2><p>Chaque fiche donne à la joueuse sa situation chiffrée sur la période. '
-    + 'Les lignes « À retenir » sont calculées en comparant ses chiffres à la moyenne du groupe, pas écrites à la main. '
-    + 'Ce document est fait pour être remis en main propre, pas affiché.</p>';
-  // Matchs joués : calcul local à ce rapport pour éviter une référence hors portée.
   const matchsJoues = {};
   db.matchs.forEach(m => Object.keys(m.stats || {}).forEach(pid => {
     const st = m.stats[pid];
     if (st && Object.values(st).some(v => num(v))) matchsJoues[pid] = (matchsJoues[pid] || 0) + 1;
   }));
-  const classement = db.joueurs.slice().sort((a, b) => agg[b.id].injustifiee - agg[a.id].injustifiee);
-  classement.forEach(j => {
-    const c = agg[j.id];
-    h += '<h3>' + esc(j.nom) + ' — n°' + (j.num || '—') + ', ' + esc(j.poste || 'poste non renseigné') + '</h3>';
-    const mm = matchsJoues[j.id] || 0;
-    h += '<p>Elle a joué <b>' + mm + ' match(s)</b> sur les ' + db.matchs.length + ' rencontres de la période. '
-      + 'Aux entraînements, sur ' + N + ' séances, elle était présente ' + c.presence + ' fois (taux de ' + nb(c.taux)
-      + ' %), dont ' + c.retard + ' fois en retard. Elle a manqué <b>'
-      + (c.injustifiee + c.excusee + c.examinee + c.blessee) + ' séance(s)</b> : '
-      + c.injustifiee + ' sans justification, ' + c.excusee + ' excusée(s)'
-      + (c.examinee ? ', ' + c.examinee + ' en attente de décision' : '')
-      + ', et ' + c.blessee + ' pour blessure — ces dernières ne sont pas des absences.</p>';
-    const rem = [];
-    if (c.injustifiee >= 40) rem.push('l\'absentéisme est installé : ' + c.injustifiee + ' absences injustifiées, soit plus du tiers des séances');
-    else if (c.injustifiee >= moyInj * 1.5) rem.push('au-dessus de la moyenne du groupe en absences injustifiées (' + c.injustifiee + ' contre ' + nb(moyInj) + ')');
-    else if (c.injustifiee <= moyInj * 0.5) rem.push('assiduité meilleure que la moyenne du groupe');
-    if (c.blessee >= 5) rem.push(c.blessee + ' séances d\'indisponibilité pour blessure : ce n\'est pas une absence');
-    if (c.retard >= 2) rem.push(c.retard + ' retards : revoir l\'heure d\'arrivée avec elle');
-    if (c.taux >= 95) rem.push('présence exemplaire, à saluer devant le groupe');
-    if (!rem.length) rem.push('situation régulière, aucun point particulier');
-    h += '<div class="box"><b>À retenir :</b> ' + esc(rem.join(' ; ')) + '.</div>';
+  const mm = matchsJoues[joueuse.id] || 0;
 
-    /* Détail nominatif : chaque séance manquée, avec sa date et son motif.
-       C'est ce tableau qui permet de vérifier un chiffre contesté, ligne à ligne. */
-    const manquees = [];
-    db.presences.forEach(p => {
-      const st = (p.statuts || {})[j.id];
-      if (!st || st === 'present') return;
-      if (st === 'retard') return;                 // un retard, ce n'est pas une séance manquée
-      manquees.push({ date: p.date, motif: st, label: p.label || '' });
-    });
-    manquees.sort((x, y) => x.date < y.date ? -1 : 1);
-    if (manquees.length) {
-      h += '<p><b>Détail de ses ' + manquees.length + ' séance(s) manquée(s) :</b></p>';
-      h += '<div class="detail-abs">';
-      manquees.forEach(m => {
-        const cl = m.motif === 'injustifiee' ? 'ko' : (m.motif === 'blessee' ? 'mid' : '');
-        h += '<span class="abs-item ' + cl + '">' + fr(m.date) + ' — ' + esc(LBL_STATUT[m.motif] || m.motif) + '</span>';
-      });
-      h += '</div>';
-    } else {
-      h += '<p><b>Aucune séance manquée</b> sur la période : présence complète aux entraînements.</p>';
-    }
-    const retards = [];
-    db.presences.forEach(p => { if ((p.statuts || {})[j.id] === 'retard') retards.push(p.date); });
-    if (retards.length) {
-      h += '<p><b>Ses ' + retards.length + ' retard(s) :</b> ' + retards.map(fr).join(', ') + '.</p>';
-    }
-  });
-
-  h += '<h2>2. Références du groupe</h2>';
-  const presTot = db.joueurs.reduce((s, j) => s + agg[j.id].presence, 0);
-  h += tabHTML(['Repère', 'Valeur', 'Lecture'], [
-    ['Séances couvertes', '<span class="num">' + N + '</span>', 'feuilles de présence enregistrées'],
-    ['Taux de présence du groupe', '<span class="num">' + nb(pct(presTot, N * db.joueurs.length)) + ' %</span>', 'moyenne des ' + db.joueurs.length + ' joueuses'],
-    ['Moyenne d\'absences injustifiées', '<span class="num">' + nb(moyInj) + '</span>', 'par joueuse sur la période'],
-    ['Joueuses au-dessus de 90 % de présence', '<span class="num">' + sur90 + '</span>', 'le noyau fiable du groupe'],
-    ['Joueuses sous 50 % de présence', '<span class="num">' + sous50 + '</span>', 'cas à traiter individuellement']
+  let h = kpiHTML([
+    [N, 'Séances de la période'],
+    [c.presence, 'Présences de la joueuse'],
+    [nb(c.taux) + ' %', 'Taux de présence'],
+    [c.injustifiee, 'Absences injustifiées']
   ]);
-  imprimer('Bilan d\'assiduité par joueuse', h);
+  h += '<h2>Fiche individuelle</h2><p>Situation personnelle de la joueuse sur la période, avec comparaison aux moyennes du groupe. '
+    + 'Document destiné à être remis en main propre.</p>';
+  h += '<h3>' + esc(joueuse.nom) + ' — n°' + (joueuse.num || '—') + ', '
+    + esc(joueuse.poste || 'poste non renseigné') + '</h3>';
+  h += '<p>Elle a joué <b>' + mm + ' match(s)</b> sur les ' + db.matchs.length + ' rencontres de la période. '
+    + 'Aux entraînements, sur ' + N + ' séances, elle était présente <b>' + c.presence + ' fois</b> '
+    + '(taux de <b>' + nb(c.taux) + ' %</b>), dont ' + c.retard + ' fois en retard. '
+    + 'Elle a manqué <b>' + (c.injustifiee + c.excusee + c.examinee + c.blessee) + ' séance(s)</b> : '
+    + c.injustifiee + ' sans justification, ' + c.excusee + ' excusée(s)'
+    + (c.examinee ? ', ' + c.examinee + ' en attente de décision' : '')
+    + ', et ' + c.blessee + ' pour blessure — ces dernières ne sont pas des absences disciplinaires.</p>';
+
+  const rem = [];
+  if (c.taux >= moyTaux + 5) {
+    rem.push('taux de présence supérieur à la moyenne du groupe (' + nb(c.taux) + ' % contre ' + nb(moyTaux) + ' %)');
+  } else if (c.taux <= moyTaux - 5) {
+    rem.push('taux de présence inférieur à la moyenne du groupe (' + nb(c.taux) + ' % contre ' + nb(moyTaux) + ' %)');
+  } else {
+    rem.push('taux de présence proche de la moyenne du groupe (' + nb(c.taux) + ' % contre ' + nb(moyTaux) + ' %)');
+  }
+  if (moyInj > 0 && c.injustifiee > moyInj * 1.5) {
+    rem.push('absences injustifiées au-dessus de la moyenne du groupe (' + c.injustifiee + ' contre ' + nb(moyInj) + ')');
+  } else if (c.injustifiee < moyInj) {
+    rem.push('absences injustifiées en dessous de la moyenne du groupe (' + c.injustifiee + ' contre ' + nb(moyInj) + ')');
+  } else if (c.injustifiee === moyInj) {
+    rem.push('absences injustifiées au niveau de la moyenne du groupe (' + c.injustifiee + ')');
+  }
+  if (c.blessee >= 5) rem.push(c.blessee + ' séances d’indisponibilité pour blessure : ce n’est pas une absence disciplinaire');
+  if (c.retard >= Math.max(2, moyRetards + 1)) rem.push(c.retard + ' retards : revoir l’heure d’arrivée avec elle');
+  if (c.taux >= 95) rem.push('présence exemplaire, à saluer devant le groupe');
+  h += '<div class="box"><b>À retenir :</b> ' + esc(rem.join(' ; ')) + '.</div>';
+
+  const manquees = [];
+  db.presences.forEach(p => {
+    const st = (p.statuts || {})[joueuse.id];
+    if (!st || st === 'present' || st === 'retard') return;
+    manquees.push({ date: p.date, motif: st, label: p.label || '' });
+  });
+  manquees.sort((x, y) => x.date < y.date ? -1 : 1);
+  if (manquees.length) {
+    h += '<p><b>Détail de ses ' + manquees.length + ' séance(s) non suivie(s) :</b></p>';
+    h += '<div class="detail-abs">';
+    manquees.forEach(m => {
+      const cl = m.motif === 'injustifiee' ? 'ko' : (m.motif === 'blessee' ? 'mid' : '');
+      h += '<span class="abs-item ' + cl + '">' + fr(m.date) + ' — ' + esc(LBL_STATUT[m.motif] || m.motif) + '</span>';
+    });
+    h += '</div>';
+  } else {
+    h += '<p><b>Aucune séance manquée</b> sur la période : présence complète aux entraînements.</p>';
+  }
+
+  const retards = [];
+  db.presences.forEach(p => { if ((p.statuts || {})[joueuse.id] === 'retard') retards.push(p.date); });
+  if (retards.length) h += '<p><b>Ses ' + retards.length + ' retard(s) :</b> ' + retards.map(fr).join(', ') + '.</p>';
+
+  h += '<h2>Comparaison avec le groupe</h2>';
+  h += tabHTML(['Indicateur', 'Joueuse', 'Moyenne du groupe'], [
+    ['Taux de présence', '<span class="num">' + nb(c.taux) + ' %</span>', '<span class="num">' + nb(moyTaux) + ' %</span>'],
+    ['Absences injustifiées', '<span class="num">' + c.injustifiee + '</span>', '<span class="num">' + nb(moyInj) + '</span>'],
+    ['Retards', '<span class="num">' + c.retard + '</span>', '<span class="num">' + nb(moyRetards) + '</span>']
+  ]);
+  imprimer('Fiche individuelle — ' + (joueuse.nom || 'Joueuse'), h);
 }
 
 /* ---------- Branchement dans l'onglet Rapports ---------- */

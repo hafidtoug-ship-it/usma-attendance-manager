@@ -455,7 +455,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .dashboard-pilotage-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:12px;background:var(--panel2);color:var(--text);font-size:22px;cursor:pointer;text-align:left;min-width:0}
 .dashboard-pilotage-grid button span{font-size:14px;font-weight:750}.dashboard-pilotage-grid button small{font-size:11px;color:var(--muted)}
 @media(max-width:520px){.dashboard-pilotage-grid{grid-template-columns:1fr}}
-</style>
+.usma-reference-top{display:flex;flex-direction:column;gap:13px;margin-bottom:18px}.usma-ref-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.usma-ref-tools b{grid-column:1/-1;color:var(--muted);letter-spacing:2px;font-size:11px;padding:8px}.usma-ref-club{display:grid;grid-template-columns:68px 1fr;gap:12px;align-items:center;padding:18px;border-radius:20px;background:linear-gradient(115deg,#211416,#8d071d)}.usma-ref-crest{width:68px;height:82px;border-radius:15px;background:#302327;display:grid;place-items:center;color:#e6b8a4;font-weight:900}.usma-ref-club small{color:#f4c3cb;letter-spacing:2px;font-weight:900}.usma-ref-club h2{margin:7px 0;color:white;font-size:22px}.usma-ref-club p{margin:0;color:#f3dadd}.usma-ref-club button{grid-column:1/-1;width:100%;color:white;border-color:#a45a66}.usma-ref-dashboard h1{font-size:25px;margin:8px 0 12px}.usma-ref-dashboard div{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.usma-ref-dashboard b{background:#263342;color:white;padding:9px 16px;border-radius:24px;font-size:14px}.usma-ref-coach{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#102322;border:1px solid #203a39;border-radius:10px;padding:12px}.usma-ref-coach b{color:#3ec98a;background:#15372e;padding:5px 10px;border-radius:20px}.usma-ref-coach button{margin-left:auto}</style>
 </head>
 <body>
 
@@ -494,7 +494,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
   </aside>
 
   <main class="main">
-    <header class="topbar">
+<section class="usma-reference-top">
+<div class="usma-ref-tools"><button class="ghost sm" data-ref-nav="planning">📅 Planning</button><button class="ghost sm" data-ref-nav="rapports">📄 Reports PDF</button><b>ADMINISTRATION</b><button class="ghost sm" data-ref-nav="admin">🔑 Comptes &amp; accès</button><button class="ghost sm" data-ref-nav="donnees">💾 Données</button><button class="ghost sm" id="refSave">💾 Sauvegarder</button></div>
+<div class="usma-ref-club"><div class="usma-ref-crest">USMA<br>🏀</div><div><small id="refSeason">SAISON 2026-2027</small><h2 id="refClubName">USMA · SENIOR DAMES</h2><p>Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-ref-nav="admin">Modifier la photo de groupe</button></div>
+<div class="usma-ref-dashboard"><h1>Tableau de bord</h1><div><span id="refSeasonInput">SAISON 2026-2027</span><b id="refRecord">8 V – 1 D</b></div></div>
+<div class="usma-ref-coach">👤 Coach USMA <b>entraîneur</b><button class="ghost sm" data-ref-nav="admin">Gérer le compte</button></div>
+</section>
+<header class="topbar">
       <h1 id="viewTitle">Tableau de bord</h1>
       <div class="topbar-side">
         <div class="season-box">
@@ -3627,7 +3633,7 @@ document.getElementById('apercuImprimer').addEventListener('click', () => {
     '.kpi b{display:block;font-size:16pt}.kpi span{font-size:8pt;color:#6B7280;text-transform:uppercase}' +
     '.box{background:#F7F8FA;border-left:3px solid #C25E14;padding:9px 11px;margin:10px 0;font-size:10pt}' +
     '.pied{border-top:1px solid #D6DAE0;margin-top:18px;padding-top:6px;font-size:8pt;color:#6B7280;display:flex;justify-content:space-between}' +
-    '</style></head><body>' + corps + '</body></html>');
+    '</style></head><body>' + corps + '<script>(function(){document.querySelectorAll('[data-ref-nav]').forEach(b=>b.addEventListener('click',()=>{let x=document.querySelector('#nav [data-view="'+b.dataset.refNav+'"]');if(x)x.click()}));let sv=document.getElementById('refSave');if(sv)sv.onclick=()=>document.getElementById('btnSauver').click();function sync(){let c=document.getElementById('clubName'),s=document.getElementById('season'),r=document.getElementById('recordBadge');if(c&&c.value)document.getElementById('refClubName').textContent=c.value.replace('—','·');let season=s&&s.value?s.value:'2026-2027';document.getElementById('refSeason').textContent='SAISON '+season;document.getElementById('refSeasonInput').textContent='SAISON '+season;if(r)document.getElementById('refRecord').textContent=r.textContent}document.addEventListener('input',sync);window.addEventListener('load',sync);setTimeout(sync,700)})();</script></body></html>');
   doc.close();
 
   setTimeout(() => {

@@ -3824,7 +3824,7 @@ function rapBilanJoueuses(indexChoisi) {
   classement.forEach(j => {
     const c = agg[j.id];
     h += '<h3>' + esc(j.nom) + ' — n°' + (j.num || '—') + ', ' + esc(j.poste || 'poste non renseigné') + '</h3>';
-    const mm = matchsJoues[j.id] || 0;
+    const mm = (statsIndividuelles[j.id] && statsIndividuelles[j.id].mj) || 0;
     h += '<p>Elle a joué <b>' + mm + ' match(s)</b> sur les ' + db.matchs.length + ' rencontres de la période. '
       + 'Aux entraînements, sur ' + N + ' séances, elle était présente ' + c.presence + ' fois (taux de ' + nb(c.taux)
       + ' %), dont ' + c.retard + ' fois en retard. Elle a manqué <b>'

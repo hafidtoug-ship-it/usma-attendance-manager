@@ -3661,12 +3661,6 @@ function couleurTaux(v) { return v >= 80 ? 'ok' : (v >= 60 ? 'mid' : 'ko'); }
 function rapAssiduite() {
   if (!db.presences.length) return toast('Aucune feuille de présence enregistrée pour l\'instant.', true);
   const N = db.presences.length;
-  // Calcul local au bilan individuel des matchs joués par chaque joueuse.
-  const matchsJoues = {};
-  (db.matchs || []).forEach(m => Object.keys(m.stats || {}).forEach(pid => {
-    const st = m.stats[pid];
-    if (st && Object.values(st).some(v => num(v))) matchsJoues[pid] = (matchsJoues[pid] || 0) + 1;
-  }));
   const agg = {};
   db.joueurs.forEach(j => { agg[j.id] = compteAssiduite(j.id); });
   const val = (k) => db.joueurs.reduce((s, j) => s + agg[j.id][k], 0);

@@ -451,7 +451,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 @media(max-width:760px){.player-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.player-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-hero{padding:17px;align-items:flex-start}.player-hero h2{font-size:18px}.player-number{font-size:12px}}
 @media(max-width:420px){.player-kpis{gap:8px}.player-kpi{padding:13px}.player-kpi strong{font-size:22px}.player-section{padding:14px}}
 
-</style>
+.dashboard-pilotage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dashboard-pilotage-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:12px;background:var(--panel2);color:var(--text);font-size:22px;cursor:pointer;text-align:left;min-width:0}
+.dashboard-pilotage-grid button span{font-size:14px;font-weight:750}.dashboard-pilotage-grid button small{font-size:11px;color:var(--muted)}
+@media(max-width:520px){.dashboard-pilotage-grid{grid-template-columns:1fr}}
+.usma-reference-top{display:flex;flex-direction:column;gap:13px;margin-bottom:18px}.usma-ref-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.usma-ref-tools b{grid-column:1/-1;color:var(--muted);letter-spacing:2px;font-size:11px;padding:8px}.usma-ref-club{display:grid;grid-template-columns:68px 1fr;gap:12px;align-items:center;padding:18px;border-radius:20px;background:linear-gradient(115deg,#211416,#8d071d)}.usma-ref-crest{width:68px;height:82px;border-radius:15px;background:#302327;display:grid;place-items:center;color:#e6b8a4;font-weight:900}.usma-ref-club small{color:#f4c3cb;letter-spacing:2px;font-weight:900}.usma-ref-club h2{margin:7px 0;color:white;font-size:22px}.usma-ref-club p{margin:0;color:#f3dadd}.usma-ref-club button{grid-column:1/-1;width:100%;color:white;border-color:#a45a66}.usma-ref-dashboard h1{font-size:25px;margin:8px 0 12px}.usma-ref-dashboard div{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.usma-ref-dashboard b{background:#263342;color:white;padding:9px 16px;border-radius:24px;font-size:14px}.usma-ref-coach{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#102322;border:1px solid #203a39;border-radius:10px;padding:12px}.usma-ref-coach b{color:#3ec98a;background:#15372e;padding:5px 10px;border-radius:20px}.usma-ref-coach button{margin-left:auto}</style>
 </head>
 <body>
 
@@ -490,7 +494,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
   </aside>
 
   <main class="main">
-    <header class="topbar">
+<section class="usma-reference-top">
+<div class="usma-ref-tools"><button class="ghost sm" data-ref-nav="planning">📅 Planning</button><button class="ghost sm" data-ref-nav="rapports">📄 Reports PDF</button><b>ADMINISTRATION</b><button class="ghost sm" data-ref-nav="admin">🔑 Comptes &amp; accès</button><button class="ghost sm" data-ref-nav="donnees">💾 Données</button><button class="ghost sm" id="refSave">💾 Sauvegarder</button></div>
+<div class="usma-ref-club"><div class="usma-ref-crest">USMA<br>🏀</div><div><small id="refSeason">SAISON 2026-2027</small><h2 id="refClubName">USMA · SENIOR DAMES</h2><p>Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-ref-nav="admin">Modifier la photo de groupe</button></div>
+<div class="usma-ref-dashboard"><h1>Tableau de bord</h1><div><span id="refSeasonInput">SAISON 2026-2027</span><b id="refRecord">8 V – 1 D</b></div></div>
+<div class="usma-ref-coach">👤 Coach USMA <b>entraîneur</b><button class="ghost sm" data-ref-nav="admin">Gérer le compte</button></div>
+</section>
+<header class="topbar">
       <h1 id="viewTitle">Tableau de bord</h1>
       <div class="topbar-side">
         <div class="season-box">
@@ -505,12 +515,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
           <div class="kpi"><span>Points / match</span><strong id="kpiPpm">0</strong><small id="kpiPpmSub">0 encaissé</small></div>
           <div class="kpi"><span>Taux de réussite</span><strong id="kpiPct">0%</strong><small id="kpiPctSub">aux tirs</small></div>
-          <div class="kpi warn"><span>Alertes</span><strong id="kpiAlertes">0</strong><small id="kpiAlertesSub">fautes / présences</small></div>
+          <div class="kpi warn" data-goto="alertes" style="cursor:pointer"><span>Alertes · ouvrir</span><strong id="kpiAlertes">0</strong><small id="kpiAlertesSub">fautes / présences</small></div>
         </div>
 
         <div class="grid2">
@@ -3622,7 +3633,7 @@ document.getElementById('apercuImprimer').addEventListener('click', () => {
     '.kpi b{display:block;font-size:16pt}.kpi span{font-size:8pt;color:#6B7280;text-transform:uppercase}' +
     '.box{background:#F7F8FA;border-left:3px solid #C25E14;padding:9px 11px;margin:10px 0;font-size:10pt}' +
     '.pied{border-top:1px solid #D6DAE0;margin-top:18px;padding-top:6px;font-size:8pt;color:#6B7280;display:flex;justify-content:space-between}' +
-    '</style></head><body>' + corps + '</body></html>');
+    '</style></head><body>' + corps + '<script>(function(){document.querySelectorAll('[data-ref-nav]').forEach(b=>b.addEventListener('click',()=>{let x=document.querySelector('#nav [data-view="'+b.dataset.refNav+'"]');if(x)x.click()}));let sv=document.getElementById('refSave');if(sv)sv.onclick=()=>document.getElementById('btnSauver').click();function sync(){let c=document.getElementById('clubName'),s=document.getElementById('season'),r=document.getElementById('recordBadge');if(c&&c.value)document.getElementById('refClubName').textContent=c.value.replace('—','·');let season=s&&s.value?s.value:'2026-2027';document.getElementById('refSeason').textContent='SAISON '+season;document.getElementById('refSeasonInput').textContent='SAISON '+season;if(r)document.getElementById('refRecord').textContent=r.textContent}document.addEventListener('input',sync);window.addEventListener('load',sync);setTimeout(sync,700)})();</script></body></html>');
   doc.close();
 
   setTimeout(() => {
@@ -3794,8 +3805,20 @@ function rapDetailPresences() {
 }
 
 /* ---------- 3. BILAN PAR JOUEUSE ---------- */
-function rapBilanJoueuses() {
-  if (!db.presences.length) return toast('Aucune feuille de présence enregistrée.', true);
+function rapBilanJoueuses(indexChoisi) {
+  if (!db.joueurs.length) return toast('Aucune joueuse dans l’effectif.', true);
+  if (indexChoisi === undefined) {
+    let selection = '<h3>Bilan individuel — choisir une joueuse</h3><p class="hint">Chaque fiche est calculée à partir des statistiques de match et de l’assiduité, avec une ligne « À retenir » comparée à la moyenne du groupe. Génère la fiche d’une joueuse pour l’imprimer et la lui remettre en main propre, ou génère le bilan groupé de l’effectif.</p><div class="att-list">';
+    db.joueurs.forEach((j, i) => {
+      selection += '<button class="ghost" style="text-align:left;white-space:normal" onclick="closeModal();rapBilanJoueuses(' + i + ')">'
+        + '<b>' + esc(j.nom) + '</b> — n°' + esc(j.num || '—') + (j.poste ? ' · ' + esc(j.poste) : '') + '</button>';
+    });
+    selection += '</div><div class="row-btns" style="margin-top:12px"><button class="primary" onclick="closeModal();rapBilanJoueuses(-1)">Générer le bilan groupé (toutes les fiches)</button><button class="ghost" data-close>Annuler</button></div>';
+    openModal(selection);
+    return;
+  }
+  if (!Number.isInteger(indexChoisi) || indexChoisi < -1 || indexChoisi >= db.joueurs.length) return toast('Sélection invalide.', true);
+  const joueuseChoisie = indexChoisi >= 0 ? db.joueurs[indexChoisi] : null;
   const N = db.presences.length;
   const agg = {};
   db.joueurs.forEach(j => { agg[j.id] = compteAssiduite(j.id); });
@@ -3807,11 +3830,12 @@ function rapBilanJoueuses() {
   h += '<h2>1. Fiches individuelles</h2><p>Chaque fiche donne à la joueuse sa situation chiffrée sur la période. '
     + 'Les lignes « À retenir » sont calculées en comparant ses chiffres à la moyenne du groupe, pas écrites à la main. '
     + 'Ce document est fait pour être remis en main propre, pas affiché.</p>';
-  const classement = db.joueurs.slice().sort((a, b) => agg[b.id].injustifiee - agg[a.id].injustifiee);
+  const classement = (joueuseChoisie ? [joueuseChoisie] : db.joueurs.slice()).sort((a, b) => agg[b.id].injustifiee - agg[a.id].injustifiee);
+  const statsIndividuelles = aggStats();
   classement.forEach(j => {
     const c = agg[j.id];
     h += '<h3>' + esc(j.nom) + ' — n°' + (j.num || '—') + ', ' + esc(j.poste || 'poste non renseigné') + '</h3>';
-    const mm = matchsJoues[j.id] || 0;
+    const mm = (statsIndividuelles[j.id] && statsIndividuelles[j.id].mj) || 0;
     h += '<p>Elle a joué <b>' + mm + ' match(s)</b> sur les ' + db.matchs.length + ' rencontres de la période. '
       + 'Aux entraînements, sur ' + N + ' séances, elle était présente ' + c.presence + ' fois (taux de ' + nb(c.taux)
       + ' %), dont ' + c.retard + ' fois en retard. Elle a manqué <b>'
@@ -3819,6 +3843,11 @@ function rapBilanJoueuses() {
       + c.injustifiee + ' sans justification, ' + c.excusee + ' excusée(s)'
       + (c.examinee ? ', ' + c.examinee + ' en attente de décision' : '')
       + ', et ' + c.blessee + ' pour blessure — ces dernières ne sont pas des absences.</p>';
+    const a = statsIndividuelles[j.id] || {mj:0,min:0,t2r:0,t2t:0,t3r:0,t3t:0,lfr:0,lft:0,ro:0,rd:0,pd:0,int:0,ctr:0,bp:0,fp:0,pts:0};
+    h += '<h2>Statistiques basketball — saison</h2>' + tabHTML(['MJ','Min tot.','Pts','Pts/MJ','2 pts','3 pts','LF','Rebonds','PD','Int','Ctr','BP','Fautes'], [[a.mj,a.min,a.pts,nb(moy(a.pts,a.mj)),a.t2r+'/'+a.t2t,a.t3r+'/'+a.t3t,a.lfr+'/'+a.lft,(a.ro+a.rd)+' (RO '+a.ro+')',a.pd,a.int,a.ctr,a.bp,a.fp]])
+      + '<p>Réussite tirs : '+nb(pct(a.t2r+a.t3r,a.t2t+a.t3t))+' % · 3 pts : '+nb(pct(a.t3r,a.t3t))+' % · Lancers francs : '+nb(pct(a.lfr,a.lft))+' %.</p>';
+    const matchDetail = matchsUniques().filter(m => m.stats && m.stats[j.id] && ((!m.stats[j.id].boxscoreSaisi && m.stats[j.id].ptsDirect !== undefined && num(m.stats[j.id].ptsDirect) > 0) || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k => num(m.stats[j.id][k]) > 0))).sort((x,y) => String(x.date||'').localeCompare(String(y.date||'')));
+    if (matchDetail.length) h += '<h2>Détail match par match</h2>' + tabHTML(['Date','Adversaire','Score','Min','Pts','2 pts','3 pts','LF','Reb.','PD','Int','Ctr','BP','Fautes'], matchDetail.map(m => { const z=m.stats[j.id]; return [fr(m.date),esc(m.adv||'—'),num(m.nous)+' – '+num(m.eux),num(z.min),pts(z),num(z.tirs2r)+'/'+num(z.tirs2t),num(z.tirs3r)+'/'+num(z.tirs3t),num(z.lfr)+'/'+num(z.lft),num(z.rebO)+num(z.rebD),num(z.pd),num(z.int),num(z.ctr),num(z.bp),num(z.fp)]; }));
     const rem = [];
     if (c.injustifiee >= 40) rem.push('l\'absentéisme est installé : ' + c.injustifiee + ' absences injustifiées, soit plus du tiers des séances');
     else if (c.injustifiee >= moyInj * 1.5) rem.push('au-dessus de la moyenne du groupe en absences injustifiées (' + c.injustifiee + ' contre ' + nb(moyInj) + ')');
@@ -3866,7 +3895,7 @@ function rapBilanJoueuses() {
     ['Joueuses au-dessus de 90 % de présence', '<span class="num">' + sur90 + '</span>', 'le noyau fiable du groupe'],
     ['Joueuses sous 50 % de présence', '<span class="num">' + sous50 + '</span>', 'cas à traiter individuellement']
   ]);
-  imprimer('Bilan d\'assiduité par joueuse', h);
+  imprimer(joueuseChoisie ? 'Bilan individuel — ' + joueuseChoisie.nom : 'Bilan d\'assiduité par joueuse', h);
 }
 
 /* ---------- Branchement dans l'onglet Rapports ---------- */

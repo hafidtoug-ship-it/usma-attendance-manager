@@ -3795,7 +3795,13 @@ function rapDetailPresences() {
 
 /* ---------- 3. BILAN PAR JOUEUSE ---------- */
 function rapBilanJoueuses() {
-  if (!db.presences.length) return toast('Aucune feuille de présence enregistrée.', true);
+  if (!db.joueurs.length) return toast('Aucune joueuse dans l’effectif.', true);
+  const choix = prompt('BILAN INDIVIDUEL — sélectionne une joueuse par son numéro de liste :\n' + db.joueurs.map((j, i) => (i + 1) + '. ' + j.nom + ' (n°' + (j.num || '—') + ')').join('\n') + '\n\n0 = bilan de tout l’effectif');
+  if (choix === null) return;
+  const indexChoisi = Number(choix);
+  if (!Number.isInteger(indexChoisi) || indexChoisi < 0 || indexChoisi > db.joueurs.length) return toast('Sélection invalide.', true);
+  const joueuseChoisie = indexChoisi > 0 ? db.joueurs[indexChoisi - 1] : null;
+  if (!db.presences.length && !joueuseChoisie) return toast('Aucune feuille de présence enregistrée.', true);
   const N = db.presences.length;
   const agg = {};
   db.joueurs.forEach(j => { agg[j.id] = compteAssiduite(j.id); });
@@ -3807,7 +3813,8 @@ function rapBilanJoueuses() {
   h += '<h2>1. Fiches individuelles</h2><p>Chaque fiche donne à la joueuse sa situation chiffrée sur la période. '
     + 'Les lignes « À retenir » sont calculées en comparant ses chiffres à la moyenne du groupe, pas écrites à la main. '
     + 'Ce document est fait pour être remis en main propre, pas affiché.</p>';
-  const classement = db.joueurs.slice().sort((a, b) => agg[b.id].injustifiee - agg[a.id].injustifiee);
+  const classement = (joueuseChoisie ? [joueuseChoisie] : db.joueurs.slice()).sort((a, b) => agg[b.id].injustifiee - agg[a.id].injustifiee);
+  const statsIndividuelles = aggStats();
   classement.forEach(j => {
     const c = agg[j.id];
     h += '<h3>' + esc(j.nom) + ' — n°' + (j.num || '—') + ', ' + esc(j.poste || 'poste non renseigné') + '</h3>';
@@ -3819,6 +3826,11 @@ function rapBilanJoueuses() {
       + c.injustifiee + ' sans justification, ' + c.excusee + ' excusée(s)'
       + (c.examinee ? ', ' + c.examinee + ' en attente de décision' : '')
       + ', et ' + c.blessee + ' pour blessure — ces dernières ne sont pas des absences.</p>';
+    const a = statsIndividuelles[j.id] || {mj:0,min:0,t2r:0,t2t:0,t3r:0,t3t:0,lfr:0,lft:0,ro:0,rd:0,pd:0,int:0,ctr:0,bp:0,fp:0,pts:0};
+    h += '<h2>Statistiques basketball — saison</h2>' + tabHTML(['MJ','Min tot.','Pts','Pts/MJ','2 pts','3 pts','LF','Rebonds','PD','Int','Ctr','BP','Fautes'], [[a.mj,a.min,a.pts,nb(moy(a.pts,a.mj)),a.t2r+'/'+a.t2t,a.t3r+'/'+a.t3t,a.lfr+'/'+a.lft,(a.ro+a.rd)+' (RO '+a.ro+')',a.pd,a.int,a.ctr,a.bp,a.fp]])
+      + '<p>Réussite tirs : '+nb(pct(a.t2r+a.t3r,a.t2t+a.t3t))+' % · 3 pts : '+nb(pct(a.t3r,a.t3t))+' % · Lancers francs : '+nb(pct(a.lfr,a.lft))+' %.</p>';
+    const matchDetail = matchsUniques().filter(m => m.stats && m.stats[j.id] && ((!m.stats[j.id].boxscoreSaisi && m.stats[j.id].ptsDirect !== undefined && num(m.stats[j.id].ptsDirect) > 0) || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k => num(m.stats[j.id][k]) > 0))).sort((x,y) => String(x.date||'').localeCompare(String(y.date||'')));
+    if (matchDetail.length) h += '<h2>Détail match par match</h2>' + tabHTML(['Date','Adversaire','Score','Min','Pts','2 pts','3 pts','LF','Reb.','PD','Int','Ctr','BP','Fautes'], matchDetail.map(m => { const z=m.stats[j.id]; return [fr(m.date),esc(m.adv||'—'),num(m.nous)+' – '+num(m.eux),num(z.min),pts(z),num(z.tirs2r)+'/'+num(z.tirs2t),num(z.tirs3r)+'/'+num(z.tirs3t),num(z.lfr)+'/'+num(z.lft),num(z.rebO)+num(z.rebD),num(z.pd),num(z.int),num(z.ctr),num(z.bp),num(z.fp)]; }));
     const rem = [];
     if (c.injustifiee >= 40) rem.push('l\'absentéisme est installé : ' + c.injustifiee + ' absences injustifiées, soit plus du tiers des séances');
     else if (c.injustifiee >= moyInj * 1.5) rem.push('au-dessus de la moyenne du groupe en absences injustifiées (' + c.injustifiee + ' contre ' + nb(moyInj) + ')');
@@ -3866,7 +3878,7 @@ function rapBilanJoueuses() {
     ['Joueuses au-dessus de 90 % de présence', '<span class="num">' + sur90 + '</span>', 'le noyau fiable du groupe'],
     ['Joueuses sous 50 % de présence', '<span class="num">' + sous50 + '</span>', 'cas à traiter individuellement']
   ]);
-  imprimer('Bilan d\'assiduité par joueuse', h);
+  imprimer(joueuseChoisie ? 'Bilan individuel — ' + joueuseChoisie.nom : 'Bilan d\'assiduité par joueuse', h);
 }
 
 /* ---------- Branchement dans l'onglet Rapports ---------- */

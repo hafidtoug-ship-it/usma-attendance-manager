@@ -451,6 +451,10 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 @media(max-width:760px){.player-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.player-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-hero{padding:17px;align-items:flex-start}.player-hero h2{font-size:18px}.player-number{font-size:12px}}
 @media(max-width:420px){.player-kpis{gap:8px}.player-kpi{padding:13px}.player-kpi strong{font-size:22px}.player-section{padding:14px}}
 
+.dashboard-pilotage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dashboard-pilotage-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:12px;background:var(--panel2);color:var(--text);font-size:22px;cursor:pointer;text-align:left;min-width:0}
+.dashboard-pilotage-grid button span{font-size:14px;font-weight:750}.dashboard-pilotage-grid button small{font-size:11px;color:var(--muted)}
+@media(max-width:520px){.dashboard-pilotage-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -505,12 +509,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
           <div class="kpi"><span>Points / match</span><strong id="kpiPpm">0</strong><small id="kpiPpmSub">0 encaissé</small></div>
           <div class="kpi"><span>Taux de réussite</span><strong id="kpiPct">0%</strong><small id="kpiPctSub">aux tirs</small></div>
-          <div class="kpi warn"><span>Alertes</span><strong id="kpiAlertes">0</strong><small id="kpiAlertesSub">fautes / présences</small></div>
+          <div class="kpi warn" data-goto="alertes" style="cursor:pointer"><span>Alertes · ouvrir</span><strong id="kpiAlertes">0</strong><small id="kpiAlertesSub">fautes / présences</small></div>
         </div>
 
         <div class="grid2">

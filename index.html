@@ -3794,14 +3794,20 @@ function rapDetailPresences() {
 }
 
 /* ---------- 3. BILAN PAR JOUEUSE ---------- */
-function rapBilanJoueuses() {
+function rapBilanJoueuses(indexChoisi) {
   if (!db.joueurs.length) return toast('Aucune joueuse dans l’effectif.', true);
-  const choix = prompt('BILAN INDIVIDUEL — sélectionne une joueuse par son numéro de liste :\n' + db.joueurs.map((j, i) => (i + 1) + '. ' + j.nom + ' (n°' + (j.num || '—') + ')').join('\n') + '\n\n0 = bilan de tout l’effectif');
-  if (choix === null) return;
-  const indexChoisi = Number(choix);
-  if (!Number.isInteger(indexChoisi) || indexChoisi < 0 || indexChoisi > db.joueurs.length) return toast('Sélection invalide.', true);
-  const joueuseChoisie = indexChoisi > 0 ? db.joueurs[indexChoisi - 1] : null;
-  if (!db.presences.length && !joueuseChoisie) return toast('Aucune feuille de présence enregistrée.', true);
+  if (indexChoisi === undefined) {
+    let selection = '<h3>Choisir une joueuse pour son rapport détaillé</h3><p class="hint">Clique directement sur le nom de la joueuse.</p><div class="att-list">';
+    db.joueurs.forEach((j, i) => {
+      selection += '<button class="ghost" style="text-align:left;white-space:normal" onclick="closeModal();rapBilanJoueuses(' + i + ')">'
+        + '<b>' + esc(j.nom) + '</b> — n°' + esc(j.num || '—') + (j.poste ? ' · ' + esc(j.poste) : '') + '</button>';
+    });
+    selection += '</div><div class="row-btns" style="margin-top:12px"><button class="primary" onclick="closeModal();rapBilanJoueuses(-1)">Bilan de tout l’effectif</button><button class="ghost" data-close>Annuler</button></div>';
+    openModal(selection);
+    return;
+  }
+  if (!Number.isInteger(indexChoisi) || indexChoisi < -1 || indexChoisi >= db.joueurs.length) return toast('Sélection invalide.', true);
+  const joueuseChoisie = indexChoisi >= 0 ? db.joueurs[indexChoisi] : null;
   const N = db.presences.length;
   const agg = {};
   db.joueurs.forEach(j => { agg[j.id] = compteAssiduite(j.id); });

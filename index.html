@@ -920,13 +920,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <p>Feuille de marque détaillée de chaque rencontre : minutes, 2 pts, 3 pts, lancers, points, rebonds, passes, interceptions, contres, balles perdues, fautes, avec le total équipe.</p>
               <button class="mini" data-rap="matchs">Générer</button>
             </div>
-            <div class="rap-card">
-              <div class="rap-ico">👤</div>
-              <h4>Bilan par joueur</h4>
-              <p>Classement de la production puis une fiche par joueur : sa saison résumée, son rendement, son assiduité, et ce qu'il faut retenir comparé à la moyenne de l'équipe.</p>
-              <button class="mini" data-rap="joueurs">Générer</button>
-            </div>
-            <div class="rap-card">
+<div class="rap-card">
               <div class="rap-ico">🏀</div>
               <h4>PDF d'un match précis</h4>
               <p>Choisis un match dans la liste et obtiens sa feuille de marque complète : score, statistiques de chaque joueuse et totaux de l'équipe. Un PDF à distribuer après la rencontre.</p>
@@ -3434,60 +3428,6 @@ function rapParMatch() {
   imprimer('Statistiques par match', h, true);
 }
 
-/* ---------------- 4. BILAN PAR JOUEUR ---------------- */
-function rapJoueurs() {
-  const agg = aggStats();
-  const classement = db.joueurs.map(j => ({ j, a: agg[j.id] })).sort((x, y) => y.a.points - x.a.points);
-  const joues = classement.filter(x => x.a.mj);
-  if (!joues.length) return toast('Aucune statistique de match saisie pour l\'instant.', true);
-  const equi = {};
-  ['points', 'pd', 'ro', 'rd', 'inter', 'ctr', 'fp', 'bp'].forEach(k => {
-    equi[k] = moy(db.joueurs.reduce((s, j) => s + agg[j.id][k], 0), db.joueurs.reduce((s, j) => s + agg[j.id].mj, 0)) || 1;
-  });
-  let h = '<h2>1. Classement de la production</h2><p>' + joues.length +
-    ' joueur(s) ont participé à au moins un match. Le classement suit le total de points inscrits ; la colonne « Pts/m » est celle qui compte pour comparer des joueurs au temps de jeu différent.</p>';
-  h += tabHTML(['Joueur', 'N°', 'Poste', 'MJ', 'Min', 'Pts', 'Pts/m', '% Tirs', 'Reb/m', 'PD/m', 'F/m'],
-    joues.map(({ j, a }) => ['<b>' + esc(j.nom) + '</b>', '<span class="num">' + (j.num || '—') + '</span>', esc(j.poste),
-      '<span class="num">' + a.mj + '</span>', '<span class="num">' + moy(a.min, a.mj) + '</span>',
-      '<span class="num"><b>' + a.points + '</b></span>', '<span class="num"><b>' + moy(a.points, a.mj) + '</b></span>',
-      '<span class="num ' + clPct(pct(a.t2r + a.t3r, a.t2t + a.t3t)) + '">' + nb(pct(a.t2r + a.t3r, a.t2t + a.t3t)) + ' %</span>',
-      '<span class="num">' + moy(a.ro + a.rd, a.mj) + '</span>', '<span class="num">' + moy(a.pd, a.mj) + '</span>',
-      '<span class="num">' + moy(a.fp, a.mj) + '</span>']));
-  h += '<h2>2. Fiches détaillées</h2>';
-  joues.forEach(({ j, a }) => {
-    const absN = db.presences.filter(p => !p.presents.includes(j.id)).length;
-    const seances = db.presences.length;
-    h += '<h3>' + esc(j.nom) + ' — n°' + (j.num || '—') + ', ' + esc(j.poste) + (j.taille ? ', ' + j.taille + ' cm' : '') + '</h3>';
-    h += '<p>En ' + a.mj + ' match(s), ' + a.min + ' minutes au total (soit ' + nb(moy(a.min, a.mj)) + ' par match). ' +
-      a.points + ' point(s) inscrits, moyenne de ' + nb(moy(a.points, a.mj)) + '. Aux tirs : ' + nb(pct(a.t2r + a.t3r, a.t2t + a.t3t)) +
-      ' % (' + (a.t2r + a.t3r) + ' réussis sur ' + (a.t2t + a.t3t) + ' tentés), dont ' + nb(pct(a.t3r, a.t3t)) + ' % à 3 points (' +
-      a.t3r + '/' + a.t3t + '). Lancers francs : ' + nb(pct(a.lfr, a.lft)) + ' % (' + a.lfr + '/' + a.lft + '). Rebonds : ' +
-      (a.ro + a.rd) + ' dont ' + a.ro + ' offensifs. Passes décisives : ' + a.pd + '. Interceptions : ' + a.inter +
-      '. Contres : ' + a.ctr + '. Balles perdues : ' + a.bp + '. Fautes : ' + a.fp + '.' +
-      (seances ? ' Présence aux séances : ' + nb(pct(seances - absN, seances)) + ' % (' + absN + ' absence(s)).' : '') + '</p>';
-    const rem = [];
-    if (moy(a.points, a.mj) >= equi.points * 1.15) rem.push('au-dessus de la moyenne de l\'équipe à la marque');
-    if (moy(a.pd, a.mj) >= equi.pd * 1.2) rem.push('créateur de jeu pour le groupe');
-    if (moy(a.ro + a.rd, a.mj) >= (equi.ro + equi.rd) * 1.15) rem.push('présent au rebond');
-    if (moy(a.inter + a.ctr, a.mj) >= (equi.inter + equi.ctr) * 1.2) rem.push('actif en défense');
-    if (moy(a.fp, a.mj) >= 3.5) rem.push('attention à la gestion des fautes (' + nb(moy(a.fp, a.mj)) + ' par match)');
-    if (moy(a.bp, a.mj) >= 3) rem.push('trop de balles perdues (' + nb(moy(a.bp, a.mj)) + ' par match)');
-    if (seances && pct(seances - absN, seances) < 80) rem.push('assiduité à l\'entraînement insuffisante');
-    if (rem.length) h += '<div class="box"><b>À retenir :</b> ' + esc(rem.join(' ; ')) + '.</div>';
-  });
-  const t = totauxEquipe();
-  h += '<h2>3. Références de l\'équipe</h2>' + tabHTML(['Repère', 'Valeur de l\'équipe', 'Lecture'], [
-    ['Points par match', '<span class="num">' + nb(moy(t.points, t.mj || 1)) + '</span>', 'Référence à battre pour chaque joueur'],
-    ['Réussite aux tirs', '<span class="num">' + nb(pct(t.t2r + t.t3r, t.t2t + t.t3t)) + ' %</span>', 'Objectif collectif : au-dessus de 45 %'],
-    ['Réussite à 3 points', '<span class="num">' + nb(pct(t.t3r, t.t3t)) + ' %</span>', 'Seuil de rentabilité : 33 %'],
-    ['Réussite aux lancers', '<span class="num">' + nb(pct(t.lfr, t.lft)) + ' %</span>', 'Objectif : au-dessus de 70 %'],
-    ['Passes décisives par match', '<span class="num">' + nb(moy(t.pd, t.mj || 1)) + '</span>', 'Un indicateur de partage du ballon'],
-    ['Balles perdues par match', '<span class="num">' + nb(moy(t.bp, t.mj || 1)) + '</span>', 'Objectif : en dessous de 12'],
-    ['Fautes par match', '<span class="num">' + nb(moy(t.fp, t.mj || 1)) + '</span>', 'Attention au seuil de sortie à 5 fautes']
-  ]);
-  imprimer('Bilan statistique par joueur', h);
-}
-
 /* ---------------- 5. PLANNING ---------------- */
 function rapPlanning() {
   const futurs = db.planning.filter(p => p.date >= todayISO()).sort((a, b) => (a.date + a.heure) < (b.date + b.heure) ? -1 : 1);
@@ -3553,7 +3493,7 @@ $('#view-rapports').addEventListener('click', e => {
   const b = e.target.closest('[data-rap]');
   if (!b) return;
   ({ general: rapGeneral, absences: rapAbsences, matchs: rapParMatch,
-     joueurs: rapJoueurs, planning: rapPlanning, vierge: rapVierge,
+planning: rapPlanning, vierge: rapVierge,
      assiduite: rapAssiduite, detailpres: rapDetailPresences,
      bilanjoueuses: rapBilanJoueuses,
      tousmatchs: rapTousLesMatchs })[b.dataset.rap]();
@@ -3562,7 +3502,7 @@ $('#btnRapTous').addEventListener('click', () => {
   rapGeneral();
   setTimeout(rapAbsences, 400);
   setTimeout(rapParMatch, 800);
-  setTimeout(rapJoueurs, 1200);
+  setTimeout(rapBilanJoueuses, 1200);
   toast('Les rapports s\'ouvrent dans des onglets : enregistre chacun en PDF.');
 });
 $('#btnPdfMatch').addEventListener('click', () => {

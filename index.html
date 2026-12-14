@@ -3803,12 +3803,12 @@ function rapDetailPresences() {
 function rapBilanJoueuses(indexChoisi) {
   if (!db.joueurs.length) return toast('Aucune joueuse dans l’effectif.', true);
   if (indexChoisi === undefined) {
-    let selection = '<h3>Choisir une joueuse pour son rapport détaillé</h3><p class="hint">Clique directement sur le nom de la joueuse.</p><div class="att-list">';
+    let selection = '<h3>Bilan individuel — choisir une joueuse</h3><p class="hint">Chaque fiche est calculée à partir des statistiques de match et de l’assiduité, avec une ligne « À retenir » comparée à la moyenne du groupe. Génère la fiche d’une joueuse pour l’imprimer et la lui remettre en main propre, ou génère le bilan groupé de l’effectif.</p><div class="att-list">';
     db.joueurs.forEach((j, i) => {
       selection += '<button class="ghost" style="text-align:left;white-space:normal" onclick="closeModal();rapBilanJoueuses(' + i + ')">'
         + '<b>' + esc(j.nom) + '</b> — n°' + esc(j.num || '—') + (j.poste ? ' · ' + esc(j.poste) : '') + '</button>';
     });
-    selection += '</div><div class="row-btns" style="margin-top:12px"><button class="primary" onclick="closeModal();rapBilanJoueuses(-1)">Bilan de tout l’effectif</button><button class="ghost" data-close>Annuler</button></div>';
+    selection += '</div><div class="row-btns" style="margin-top:12px"><button class="primary" onclick="closeModal();rapBilanJoueuses(-1)">Générer le bilan groupé (toutes les fiches)</button><button class="ghost" data-close>Annuler</button></div>';
     openModal(selection);
     return;
   }

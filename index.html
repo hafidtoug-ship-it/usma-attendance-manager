@@ -3807,6 +3807,12 @@ function rapBilanJoueuses() {
   h += '<h2>1. Fiches individuelles</h2><p>Chaque fiche donne à la joueuse sa situation chiffrée sur la période. '
     + 'Les lignes « À retenir » sont calculées en comparant ses chiffres à la moyenne du groupe, pas écrites à la main. '
     + 'Ce document est fait pour être remis en main propre, pas affiché.</p>';
+  // Matchs joués : calcul local à ce rapport pour éviter une référence hors portée.
+  const matchsJoues = {};
+  db.matchs.forEach(m => Object.keys(m.stats || {}).forEach(pid => {
+    const st = m.stats[pid];
+    if (st && Object.values(st).some(v => num(v))) matchsJoues[pid] = (matchsJoues[pid] || 0) + 1;
+  }));
   const classement = db.joueurs.slice().sort((a, b) => agg[b.id].injustifiee - agg[a.id].injustifiee);
   classement.forEach(j => {
     const c = agg[j.id];

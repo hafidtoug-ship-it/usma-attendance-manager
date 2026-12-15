@@ -15,7 +15,7 @@ CoachPro 2.0 is one basketball platform with two product paths:
 Commercial model:
 - **Free:** limited personal plan.
 - **Premium:** monthly subscription for an individual coach.
-- **Club:** annual subscription for an organization.
+- **Club:** annual organization subscription.
 
 The first pilot organization will be USMA. The platform must later support unrelated clubs without cross-tenant data access.
 
@@ -45,6 +45,14 @@ Existing data counts observed during inspection include 17 players, 81 sessions,
 Several existing business tables already contain `club_id` and/or `team_id`. This means multi-club concepts have already been started. CoachPro 2.0 should audit and complete the existing model rather than inventing a parallel schema or duplicating records.
 
 All listed public tables inspected had RLS enabled. This alone does not prove the policies are correct; every policy must be audited before multi-tenant launch.
+
+A private Storage bucket named `coachpro-private` exists. Its access policies and object path conventions must be audited before using it for multi-club files.
+
+### Preliminary security review finding
+
+The current `team_media_assets` INSERT and UPDATE policies include a condition equivalent to `t.club_id = t.club_id`, which is tautological and does not verify the media row's club against the team's club. This is a review finding, not a confirmed exploit. Do not patch production in place. Reproduce and correct it in staging, then test with two separate clubs before any release.
+
+Some existing policies use broad role targets such as `public`; these must be checked together with their row predicates and tested for anonymous and authenticated access. RLS being enabled is not by itself proof of tenant isolation.
 
 ## 4. Architecture decisions
 

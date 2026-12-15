@@ -5343,10 +5343,15 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
   syncEnCours = true; majEtatSync('Envoi de la feuille…');
   try {
     // 1. la séance existe-t-elle déjà ?
-    let seances = await sbTable('sessions?team_id=eq.' + TEAM_ID + '&session_date=eq.' + date + '&select=id');
+    // Recherche dans le périmètre exact club + équipe + date (une séance du planning peut avoir été supprimée).
+    let seances = await sbTable('sessions?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID + '&session_date=eq.' + date + '&select=id,session_time,session_type');
     let sid;
     if (seances && seances.length) {
-      sid = seances[0].id;
+      // Choisir la séance correspondant à l'heure/thème saisis si possible.
+      const cible = (seances || []).find(x =>
+        (!sessionTime || String(x.session_time || '').slice(0,5) === String(sessionTime).slice(0,5)) &&
+        (!label || String(x.session_type || '') === String(label))) || seances[0];
+      sid = cible.id;
       if (sessionTime || label) await sbTable('sessions?id=eq.' + sid, { method: 'PATCH', body: JSON.stringify({ session_time: sessionTime || null, session_type: label || 'Entraînement' }) });
     } else {
       const cree = await sbTable('sessions', {
@@ -5354,8 +5359,15 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
         body: JSON.stringify([{ session_date: date, session_type: label || 'Entraînement', session_time: sessionTime || null,
                                 created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
       });
-      sid = cree[0].id;
+      sid = cree && cree[0] && cree[0].id;
+      // Si la réponse de création ne contient pas l'ID, relire la séance créée.
+      if (!sid) {
+        const relue = await sbTable('sessions?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID + '&session_date=eq.' + date + '&select=id,session_time,session_type');
+        const cible = (relue || []).find(x => String(x.session_time || '').slice(0,5) === String(sessionTime || '').slice(0,5) && String(x.session_type || '') === String(label || 'Entraînement'));
+        sid = cible && cible.id;
+      }
     }
+    if (!sid) throw new Error('Supabase n’a pas retourné l’identifiant de la séance.');
     // 2. Mise à jour idempotente : aucun effacement massif des pointages existants.
     const REV = { present: 'present', retard: 'late', blessee: 'injured',
                   excusee: 'absent_justified', injustifiee: 'absent_unjustified', examinee: 'absent_justified' };
@@ -5363,11 +5375,25 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
       session_id: sid, player_id: pid, status: REV[statuts[pid]] || 'absent_unjustified',
       minutes_late: num((minutes || {})[pid], 0), club_id: CLUB_ID
     }));
-    if (lignes.length) await sbTable('attendance?on_conflict=session_id,player_id', {
-      method: 'POST',
-      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
-      body: JSON.stringify(lignes)
-    });
+    if (lignes.length) {
+      const ecrites = await sbTable('attendance?on_conflict=session_id,player_id', {
+        method: 'POST',
+        headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
+        body: JSON.stringify(lignes)
+      });
+      // Vérification serveur : ne jamais afficher « enregistré » sans confirmer les pointages.
+      if (!Array.isArray(ecrites) || ecrites.length < lignes.length) {
+        const verif = await sbTable('attendance?club_id=eq.' + CLUB_ID + '&session_id=eq.' + sid + '&select=player_id,status');
+        const ids = new Set((verif || []).map(x => String(x.player_id)));
+        const manquants = lignes.filter(x => !ids.has(String(x.player_id)));
+        if (manquants.length) throw new Error('Pointages non confirmés par Supabase (' + manquants.length + ' joueuse(s)). Vérifie les droits/table attendance.');
+      }
+    }
+    // Relecture finale pour confirmer que la feuille existe bien en base.
+    const confirmation = await sbTable('attendance?club_id=eq.' + CLUB_ID + '&session_id=eq.' + sid + '&select=player_id,status');
+    const idsConf = new Set((confirmation || []).map(x => String(x.player_id)));
+    const nonConf = lignes.filter(x => !idsConf.has(String(x.player_id)));
+    if (nonConf.length) throw new Error('Enregistrement incomplet : ' + nonConf.length + ' pointage(s) absent(s) en base.');
     syncDispo = true;
     if (!silencieux) majEtatSync('Feuille du ' + date + ' enregistrée dans le club.');
     return { ok: true, id: sid };

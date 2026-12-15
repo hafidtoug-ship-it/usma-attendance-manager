@@ -3168,11 +3168,18 @@ function renderDashboard() {
   // présence
   const total = db.joueurs.length || 1;
   const pres = db.presences.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5);
-  $('#dashPresence').innerHTML = pres.length ? pres.map(p => `
+  $('#dashPresence').innerHTML = pres.length ? pres.map(p => {
+    // Dashboard: compter à partir des statuts reçus de Supabase, pas du cache presents.
+    const nbPresentsDashboard = db.joueurs.filter(j => {
+      const st = statutDe(p, j.id);
+      return st === 'present' || st === 'retard';
+    }).length;
+    return `
     <div class="mini-row">
       <div class="m-l"><b>${fr(p.date)}</b><span class="m-sub">${esc(p.label || 'Séance')}</span></div>
-      <div class="m-r">${p.presents.length}/${total} <span class="hint">${pct(p.presents.length, total)}%</span></div>
-    </div>`).join('') : '<div class="hint">Aucune feuille de présence.</div>';
+      <div class="m-r">${nbPresentsDashboard}/${total} <span class="hint">${pct(nbPresentsDashboard, total)}%</span></div>
+    </div>`;
+  }).join('') : '<div class="hint">Aucune feuille de présence.</div>';
 
   // alertes
   const alertes = [];

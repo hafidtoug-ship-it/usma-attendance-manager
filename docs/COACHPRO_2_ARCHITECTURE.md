@@ -192,4 +192,26 @@ A release cannot move to production unless:
 5. Implement the first CoachPro 2.0 shell on this branch, with no production credentials.
 6. Present a Preview for review before connecting any real user data.
 
+## 8. Progress log — 16 December 2026
+
+### Completed: isolated visual dashboard prototype
+- Added `coachpro-v2/index.html` on branch `coachpro-v2-foundation`.
+- The prototype is a responsive French dashboard with Personnel / Club views, navigation for the core coaching modules, team overview, schedule, activity feed, and quick actions.
+- All displayed values are fictional demonstration data. The page does not connect to Supabase, read production records, or perform writes.
+- Vercel Preview build completed successfully (READY) for commit `02a7cc523b761b6b7783a3ced090a840867d842a`.
+- Preview URL: https://hafidtougbasket-2wt43v3xx-toug1.vercel.app/coachpro-v2/
+- Vercel reports SSO protection enabled for Preview deployments; access may require the authorized Vercel team session.
+- The production deployment remains the `main` deployment. No production promotion or production database changes were made.
+
+### Staging decision
+- The separate Supabase project `vvvoaqzqjzlzlwrndzai` is currently `INACTIVE`.
+- It was not restored because restoring it may have billing implications that have not yet been established.
+- The Vercel project environment-variable listing returned no visible variables. The prototype therefore remains intentionally static and disconnected.
+- Do not connect Preview to the USMA production project.
+
+### Security review follow-up
+- Supabase's current issue scan returned warnings covering leaked-password protection, RLS policy performance, multiple permissive policies, and authenticated execution of SECURITY DEFINER functions.
+- These are review items, not proof of an exploitable vulnerability. Each function and policy must be checked for intended access before any change.
+- No database policies, functions, or records were modified.
+
 **Guiding principle:** preserve the working CoachPro product, build CoachPro 2.0 alongside it, and migrate only after evidence proves the new version is safe.

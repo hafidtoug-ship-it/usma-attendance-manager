@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>CoachPro 2.0 — Tableau de bord</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#7d8798;--line:#e8ecf2;--nav:#111b2c;--nav2:#1b2940;--accent:#d6a84f;--green:#1b9a70;--red:#d85c64;--blue:#5577d8;--shadow:0 10px 30px rgba(20,32,54,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:252px 1fr}.sidebar{background:var(--nav);color:#e8edf6;padding:24px 16px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:0 8px}.brandmark{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#e8c477,#a9782e);display:grid;place-items:center;color:#172033;font-weight:900;font-size:19px}.brand strong{display:block;font-size:17px;letter-spacing:.2px}.brand small{color:#8f9bb0;font-size:10px;letter-spacing:1.7px}.mode{background:#1b2940;border:1px solid #2a3a53;padding:5px;border-radius:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px}.mode button{border:0;border-radius:8px;padding:9px 6px;background:transparent;color:#aeb9ca;font-size:12px}.mode button.active{background:#e3bd72;color:#182235;font-weight:700}.navlabel{color:#75839a;font-size:10px;letter-spacing:1.5px;font-weight:700;padding:0 10px;margin:3px 0 7px}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;color:#b5c0d0;text-align:left;padding:11px 12px;border-radius:9px;display:flex;align-items:center;gap:12px;font-size:13px}.nav button .ico{width:18px;text-align:center;font-size:16px}.nav button:hover,.nav button.active{background:var(--nav2);color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--accent)}.sidefoot{margin-top:auto;border-top:1px solid #2a374c;padding:16px 9px 0;color:#8491a5;font-size:11px}.profile{display:flex;align-items:center;gap:10px;margin-top:14px;color:#e9edf5}.avatar{width:34px;height:34px;border-radius:50%;background:#d9e1f2;color:#24344c;display:grid;place-items:center;font-weight:800}.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:3}.crumb{color:var(--muted);font-size:12px}.crumb b{color:var(--ink);font-weight:700}.topright{display:flex;align-items:center;gap:18px}.demo{border:1px solid #f0dfbd;background:#fff8e9;color:#8d672b;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:700}.bell{border:0;background:#f5f7fa;width:36px;height:36px;border-radius:50%;font-size:16px}.content{max-width:1500px;margin:auto;padding:30px 34px 46px}.welcome{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}.eyebrow{color:#a37b36;text-transform:uppercase;letter-spacing:1.7px;font-size:10px;font-weight:800}.welcome h1{font-size:27px;letter-spacing:-.8px;margin:5px 0 4px}.welcome p{margin:0;color:var(--muted)}.datepill{border:1px solid var(--line);background:#fff;padding:10px 13px;border-radius:10px;color:#596477;font-size:12px;white-space:nowrap}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.stat{padding:18px 19px}.stathead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.staticon{width:33px;height:33px;border-radius:10px;background:#f2f5fa;display:grid;place-items:center;font-size:16px}.statvalue{font-size:27px;font-weight:800;letter-spacing:-1px;margin:11px 0 2px}.statfoot{font-size:11px;color:var(--muted)}.up{color:var(--green);font-weight:700}.middle{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);margin-bottom:18px}.cardhead{padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.cardhead h2{font-size:14px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:3px}.linkbtn{border:0;background:transparent;color:#9b742e;font-size:11px;font-weight:700}.teamrow{padding:15px 20px;display:grid;grid-template-columns:40px minmax(100px,1fr) 110px 70px;align-items:center;gap:12px;border-bottom:1px solid #f0f2f6}.teamrow:last-child{border-bottom:0}.teamlogo{width:38px;height:38px;border-radius:11px;background:#f4e9d5;color:#8b682e;display:grid;place-items:center;font-weight:900}.teamname{font-weight:700;font-size:12px}.teammeta{color:var(--muted);font-size:10px;margin-top:3px}.progress{height:6px;background:#edf0f5;border-radius:9px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);border-radius:9px}.percent{text-align:right;font-weight:800;font-size:12px}.schedule{padding:5px 19px 12px}.event{display:grid;grid-template-columns:48px 3px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid #f0f2f6}.event:last-child{border:0}.time{font-size:11px;color:#697488;font-weight:700;padding-top:2px}.eventbar{border-radius:4px;background:var(--accent)}.event:nth-child(2) .eventbar{background:var(--blue)}.event:nth-child(3) .eventbar{background:var(--green)}.eventtitle{font-size:12px;font-weight:700}.eventmeta{font-size:10px;color:var(--muted);margin-top:3px}.bottom{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)}.activity{padding:5px 20px 12px}.activityitem{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid #f0f2f6}.activityitem:last-child{border:0}.activityicon{width:30px;height:30px;border-radius:9px;background:#f3f6fa;display:grid;place-items:center;flex:none}.activitytext{font-size:11px;color:#526074}.activitytext b{color:var(--ink)}.activitytext small{display:block;color:#9aa3b1;margin-top:3px}.quick{padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick button{border:1px solid var(--line);background:#fff;border-radius:11px;text-align:left;padding:14px 12px;color:var(--ink);transition:.15s}.quick button:hover{border-color:#d5b26c;transform:translateY(-1px)}.quick .qico{font-size:19px;display:block;margin-bottom:9px}.quick b{font-size:11px;display:block}.quick small{font-size:10px;color:var(--muted)}.footnote{color:#9aa3b1;font-size:10px;text-align:center;margin-top:24px}.mobilehead{display:none}.toast{position:fixed;bottom:22px;right:22px;background:#172438;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:8;font-size:12px}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1050px){.app{grid-template-columns:220px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.middle,.bottom{grid-template-columns:1fr}.content{padding:24px}.topbar{padding:0 24px}}
+@media(max-width:700px){.app{display:block}.sidebar{position:fixed;z-index:6;left:0;right:0;bottom:0;height:67px;padding:7px 8px;display:block;border-top:1px solid #26354b}.brand,.mode,.navlabel,.sidefoot{display:none}.nav{display:flex;justify-content:space-around;gap:0;height:100%}.nav button{padding:5px 4px;display:flex;flex-direction:column;gap:3px;justify-content:center;align-items:center;font-size:9px;flex:1;border-radius:8px}.nav button .ico{font-size:17px}.nav button.active{box-shadow:inset 0 2px var(--accent)}.topbar{height:58px;padding:0 16px}.topright{gap:9px}.content{padding:22px 14px 90px}.welcome{display:block}.welcome h1{font-size:23px}.datepill{display:inline-block;margin-top:14px}.stats{gap:10px}.stat{padding:13px}.statvalue{font-size:23px}.stathead{font-size:10px}.staticon{width:28px;height:28px}.teamrow{grid-template-columns:35px minmax(80px,1fr) 72px 42px;gap:8px;padding:13px 12px}.teamlogo{width:34px;height:34px}.cardhead{padding:15px}.quick{padding:12px}.demo{font-size:9px;padding:6px 8px}.crumb{font-size:10px}.bell{width:31px;height:31px}.footnote{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark">C</div><div><strong>CoachPro</strong><small>COACHING PLATFORM</small></div></div>
+  <div class="mode"><button class="active" data-mode="personal">Personnel</button><button data-mode="club">Club</button></div>
+  <div><div class="navlabel">PILOTAGE</div><nav class="nav">
+    <button class="active" data-page="dashboard"><span class="ico">▦</span>Tableau de bord</button>
+    <button data-page="teams"><span class="ico">♧</span>Mes équipes</button>
+    <button data-page="players"><span class="ico">◎</span>Joueuses & joueurs</button>
+    <button data-page="attendance"><span class="ico">✓</span>Présences</button>
+    <button data-page="training"><span class="ico">◷</span>Entraînements</button>
+    <button data-page="matches"><span class="ico">◉</span>Matchs & statistiques</button>
+  </nav></div>
+  <div><div class="navlabel">PERFORMANCE</div><nav class="nav">
+    <button data-page="tactics"><span class="ico">⌗</span>Tableau tactique</button>
+    <button data-page="medical"><span class="ico">✚</span>Médical & disponibilité</button>
+    <button data-page="reports"><span class="ico">▤</span>Rapports</button>
+  </nav></div>
+  <div class="sidefoot">Espace de démonstration<br><div class="profile"><div class="avatar">CH</div><div><b>Coach Hafid</b><br><span>Entraîneur</span></div></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">CoachPro <span style="color:#c2c8d2">/</span> <b id="crumb">Tableau de bord</b></div><div class="topright"><span class="demo">● MODE DÉMO</span><button class="bell" aria-label="Notifications" onclick="notify('Aucune notification dans cette démonstration.')">♧</button></div></header>
+<div class="content">
+  <section class="welcome"><div><div class="eyebrow">VOTRE ESPACE DE COACHING</div><h1 id="welcomeTitle">Bonjour Coach Hafid 👋</h1><p id="welcomeSub">Voici le résumé de votre activité sportive.</p></div><div class="datepill">◷ &nbsp; Mardi 16 décembre 2026</div></section>
+  <section class="grid stats">
+    <article class="card stat"><div class="stathead">Équipes suivies <span class="staticon">♧</span></div><div class="statvalue" id="statTeams">3</div><div class="statfoot"><span class="up">+1</span> cette saison</div></article>
+    <article class="card stat"><div class="stathead">Effectif total <span class="staticon">◎</span></div><div class="statvalue" id="statPlayers">42</div><div class="statfoot">Joueuses et joueurs actifs</div></article>
+    <article class="card stat"><div class="stathead">Présence moyenne <span class="staticon">✓</span></div><div class="statvalue">87<span style="font-size:17px">%</span></div><div class="statfoot"><span class="up">+4,2 pts</span> sur les 30 derniers jours</div></article>
+    <article class="card stat"><div class="stathead">Matchs joués <span class="staticon">◉</span></div><div class="statvalue">18</div><div class="statfoot">12 victoires · 6 défaites</div></article>
+  </section>
+  <section class="grid middle">
+    <article class="card"><div class="cardhead"><div><h2>Vue d'ensemble des équipes</h2><div class="sub">Suivi des effectifs et de la présence</div></div><button class="linkbtn" onclick="openPage('teams')">Voir les équipes →</button></div>
+      <div id="teamsList">
+      <div class="teamrow"><div class="teamlogo">U</div><div><div class="teamname">USMA — Senior Dames</div><div class="teammeta">17 joueuses · Super Division</div></div><div class="progress"><i style="width:91%"></i></div><div class="percent">91%</div></div>
+      <div class="teamrow"><div class="teamlogo">U</div><div><div class="teamname">USMA — U21</div><div class="teammeta">15 joueurs · Espoirs</div></div><div class="progress"><i style="width:86%"></i></div><div class="percent">86%</div></div>
+      <div class="teamrow"><div class="teamlogo">A</div><div><div class="teamname">Équipe personnelle</div><div class="teammeta">10 joueurs · Groupe de travail</div></div><div class="progress"><i style="width:82%"></i></div><div class="percent">82%</div></div>
+      </div>
+    </article>
+    <article class="card"><div class="cardhead"><div><h2>Prochaines activités</h2><div class="sub">Votre planning à venir</div></div><button class="linkbtn" onclick="openPage('training')">Planning →</button></div>
+      <div class="schedule">
+        <div class="event"><div class="time">16:00</div><div class="eventbar"></div><div><div class="eventtitle">Entraînement — Senior Dames</div><div class="eventmeta">Hydra · Terrain principal</div></div></div>
+        <div class="event"><div class="time">18:30</div><div class="eventbar"></div><div><div class="eventtitle">Analyse vidéo</div><div class="eventmeta">Staff technique · Salle vidéo</div></div></div>
+        <div class="event"><div class="time">Ven.</div><div class="eventbar"></div><div><div class="eventtitle">Match de championnat</div><div class="eventmeta">USMA · Rencontre à confirmer</div></div></div>
+      </div>
+    </article>
+  </section>
+  <section class="grid bottom">
+    <article class="card"><div class="cardhead"><div><h2>Activité récente</h2><div class="sub">Les dernières opérations de votre espace</div></div><button class="linkbtn" onclick="notify('Historique complet disponible dans la version connectée.')">Historique →</button></div>
+      <div class="activity">
+        <div class="activityitem"><div class="activityicon">✓</div><div class="activitytext"><b>Présences enregistrées</b> — Senior Dames<small>Aujourd'hui · 12 présentes sur 17</small></div></div>
+        <div class="activityitem"><div class="activityicon">◉</div><div class="activitytext"><b>Statistiques mises à jour</b> — Match de championnat<small>Hier · Données de démonstration</small></div></div>
+        <div class="activityitem"><div class="activityicon">▤</div><div class="activitytext"><b>Rapport d'entraînement préparé</b><small>14 décembre 2026 · Brouillon</small></div></div>
+      </div>
+    </article>
+    <article class="card"><div class="cardhead"><div><h2>Accès rapides</h2><div class="sub">Les outils essentiels du coach</div></div></div>
+      <div class="quick">
+        <button onclick="openPage('attendance')"><span class="qico">✓</span><b>Faire l'appel</b><small>Présences du jour</small></button>
+        <button onclick="openPage('training')"><span class="qico">◷</span><b>Préparer séance</b><small>Cahier d'entraînement</small></button>
+        <button onclick="openPage('matches')"><span class="qico">◉</span><b>Analyser match</b><small>Stats & performance</small></button>
+        <button onclick="openPage('tactics')"><span class="qico">⌗</span><b>Tableau tactique</b><small>Situations basket</small></button>
+      </div>
+    </article>
+  </section>
+  <div class="footnote">COACHPRO 2.0 · PROTOTYPE VISUEL · DONNÉES FICTIVES · AUCUNE CONNEXION À SUPABASE</div>
+</div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const labels={dashboard:"Tableau de bord",teams:"Mes équipes",players:"Joueuses & joueurs",attendance:"Présences",training:"Entraînements",matches:"Matchs & statistiques",tactics:"Tableau tactique",medical:"Médical & disponibilité",reports:"Rapports"};
+function notify(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function openPage(page){document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('crumb').textContent=labels[page]||'Tableau de bord';if(page!=='dashboard')notify(labels[page]+' : module prévu dans la prochaine étape de construction.')}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));const club=b.dataset.mode==='club';document.getElementById('welcomeTitle').textContent=club?'Bienvenue dans votre espace Club 👋':'Bonjour Coach Hafid 👋';document.getElementById('welcomeSub').textContent=club?'Pilotez vos équipes, vos staffs et votre organisation.':'Voici le résumé de votre activité sportive.';document.getElementById('statTeams').textContent=club?'5':'3';document.getElementById('statPlayers').textContent=club?'68':'42';notify(club?'Vue Club activée (données fictives).':'Vue Personnel activée (données fictives).')}));
+</script>
+</body>
+</html>

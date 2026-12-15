@@ -1801,9 +1801,15 @@ function renderPresence() {
       assurerStatuts(p);
       const par = k => db.joueurs.filter(j => statutDe(p, j.id) === k);
       const liste = k => { const a = par(k); return a.length ? a.map(j => j.nom).join(', ') : '—'; };
+      // Recalculer le total depuis les statuts synchronisés (p.presents peut être un ancien cache local).
+      const nbPresentHistorique = db.joueurs.filter(j => {
+        const st = statutDe(p, j.id);
+        return st === 'present' || st === 'retard';
+      }).length;
+      p.presents = db.joueurs.filter(j => ['present','retard'].includes(statutDe(p, j.id))).map(j => j.id);
       h += `<tr><td>${fr(p.date)}</td><td>${esc(p.label || '—')}</td>
-        <td class="num bold">${p.presents.length}/${total}</td>
-        <td class="num bold">${pct(p.presents.length, total)}%</td>
+        <td class="num bold">${nbPresentHistorique}/${total}</td>
+        <td class="num bold">${pct(nbPresentHistorique, total)}%</td>`;
         <td class="num">${par('retard').length}</td>
         <td class="num" title="${esc(liste('blessee'))}">${par('blessee').length}</td>
         <td class="num" title="${esc(liste('injustifiee'))}">${par('injustifiee').length}</td>

@@ -1809,7 +1809,7 @@ function renderPresence() {
       p.presents = db.joueurs.filter(j => ['present','retard'].includes(statutDe(p, j.id))).map(j => j.id);
       h += `<tr><td>${fr(p.date)}</td><td>${esc(p.label || '—')}</td>
         <td class="num bold">${nbPresentHistorique}/${total}</td>
-        <td class="num bold">${pct(nbPresentHistorique, total)}%</td>`;
+        <td class="num bold">${pct(nbPresentHistorique, total)}%</td>
         <td class="num">${par('retard').length}</td>
         <td class="num" title="${esc(liste('blessee'))}">${par('blessee').length}</td>
         <td class="num" title="${esc(liste('injustifiee'))}">${par('injustifiee').length}</td>

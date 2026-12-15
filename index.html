@@ -1528,7 +1528,17 @@ function show(view) {
   if (view === 'donnees') renderStorageInfo();
   if (view === 'rapports') { renderRapports(); if (typeof renderRapAssiduiteInfo === 'function') renderRapAssiduiteInfo(); }
   if (view === 'effectif') renderEffectif();
-  if (view === 'presences') renderPresence();
+  if (view === 'presences') {
+    renderPresence();
+    // Restaurer la feuille depuis Supabase à chaque retour dans Présences.
+    if (typeof estConnecte === 'function' && estConnecte() && !estJoueuse() &&
+        typeof syncChargerTout === 'function' && !window.__coachPresenceReloading) {
+      window.__coachPresenceReloading = true;
+      Promise.resolve(syncChargerTout()).then(() => renderPresence())
+        .catch(() => renderPresence())
+        .finally(() => { window.__coachPresenceReloading = false; });
+    }
+  }
   if (view === 'planning') { renderPlanning(); if(typeof chargerReponsesObjectifsCoach==='function') chargerReponsesObjectifsCoach('planningGoalResponses'); }
   if (view === 'medical') renderMedical();
   if (view === 'notes') renderNotes();
@@ -5208,7 +5218,7 @@ async function syncChargerTout() {
     principalEnChargement = true;
     const [joueurs, seances, presences, matchs, stats, blessures, principalRows] = await Promise.all([
       sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id&order=player_number'),
-      sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type&order=session_date'),
+      sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type,session_time&order=session_date'),
       sbTable('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late'),
       sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
       sbTable('match_player_stats?club_id=eq.' + CLUB_ID + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
@@ -5234,7 +5244,7 @@ async function syncChargerTout() {
         statuts[a.player_id] = MAP_ST[a.status] || 'excusee';
         if (a.minutes_late) minutes[a.player_id] = a.minutes_late;
       });
-      return { id: s.id, date: s.session_date, label: s.session_type || '',
+      return { id: s.id, date: s.session_date, label: s.session_type || '', sessionTime: s.session_time || '',
                statuts: statuts, minutes: minutes,
                presents: Object.keys(statuts).filter(k => statuts[k] === 'present' || statuts[k] === 'retard') };
     }).reverse();

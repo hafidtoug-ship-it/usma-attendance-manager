@@ -1977,24 +1977,15 @@ function renderPlanning() {
 $('#planList').addEventListener('click', async e => {
   const b = e.target.closest('[data-delplan]'); if (!b) return;
   const item = db.planning.find(p => String(p.id) === String(b.dataset.delplan)); if (!item) return;
-  if (!confirm('Supprimer cette séance du planning ? La séance publiée correspondante, ses pointages et justificatifs seront également supprimés. Action définitive.')) return;
+  if (!confirm('Retirer cette séance du planning ? Les pointages, justificatifs et l’historique d’assiduité seront conservés dans le club.')) return;
   b.disabled = true;
   try {
-    if (estConnecte() && !estJoueuse()) {
-      const date=item.date, heure=String(item.heure||'').slice(0,5), type=String(item.type||'Entraînement');
-      const rows=await sbAuth('/rest/v1/sessions?team_id=eq.'+TEAM_ID+'&session_date=eq.'+date+'&select=id,session_time,session_type',{headers:authHeaders()});
-      const linked=(rows||[]).filter(x=>String(x.session_time||'').slice(0,5)===heure && String(x.session_type||'')===type);
-      for (const sess of linked) {
-        const sid=sess.id;
-        await sbAuth('/rest/v1/attendance?session_id=eq.'+sid,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
-        await sbAuth('/rest/v1/absence_justifications?session_id=eq.'+sid,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
-        await sbAuth('/rest/v1/sessions?id=eq.'+sid,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
-      }
-    }
+    // Ne pas supprimer la séance relationnelle ni ses pointages de Supabase :
+    // ils constituent l'historique de présence, même si l'entrée du planning est retirée.
     db.planning=db.planning.filter(p=>String(p.id)!==String(b.dataset.delplan));
     if(estConnecte()) await calSyncPousser(true);
-    save(); renderPlanning(); toast('Séance supprimée du planning et de sa publication liée.');
-  } catch(err) { b.disabled=false; toast('Suppression refusée ou incomplète par Supabase : '+err.message,true); }
+    save(); renderPlanning(); toast('Séance retirée du planning. L’historique des présences est conservé.');
+  } catch(err) { b.disabled=false; toast('Suppression refusée : '+err.message,true); }
 });
 
 /* =========================================================

@@ -13,8 +13,6 @@ create table if not exists public.player_goal_proposals (
     check (category in ('technical','shooting','defense','physical','tactical','mental','other')),
   target_date date,
   created_at timestamptz not null default now(),
-  constraint player_goal_proposals_scope_fk
-    foreign key (club_id, team_id) references public.teams(club_id, id)
 );
 
 create table if not exists public.player_goal_proposal_reviews (

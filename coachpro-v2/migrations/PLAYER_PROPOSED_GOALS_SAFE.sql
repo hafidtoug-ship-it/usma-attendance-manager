@@ -8,13 +8,28 @@ alter table public.player_development_goals
   add column if not exists origin text not null default 'coach',
   add column if not exists proposal_status text not null default 'approved';
 
-alter table public.player_development_goals
-  add constraint player_development_goals_origin_check
-  check (origin in ('coach','player')) not valid;
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.player_development_goals'::regclass
+      and conname = 'player_development_goals_origin_check'
+  ) then
+    alter table public.player_development_goals
+      add constraint player_development_goals_origin_check
+      check (origin in ('coach','player')) not valid;
+  end if;
 
-alter table public.player_development_goals
-  add constraint player_development_goals_proposal_status_check
-  check (proposal_status in ('pending','approved','revision_requested','rejected')) not valid;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.player_development_goals'::regclass
+      and conname = 'player_development_goals_proposal_status_check'
+  ) then
+    alter table public.player_development_goals
+      add constraint player_development_goals_proposal_status_check
+      check (proposal_status in ('pending','approved','revision_requested','rejected')) not valid;
+  end if;
+end $;
 
 alter table public.player_development_goals
   validate constraint player_development_goals_origin_check;

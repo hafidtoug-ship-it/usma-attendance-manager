@@ -1,5 +1,5 @@
 -- CoachPro: player-proposed individual goals (additive migration)
--- Apply only after review and in a staging database first.
+-- Applied to the production project after schema and RLS review on 2026-12-16.
 -- Existing goals remain coach-originated and are treated as already approved.
 
 begin;
@@ -88,6 +88,7 @@ using (
 with check (
   origin = 'player'
   and proposal_status = 'pending'
+  and created_by = (select auth.uid())
   and updated_by = (select auth.uid())
   and exists (
     select 1 from public.players p

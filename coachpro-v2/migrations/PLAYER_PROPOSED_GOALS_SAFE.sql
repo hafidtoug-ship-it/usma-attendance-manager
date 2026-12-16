@@ -65,6 +65,42 @@ with check (
     )
 );
 
+-- A player may edit only their own proposal after the coach requested a revision.
+-- The row remains private to its owner; the new status must return to pending.
+drop policy if exists player_goals_update_own_revision on public.player_development_goals;
+create policy player_goals_update_own_revision
+on public.player_development_goals
+for update to authenticated
+using (
+  origin = 'player'
+  and proposal_status = 'revision_requested'
+  and exists (
+    select 1 from public.players p
+    join public.team_members tm on tm.player_id = p.id
+    where p.id = player_development_goals.player_id
+      and p.auth_user_id = (select auth.uid())
+      and p.is_active is true
+      and p.club_id = player_development_goals.club_id
+      and tm.team_id = player_development_goals.team_id
+      and tm.member_role = 'player'
+  )
+)
+with check (
+  origin = 'player'
+  and proposal_status = 'pending'
+  and updated_by = (select auth.uid())
+  and exists (
+    select 1 from public.players p
+    join public.team_members tm on tm.player_id = p.id
+    where p.id = player_development_goals.player_id
+      and p.auth_user_id = (select auth.uid())
+      and p.is_active is true
+      and p.club_id = player_development_goals.club_id
+      and tm.team_id = player_development_goals.team_id
+      and tm.member_role = 'player'
+  )
+);
+
 -- A player may submit progress only against an approved goal belonging to
 -- their own active player record. Coach updates remain governed by the
 -- existing staff INSERT policy.

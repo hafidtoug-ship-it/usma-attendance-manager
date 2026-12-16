@@ -4902,7 +4902,7 @@ async function renderMoi() {
     const value=Number(field.value);if(!Number.isFinite(value)){toast('Valeur de progression invalide.',true);return;}
     btn.disabled=true;btn.textContent='Envoi…';
     try{
-      await sbAuth('/rest/v1/player_development_goal_updates',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify([{goal_id:g.id,club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,player_id:moi.id,previous_value:(progressMap[goalId]&&progressMap[goalId].length?progressMap[goalId][0].current_value:g.current_value),current_value:value,status:g.status||'active',event_type:'updated',recorded_by:maSession.user.id,player_note:note?.value.trim()||''}])});
+      await sbAuth('/rest/v1/player_development_goal_updates',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify([{goal_id:g.id,club_id:g.club_id,team_id:g.team_id,player_id:g.player_id,previous_value:(progressMap[goalId]&&progressMap[goalId].length?progressMap[goalId][0].current_value:g.current_value),current_value:value,status:g.status||'active',event_type:'updated',recorded_by:maSession.user.id,player_note:note?.value.trim()||''}])});
       toast('Progression envoyée au coach.');await renderMoi();
     }catch(e){toast('Envoi de la progression impossible : '+e.message,true);btn.disabled=false;btn.textContent='Envoyer ma progression au coach';}
   }));

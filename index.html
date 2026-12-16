@@ -4919,6 +4919,8 @@ function afficherModeEcranAuth(mode) {
   if (boutonSignup) boutonSignup.classList.toggle('hidden', !inscription);
   if (bascule) bascule.textContent = inscription ? 'J’ai déjà un compte — Se connecter' : 'Créer un compte joueuse';
   if (aide) aide.hidden = !inscription;
+  const google = document.getElementById('authGoogle');
+  if (google) google.hidden = inscription;
   if (mdp) mdp.autocomplete = inscription ? 'new-password' : 'current-password';
   const etat = document.getElementById('authEtat');
   if (etat) etat.textContent = '';
@@ -5027,6 +5029,12 @@ async function initAuth() {
       const liaisonGoogle = await authLierFicheParEmail();
       if (liaisonGoogle && (liaisonGoogle.status === 'linked' || liaisonGoogle.status === 'already_linked')) {
         await chargerProfil();
+      } else {
+        authDeconnexion();
+        majEcranAuth();
+        const etatGoogle = document.getElementById('authEtat');
+        if (etatGoogle) etatGoogle.textContent = 'Cette adresse Google ne correspond pas à une fiche joueuse USMA autorisée. Utilise l’adresse enregistrée par ton entraîneur.';
+        return;
       }
     }
     modeJoueuse = !!(profil && profil.role === 'player');

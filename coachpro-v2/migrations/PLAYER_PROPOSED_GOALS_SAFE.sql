@@ -8,7 +8,7 @@ alter table public.player_development_goals
   add column if not exists origin text not null default 'coach',
   add column if not exists proposal_status text not null default 'approved';
 
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -29,7 +29,7 @@ begin
       add constraint player_development_goals_proposal_status_check
       check (proposal_status in ('pending','approved','revision_requested','rejected')) not valid;
   end if;
-end $;
+end $$;
 
 alter table public.player_development_goals
   validate constraint player_development_goals_origin_check;

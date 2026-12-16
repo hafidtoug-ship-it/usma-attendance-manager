@@ -4740,7 +4740,8 @@ async function renderMoi() {
     reponsesPerso=await sbAuth('/rest/v1/player_goal_responses?player_id=eq.'+moi.id+'&select=goal_id,response,updated_at',{headers:authHeaders()});
   } catch(e){console.warn('Objectifs joueuse indisponibles',e);}
   const repMap={};(reponsesPerso||[]).forEach(r=>repMap[r.goal_id]=r);
-  const proposalForm = '<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>Proposer mon propre objectif</b><p class="hint">Ta proposition sera envoyée au coach pour validation. Elle restera privée.</p><label class="hint">Mon objectif</label><input id="playerGoalTitle" maxlength="120" placeholder="Ex. Améliorer mon tir à 3 points"><div class="grid-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><div><label class="hint">Catégorie</label><select id="playerGoalCategory"><option value="technical">Technique</option><option value="shooting">Tir</option><option value="defense">Défense</option><option value="physical">Physique</option><option value="tactical">Tactique</option><option value="attendance">Assiduité</option><option value="other">Autre</option></select></div><div><label class="hint">Unité</label><input id="playerGoalUnit" maxlength="20" placeholder="% / réussites / kg"></div><div><label class="hint">Valeur actuelle</label><input id="playerGoalBaseline" type="number" step="0.01" value="0"></div><div><label class="hint">Valeur visée</label><input id="playerGoalTarget" type="number" step="0.01" placeholder="Ex. 70"></div><div><label class="hint">Échéance</label><input id="playerGoalDue" type="date"></div></div><button class="primary sm" id="btnPlayerGoalProposal" style="margin-top:10px">Envoyer ma proposition au coach</button></article>';
+  let editingPlayerGoalId=null;
+  const proposalForm = '<article1 style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>Proposer mon propre objectif</b><p class="hint">Ta proposition sera envoyée au coach pour validation. Elle restera privée.</p><label class="hint">Mon objectif</label><input id="playerGoalTitle" maxlength="120" placeholder="Ex. Améliorer mon tir à 3 points"><div class="grid-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><div><label class="hint">Catégorie</label><select id="playerGoalCategory"><option value="technical">Technique</option><option value="shooting">Tir</option><option value="defense">Défense</option><option value="physical">Physique</option><option value="tactical">Tactique</option><option value="attendance">Assiduité</option><option value="other">Autre</option></select></div><div><label class="hint">Unité</label><input id="playerGoalUnit" maxlength="20" placeholder="% / réussites / kg"></div><div><label class="hint">Valeur actuelle</label><input id="playerGoalBaseline" type="number" step="0.01" value="0"></div><div><label class="hint">Valeur visée</label><input id="playerGoalTarget" type="number" step="0.01" placeholder="Ex. 70"></div><div><label class="hint">Échéance</label><input id="playerGoalDue" type="date"></div></div><button class="primary sm" id="btnPlayerGoalProposal" style="margin-top:10px">Envoyer ma proposition au coach</button></article>';
   const goalsHtml=objectifsPerso.length?objectifsPerso.map(g=>{const r=repMap[g.id]||{};const progress=(g.target_value!=null&&num(g.target_value)!==num(g.baseline_value))?Math.max(0,Math.min(100,Math.round((g.direction==='decrease'?(num(g.baseline_value)-num(g.current_value)):(num(g.current_value)-num(g.baseline_value)))/(g.direction==='decrease'?(num(g.baseline_value)-num(g.target_value)):(num(g.target_value)-num(g.baseline_value)))*100))):null;return `<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>${esc(g.title)}</b><div class="hint">${esc(g.category||'Objectif')} · Échéance ${esc(fr(g.due_date||''))} · ${esc(g.status==='achieved'?'Atteint':g.status==='paused'?'En pause':g.status==='cancelled'?'Annulé':'En cours')}</div>${progress!==null?`<div class="player-bar"><span style="width:${progress}%"></span></div><small class="hint">Progression indicative : ${progress}% (${esc(String(g.current_value??'—'))}/${esc(String(g.target_value??'—'))} ${esc(g.unit||'')})</small>`:''}${g.coach_note?`<p class="player-note">Note du coach : ${esc(g.coach_note)}</p>`:''}<label class="hint" style="display:block;margin:12px 0 5px">Ma réponse / mon bilan</label><textarea rows="3" maxlength="2000" data-goal-response="${esc(g.id)}" placeholder="Mes progrès, mon travail, mes difficultés…">${esc(r.response||'')}</textarea><button class="primary sm" data-save-goal-response="${esc(g.id)}" style="margin-top:8px">Envoyer ma réponse</button><small class="hint" style="margin-left:8px">${r.updated_at?'Réponse le '+esc(fr(r.updated_at.slice(0,10))):'Pas encore de réponse'}</small></article>`;}).join(''):'<div class="player-empty">Aucun objectif individuel publié pour ton profil.</div>';
   const photoObjectifs = moiPhoto ? '<div class="player-hero" style="margin-bottom:12px"><div class="ph-left"><div class="player-avatar"><img src="' + esc(moiPhoto) + '" alt="Photo de profil" style="width:100%;height:100%;object-fit:cover;border-radius:16px" onerror="this.parentNode.textContent=\'🏀\'"></div><div><b>' + esc(moi.full_name || moi.nom || '') + '</b><p>Mon suivi des objectifs</p></div></div></div>' : '';
   h += playerSection('Mes objectifs individuels','Consulte les objectifs du coach ou propose ton propre objectif.',photoObjectifs + proposalForm + goalsHtml);
@@ -4833,6 +4834,18 @@ async function renderMoi() {
       toast('Ta photo de profil a été mise à jour.');await renderMoi();
     }catch(e){photoState.textContent='Échec de la mise à jour : '+e.message;photoBtn.disabled=false;photoBtn.textContent='Changer ma photo';}
   });
+  zone.querySelectorAll('[data-edit-proposal]').forEach(b=>b.addEventListener('click',()=>{
+    const g=objectifsPerso.find(x=>x.id===b.dataset.editProposal);if(!g)return;
+    editingPlayerGoalId=g.id;
+    zone.querySelector('#playerGoalTitle').value=g.title||'';
+    zone.querySelector('#playerGoalCategory').value=g.category||'technical';
+    zone.querySelector('#playerGoalUnit').value=g.unit||'';
+    zone.querySelector('#playerGoalBaseline').value=g.baseline_value??0;
+    zone.querySelector('#playerGoalTarget').value=g.target_value??'';
+    zone.querySelector('#playerGoalDue').value=g.due_date||'';
+    const btn=zone.querySelector('#btnPlayerGoalProposal');btn.textContent='Renvoyer ma proposition corrigée';
+    zone.querySelector('#playerGoalTitle').scrollIntoView({behavior:'smooth',block:'center'});
+  }));
   zone.querySelector('#btnPlayerGoalProposal')?.addEventListener('click',async()=>{
     const title=zone.querySelector('#playerGoalTitle')?.value.trim()||'';
     const baseline=Number(zone.querySelector('#playerGoalBaseline')?.value);
@@ -4843,11 +4856,28 @@ async function renderMoi() {
     if(title.length<3||!Number.isFinite(baseline)||!Number.isFinite(target)||target===baseline){toast('Indique un objectif et deux valeurs différentes.',true);return;}
     if(due&&due<todayISO()){toast('Choisis une échéance future.',true);return;}
     btn.disabled=true;btn.textContent='Envoi…';
+    const payload={title,category:zone.querySelector('#playerGoalCategory').value,baseline_value:baseline,current_value:baseline,target_value:target,direction,unit:zone.querySelector('#playerGoalUnit').value.trim(),due_date:due,proposal_status:'pending',updated_by:maSession.user.id,updated_at:new Date().toISOString()};
     try{
-      await sbAuth('/rest/v1/player_development_goals',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify([{club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,player_id:moi.id,title,category:zone.querySelector('#playerGoalCategory').value,baseline_value:baseline,current_value:baseline,target_value:target,direction,unit:zone.querySelector('#playerGoalUnit').value.trim(),due_date:due,status:'active',origin:'player',proposal_status:'pending',created_by:maSession.user.id,updated_by:maSession.user.id}])});
-      toast('Proposition envoyée au coach pour validation.');await renderMoi();
-    }catch(e){toast('Envoi impossible : '+e.message,true);btn.disabled=false;btn.textContent='Envoyer ma proposition au coach';}
+      if(editingPlayerGoalId){
+        await sbAuth('/rest/v1/player_development_goals?id=eq.'+editingPlayerGoalId+'&player_id=eq.'+moi.id,{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify(payload)});
+        toast('Proposition corrigée et renvoyée au coach.');
+      }else{
+        await sbAuth('/rest/v1/player_development_goals',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify([{club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,player_id:moi.id,...payload,status:'active',origin:'player',created_by:maSession.user.id}])});
+        toast('Proposition envoyée au coach pour validation.');
+      }
+      await renderMoi();
+    }catch(e){toast('Envoi impossible : '+e.message,true);btn.disabled=false;btn.textContent=editingPlayerGoalId?'Renvoyer ma proposition corrigée':'Envoyer ma proposition au coach';}
   });
+  zone.querySelectorAll('[data-save-progress]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const goalId=btn.dataset.saveProgress,g=objectifsPerso.find(x=>x.id===goalId),field=zone.querySelector('[data-progress-value="'+goalId+'"]'),note=zone.querySelector('[data-progress-note="'+goalId+'"]');
+    if(!g||!field||field.value.trim()===''){toast('Indique ta nouvelle valeur de progression.',true);return;}
+    const value=Number(field.value);if(!Number.isFinite(value)){toast('Valeur de progression invalide.',true);return;}
+    btn.disabled=true;btn.textContent='Envoi…';
+    try{
+      await sbAuth('/rest/v1/player_development_goal_updates',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify([{goal_id:g.id,club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,player_id:moi.id,previous_value:g.current_value,current_value:value,status:g.status||'active',event_type:'updated',recorded_by:maSession.user.id,player_note:note?.value.trim()||''}])});
+      toast('Progression envoyée au coach.');await renderMoi();
+    }catch(e){toast('Envoi de la progression impossible : '+e.message,true);btn.disabled=false;btn.textContent='Envoyer ma progression au coach';}
+  }));
   zone.querySelectorAll('[data-save-goal-response]').forEach(btn=>btn.addEventListener('click',async()=>{
     const goalId=btn.dataset.saveGoalResponse,field=zone.querySelector('[data-goal-response="'+goalId+'"]');if(!field)return;
     btn.disabled=true;btn.textContent='Envoi…';

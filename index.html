@@ -1507,7 +1507,7 @@ function show(view) {
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
   if (typeof estJoueuse === 'function' && estJoueuse() &&
-      !['moi', 'equipe', 'objectifs'].includes(view)) {
+      !['moi', 'equipe'].includes(view)) {
     view = 'moi';
   }
   $('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
@@ -4577,11 +4577,10 @@ function majBandeauRole() {
 function appliquerDroits() {
   const joueuse = estJoueuse();
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['dashboard', 'alertes', 'effectif', 'presences', 'planning', 'matchs',
+  const interdits = ['dashboard', 'alertes', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
-  // Une joueuse conserve « Objectifs individuels » pour consulter ses objectifs
-  // et proposer les siens. Les outils de gestion restent réservés au coach.
+  // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
     n.style.display = (joueuse && interdits.indexOf(v) !== -1) ? 'none' : '';

@@ -608,7 +608,33 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       </section>
 
       <!-- OBJECTIFS INDIVIDUELS -->
-      <section class="view" id="view-objectifs"><div class="panel"><div class="panel-head"><h2>Créer un objectif individuel</h2><span class="hint">Objectif mesurable, échéance et bilan</span></div><div class="form-row"><select id="objJoueuse" class="w220"><option value="">Choisir une joueuse</option></select><input id="objTitre" placeholder="Objectif individuel" class="grow"><select id="objCategorie"><option>Technique</option><option>Tactique</option><option>Physique</option><option>Mental</option><option>Présence</option></select><input id="objCible" placeholder="Indicateur / cible" class="w180"><input type="date" id="objEcheance"><button class="primary" id="btnObjAdd">+ Ajouter</button></div></div><div class="panel"><div class="panel-head"><h2>Fiche individuelle · Historique des objectifs</h2><select id="objHistoriqueJoueuse" class="w220"><option value="">Toutes les joueuses</option></select></div><div class="table-wrap"><table class="data-table" id="tableObjectifs"></table></div></div><div class="panel"><div class="panel-head"><h2>Réponses des joueuses · objectifs CoachPro</h2><span class="hint">Réponses reçues depuis leur espace personnel</span></div><div class="table-wrap"><table class="data-table" id="tableReponsesObjectifs"></table></div></div><div class="panel"><div class="panel-head"><h2>Propositions d’objectifs des joueuses</h2><span class="hint">Valider, demander une modification ou refuser</span></div><div class="table-wrap"><table class="data-table" id="tablePlayerGoalProposals"></table></div></div><div class="panel"><div class="panel-head"><h2>Progression transmise par les joueuses</h2><span class="hint">Historique des mises à jour individuelles</span></div><div class="table-wrap"><table class="data-table" id="tablePlayerGoalProgress"></table></div></div></section>
+      <section class="view" id="view-objectifs">
+  <div class="panel">
+    <div class="panel-head"><h2>Créer un objectif individuel</h2><span class="hint">Ce suivi est enregistré dans le compte CoachPro de la joueuse.</span></div>
+    <div class="form-row">
+      <select id="objJoueuse" class="w220" aria-label="Joueuse"><option value="">Choisir une joueuse</option></select>
+      <input id="objTitre" placeholder="Objectif individuel" class="grow" maxlength="120">
+      <select id="objCategorie" aria-label="Catégorie">
+        <option value="technical">Technique</option><option value="shooting">Tirs</option><option value="defense">Défense</option>
+        <option value="tactical">Tactique</option><option value="physical">Physique</option><option value="attendance">Présence</option><option value="other">Autre</option>
+      </select>
+      <input type="date" id="objEcheance" aria-label="Échéance">
+    </div>
+    <div class="form-row" style="margin-top:10px">
+      <label class="hint">Valeur de départ <input id="objBaseline" type="number" step="any" placeholder="50" style="display:block"></label>
+      <label class="hint">Cible <input id="objTarget" type="number" step="any" placeholder="70" style="display:block"></label>
+      <label class="hint">Unité <input id="objUnit" value="%" maxlength="24" placeholder="%, points, cm…" style="display:block"></label>
+      <label class="hint">Sens <select id="objDirection" style="display:block"><option value="increase">Augmenter</option><option value="decrease">Diminuer</option></select></label>
+      <button class="primary" id="btnObjAdd">Créer l’objectif</button>
+    </div>
+    <textarea id="objCoachNote" rows="2" placeholder="Consigne / observation initiale du coach" style="width:100%;margin-top:10px"></textarea>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Objectifs suivis par le coach</h2><select id="objHistoriqueJoueuse" class="w220"><option value="">Toutes les joueuses</option></select></div>
+    <div id="tableObjectifs" class="goal-coach-list"></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Réponses des joueuses · objectifs CoachPro</h2><span class="hint">Réponses reçues depuis leur espace personnel</span></div><div class="table-wrap"><table class="data-table" id="tableReponsesObjectifs"></table></div></div>
+</section>
 
       <!-- ============ PRESENCES ============ -->
       <section class="view" id="view-presences">
@@ -3070,49 +3096,103 @@ function closeModal() { $('#modalBack').classList.add('hidden'); }
 $('#modalBack').addEventListener('click', e => { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+function goalValueLabel(value, unit){
+ const n=Number(value);const shown=Number.isFinite(n)?n.toLocaleString('fr-FR',{maximumFractionDigits:2}):String(value??'—');
+ return shown+(unit?' '+unit:'');
+}
+function goalProgressPercent(baseline,current,target){
+ const b=Number(baseline),c=Number(current),t=Number(target);
+ if(!Number.isFinite(b)||!Number.isFinite(c)||!Number.isFinite(t)||t===b)return null;
+ return Math.max(0,Math.min(100,Math.round(((c-b)/(t-b))*100)));
+}
+function goalStatusLabel(status){
+ return ({active:'En cours',achieved:'Atteint',paused:'En pause',cancelled:'Annulé'})[status]||'En cours';
+}
+function goalEventLabel(type){
+ return type==='created'?'Objectif créé':type==='coach_observation'?'Observation du coach':'Évaluation du coach';
+}
 function renderObjectifs(){
- const sel=$('#objJoueuse');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>`<option value="${esc(j.id)}">${esc(j.nom)}</option>`).join('');if(db.joueurs.some(j=>j.id===old))sel.value=old;const hist=$('#objHistoriqueJoueuse');if(hist){const hv=hist.value;hist.innerHTML='<option value="">Toutes les joueuses</option>'+db.joueurs.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nom)+'</option>').join('');if(db.joueurs.some(j=>j.id===hv))hist.value=hv;}
- const rows=(db.objectifs||[]).filter(o=>!hist||!hist.value||o.joueuseId===hist.value).slice().sort((a,b)=>(a.echeance||'').localeCompare(b.echeance||''));
- $('#tableObjectifs').innerHTML=rows.length?`<thead><tr><th>Joueuse</th><th>Objectif</th><th>Catégorie</th><th>Cible</th><th>Échéance</th><th>Progression %</th><th>Statut</th><th>Bilan coach</th><th></th></tr></thead><tbody>${rows.map(o=>{const j=db.joueurs.find(x=>x.id===o.joueuseId);return `<tr><td>${esc(j?j.nom:'Joueuse archivée')}</td><td><input data-ot="${esc(o.id)}" value="${esc(o.titre||'')}"></td><td><select data-oc="${esc(o.id)}">${['Technique','Tactique','Physique','Mental','Présence'].map(c=>`<option ${o.categorie===c?'selected':''}>${c}</option>`).join('')}</select></td><td><input data-ocible="${esc(o.id)}" value="${esc(o.cible||'')}"></td><td><input type="date" data-oecheance="${esc(o.id)}" value="${esc(o.echeance||'')}"></td><td><input type="number" min="0" max="100" value="${num(o.progression)}" data-op="${esc(o.id)}" style="width:70px"></td><td><select data-os="${esc(o.id)}"><option ${o.statut==='En cours'?'selected':''}>En cours</option><option ${o.statut==='Atteint'?'selected':''}>Atteint</option><option ${o.statut==='À revoir'?'selected':''}>À revoir</option></select></td><td><input data-ob="${esc(o.id)}" value="${esc(o.bilan||'')}" placeholder="Observation"></td><td><button class="ghost sm" data-oe="${esc(o.id)}">Enregistrer</button></td></tr>`}).join('')}</tbody>`:'<tbody><tr><td colspan="9">Pas encore d’objectif individuel.</td></tr></tbody>';
- $$('[data-oe]').forEach(b=>b.onclick=()=>{const o=db.objectifs.find(x=>x.id===b.dataset.oe);if(!o)return;o.titre=$(`[data-ot="${o.id}"]`).value.trim();o.categorie=$(`[data-oc="${o.id}"]`).value;o.cible=$(`[data-ocible="${o.id}"]`).value.trim();o.echeance=$(`[data-oecheance="${o.id}"]`).value;o.progression=Math.max(0,Math.min(100,num($(`[data-op="${o.id}"]`).value)));o.statut=$(`[data-os="${o.id}"]`).value;o.bilan=$(`[data-ob="${o.id}"]`).value;save();renderObjectifs();toast('Objectif mis à jour.');});
+ const sel=$('#objJoueuse');
+ if(sel){
+  const old=sel.value;
+  sel.innerHTML='<option value="">Choisir une joueuse</option>'+(db.joueurs||[]).filter(j=>j.actif!==false).map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nom)+'</option>').join('');
+  if((db.joueurs||[]).some(j=>String(j.id)===String(old)))sel.value=old;
+ }
+ const hist=$('#objHistoriqueJoueuse');
+ if(hist){
+  const old=hist.value;
+  hist.innerHTML='<option value="">Toutes les joueuses</option>'+(db.joueurs||[]).map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nom)+'</option>').join('');
+  if((db.joueurs||[]).some(j=>String(j.id)===String(old)))hist.value=old;
+ }
+ chargerObjectifsCloudCoach();
  chargerReponsesObjectifsCoach();
- chargerPropositionsObjectifsCoach();
- chargerProgressionsObjectifsCoach();
 }
-$('#objHistoriqueJoueuse')?.addEventListener('change',renderObjectifs);
+$('#objHistoriqueJoueuse')?.addEventListener('change',chargerObjectifsCloudCoach);
 
-async function chargerPropositionsObjectifsCoach(){
- const table=$('#tablePlayerGoalProposals');if(!table||estJoueuse()||!estConnecte())return;
+async function chargerObjectifsCloudCoach(){
+ const zone=$('#tableObjectifs');if(!zone)return;
+ if(estJoueuse()){zone.innerHTML='<div class="hint">Les joueuses consultent leurs objectifs dans leur espace personnel.</div>';return;}
+ if(!estConnecte()){zone.innerHTML='<div class="hint">Connecte-toi pour afficher les objectifs de l’équipe.</div>';return;}
+ zone.innerHTML='<div class="hint">Chargement des objectifs…</div>';
  try{
-  const rows=await sbAuth('/rest/v1/player_development_goals?team_id=eq.'+TEAM_ID+'&origin=eq.player&proposal_status=in.(pending,revision_requested)&select=id,player_id,title,category,baseline_value,target_value,direction,unit,due_date,coach_note,proposal_status&order=created_at.desc',{headers:authHeaders()});
-  if(!rows||!rows.length){table.innerHTML='<tbody><tr><td>Aucune proposition en attente.</td></tr></tbody>';return;}
-  const ids=[...new Set(rows.map(x=>x.player_id))];
-  const ps=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});
-  const names={};(ps||[]).forEach(p=>names[p.id]=p.full_name||'Joueuse');
-  table.innerHTML='<thead><tr><th>Joueuse</th><th>Objectif proposé</th><th>Cible</th><th>Échéance</th><th>Observation du coach</th><th>Décision</th></tr></thead><tbody>'+rows.map(g=>'<tr><td>'+esc(names[g.player_id]||'Joueuse')+'</td><td>'+esc(g.title)+'<div class="hint">'+esc(g.category||'')+'</div></td><td>'+esc(String(g.baseline_value))+' → '+esc(String(g.target_value))+' '+esc(g.unit||'')+'</td><td>'+esc(fr(g.due_date||''))+'</td><td><textarea rows="2" data-proposal-note="'+esc(g.id)+'" placeholder="Observation / consigne">'+esc(g.coach_note||'')+'</textarea></td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="primary sm" data-proposal-decision="'+esc(g.id)+'" data-decision="approved">Valider</button><button class="ghost sm" data-proposal-decision="'+esc(g.id)+'" data-decision="revision_requested">À modifier</button><button class="ghost sm" data-proposal-decision="'+esc(g.id)+'" data-decision="rejected">Refuser</button></div></td></tr>').join('')+'</tbody>';
-  table.querySelectorAll('[data-proposal-decision]').forEach(b=>b.onclick=async()=>{
-   const id=b.dataset.proposalDecision,decision=b.dataset.decision,note=table.querySelector('[data-proposal-note="'+id+'"]').value.trim();b.disabled=true;
-   try{await sbAuth('/rest/v1/player_development_goals?id=eq.'+id,{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify({proposal_status:decision,coach_note:note,updated_by:maSession.user.id,updated_at:new Date().toISOString()})});toast(decision==='approved'?'Objectif validé.':decision==='revision_requested'?'Modification demandée.':'Proposition refusée.');await chargerPropositionsObjectifsCoach();}
-   catch(e){toast('Décision impossible : '+e.message,true);b.disabled=false;}
-  });
- }catch(e){table.innerHTML='<tbody><tr><td>Chargement des propositions impossible : '+esc(e.message)+'</td></tr></tbody>';}
-}
-
-async function chargerProgressionsObjectifsCoach(){
- const table=$('#tablePlayerGoalProgress');if(!table||estJoueuse()||!estConnecte())return;
- try{
-  const rows=await sbAuth('/rest/v1/player_development_goal_updates?team_id=eq.'+TEAM_ID+'&event_type=eq.updated&select=id,goal_id,player_id,previous_value,current_value,player_note,recorded_at&order=recorded_at.desc',{headers:authHeaders()});
-  if(!rows||!rows.length){table.innerHTML='<tbody><tr><td>Aucune progression transmise pour le moment.</td></tr></tbody>';return;}
-  const pids=[...new Set(rows.map(x=>x.player_id))],gids=[...new Set(rows.map(x=>x.goal_id))];
-  const [players,goals]=await Promise.all([
-   sbAuth('/rest/v1/players?id=in.('+pids.join(',')+')&select=id,full_name',{headers:authHeaders()}),
-   sbAuth('/rest/v1/player_development_goals?id=in.('+gids.join(',')+')&select=id,title,unit',{headers:authHeaders()})
+  const [goals,updates]=await Promise.all([
+   sbAuth('/rest/v1/player_development_goals?team_id=eq.'+TEAM_ID+'&origin=eq.coach&select=id,player_id,title,category,baseline_value,current_value,target_value,direction,unit,due_date,status,coach_note&order=due_date.asc.nullslast,created_at.desc',{headers:authHeaders()}),
+   sbAuth('/rest/v1/player_development_goal_updates?team_id=eq.'+TEAM_ID+'&select=id,goal_id,previous_value,current_value,status,coach_note,event_type,recorded_at&order=recorded_at.desc',{headers:authHeaders()})
   ]);
-  const pm={},gm={};(players||[]).forEach(p=>pm[p.id]=p.full_name||'Joueuse');(goals||[]).forEach(g=>gm[g.id]=g);
-  table.innerHTML='<thead><tr><th>Joueuse</th><th>Objectif</th><th>Progression</th><th>Commentaire</th><th>Date</th></tr></thead><tbody>'+rows.map(r=>{const g=gm[r.goal_id]||{};return '<tr><td>'+esc(pm[r.player_id]||'Joueuse')+'</td><td>'+esc(g.title||'Objectif')+'</td><td>'+esc(String(r.previous_value??'—'))+' → '+esc(String(r.current_value))+' '+esc(g.unit||'')+'</td><td>'+esc(r.player_note||'—')+'</td><td>'+esc(fr((r.recorded_at||'').slice(0,10)))+'</td></tr>';}).join('')+'</tbody>';
- }catch(e){table.innerHTML='<tbody><tr><td>Chargement des progressions impossible : '+esc(e.message)+'</td></tr></tbody>';}
+  if(!goals||!goals.length){zone.innerHTML='<div class="hint">Aucun objectif coach n’a encore été créé pour cette équipe.</div>';return;}
+  const filter=$('#objHistoriqueJoueuse')?.value||'';
+  const visible=filter?goals.filter(g=>String(g.player_id)===String(filter)):goals;
+  if(!visible.length){zone.innerHTML='<div class="hint">Aucun objectif pour cette joueuse.</div>';return;}
+  const playerIds=[...new Set(visible.map(g=>g.player_id))];
+  const players=playerIds.length?await sbAuth('/rest/v1/players?id=in.('+playerIds.join(',')+')&select=id,full_name',{headers:authHeaders()}):[];
+  const names={};(players||[]).forEach(p=>names[p.id]=p.full_name||'Joueuse');
+  const histories={};(updates||[]).forEach(r=>{(histories[r.goal_id]||(histories[r.goal_id]=[])).push(r);});
+  zone.innerHTML=visible.map(g=>{
+   const history=histories[g.id]||[];
+   const progress=goalProgressPercent(g.baseline_value,g.current_value,g.target_value);
+   const shooting=g.category==='shooting'&&String(g.unit||'').trim()==='%';
+   const due=g.due_date?' · Échéance '+esc(fr(g.due_date)):'';
+   const historyHtml=history.length?'<details style="margin-top:10px"><summary>Historique ('+history.length+')</summary><div style="padding:8px 0">'+history.map(r=>{
+    const value=r.previous_value==null?goalValueLabel(r.current_value,g.unit):goalValueLabel(r.previous_value,g.unit)+' → '+goalValueLabel(r.current_value,g.unit);
+    return '<div style="padding:7px 0;border-top:1px solid var(--line)"><b>'+esc(goalEventLabel(r.event_type))+'</b> · '+esc(fr(String(r.recorded_at||'').slice(0,10)))+' · '+esc(value)+(r.coach_note?'<div class="hint">'+esc(r.coach_note)+'</div>':'')+'</div>';
+   }).join('')+'</div></details>':'<div class="hint" style="margin-top:8px">Aucun relevé enregistré.</div>';
+   const valueField=shooting?
+    '<div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label class="hint">Tirs réussis<input type="number" min="0" step="1" data-shot-made style="display:block;width:115px"></label><label class="hint">Tirs tentés<input type="number" min="1" step="1" data-shot-attempts style="display:block;width:115px"></label><span class="hint" data-shot-preview>Le résultat sera calculé automatiquement.</span><input type="hidden" data-goal-value value="'+esc(String(g.current_value))+'"></div>':
+    '<label class="hint">Nouvelle valeur<input type="number" step="any" data-goal-value value="'+esc(String(g.current_value))+'" style="display:block;width:150px"></label>';
+   return '<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)" data-goal-card="'+esc(g.id)+'">'+
+    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+esc(names[g.player_id]||'Joueuse')+' · '+esc(g.title)+'</b><div class="hint">'+esc(({technical:'Technique',shooting:'Tirs',defense:'Défense',tactical:'Tactique',physical:'Physique',attendance:'Présence',other:'Autre'})[g.category]||'Objectif')+due+' · '+esc(goalStatusLabel(g.status))+'</div></div></div>'+
+    '<div style="display:flex;gap:18px;flex-wrap:wrap;margin:10px 0"><span>Départ : <b>'+esc(goalValueLabel(g.baseline_value,g.unit))+'</b></span><span>Résultat actuel : <b>'+esc(goalValueLabel(g.current_value,g.unit))+'</b></span><span>Cible : <b>'+esc(goalValueLabel(g.target_value,g.unit))+'</b></span><span>Avancement vers la cible : <b>'+(progress===null?'—':progress+'%')+'</b></span></div>'+
+    (progress===null?'':'<div class="player-bar"><span style="width:'+progress+'%"></span></div>')+
+    (g.coach_note?'<div class="player-note" style="margin-top:8px"><b>Observation actuelle :</b> '+esc(g.coach_note)+'</div>':'')+
+    '<form data-goal-evaluation="'+esc(g.id)+'" style="display:grid;gap:9px;margin-top:12px"><b>Enregistrer une évaluation</b><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">'+valueField+
+    '<label class="hint">Statut<select data-goal-status style="display:block"><option value="active" '+(g.status==='active'?'selected':'')+'>En cours</option><option value="achieved" '+(g.status==='achieved'?'selected':'')+'>Atteint</option><option value="paused" '+(g.status==='paused'?'selected':'')+'>En pause</option><option value="cancelled" '+(g.status==='cancelled'?'selected':'')+'>Annulé</option></select></label>'+
+    '<button class="primary sm" type="submit">Enregistrer le bilan</button></div><textarea data-goal-note rows="2" placeholder="Observation du coach pour cette évaluation" style="width:100%"></textarea></form>'+historyHtml+'</article>';
+  }).join('');
+  zone.querySelectorAll('[data-goal-evaluation]').forEach(form=>form.addEventListener('submit',async e=>{
+   e.preventDefault();const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
+   try{
+    let valueInput=form.querySelector('[data-goal-value]'),current=Number(valueInput.value),note=form.querySelector('[data-goal-note]').value.trim();
+    if(!valueInput.value||!Number.isFinite(current))throw new Error('Saisis une valeur valide.');
+    const madeField=form.querySelector('[data-shot-made]'),attemptField=form.querySelector('[data-shot-attempts]');
+    if(madeField&&attemptField){
+     const made=Number(madeField.value),attempts=Number(attemptField.value);
+     if(madeField.value===''||attemptField.value===''||!Number.isInteger(made)||!Number.isInteger(attempts)||attempts<1||made<0||made>attempts)throw new Error('Vérifie les tirs réussis et les tirs tentés.');
+     current=Number((made/attempts*100).toFixed(2));
+     note=(made+'/'+attempts+' tirs réussis.'+(note?' '+note:'')).trim();
+    }
+    await sbAuth('/rest/v1/rpc/record_player_development_goal_update',{method:'POST',headers:Object.assign({},authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_goal_id:form.dataset.goalEvaluation,p_current_value:current,p_status:form.querySelector('[data-goal-status]').value,p_coach_note:note})});
+    toast('Évaluation et historique enregistrés.');await chargerObjectifsCloudCoach();
+   }catch(err){toast('Enregistrement impossible : '+(err.message||err),true);submit.disabled=false;}
+  }));
+  zone.oninput=e=>{
+   const input=e.target.closest('[data-shot-made],[data-shot-attempts]');if(!input)return;
+   const form=input.closest('form'),made=form.querySelector('[data-shot-made]').value,attempts=form.querySelector('[data-shot-attempts]').value,preview=form.querySelector('[data-shot-preview]');
+   const result=Number(made),total=Number(attempts);
+   if(made!==''&&attempts!==''&&Number.isInteger(result)&&Number.isInteger(total)&&total>0&&result>=0&&result<=total){const pct=Number((result/total*100).toFixed(2));form.querySelector('[data-goal-value]').value=String(pct);preview.textContent='Résultat calculé : '+goalValueLabel(pct,'%');}
+   else{preview.textContent='Saisis les tirs réussis et tentés.';}
+  };
+ }catch(err){zone.innerHTML='<div class="hint">Chargement impossible : '+esc(err.message||err)+'</div>';}
 }
-
 async function chargerReponsesObjectifsCoach(tableId='tableReponsesObjectifs'){
  const table=$('#'+tableId);if(!table||estJoueuse()||!estConnecte())return;
  try{const reps=await sbAuth('/rest/v1/player_goal_responses?team_id=eq.'+TEAM_ID+'&select=id,goal_id,player_id,response,updated_at&order=updated_at.desc',{headers:authHeaders()});
@@ -3128,7 +3208,22 @@ async function chargerReponsesObjectifsCoach(tableId='tableReponsesObjectifs'){
 
 $('#btnRefreshPlanningResponses')?.addEventListener('click',()=>chargerReponsesObjectifsCoach('planningGoalResponses'));
 
-$('#btnObjAdd')?.addEventListener('click',()=>{const joueuseId=$('#objJoueuse').value,titre=$('#objTitre').value.trim();if(!joueuseId||!titre)return toast('Choisis une joueuse et indique son objectif.',true);db.objectifs=db.objectifs||[];db.objectifs.push({id:uid(),joueuseId,titre,categorie:$('#objCategorie').value,cible:$('#objCible').value.trim(),echeance:$('#objEcheance').value,progression:0,statut:'En cours',bilan:'',createdAt:new Date().toISOString()});$('#objTitre').value='';$('#objCible').value='';save();renderObjectifs();toast('Objectif individuel ajouté.');});
+$('#btnObjAdd')?.addEventListener('click',async()=>{
+ const playerId=$('#objJoueuse')?.value,title=$('#objTitre')?.value.trim(),baselineRaw=$('#objBaseline')?.value,targetRaw=$('#objTarget')?.value;
+ const category=$('#objCategorie')?.value,unit=$('#objUnit')?.value.trim()||'',direction=$('#objDirection')?.value,dueDate=$('#objEcheance')?.value||null,note=$('#objCoachNote')?.value.trim()||'';
+ if(!estConnecte()||estJoueuse())return toast('Connecte-toi avec le compte coach pour créer un objectif.',true);
+ if(!playerId||!title||title.length<3||baselineRaw===''||targetRaw==='')return toast('Choisis une joueuse et complète l’objectif, sa valeur de départ et sa cible.',true);
+ const baseline=Number(baselineRaw),target=Number(targetRaw);
+ if(!Number.isFinite(baseline)||!Number.isFinite(target)||baseline===target)return toast('La cible doit être différente de la valeur de départ.',true);
+ if((direction==='increase'&&target<baseline)||(direction==='decrease'&&target>baseline))return toast('Vérifie le sens de progression choisi.',true);
+ const button=$('#btnObjAdd');button.disabled=true;
+ try{
+  await sbAuth('/rest/v1/rpc/create_player_development_goal',{method:'POST',headers:Object.assign({},authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_club_id:CLUB_ID,p_team_id:TEAM_ID,p_player_id:playerId,p_title:title,p_category:category,p_baseline_value:baseline,p_target_value:target,p_direction:direction,p_unit:unit,p_due_date:dueDate,p_coach_note:note})});
+  $('#objTitre').value='';$('#objBaseline').value='';$('#objTarget').value='';$('#objEcheance').value='';$('#objCoachNote').value='';
+  toast('Objectif créé et historique initial enregistré.');await chargerObjectifsCloudCoach();
+ }catch(err){toast('Création impossible : '+(err.message||err),true);}
+ finally{button.disabled=false;}
+});
 
 function renderAlerts() {
   const alerts=[];
@@ -4772,15 +4867,25 @@ async function renderMoi() {
   let objectifsPerso=[], progressionsPerso=[];
   try {
     objectifsPerso=await sbAuth('/rest/v1/player_development_goals?player_id=eq.'+moi.id+'&team_id=eq.'+(moi.team_id||TEAM_ID)+'&origin=neq.player&select=id,title,category,baseline_value,current_value,target_value,direction,unit,due_date,status,coach_note,origin,proposal_status&order=due_date.asc',{headers:authHeaders()});
-    progressionsPerso=await sbAuth('/rest/v1/player_development_goal_updates?player_id=eq.'+moi.id+'&select=id,goal_id,previous_value,current_value,player_note,recorded_at&order=recorded_at.desc',{headers:authHeaders()});
+    progressionsPerso=await sbAuth('/rest/v1/player_development_goal_updates?player_id=eq.'+moi.id+'&select=id,goal_id,previous_value,current_value,coach_note,event_type,recorded_at&order=recorded_at.desc',{headers:authHeaders()});
   } catch(e){console.warn('Objectifs joueuse indisponibles',e);}
   const progressMap={};(progressionsPerso||[]).forEach(p=>{(progressMap[p.goal_id]||(progressMap[p.goal_id]=[])).push(p);});
   const goalsHtml=objectifsPerso.length?objectifsPerso.map(g=>{
     const history=progressMap[g.id]||[];
-    const valeurActuelle=history.length?history[0].current_value:g.current_value;
-    const progress=(g.target_value!=null&&num(g.target_value)!==num(g.baseline_value))?Math.max(0,Math.min(100,Math.round((g.direction==='decrease'?(num(g.baseline_value)-num(valeurActuelle)):(num(valeurActuelle)-num(g.baseline_value)))/(g.direction==='decrease'?(num(g.baseline_value)-num(g.target_value)):(num(g.target_value)-num(g.baseline_value)))*100))):null;
-    const historyHtml=history.length?'<div class="player-note"><b>Historique de progression</b>'+history.map(p=>'<div style="padding:6px 0;border-top:1px solid var(--line)">'+esc(fr(String(p.recorded_at||'').slice(0,10)))+' · '+esc(String(p.current_value))+' '+esc(g.unit||'')+'</div>').join('')+'</div>':'';
-    return '<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>'+esc(g.title)+'</b><div class="hint">'+esc(g.category||'Objectif')+' · Échéance '+esc(fr(g.due_date||''))+' · '+esc(g.status==='achieved'?'Atteint':g.status==='paused'?'En pause':g.status==='cancelled'?'Annulé':'En cours')+'</div>'+(g.coach_note?'<p class="player-note">Observation du coach : '+esc(g.coach_note)+'</p>':'')+(progress!==null?'<div class="player-bar"><span style="width:'+progress+'%"></span></div><small class="hint">Progression : '+progress+'% ('+esc(String(valeurActuelle??'—'))+'/'+esc(String(g.target_value??'—'))+' '+esc(g.unit||'')+')</small>':'')+historyHtml+'</article>';
+    const current=g.current_value;
+    const progress=goalProgressPercent(g.baseline_value,current,g.target_value);
+    const historyHtml=history.length?'<div class="player-note" style="margin-top:10px"><b>Historique des évaluations</b>'+history.map(p=>{
+      const value=p.previous_value==null?goalValueLabel(p.current_value,g.unit):goalValueLabel(p.previous_value,g.unit)+' → '+goalValueLabel(p.current_value,g.unit);
+      return '<div style="padding:7px 0;border-top:1px solid var(--line)"><b>'+esc(goalEventLabel(p.event_type))+'</b> · '+esc(fr(String(p.recorded_at||'').slice(0,10)))+' · '+esc(value)+(p.coach_note?'<div>'+esc(p.coach_note)+'</div>':'')+'</div>';
+    }).join('')+'</div>':'<div class="hint" style="margin-top:8px">Aucune évaluation enregistrée.</div>';
+    const statusLabel=goalStatusLabel(g.status);
+    const categoryLabel=({technical:'Technique',shooting:'Tirs',defense:'Défense',tactical:'Tactique',physical:'Physique',attendance:'Présence',other:'Autre'})[g.category]||'Objectif';
+    return '<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>'+esc(g.title)+'</b>'+
+      '<div class="hint">'+esc(categoryLabel)+' · Échéance '+esc(fr(g.due_date||''))+' · '+esc(statusLabel)+'</div>'+
+      (g.coach_note?'<p class="player-note">Observation du coach : '+esc(g.coach_note)+'</p>':'')+
+      '<div style="display:flex;gap:18px;flex-wrap:wrap;margin:10px 0"><span>Résultat actuel : <b>'+esc(goalValueLabel(current,g.unit))+'</b></span><span>Cible : <b>'+esc(goalValueLabel(g.target_value,g.unit))+'</b></span><span>Valeur de départ : <b>'+esc(goalValueLabel(g.baseline_value,g.unit))+'</b></span></div>'+
+      (progress!==null?'<div><div class="hint">Avancement vers la cible : <b>'+progress+'%</b></div><div class="player-bar"><span style="width:'+progress+'%"></span></div></div>':'')+
+      historyHtml+'</article>';
   }).join(''):'<div class="player-empty">Aucun objectif créé par le coach pour ton profil.</div>';
   const photoObjectifs = moiPhoto ? '<div class="player-hero" style="margin-bottom:12px"><div class="ph-left"><div class="player-avatar"><img src="' + esc(moiPhoto) + '" alt="Photo de profil" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div><div><b>' + esc(moi.full_name || moi.nom || '') + '</b><p>Mon suivi des objectifs</p></div></div></div>' : '';
   h += playerSection('Mes objectifs individuels','Objectifs définis et suivis par ton coach. Consultation uniquement.',photoObjectifs + goalsHtml);

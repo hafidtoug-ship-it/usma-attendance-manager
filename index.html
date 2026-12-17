@@ -1504,7 +1504,13 @@ const TITRES = {
   admin: 'Comptes & accès', objectifs: 'Objectifs individuels'
 };
 function show(view) {
-  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
+  // et les résultats de son équipe, même via un bouton ou un appel direct à show().
+  if (typeof estJoueuse === 'function' && estJoueuse() &&
+      !['moi', 'equipe'].includes(view)) {
+    view = 'moi';
+  }
+  $('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
   $('#viewTitle').textContent = TITRES[view] || view;
   const clubHero = document.getElementById('clubHero');
@@ -4571,14 +4577,28 @@ function majBandeauRole() {
 function appliquerDroits() {
   const joueuse = estJoueuse();
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['effectif', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
-                     'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
+  const interdits = ['dashboard', 'alertes', 'effectif', 'presences', 'planning', 'matchs',
+                     'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
+                     'objectifs', 'medical', 'rapports', 'donnees', 'admin'];
   // Tout onglet de gestion visible ci-dessus est fermé à une joueuse : elle ne garde
   // que « Ma fiche & mes absences » et « Résultats de mon équipe ».
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
     n.style.display = (joueuse && interdits.indexOf(v) !== -1) ? 'none' : '';
   });
+  // Masquer aussi les rubriques de menu qui ne contiennent plus aucun accès autorisé.
+  document.querySelectorAll('.nav-group').forEach(group => {
+    const visibles = [...group.querySelectorAll('.nav-item')]
+      .some(n => n.style.display !== 'none');
+    group.style.display = joueuse && !visibles ? 'none' : '';
+  });
+  // Les vues de gestion restent fermées dans le DOM de navigation pour le rôle joueuse.
+  if (joueuse) {
+    interdits.forEach(v => {
+      const section = document.getElementById('view-' + v);
+      if (section) section.classList.remove('active');
+    });
+  }
   // onglets créés pour la joueuse
   let nav = document.getElementById('nav');
   const dejaLa = document.getElementById('navJoueuse');

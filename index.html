@@ -6324,6 +6324,39 @@ function selectionDuMatch(m) {
   return m.selection;
 }
 function estConvoquee(m, jid) { return selectionDuMatch(m).convoquees.indexOf(jid) !== -1; }
+
+/* --- assiduité de la semaine du match : dimanche à jeudi --- */
+function plageSemaineMatch(dateISO) {
+  const p = String(dateISO || '').split('-').map(Number);
+  if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+  const d = new Date(p[0], p[1] - 1, p[2]);
+  const jour = d.getDay();
+  d.setDate(d.getDate() - (jour <= 4 ? jour : jour === 5 ? 5 : 6));
+  const debut = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const fin = new Date(debut); fin.setDate(fin.getDate() + 4);
+  const iso = x => x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0');
+  return { debut: iso(debut), fin: iso(fin) };
+}
+function assiduiteSemaine(jid, dateMatch) {
+  const plage = plageSemaineMatch(dateMatch);
+  const r = { presence:0, retard:0, justifiee:0, injustifiee:0, blessee:0, renseigne:0, total:0, taux:0, plage:plage };
+  if (!plage) return r;
+  const seances = (db.presences || []).filter(p => p.date >= plage.debut && p.date <= plage.fin);
+  r.total = seances.length;
+  seances.forEach(p => {
+    let st = p.statuts && Object.prototype.hasOwnProperty.call(p.statuts, jid) ? p.statuts[jid] : null;
+    if (!st && Array.isArray(p.presents) && p.presents.indexOf(jid) !== -1) st = 'present';
+    if (!st) return;
+    r.renseigne++;
+    if (st === 'present') r.presence++;
+    else if (st === 'retard') { r.presence++; r.retard++; }
+    else if (st === 'excusee' || st === 'examinee') r.justifiee++;
+    else if (st === 'injustifiee') r.injustifiee++;
+    else if (st === 'blessee') r.blessee++;
+  });
+  r.taux = r.renseigne ? Math.round(r.presence / r.renseigne * 1000) / 10 : 0;
+  return r;
+}
 function basculerConvocation(m, jid) {
   const sel = selectionDuMatch(m);
   const i = sel.convoquees.indexOf(jid);
@@ -6360,11 +6393,18 @@ function renderConvocation() {
   const m = typeof matchActif === 'function' ? matchActif() : null;
   if (!m) { zone.innerHTML = '<div class="empty">Choisis d\'abord un match dans la liste ci-dessus.</div>'; return; }
   const sel = selectionDuMatch(m);
+  const plage = plageSemaineMatch(m.date);
   const convoquees = db.joueurs.filter(j => sel.convoquees.indexOf(j.id) !== -1);
   const autres = db.joueurs.filter(j => sel.convoquees.indexOf(j.id) === -1);
   const restant = NB_CONVOQUES - convoquees.length;
 
-  let h = '<div class="panel-head" style="margin-bottom:10px">'
+  let h = '<div class="panel" style="padding:12px;margin-bottom:14px;border-left:3px solid var(--orange)">'
+    + '<b>Assiduité de la semaine du match</b><div class="hint" style="margin-top:4px">'
+    + (plage ? 'Période analysée : dimanche ' + fr(plage.debut) + ' au jeudi ' + fr(plage.fin) : 'Date du match non renseignée')
+    + ' · Absences justifiées et injustifiées distinguées. Blessure signalée sans exclusion automatique.'
+    + '</div><div class="hint" style="margin-top:5px">Une séance sans pointage individuel ne pénalise pas la joueuse.</div></div>';
+
+  h += '<div class="panel-head" style="margin-bottom:10px">'
     + '<div><b>' + esc(m.adv) + '</b> — ' + frLong(m.date) + '</div>'
     + '<div class="panel-tools">'
     + '<label class="hint">Maximum sur la feuille :</label> '
@@ -6393,7 +6433,7 @@ function renderConvocation() {
   }
 
   h += '<div class="row-btns" style="margin-top:16px">'
-    + '<button class="ghost sm" id="convAuto">Sélection selon l\'assiduité</button>'
+    + '<button class="ghost sm" id="convAuto">Proposer les 12 selon les présences de la semaine</button>'
     + '<button class="ghost sm" id="convVider">Tout décocher</button>'
     + '<button class="primary sm" id="convPdf">📄 Feuille de match à imprimer</button>'
     + '</div>';
@@ -6413,8 +6453,7 @@ function carteConvocation(m, j, convoquee) {
     + '<div class="conv-tete">'
     + '<button class="conv-btn" data-bascule="' + esc(j.id) + '">' + (convoquee ? '✓' : '+') + '</button>'
     + '<span class="conv-nom"><b>' + esc(j.nom) + '</b><br><small class="hint">n°' + (j.num || '—') + ' · ' + esc(j.poste || '—') + '</small></span>'
-    + '<span class="conv-stats">Présence <b class="' + (a.taux >= 80 ? 'ok' : a.taux >= 60 ? 'mid' : 'ko') + '">' + nb(a.taux) + '%</b>'
-    + (a.matchs ? ' · <b>' + nb(a.pointsParMatch) + '</b> pts/m · <b>' + nb(a.fautesParMatch) + '</b> f/m' : '') + '</span>'
+    + '<span class="conv-stats">Semaine : <b class="' + (assiduiteSemaine(j.id, m.date).taux >= 80 ? 'ok' : assiduiteSemaine(j.id, m.date).taux >= 50 ? 'mid' : 'ko') + '">' + assiduiteSemaine(j.id, m.date).presence + '/' + assiduiteSemaine(j.id, m.date).renseigne + '</b> présence(s)</span>'
     + '</div>'
     + '<div class="conv-motifs">'
     + (convoquee ? MOTIFS_CONVOQUEE : MOTIFS_NON_CONVOQUEE).map(x =>
@@ -6424,7 +6463,11 @@ function carteConvocation(m, j, convoquee) {
     + '<input class="conv-autre" data-motiflibre="' + esc(j.id) + '" value="'
     + esc(motif && (convoquee ? MOTIFS_CONVOQUEE : MOTIFS_NON_CONVOQUEE).indexOf(motif) === -1 ? motif : '')
     + '" placeholder="autre motif (facultatif)">'
-    + '</div></div>';
+    + '</div>'
+    + '<div class="hint" style="margin:3px 0 7px">Abs. justifiées : ' + assiduiteSemaine(j.id, m.date).justifiee
+    + ' · Abs. injustifiées : <b style="color:var(--red)">' + assiduiteSemaine(j.id, m.date).injustifiee + '</b>'
+    + ' · Blessée : ' + assiduiteSemaine(j.id, m.date).blessee
+    + ' · Retards : ' + assiduiteSemaine(j.id, m.date).retard + '</div></div>';
 }
 
 /* --- actions de la feuille de match --- */
@@ -6448,11 +6491,20 @@ function initConvocationUI() {
     }
     if (ev.target.closest('#convAuto')) {
       const m = typeof matchActif === 'function' ? matchActif() : null; if (!m) return;
-      const classe = db.joueurs.slice().sort((a, b) => apercuJoueuse(b.id).taux - apercuJoueuse(a.id).taux);
+      const plage = plageSemaineMatch(m.date);
+      const classe = db.joueurs.slice().sort((a, b) => {
+        const x = assiduiteSemaine(a.id, m.date), y = assiduiteSemaine(b.id, m.date);
+        return (y.presence - x.presence) || (x.injustifiee - y.injustifiee) || (y.taux - x.taux) || a.nom.localeCompare(b.nom, 'fr');
+      });
+      if (!plage || !db.presences.some(p => p.date >= plage.debut && p.date <= plage.fin)) {
+        toast('Aucune séance trouvée entre dimanche et jeudi pour la semaine de ce match.', true); return;
+      }
       const sel = selectionDuMatch(m);
       sel.convoquees = classe.slice(0, NB_CONVOQUES).map(j => j.id);
+      sel.assiduiteSemaine = { debut: plage.debut, fin: plage.fin, calculeLe: new Date().toISOString(),
+        joueuses: classe.map(j => ({ id:j.id, ...assiduiteSemaine(j.id, m.date) })) };
       save(true); renderConvocation(); renderMatchs();
-      toast('Les ' + NB_CONVOQUES + ' joueuses les plus assidues ont été sélectionnées. Corrige ce que tu veux.');
+      toast('Proposition des ' + NB_CONVOQUES + ' joueuses basée sur les présences dimanche–jeudi. Le coach garde la décision finale.');
       return;
     }
     if (ev.target.closest('#convPdf')) { pdfFeuilleDeMatch(); return; }

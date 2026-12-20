@@ -939,7 +939,12 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <div class="table-wrap"><table class="data-table" id="tableSeance"></table></div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h2>Séances enregistrées</h2></div>
+            <div class="panel-head"><h2>Séances enregistrées</h2><span class="hint" id="seanceCount">0 séance</span></div>
+            <div class="form-row wrap" style="margin-bottom:10px">
+              <input id="filtreSeance" class="grow" placeholder="Rechercher une séance, un exercice ou un thème…">
+              <select id="filtreSeanceCat"><option value="">Tous les domaines</option><option>Échauffement</option><option>Tir</option><option>Dribble</option><option>Passe</option><option>Défense</option><option>Rebond</option><option>Physique</option><option>Collectif</option><option>Jeu réduit</option></select>
+              <select id="triSeance"><option value="recent">Plus récentes</option><option value="ancienne">Plus anciennes</option><option value="duree">Durée croissante</option><option value="duree-desc">Durée décroissante</option><option value="titre">Titre A–Z</option></select>
+            </div>
             <div id="seanceList" class="mini-list"></div>
           </div>
         </div>
@@ -2946,17 +2951,41 @@ $('#btnSeanceSave').addEventListener('click', () => {
   toast('Séance enregistrée.');
 });
 function renderSeancesList() {
-  if (!db.seances.length) { $('#seanceList').innerHTML = '<div class="hint">Aucune séance enregistrée.</div>'; return; }
-  $('#seanceList').innerHTML = db.seances.map(s => `
+  const q = String($('#filtreSeance')?.value || '').toLowerCase().trim();
+  const cat = String($('#filtreSeanceCat')?.value || '');
+  const tri = String($('#triSeance')?.value || 'recent');
+  const all = Array.isArray(db.seances) ? db.seances : [];
+  const list = all.filter(s => {
+    const lignes = Array.isArray(s.lignes) ? s.lignes : [];
+    const texte = [s.titre, ...lignes.flatMap(x => [x.nom, x.cat, x.desc, x.note])].join(' ').toLowerCase();
+    return (!q || texte.includes(q)) && (!cat || lignes.some(x => x.cat === cat));
+  }).sort((a,b) => {
+    if (tri === 'ancienne') return String(a.date||'').localeCompare(String(b.date||''));
+    if (tri === 'duree') return num(a.duree)-num(b.duree);
+    if (tri === 'duree-desc') return num(b.duree)-num(a.duree);
+    if (tri === 'titre') return String(a.titre||'').localeCompare(String(b.titre||''),'fr');
+    return String(b.date||'').localeCompare(String(a.date||''));
+  });
+  const count = $('#seanceCount');
+  if (count) count.textContent = list.length + ' / ' + all.length + ' séance(s)';
+  if (!list.length) {
+    $('#seanceList').innerHTML = '<div class="hint">' + (all.length ? 'Aucune séance ne correspond aux filtres.' : 'Aucune séance enregistrée.') + '</div>';
+    return;
+  }
+  $('#seanceList').innerHTML = list.map(s => `
     <div class="mini-row">
-      <div class="m-l"><b>${esc(s.titre)}</b><span class="m-sub">${fr(s.date)} · ${s.lignes.length} exercices · ${s.duree} min</span></div>
+      <div class="m-l"><b>${esc(s.titre)}</b><span class="m-sub">${fr(s.date)} · ${(s.lignes||[]).length} exercices · ${num(s.duree)} min</span></div>
       <div>
         <button class="ghost sm" data-ls="${s.id}">Charger</button>
         <button class="ghost sm" data-txt="${s.id}">Fiche</button>
-        <button class="icon-btn" data-dels="${s.id}">✕</button>
+        <button class="icon-btn" data-dels="${s.id}" title="Supprimer cette séance">✕</button>
       </div>
     </div>`).join('');
 }
+['filtreSeance','filtreSeanceCat','triSeance'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener(id === 'filtreSeance' ? 'input' : 'change', renderSeancesList);
+});
 $('#seanceList').addEventListener('click', e => {
   const l = e.target.closest('[data-ls]'), t = e.target.closest('[data-txt]'), d = e.target.closest('[data-dels]');
   if (l) {

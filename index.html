@@ -3308,7 +3308,9 @@ function renderDashboard() {
 
   // présence
   const total = db.joueurs.length || 1;
-  const pres = db.presences.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5);
+  // Les séances futures du planning ne sont pas des feuilles de présence réalisées.
+  const presPassees = db.presences.filter(p => p.date && p.date <= t0);
+  const pres = presPassees.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5);
   $('#dashPresence').innerHTML = pres.length ? pres.map(p => {
     // Dashboard: compter à partir des statuts reçus de Supabase, pas du cache presents.
     const nbPresentsDashboard = db.joueurs.filter(j => {
@@ -3333,7 +3335,7 @@ function renderDashboard() {
     const j = db.joueurs.find(x => x.id === id);
     if (j && v.mj >= 2 && v.fp / v.mj >= 4) alertes.push(j.nom + ' : ' + (Math.round(v.fp / v.mj * 10) / 10) + ' fautes/match (risque de sortie)');
   });
-  db.presences.slice(-6).forEach(p => {
+  presPassees.slice(-6).forEach(p => {
     const abs = db.joueurs.filter(j => !p.presents.includes(j.id));
     if (absHeavy(abs.length, total)) alertes.push(fr(p.date) + ' : ' + abs.length + ' absents sur ' + total);
   });
@@ -3344,7 +3346,8 @@ function renderDashboard() {
 
   // Synthèse entraîneur : indicateurs calculés uniquement à partir des données déjà chargées.
   const disponibles = db.joueurs.filter(j => j.dispo !== false).length;
-  const presRecentes = db.presences.slice().sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0,5);
+  // Moyenne calculée uniquement sur les séances passées ou du jour, jamais sur le planning futur.
+  const presRecentes = db.presences.filter(p => p.date && p.date <= t0).slice().sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0,5);
   const tauxRecent = presRecentes.length ? Math.round(presRecentes.reduce((sum,p) => {
     const presents = db.joueurs.filter(j => {
       const statut = statutDe(p,j.id);

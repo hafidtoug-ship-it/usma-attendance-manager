@@ -3939,7 +3939,7 @@ function caSafeText(v){return esc(String(v||'—'));}
 async function chargerPlanActionCollectif(){
  const zone=$('#collectiveActionList');if(!zone||!estConnecte()||estJoueuse())return;
  try{
-  const rows=await sbAuth('/rest/v1/training_plans?team_id=eq.'+TEAM_ID+'&coach_id=eq.'+maSession.user.id+'&theme=like.CA_COLLECTIF:%26select=id,session_date,theme,goals,exercises,duration_minutes,intensity,created_at&order=session_date.asc',{headers:authHeaders()});
+  const rows=await sbAuth('/rest/v1/training_plans?team_id=eq.'+TEAM_ID+'&coach_id=eq.'+maSession.user.id+'&theme=like.CA_COLLECTIF:*&select=id,session_date,theme,goals,exercises,duration_minutes,intensity,created_at&order=session_date.asc',{headers:authHeaders()});
   const list=(rows||[]).filter(r=>String(r.theme||'').startsWith('CA_COLLECTIF:'));
   if(!list.length){zone.innerHTML='<p class="hint">Aucune action collective enregistrée. Ajoute la première action ci-dessus.</p>';return;}
   zone.innerHTML='<table class="data-table"><thead><tr><th>Échéance</th><th>Domaine / objectif</th><th>Contenu</th><th>Responsable</th><th>Indicateur</th><th>État</th><th>Enregistrer</th></tr></thead><tbody>'+list.map(r=>{

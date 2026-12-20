@@ -3233,7 +3233,10 @@ function renderAlerts() {
   const fouls={};
   (db.matchs||[]).forEach(m=>Object.entries(m.stats||{}).forEach(([id,st])=>{fouls[id]=fouls[id]||{fp:0,mj:0};fouls[id].fp+=num(st.fp);fouls[id].mj++;}));
   Object.entries(fouls).forEach(([id,v])=>{const j=db.joueurs.find(x=>x.id===id);if(j&&v.mj>=2&&v.fp/v.mj>=4)alerts.push({type:'Discipline',text:`${j.nom} : ${Math.round(v.fp/v.mj*10)/10} fautes par match (risque de sortie)`,date:'',severity:'Attention'});});
-  (db.presences||[]).slice(-6).forEach(p=>{const abs=db.joueurs.filter(j=>!(p.presents||[]).includes(j.id));if(absHeavy(abs.length,total))alerts.push({type:'Assiduité',text:`${fr(p.date)} : ${abs.length} absentes sur ${total}`,date:p.date,severity:'Attention'});});
+  // Ne jamais créer d'alerte d'absence à partir d'une séance future du planning.
+  const now=new Date();
+  const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  (db.presences||[]).filter(p=>p.date&&p.date<=today).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).forEach(p=>{const abs=db.joueurs.filter(j=>!(p.presents||[]).includes(j.id));if(absHeavy(abs.length,total))alerts.push({type:'Assiduité',text:fr(p.date)+' : '+abs.length+' absentes sur '+total,date:p.date,severity:'Attention'});});
   const indispo=db.joueurs.filter(j=>j.dispo===false);if(indispo.length)alerts.push({type:'Disponibilité',text:'Joueuses indisponibles : '+indispo.map(j=>j.nom).join(', '),date:'',severity:'Important'});
   const count=$('#alertCount');if(count)count.textContent=alerts.length;
   const list=$('#alertList');if(list)list.innerHTML=alerts.length?alerts.map(a=>`<div class="mini-row"><div class="m-l"><b>${esc(a.type)} · ${esc(a.severity)}</b><span class="m-sub">${esc(a.text)}</span></div><div class="m-r">${a.date?fr(a.date):'À traiter'}</div></div>`).join(''):'<div class="hint">Aucune alerte active détectée. Le tableau se met à jour selon les données enregistrées.</div>';

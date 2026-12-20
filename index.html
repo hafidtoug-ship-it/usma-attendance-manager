@@ -3237,9 +3237,15 @@ function renderAlerts() {
   const now=new Date();
   const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   (db.presences||[]).filter(p=>p.date&&p.date<=today).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).forEach(p=>{const abs=db.joueurs.filter(j=>!(p.presents||[]).includes(j.id));if(absHeavy(abs.length,total))alerts.push({type:'Assiduité',text:fr(p.date)+' : '+abs.length+' absentes sur '+total,date:p.date,severity:'Attention'});});
-  const indispo=db.joueurs.filter(j=>j.dispo===false);if(indispo.length)alerts.push({type:'Disponibilité',text:'Joueuses indisponibles : '+indispo.map(j=>j.nom).join(', '),date:'',severity:'Important'});
+  const indispo=db.joueurs.filter(j=>j.dispo===false);if(indispo.length)alerts.push({type:'Effectif · Disponibilité',text:'Joueuses indisponibles : '+indispo.map(j=>j.nom).join(', '),date:'',severity:'Important',action:'medical',actionLabel:'Voir le suivi médical'});
+  // Rappel d'organisation uniquement pour une échéance réellement proche (aujourd'hui ou demain).
+  const demain=new Date(now);demain.setDate(demain.getDate()+1);
+  const tomorrow=[demain.getFullYear(),String(demain.getMonth()+1).padStart(2,'0'),String(demain.getDate()).padStart(2,'0')].join('-');
+  const proches=(db.planning||[]).filter(p=>p.date&&p.date>=today&&p.date<=tomorrow).sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));
+  proches.forEach(p=>alerts.push({type:'Organisation · Échéance proche',text:(p.type||'Événement')+' prévu '+fr(p.date)+(p.heure?' à '+p.heure:'')+(p.lieu?' · '+p.lieu:''),date:p.date,severity:'À venir',action:'planning',actionLabel:'Ouvrir le planning'}));
+  alerts.forEach(a=>{if(!a.action){a.action=a.type==='Discipline'?'matchs':'presences';a.actionLabel=a.type==='Discipline'?'Voir les matchs':'Voir les présences';}});
   const count=$('#alertCount');if(count)count.textContent=alerts.length;
-  const list=$('#alertList');if(list)list.innerHTML=alerts.length?alerts.map(a=>`<div class="mini-row"><div class="m-l"><b>${esc(a.type)} · ${esc(a.severity)}</b><span class="m-sub">${esc(a.text)}</span></div><div class="m-r">${a.date?fr(a.date):'À traiter'}</div></div>`).join(''):'<div class="hint">Aucune alerte active détectée. Le tableau se met à jour selon les données enregistrées.</div>';
+  const list=$('#alertList');if(list)list.innerHTML=alerts.length?alerts.map(a=>`<div class="mini-row"><div class="m-l"><b>${esc(a.type)} · ${esc(a.severity)}</b><span class="m-sub">${esc(a.text)}</span><button class="ghost sm" data-goto="${esc(a.action)}" style="margin-top:6px">${esc(a.actionLabel)}</button></div><div class="m-r">${a.date?fr(a.date):'À traiter'}</div></div>`).join(''):'<div class="hint">Aucune alerte active détectée. Le tableau se met à jour selon les données enregistrées.</div>';
 }
 
 function renderDashboard() {

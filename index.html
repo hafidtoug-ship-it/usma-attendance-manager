@@ -468,6 +468,12 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .main-navigation .nav-group-title{padding:7px 10px 4px}
 .main>.side-foot{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 18px;border-top:0;border-bottom:1px solid var(--line);background:var(--panel)}
 .dashboard-season-row .topbar-side{padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.dashboard-trend-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dashboard-trend{min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.dashboard-trend span{display:block;color:var(--muted);font-size:11px;line-height:1.35;min-height:30px}
+.dashboard-trend strong{display:block;font-size:25px;line-height:1.2;margin:5px 0;font-variant-numeric:tabular-nums}
+.dashboard-trend small{display:block;color:var(--muted);font-size:10.5px}
+@media(max-width:760px){.dashboard-trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-trend{padding:11px}.dashboard-trend strong{font-size:22px}}
 @media(max-width:820px){.main-navigation{padding:7px 10px 0}.main-navigation nav#nav{gap:5px;padding:7px 0}.main-navigation .nav-item{flex:0 0 calc(50% - 5px);width:calc(50% - 5px);min-width:0;text-align:left;box-sizing:border-box;line-height:1.25;padding:10px 9px;font-size:12px}.main-navigation .dashboard-nav-home{flex:0 0 100%!important;width:100%!important;text-align:center!important}.main-navigation .nav-group{display:contents}.main-navigation .nav-group-title{flex:0 0 100%;width:100%;box-sizing:border-box}.main>.side-foot{padding:8px 12px;justify-content:flex-start}.dashboard-season-row .topbar-side{padding:11px 14px}}
 
 </style>
@@ -547,6 +553,17 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
         <div class="panel dashboard-coach-summary">
           <div class="panel-head"><h2>🎯 Synthèse entraîneur</h2><span class="hint">Les priorités de l’équipe en un coup d’œil</span></div>
           <div id="dashCoachSummary" class="mini-list"><div class="hint">Chargement de la synthèse…</div></div>
+        </div>
+
+        <div class="panel dashboard-trends">
+          <div class="panel-head"><h2>📊 Forme collective</h2><span class="hint">Analyse des 5 derniers matchs et des présences</span></div>
+          <div class="dashboard-trend-grid">
+            <div class="dashboard-trend"><span>Points marqués / match</span><strong id="dashTrendFor">—</strong><small id="dashTrendForSub">5 derniers matchs</small></div>
+            <div class="dashboard-trend"><span>Points encaissés / match</span><strong id="dashTrendAgainst">—</strong><small id="dashTrendAgainstSub">5 derniers matchs</small></div>
+            <div class="dashboard-trend"><span>Différentiel moyen</span><strong id="dashTrendDiff">—</strong><small id="dashTrendDiffSub">marqués − encaissés</small></div>
+            <div class="dashboard-trend"><span>Évolution de l’assiduité</span><strong id="dashTrendAttendance">—</strong><small id="dashTrendAttendanceSub">5 dernières séances</small></div>
+          </div>
+          <p class="hint" id="dashTrendNote" style="margin:12px 0 0">Les indicateurs se calculent à partir des matchs et feuilles de présence déjà enregistrés.</p>
         </div>
 
         <div class="grid2">
@@ -3419,6 +3436,32 @@ function renderDashboard() {
     '<div class="mini-row"><div class="m-l"><b>Points à examiner</b><span class="m-sub">' + (alertes.length ? esc(alertes[0]) : 'Aucune alerte détectée avec les données disponibles') + '</span></div><div class="m-r">' + alertes.length + ' <button class="ghost sm" data-goto="alertes">Ouvrir</button></div></div>'
   ];
   $('#dashCoachSummary').innerHTML = synthese.join('');
+
+  // Forme collective : moyenne des 5 derniers matchs réellement joués.
+  const matchsRecentsJoues = joues.slice().filter(m=>m.date).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
+  const moyenneDash = (arr,fn) => arr.length ? Math.round(arr.reduce((s,x)=>s+fn(x),0)/arr.length*10)/10 : null;
+  const marque = moyenneDash(matchsRecentsJoues,m=>num(m.nous));
+  const encaisse = moyenneDash(matchsRecentsJoues,m=>num(m.eux));
+  const diffMoy = marque===null||encaisse===null ? null : Math.round((marque-encaisse)*10)/10;
+  $('#dashTrendFor').textContent = marque===null ? '—' : nb(marque);
+  $('#dashTrendAgainst').textContent = encaisse===null ? '—' : nb(encaisse);
+  $('#dashTrendDiff').textContent = diffMoy===null ? '—' : (diffMoy>0?'+':'')+nb(diffMoy);
+  $('#dashTrendForSub').textContent = matchsRecentsJoues.length ? matchsRecentsJoues.length+' match(s) analysé(s)' : 'Aucun résultat saisi';
+  $('#dashTrendAgainstSub').textContent = matchsRecentsJoues.length ? 'sur les mêmes matchs' : 'Aucun résultat saisi';
+  $('#dashTrendDiffSub').textContent = 'marqués − encaissés';
+  const presenceTriee = presPassees.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const periodeRecente = presenceTriee.slice(0,5), periodeAvant = presenceTriee.slice(5,10);
+  const tauxPeriode = arr => arr.length ? arr.reduce((sum,p)=>{
+    const n=db.joueurs.filter(j=>{const st=statutDe(p,j.id);return st==='present'||st==='retard';}).length;
+    return sum+(db.joueurs.length?n/db.joueurs.length*100:0);
+  },0)/arr.length : null;
+  const tauxA=tauxPeriode(periodeRecente), tauxB=tauxPeriode(periodeAvant);
+  $('#dashTrendAttendance').textContent = tauxA===null ? '—' : Math.round(tauxA)+'%';
+  $('#dashTrendAttendanceSub').textContent = tauxA===null ? 'Aucune feuille de présence' :
+    (tauxB===null ? periodeRecente.length+' séance(s) analysée(s)' : (tauxA>=tauxB?'▲ ':'▼ ')+Math.round(Math.abs(tauxA-tauxB))+' pts vs période précédente');
+  $('#dashTrendNote').textContent = matchsRecentsJoues.length
+    ? 'Bilan basé sur '+matchsRecentsJoues.length+' dernier(s) match(s) avec score. Assiduité comparée aux 5 séances précédentes lorsqu’elles existent.'
+    : 'Ajoute les scores des matchs pour afficher la tendance offensive et défensive. L’assiduité reste calculée à partir des feuilles enregistrées.';
 }
 async function rendreDashboardJoueuse() {
   const moi = await maFicheJoueuse();

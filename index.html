@@ -886,6 +886,20 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
       <!-- ============ SEANCES ============ -->
       <section class="view" id="view-seances">
+        <div class="panel" id="smartSessionPanel">
+          <div class="panel-head"><h2>Préparer une séance à partir du plan collectif</h2><span class="hint">Relier les objectifs d’équipe au travail sur le terrain</span></div>
+          <div class="form-row wrap">
+            <select id="smartActionSelect" class="grow"><option value="">Choisir une action collective…</option></select>
+            <button class="ghost sm" id="smartLoadActions">↻ Actualiser les actions</button>
+          </div>
+          <div id="smartActionInfo" class="hint mb">Sélectionne une action collective pour afficher son contenu et construire une séance ciblée.</div>
+          <div class="form-row wrap">
+            <label class="hint">Durée cible <input id="smartDuration" type="number" min="15" max="180" step="5" value="90" class="w70"> min</label>
+            <label class="hint">Intensité <select id="smartIntensity"><option>Faible</option><option selected>Moyenne</option><option>Élevée</option></select></label>
+            <button class="primary sm" id="smartBuildSession">🏀 Construire la séance ciblée</button>
+          </div>
+          <div id="smartBuildFeedback" class="hint"></div>
+        </div>
         <div class="panel">
           <div class="panel-head"><h2>Exercices de la bibliothèque</h2><span class="hint">Clique « Ajouter à ma séance » pour construire la séance du jour.</span></div>
           <div class="form-row">
@@ -2886,6 +2900,44 @@ $('#seanceList').addEventListener('click', e => {
   if (d) { db.seances = db.seances.filter(x => x.id !== d.dataset.dels); save(); renderSeancesList(); }
 });
 
+/* ---------------- PRÉPARATION INTELLIGENTE DE SÉANCE ---------------- */
+let smartCollectiveActions=[];
+async function smartLoadCollectiveActions(){
+ const sel=$('#smartActionSelect'),info=$('#smartActionInfo');if(!sel||!estConnecte()||estJoueuse())return;
+ try{
+  const rows=await sbAuth('/rest/v1/training_plans?team_id=eq.'+encodeURIComponent(TEAM_ID)+'&coach_id=eq.'+encodeURIComponent(maSession.user.id)+'&theme=like.CA_COLLECTIF:*&select=id,session_date,theme,goals,intensity,exercises&order=session_date.asc',{headers:authHeaders()});
+  smartCollectiveActions=(rows||[]).filter(r=>String(r.theme||'').startsWith('CA_COLLECTIF:'));
+  sel.innerHTML='<option value="">Choisir une action collective…</option>'+smartCollectiveActions.map(r=>'<option value="'+esc(r.id)+'">'+esc(String(r.theme).replace(/^CA_COLLECTIF:/,''))+' · '+esc(fr(r.session_date))+'</option>').join('');
+  info.textContent=smartCollectiveActions.length?smartCollectiveActions.length+' action(s) collective(s) disponibles. Choisis-en une pour préparer le contenu.':'Aucune action collective enregistrée pour cette équipe.';
+ }catch(e){info.textContent='Chargement des actions impossible : '+e.message;}
+}
+$('#smartLoadActions')?.addEventListener('click',smartLoadCollectiveActions);
+$('#smartActionSelect')?.addEventListener('change',()=>{
+ const r=smartCollectiveActions.find(x=>String(x.id)===$('#smartActionSelect').value),info=$('#smartActionInfo');
+ if(!r){info.textContent='Sélectionne une action collective pour afficher son contenu et construire une séance ciblée.';return;}
+ const meta=Array.isArray(r.exercises)?r.exercises[0]||{}:{};
+ info.innerHTML='<b>'+esc(String(r.theme).replace(/^CA_COLLECTIF:/,''))+'</b> · '+esc(r.intensity||'Collectif')+'<br>'+esc(r.goals||'')+'<br><span class="hint">Indicateur : '+esc(meta.measure||'Non précisé')+' · Responsable : '+esc(meta.responsible||'Staff')+'</span>';
+});
+$('#smartBuildSession')?.addEventListener('click',()=>{
+ if(!estConnecte()||estJoueuse())return toast('Préparation réservée au staff connecté.',true);
+ const r=smartCollectiveActions.find(x=>String(x.id)===$('#smartActionSelect').value);
+ if(!r)return toast('Choisis d’abord une action collective.',true);
+ const target=Math.max(15,Math.min(180,num($('#smartDuration').value,90)));
+ const domain=String(r.intensity||'').toLowerCase();
+ const keywords=domain.includes('tact')?['défense','écran','pick','tactique','jeu réduit','collectif']:domain.includes('tech')?['tir','passe','dribble','technique']:domain.includes('phys')?['physique','échauffement','condition']:domain.includes('mental')?['mental','collectif','jeu réduit']:['collectif','défense','jeu réduit','passe'];
+ const pool=(db.exos||[]).map(x=>({x,score:keywords.reduce((n,k)=>n+((String(x.cat||'')+' '+String(x.nom||'')+' '+String(x.desc||'')).toLowerCase().includes(k)?1:0),0)})).sort((a,b)=>b.score-a.score);
+ const chosen=[];let total=0;
+ for(const item of pool){const x=item.x,d=Math.max(1,num(x.duree,10));if(chosen.some(y=>y.nom===x.nom))continue;if(total+d<=target||chosen.length===0){chosen.push({id:uid(),nom:x.nom,cat:x.cat,duree:d,desc:x.desc||'',note:'Objectif collectif : '+String(r.theme).replace(/^CA_COLLECTIF:/,'')});total+=d;}if(total>=target)break;}
+ if(!chosen.length)return toast('La bibliothèque ne contient aucun exercice utilisable.',true);
+ if(db.seanceCourante.lignes.length&&!confirm('Ajouter '+chosen.length+' exercice(s) à la séance en cours sans supprimer son contenu ?'))return;
+ db.seanceCourante.lignes.push(...chosen);
+ const title=String(r.theme).replace(/^CA_COLLECTIF:/,'');
+ $('#seanceTitre').value=(db.seanceCourante.titre||'Séance du '+fr(todayISO()))+' — '+title;
+ db.seanceCourante.titre=$('#seanceTitre').value;
+ save(true);renderSeance();
+ $('#smartBuildFeedback').textContent='Séance préparée : '+chosen.length+' exercices, '+total+' min. Intensité prévue : '+$('#smartIntensity').value+'. Vérifie et ajuste les exercices avant enregistrement.';
+ toast('Séance ciblée préparée.');
+});
 /* =========================================================
    NOTES
    ========================================================= */

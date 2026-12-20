@@ -199,7 +199,9 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .court-full{position:relative;width:100%;aspect-ratio:28/15;background:#176b43;border:2px solid #ffffff;border-radius:0;overflow:hidden;box-shadow:none}
 .court-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .court-full.court-half{aspect-ratio:14/15;max-width:680px;margin-inline:auto}
-.piece{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;cursor:grab;user-select:none;border:2px solid #fff3;box-shadow:0 3px 9px rgba(0,0,0,.45);z-index:5}
+ .piece{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;cursor:grab;user-select:none;touch-action:none;border:2px solid #fff3;box-shadow:0 3px 9px rgba(0,0,0,.45);z-index:5}
+.court-full{touch-action:pan-y}
+.piece.dragging{opacity:.78;cursor:grabbing;z-index:20;transform:scale(1.08)}
 .piece.attack{background:#f27b21;color:#14181f}
 .piece.defense{background:#4c9aff;color:#0d1117}
 .piece.ball{background:#ff6b00;color:#fff;border-color:#fff}
@@ -2765,6 +2767,7 @@ const PIECES = [
 let plateau = [];          // {id, piece, x, y} x,y en %
 let pieceSelectionnee = 'a1';
 let pieceTiree = null;
+let pointerTacticId = null, pointerTacticMoved = false, ignoreNextCourtClick = false;
 
 function renderPalette() {
   $('#palette').innerHTML = PIECES.map(p => `<button class="pal-btn ${p.type} ${pieceSelectionnee === p.id ? 'active' : ''}" data-piece="${p.id}">${p.label}</button>`).join('');
@@ -2785,18 +2788,47 @@ function renderPlateau() {
     el.style.left = p.x + '%';
     el.style.top = p.y + '%';
     el.dataset.pid = p.id;
-    el.draggable = true;
+    el.draggable = false;
     el.title = 'Glisser pour déplacer · double-clic pour changer attaquant/défenseur · clic droit pour supprimer';
     court.appendChild(el);
   });
 }
 $('#courtFull').addEventListener('click', e => {
+  if (ignoreNextCourtClick) { ignoreNextCourtClick = false; return; }
   if (e.target.closest('.piece')) return;
   const r = $('#courtFull').getBoundingClientRect();
   const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
   plateau.push({ id: uid(), piece: pieceSelectionnee, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
   renderPlateau();
 });
+$('#courtFull').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.piece'); if (!el || e.button !== 0) return;
+  pointerTacticId = el.dataset.pid; pointerTacticMoved = false;
+  el.classList.add('dragging');
+  try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  e.preventDefault();
+});
+$('#courtFull').addEventListener('pointermove', e => {
+  if (!pointerTacticId) return;
+  const p = plateau.find(q => q.id === pointerTacticId); if (!p) return;
+  const r = $('#courtFull').getBoundingClientRect();
+  const x = Math.min(99, Math.max(1, (e.clientX-r.left)/r.width*100));
+  const y = Math.min(99, Math.max(1, (e.clientY-r.top)/r.height*100));
+  if (Math.abs(x-p.x)+Math.abs(y-p.y) > .8) pointerTacticMoved = true;
+  p.x = Math.round(x*10)/10; p.y = Math.round(y*10)/10;
+  const el = $$('.piece', $('#courtFull')).find(n => n.dataset.pid === pointerTacticId);
+  if (el) { el.style.left = p.x+'%'; el.style.top = p.y+'%'; }
+  e.preventDefault();
+});
+function terminerDeplacementTactique(e) {
+  if (!pointerTacticId) return;
+  const el = $$('.piece', $('#courtFull')).find(n => n.dataset.pid === pointerTacticId);
+  if (el) el.classList.remove('dragging');
+  if (pointerTacticMoved) { ignoreNextCourtClick = true; renderPlateau(); }
+  pointerTacticId = null; pointerTacticMoved = false;
+}
+$('#courtFull').addEventListener('pointerup', terminerDeplacementTactique);
+$('#courtFull').addEventListener('pointercancel', terminerDeplacementTactique);
 $('#courtFull').addEventListener('contextmenu', e => {
   const p = e.target.closest('.piece'); if (!p) return;
   e.preventDefault();

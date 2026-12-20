@@ -687,6 +687,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="panel-head"><h2>Programmer une semaine d’entraînement</h2><span class="hint">5 créneaux modifiables · aucun événement existant n’est remplacé</span></div>
           <div class="form-row wrap"><label class="hint">Début de semaine (lundi) <input type="date" id="weekStart"></label><button class="ghost sm" id="weekLoadTemplate">Charger les objectifs collectifs</button></div>
           <div id="weekRows" class="table-wrap"></div>
+          <div id="weekLoadPreview" class="mini-list" style="margin-top:12px"></div>
           <div class="row-btns"><button class="primary" id="weekSave">📅 Ajouter les 5 séances au planning</button><span id="weekFeedback" class="hint"></span></div>
           <div class="hint">Après chaque entraînement, indique s’il est réalisé ou non dans le calendrier. Le bilan comparera le volume prévu au volume réalisé.</div>
         </div>
@@ -2082,7 +2083,20 @@ function renderWeekRows(){
  const host=$('#weekRows');if(!host)return;
  const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
  host.innerHTML='<table class="data-table"><thead><tr><th>Jour / date</th><th>Thème de travail</th><th>Domaine</th><th>Durée</th><th>Intensité</th><th>Heure</th></tr></thead><tbody>'+days.map((d,i)=>'<tr><td><b>'+d+'</b><div class="hint">'+fr(weekDate(i))+'</div></td><td><input data-week-theme="'+i+'" value="'+['Défense collective et communication','Fondamentaux techniques','Travail physique et transitions','Attaque placée et lecture du jeu','Révision tactique et situations de match'][i]+'" style="min-width:190px"></td><td><select data-week-domain="'+i+'">'+weekDomains.map(x=>'<option '+(x===['Tactique','Technique','Physique','Collectif','Tactique'][i]?'selected':'')+'>'+x+'</option>').join('')+'</select></td><td><input data-week-duration="'+i+'" type="number" min="30" max="180" value="90" style="width:65px"></td><td><select data-week-intensity="'+i+'"><option>Faible</option><option '+(i===4?'selected':'')+'>Moyenne</option><option '+(i===1||i===2?'selected':'')+'>Élevée</option></select></td><td><input data-week-time="'+i+'" type="time" value="18:00" style="width:105px"></td></tr>').join('')+'</tbody></table>';
+ renderWeekLoadPreview();
 }
+function renderWeekLoadPreview(){
+ const host=$('#weekLoadPreview');if(!host)return;
+ const rows=[...Array(5)].map((_,i)=>({date:weekDate(i),theme:$('[data-week-theme="'+i+'"]')?.value||'',domain:$('[data-week-domain="'+i+'"]')?.value||'',duration:Math.max(0,num($('[data-week-duration="'+i+'"]')?.value,0)),intensity:$('[data-week-intensity="'+i+'"]')?.value||'Faible'}));
+ const planned=rows.reduce((n,x)=>n+x.duration,0),high=rows.filter(x=>x.intensity==='Élevée'),alerts=[];
+ rows.forEach((x,i)=>{if(x.intensity==='Élevée'&&rows[i+1]?.intensity==='Élevée')alerts.push('Deux séances de forte intensité se suivent ('+fr(x.date)+' et '+fr(rows[i+1].date)+'). Prévoir une récupération ou alléger une séance.');});
+ const matches=(db.matchs||[]).filter(m=>rows.some(x=>x.date===m.date));
+ matches.forEach(m=>alerts.push('Match déjà enregistré le '+fr(m.date)+' contre '+(m.adv||'adversaire')+' : vérifie la charge de la séance prévue ce jour-là.'));
+ if(high.length>=3)alerts.push(high.length+' séances de forte intensité dans la semaine : vérifier la récupération et l’état de fatigue du groupe.');
+ host.innerHTML='<div class="mini-row"><div class="m-l"><b>Charge hebdomadaire prévue</b><div class="hint">'+rows.filter(x=>x.theme.trim()).length+' créneaux · '+high.length+' forte(s) intensité(s)</div></div><div class="m-r">'+planned+' min ('+Math.round(planned/60*10)/10+' h)</div></div>'+(alerts.length?alerts.map(a=>'<div class="mini-row"><div class="m-l">⚠️ '+esc(a)+'</div></div>').join(''):'<div class="mini-row"><div class="m-l">✓ Répartition sans alerte évidente. Ajuster selon la fatigue réelle des joueuses.</div></div>')+'<div class="hint" style="margin-top:6px">Aide à la gestion de charge uniquement : ces alertes ne constituent pas une évaluation médicale ni une prédiction de blessure.</div>';
+}
+$('#weekRows')?.addEventListener('input',renderWeekLoadPreview);
+$('#weekRows')?.addEventListener('change',renderWeekLoadPreview);
 $('#weekStart')?.addEventListener('change',renderWeekRows);
 $('#weekStart').value=weekMonday(todayISO());renderWeekRows();
 $('#weekLoadTemplate')?.addEventListener('click',async()=>{

@@ -6603,7 +6603,10 @@ async function adminClic(ev) {
   const deleteUnassigned = ev.target.closest('[data-delete-unassigned-account]');
   if (deleteUnassigned) {
     const uid=deleteUnassigned.dataset.deleteUnassignedAccount, email=deleteUnassigned.dataset.deleteAccountEmail || 'email inconnu';
-    if (!confirm('SUPPRESSION DÉFINITIVE\n\nSupprimer le compte joueuse non attribué « '+email+' » ?\n\nSeul le compte de connexion sera supprimé. Action irréversible. Les comptes reliés ou référencés seront bloqués par la sécurité Supabase.')) return;
+    if (!confirm('SUPPRESSION DÉFINITIVE\n\nSupprimer le compte joueuse non attribué « '+email+' » ?\n\nSeul le compte de connexion sera supprimé. Les fiches joueuses, présences, statistiques et historiques ne seront pas supprimés. Cette action reste irréversible.')) return;
+    const confirmationEmail = prompt('Pour confirmer, recopie exactement l’adresse email du compte : '+email);
+    if (confirmationEmail === null) return;
+    if (confirmationEmail.trim().toLowerCase() !== String(email).trim().toLowerCase()) return toast('Confirmation incorrecte : aucune suppression effectuée.', true);
     deleteUnassigned.disabled=true; deleteUnassigned.textContent='Suppression…';
     try { await sbAuth('/rest/v1/rpc/delete_unlinked_player_auth_account',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_user_id:uid})}); toast('Compte non attribué supprimé.'); await renderAdmin(); }
     catch(e) { deleteUnassigned.disabled=false; deleteUnassigned.textContent='🗑️ Supprimer'; toast('Suppression refusée : '+e.message,true); }

@@ -910,9 +910,10 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           </div>
           <div id="smartActionInfo" class="hint mb">Sélectionne une action collective pour afficher son contenu et construire une séance ciblée.</div>
           <div class="form-row wrap">
-            <label class="hint">Durée cible <input id="smartDuration" type="number" min="15" max="180" step="5" value="90" class="w70"> min</label>
+            <label class="hint">Durée totale <input id="smartDuration" type="number" min="30" max="180" step="5" value="90" class="w70"> min</label>
+            <label class="hint">Thème de séance <select id="smartFocus"><option value="auto">Selon l’action collective</option><option value="defense">Défense collective</option><option value="pick">Pick and roll / écrans</option><option value="attaque">Attaque & spacing</option><option value="tir">Tir & finition</option><option value="transition">Transition</option><option value="decision">Lecture & décision</option><option value="physique">Préparation physique</option></select></label>
             <label class="hint">Intensité <select id="smartIntensity"><option>Faible</option><option selected>Moyenne</option><option>Élevée</option></select></label>
-            <button class="primary sm" id="smartBuildSession">🏀 Construire la séance ciblée</button>
+            <button class="primary sm" id="smartBuildSession">🏀 Générer la séance complète</button>
           </div>
           <div id="smartBuildFeedback" class="hint"></div>
         </div>
@@ -3117,22 +3118,54 @@ $('#smartActionSelect')?.addEventListener('change',()=>{
 $('#smartBuildSession')?.addEventListener('click',()=>{
  if(!estConnecte()||estJoueuse())return toast('Préparation réservée au staff connecté.',true);
  const r=smartCollectiveActions.find(x=>String(x.id)===$('#smartActionSelect').value);
- if(!r)return toast('Choisis d’abord une action collective.',true);
- const target=Math.max(15,Math.min(180,num($('#smartDuration').value,90)));
- const domain=String(r.intensity||'').toLowerCase();
- const keywords=domain.includes('tact')?['défense','écran','pick','tactique','jeu réduit','collectif']:domain.includes('tech')?['tir','passe','dribble','technique']:domain.includes('phys')?['physique','échauffement','condition']:domain.includes('mental')?['mental','collectif','jeu réduit']:['collectif','défense','jeu réduit','passe'];
- const pool=(db.exos||[]).map(x=>({x,score:keywords.reduce((n,k)=>n+((String(x.cat||'')+' '+String(x.nom||'')+' '+String(x.desc||'')).toLowerCase().includes(k)?1:0),0)})).sort((a,b)=>b.score-a.score);
- const chosen=[];let total=0;
- for(const item of pool){const x=item.x,d=Math.max(1,num(x.duree,10));if(chosen.some(y=>y.nom===x.nom))continue;if(total+d<=target||chosen.length===0){chosen.push({id:uid(),nom:x.nom,cat:x.cat,duree:d,desc:x.desc||'',note:'Objectif collectif : '+String(r.theme).replace(/^CA_COLLECTIF:/,'')});total+=d;}if(total>=target)break;}
- if(!chosen.length)return toast('La bibliothèque ne contient aucun exercice utilisable.',true);
- if(db.seanceCourante.lignes.length&&!confirm('Ajouter '+chosen.length+' exercice(s) à la séance en cours sans supprimer son contenu ?'))return;
- db.seanceCourante.lignes.push(...chosen);
- const title=String(r.theme).replace(/^CA_COLLECTIF:/,'');
- $('#seanceTitre').value=(db.seanceCourante.titre||'Séance du '+fr(todayISO()))+' — '+title;
- db.seanceCourante.titre=$('#seanceTitre').value;
+ const focus=$('#smartFocus')?.value||'auto';
+ if(focus==='auto'&&!r)return toast('Choisis une action collective ou un thème de séance.',true);
+ const target=Math.max(30,Math.min(180,Math.round(num($('#smartDuration').value,90)/5)*5));
+ const intensity=$('#smartIntensity').value;
+ const themes={
+  defense:{label:'Défense collective',keys:['défense','close-out','rebond','transition défensive','containment','rotation','pression']},
+  pick:{label:'Pick and roll / écrans',keys:['pick','écran','roll','switch','short roll','close-out']},
+  attaque:{label:'Attaque & spacing',keys:['attaque','spacing','passe','coupe','collectif','five-out','transition']},
+  tir:{label:'Tir & finition',keys:['tir','shoot','finition','lancer','rebond']},
+  transition:{label:'Transition',keys:['transition','contre-attaque','repli','jeu réduit','passe']},
+  decision:{label:'Lecture & décision',keys:['décision','lecture','jeu réduit','3c3','3 contre 2','collectif']},
+  physique:{label:'Préparation physique',keys:['physique','échauffement','condition','appuis','vitesse']}
+ };
+ const fallback=String(r?.intensity||'').toLowerCase();
+ const chosenTheme=focus==='auto'?(fallback.includes('tact')?themes.defense:fallback.includes('tech')?themes.tir:fallback.includes('phys')?themes.physique:fallback.includes('mental')?themes.decision:themes.attaque):themes[focus];
+ const title=chosenTheme.label;
+ const actionTitle=r?String(r.theme||'').replace(/^CA_COLLECTIF:/,''):'';
+ const objective=r?String(r.goals||''):'Objectif : développer '+title.toLowerCase()+'.';
+ const ratio=intensity==='Faible'?[.18,.30,.27,.20,.05]:intensity==='Élevée'?[.12,.25,.28,.30,.05]:[.15,.28,.27,.25,.05];
+ const phases=[
+  {name:'Activation & échauffement',cat:['Échauffement','Physique'],keys:['échauffement','activation','mobilité','appuis']},
+  {name:'Fondamentaux ciblés',cat:['Tir','Dribble','Passe','Défense'],keys:chosenTheme.keys},
+  {name:'Situations spécifiques',cat:['Collectif','Jeu réduit','Défense','Tir','Passe'],keys:chosenTheme.keys},
+  {name:'Opposition & transfert match',cat:['Jeu réduit','Collectif'],keys:chosenTheme.keys.concat(['3c3','4c4','match','opposition'])},
+  {name:'Retour au calme & bilan',cat:['Échauffement','Physique'],keys:['retour au calme','mobilité','récupération']}
+ ];
+ const pool=(db.exos||[]).filter(x=>x&&x.nom);
+ if(!pool.length)return toast('La bibliothèque ne contient aucun exercice utilisable.',true);
+ const used=new Set(),newLines=[];
+ phases.forEach((phase,i)=>{
+  let minutes=i===4?Math.max(3,Math.round(target*ratio[i]/5)*5):Math.max(5,Math.round(target*ratio[i]/5)*5);
+  if(i===phases.length-1)minutes=target-newLines.reduce((n,x)=>n+x.duree,0);
+  const ranked=pool.map(x=>{const txt=(String(x.cat||'')+' '+String(x.nom||'')+' '+String(x.desc||'')).toLowerCase();let score=phase.cat.includes(x.cat)?2:0;chosenTheme.keys.concat(phase.keys).forEach(k=>{if(txt.includes(k))score+=2;});if(used.has(x.id))score-=20;return{x,score};}).sort((a,b)=>b.score-a.score);
+  let item=ranked.find(z=>!used.has(z.x.id)&&z.score>0)||ranked.find(z=>!used.has(z.x.id))||ranked[0];
+  if(!item)return;
+  used.add(item.x.id);
+  newLines.push({id:uid(),nom:item.x.nom,cat:item.x.cat||'Collectif',duree:minutes,desc:item.x.desc||'',note:phase.name+' · '+title+(actionTitle?' · Action : '+actionTitle:'')+' · '+(intensity==='Faible'?'qualité technique et récupération':intensity==='Élevée'?'rythme et opposition soutenus':'progression contrôlée')});
+ });
+ if(!newLines.length)return toast('Impossible de construire une séance avec les exercices disponibles.',true);
+ if(db.seanceCourante.lignes.length&&!confirm('Ajouter la séance générée à la séance en cours sans supprimer son contenu ?'))return;
+ db.seanceCourante.lignes.push(...newLines);
+ const sessionTitle='Séance '+title+' · '+fr(todayISO());
+ $('#seanceTitre').value=sessionTitle;
+ db.seanceCourante.titre=sessionTitle;
  save(true);renderSeance();
- $('#smartBuildFeedback').textContent='Séance préparée : '+chosen.length+' exercices, '+total+' min. Intensité prévue : '+$('#smartIntensity').value+'. Vérifie et ajuste les exercices avant enregistrement.';
- toast('Séance ciblée préparée.');
+ const total=newLines.reduce((n,x)=>n+num(x.duree),0);
+ $('#smartBuildFeedback').innerHTML='<b>Séance générée : '+esc(title)+'</b> · '+total+' min · '+intensity+'<br>'+esc(objective)+'<br>'+newLines.map((x,i)=>(i+1)+'. '+esc(x.note.split(' · ')[0])+' — '+x.duree+' min · '+esc(x.nom)).join('<br>')+'<br><span class="hint">Vérifie les contenus, adapte les temps et ajuste la charge selon l’état des joueuses. La séance est ajoutée à « Ma séance du jour » ; enregistre-la pour la retrouver dans l’historique.</span>';
+ toast('Séance complète générée.');
 });
 /* =========================================================
    NOTES

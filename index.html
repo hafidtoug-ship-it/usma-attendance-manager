@@ -8324,14 +8324,44 @@ function pdfCalendrier() {
   if (!db.exos || !db.exos.length) db.exos = exosBase();
   if (!db.pctZones) db.pctZones = JSON.parse(JSON.stringify(DEFAULT_STATE.pctZones));
 
-  renderAll();
-  if (typeof initCloudUI === 'function') initCloudUI();
-  if (typeof initAuth === 'function') initAuth();
-  if (typeof initSyncUI === 'function') initSyncUI();
-  if (typeof initConvocationUI === 'function') initConvocationUI(); if (typeof verrouillerPourJoueuse === 'function') verrouillerPourJoueuse();
-  if (typeof initCalendrierUI === 'function') initCalendrierUI();
-  if (typeof initEnvoiGroupe === 'function') initEnvoiGroupe();
-  // Les chargements Supabase démarrent après la restauration de la session dans initAuth().
+  // Initialiser l'accès AVANT les vues métier : une erreur de rendu ne doit
+  // jamais laisser l'écran de connexion visible avec un bouton inactif.
+  try {
+    if (typeof initCloudUI === 'function') initCloudUI();
+    if (typeof initAuth === 'function') {
+      const authBoot = initAuth();
+      if (authBoot && typeof authBoot.catch === 'function') {
+        authBoot.catch(function (err) {
+          console.error('CoachPro : initialisation de la connexion impossible.', err);
+          const etat = document.getElementById('authEtat');
+          if (etat) etat.textContent = 'Initialisation de la connexion impossible. Recharge la page. ' + (err && err.message ? err.message : '');
+          if (typeof majEcranAuth === 'function') majEcranAuth();
+        });
+      }
+    }
+  } catch (err) {
+    console.error('CoachPro : échec du démarrage de l’authentification.', err);
+    const etat = document.getElementById('authEtat');
+    if (etat) etat.textContent = 'Erreur au démarrage de la connexion. Recharge la page.';
+  }
+
+  // Le tableau de bord et les modules secondaires ne bloquent plus le login.
+  try { renderAll(); }
+  catch (err) { console.error('CoachPro : erreur de rendu initial.', err); }
+
+  const initialisations = [
+    ['synchronisation', initSyncUI],
+    ['convocations', initConvocationUI],
+    ['calendrier', initCalendrierUI],
+    ['envoi groupé', initEnvoiGroupe]
+  ];
+  initialisations.forEach(function (item) {
+    if (typeof item[1] !== 'function') return;
+    try { item[1](); }
+    catch (err) { console.error('CoachPro : initialisation ' + item[0] + ' impossible.', err); }
+  });
+  try { if (typeof verrouillerPourJoueuse === 'function') verrouillerPourJoueuse(); }
+  catch (err) { console.error('CoachPro : verrouillage joueuse impossible.', err); }
 
   if (!db.joueurs.length && !db.matchs.length) {
     setTimeout(function () {

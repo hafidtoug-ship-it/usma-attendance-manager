@@ -514,7 +514,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button></div>
-      <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
+      <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button><button class="nav-item" data-view="actioncollectif">🎯 Plan d’action collectif</button></div>
       <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
     </nav>
 </div>
@@ -969,6 +969,33 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <span class="hint">Réservé à l'entraîneur</span>
           </div>
           <div id="comptesCorps"></div>
+        </div>
+      </section>
+
+      <!-- ============ PLAN D'ACTION COLLECTIF ============ -->
+      <section class="view" id="view-actioncollectif">
+        <div class="panel">
+          <div class="panel-head"><h2>Plan d’action collectif</h2><span class="hint">Objectifs mesurables · contenus · responsables · échéances</span></div>
+          <p class="hint mb">Chaque action est enregistrée dans les plans d’entraînement existants. Le suivi est réservé au staff connecté.</p>
+          <div class="form-row">
+            <input type="date" id="caDate" aria-label="Échéance">
+            <input id="caTheme" class="grow" placeholder="Objectif collectif mesurable (ex. améliorer la défense sur pick and roll)">
+            <select id="caDomaine"><option value="Tactique">Tactique</option><option value="Technique">Technique</option><option value="Physique">Physique</option><option value="Mental">Mental</option><option value="Collectif">Collectif</option></select>
+          </div>
+          <div class="form-row">
+            <input id="caContenu" class="grow" placeholder="Contenu / situations d’entraînement à mettre en place">
+            <input id="caResponsable" class="w180" placeholder="Responsable">
+            <input id="caMesure" class="w180" placeholder="Indicateur de réussite">
+          </div>
+          <div class="form-row">
+            <button class="primary" id="btnSaveCollectiveAction">+ Ajouter au plan d’action</button>
+            <button class="ghost" id="btnRefreshCollectiveAction">Actualiser</button>
+          </div>
+          <div id="caFeedback" class="hint"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Suivi de réalisation</h2><span class="hint">À faire · En cours · Réalisé</span></div>
+          <div id="collectiveActionList" class="table-wrap"><p class="hint">Chargement des actions…</p></div>
         </div>
       </section>
 
@@ -3904,6 +3931,46 @@ async function rapBilanProgressionCollective(){
  imprimer('Bilan collectif de progression — '+(db.club||'USMA'),h);
 }
 
+
+
+/* ---------------- PLAN D'ACTION COLLECTIF ---------------- */
+function caPayloadStatus(row){const x=Array.isArray(row.exercises)?row.exercises[0]:{};return x&&x.status||'todo';}
+function caSafeText(v){return esc(String(v||'—'));}
+async function chargerPlanActionCollectif(){
+ const zone=$('#collectiveActionList');if(!zone||!estConnecte()||estJoueuse())return;
+ try{
+  const rows=await sbAuth('/rest/v1/training_plans?team_id=eq.'+TEAM_ID+'&coach_id=eq.'+maSession.user.id+'&theme=like.CA_COLLECTIF:%26select=id,session_date,theme,goals,exercises,duration_minutes,intensity,created_at&order=session_date.asc',{headers:authHeaders()});
+  const list=(rows||[]).filter(r=>String(r.theme||'').startsWith('CA_COLLECTIF:'));
+  if(!list.length){zone.innerHTML='<p class="hint">Aucune action collective enregistrée. Ajoute la première action ci-dessus.</p>';return;}
+  zone.innerHTML='<table class="data-table"><thead><tr><th>Échéance</th><th>Domaine / objectif</th><th>Contenu</th><th>Responsable</th><th>Indicateur</th><th>État</th><th>Enregistrer</th></tr></thead><tbody>'+list.map(r=>{
+   const x=Array.isArray(r.exercises)?(r.exercises[0]||{}):{};
+   return '<tr><td>'+caSafeText(fr(r.session_date))+'</td><td><b>'+caSafeText(String(r.theme).replace(/^CA_COLLECTIF:/,''))+'</b><div class="hint">'+caSafeText(r.intensity)+'</div></td><td>'+caSafeText(r.goals)+'</td><td>'+caSafeText(x.responsible)+'</td><td>'+caSafeText(x.measure)+'</td><td><select data-ca-status="'+esc(r.id)+'"><option value="todo" '+(x.status==='todo'?'selected':'')+'>À faire</option><option value="doing" '+(x.status==='doing'?'selected':'')+'>En cours</option><option value="done" '+(x.status==='done'?'selected':'')+'>Réalisé</option></select></td><td><button class="primary sm" data-ca-save="'+esc(r.id)+'">Mettre à jour</button></td></tr>';
+  }).join('')+'</tbody></table>';
+  zone.querySelectorAll('[data-ca-save]').forEach(b=>b.onclick=async()=>{
+   const row=list.find(x=>String(x.id)===b.dataset.caSave);if(!row)return;
+   const status=zone.querySelector('[data-ca-status="'+b.dataset.caSave+'"]').value;
+   const exercises=Array.isArray(row.exercises)?row.exercises:[{}];const item=Object.assign({},exercises[0]||{},{status,updated_at:new Date().toISOString()});
+   b.disabled=true;
+   try{await sbAuth('/rest/v1/training_plans?id=eq.'+encodeURIComponent(row.id)+'&coach_id=eq.'+encodeURIComponent(maSession.user.id),{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify({exercises:[item]})});toast('État de l’action mis à jour.');await chargerPlanActionCollectif();}
+   catch(e){toast('Mise à jour impossible : '+e.message,true);b.disabled=false;}
+  });
+ }catch(e){zone.innerHTML='<p class="hint">Chargement impossible : '+esc(e.message)+'</p>';}
+}
+$('#btnSaveCollectiveAction')?.addEventListener('click',async()=>{
+ if(!estConnecte()||estJoueuse())return toast('Accès réservé au staff connecté.',true);
+ const date=$('#caDate').value,theme=$('#caTheme').value.trim(),domain=$('#caDomaine').value,content=$('#caContenu').value.trim(),responsible=$('#caResponsable').value.trim(),measure=$('#caMesure').value.trim(),feedback=$('#caFeedback'),b=$('#btnSaveCollectiveAction');
+ if(!date||!theme||!content||!measure)return toast('Renseigne l’échéance, l’objectif, le contenu et l’indicateur de réussite.',true);
+ b.disabled=true;
+ try{
+  const body={coach_id:maSession.user.id,club_id:CLUB_ID,team_id:TEAM_ID,session_date:date,theme:'CA_COLLECTIF:'+theme,goals:content,duration_minutes:90,intensity:domain,exercises:[{responsible:responsible||'Staff',measure,status:'todo',created_at:new Date().toISOString()}]};
+  await sbAuth('/rest/v1/training_plans',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify(body)});
+  $('#caTheme').value='';$('#caContenu').value='';$('#caResponsable').value='';$('#caMesure').value='';
+  if(feedback)feedback.textContent='Action enregistrée.';
+  toast('Action collective enregistrée.');await chargerPlanActionCollectif();
+ }catch(e){toast('Enregistrement impossible : '+e.message,true);if(feedback)feedback.textContent=e.message;}
+ finally{b.disabled=false;}
+});
+$('#btnRefreshCollectiveAction')?.addEventListener('click',chargerPlanActionCollectif);
 
 /* ---------------- ÉVALUATION COLLECTIVE PAR CYCLE ---------------- */
 async function rapEvaluationCollectiveCycle(){

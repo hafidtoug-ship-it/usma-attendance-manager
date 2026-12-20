@@ -544,6 +544,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
 
 
+        <div class="panel dashboard-coach-summary">
+          <div class="panel-head"><h2>🎯 Synthèse entraîneur</h2><span class="hint">Les priorités de l’équipe en un coup d’œil</span></div>
+          <div id="dashCoachSummary" class="mini-list"><div class="hint">Chargement de la synthèse…</div></div>
+        </div>
+
         <div class="grid2">
           <div class="panel">
             <div class="panel-head"><h2>Derniers matchs</h2><button class="ghost sm" data-goto="matchs">Tout voir</button></div>
@@ -3336,6 +3341,25 @@ function renderDashboard() {
   if (indispo.length) alertes.push('Indisponibles : ' + indispo.join(', '));
   $('#kpiAlertes').textContent = alertes.length;
   $('#kpiAlertesSub').textContent = alertes.length ? alertes[0].slice(0, 34) + (alertes[0].length > 34 ? '…' : '') : 'aucune alerte';
+
+  // Synthèse entraîneur : indicateurs calculés uniquement à partir des données déjà chargées.
+  const disponibles = db.joueurs.filter(j => j.dispo !== false).length;
+  const presRecentes = db.presences.slice().sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0,5);
+  const tauxRecent = presRecentes.length ? Math.round(presRecentes.reduce((sum,p) => {
+    const presents = db.joueurs.filter(j => {
+      const statut = statutDe(p,j.id);
+      return statut === 'present' || statut === 'retard';
+    }).length;
+    return sum + (db.joueurs.length ? presents / db.joueurs.length * 100 : 0);
+  },0) / presRecentes.length) : null;
+  const prochaine = pro.length ? pro[0] : null;
+  const synthese = [
+    '<div class="mini-row"><div class="m-l"><b>Disponibilité de l’effectif</b><span class="m-sub">' + disponibles + ' joueuse(s) disponible(s) sur ' + db.joueurs.length + '</span></div><div class="m-r">' + (db.joueurs.length ? pct(disponibles,db.joueurs.length) + '%' : '—') + '</div></div>',
+    '<div class="mini-row"><div class="m-l"><b>Présence moyenne récente</b><span class="m-sub">' + (presRecentes.length ? 'Moyenne des ' + presRecentes.length + ' dernières séances' : 'Aucune séance enregistrée') + '</span></div><div class="m-r">' + (tauxRecent === null ? '—' : tauxRecent + '%') + '</div></div>',
+    '<div class="mini-row"><div class="m-l"><b>Prochaine échéance</b><span class="m-sub">' + (prochaine ? esc(prochaine.type) + ' · ' + fr(prochaine.date) + (prochaine.heure ? ' à ' + esc(prochaine.heure) : '') : 'Aucune échéance programmée') + '</span></div><div class="m-r">' + (prochaine && prochaine.date === t0 ? '<span class="tag info">aujourd’hui</span>' : '') + '</div></div>',
+    '<div class="mini-row"><div class="m-l"><b>Points à examiner</b><span class="m-sub">' + (alertes.length ? esc(alertes[0]) : 'Aucune alerte détectée avec les données disponibles') + '</span></div><div class="m-r">' + alertes.length + ' <button class="ghost sm" data-goto="alertes">Ouvrir</button></div></div>'
+  ];
+  $('#dashCoachSummary').innerHTML = synthese.join('');
 }
 async function rendreDashboardJoueuse() {
   const moi = await maFicheJoueuse();

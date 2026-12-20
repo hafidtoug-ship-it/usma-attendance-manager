@@ -196,7 +196,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 /* ---------- Tactics ---------- */
 .tactic-wrap{display:grid;grid-template-columns:1fr 285px;gap:18px}
 @media(max-width:900px){.tactic-wrap{grid-template-columns:1fr}}
-.court-full{position:relative;width:100%;aspect-ratio:28/15;background:#176b43;border:2px solid #ffffff;border-radius:0;overflow:hidden;box-shadow:none}
+.court-full{position:relative;width:100%;aspect-ratio:28/15;background:#bd8955;border:2px solid #fff;border-radius:3px;overflow:hidden;box-shadow:0 5px 16px rgba(0,0,0,.22)}
 .court-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .tactic-paths{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}.tactic-paths .move{stroke:#ffe36e;stroke-width:3.2;fill:none;marker-end:url(#arrowMove)}.tactic-paths .pass{stroke:#fff;stroke-width:2.7;stroke-dasharray:5 3;fill:none;marker-end:url(#arrowPass)}.tactic-paths .dribble{stroke:#ff9d42;stroke-width:3;stroke-dasharray:2 3;fill:none;marker-end:url(#arrowDribble)}
 .tactic-paths .move{stroke-dasharray:12 5;animation:tacticFlow .8s linear infinite}.tactic-paths .pass{animation:tacticFlow .65s linear infinite}.tactic-paths .dribble{animation:tacticFlow .45s linear infinite}@keyframes tacticFlow{to{stroke-dashoffset:-34}}.piece.screen{width:58px;height:12px;margin:-6px 0 0 -29px;border-radius:5px;font-size:9px;letter-spacing:.2px;transform-origin:center;z-index:6}.piece.screen.selected{outline:3px solid #ffe36e;outline-offset:4px}
@@ -894,15 +894,24 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="tactic-wrap">
             <div class="court-full" id="courtFull" aria-label="Terrain réglementaire de basketball">
               <svg class="court-svg" id="courtSvg" viewBox="0 0 280 150" preserveAspectRatio="none" aria-hidden="true">
-                <rect x="1" y="1" width="278" height="148" fill="#176b43" stroke="#ffffff" stroke-width="1.5"/>
-                <g fill="none" stroke="#ffffff" stroke-width="1.35">
-                  <line x1="140" y1="1" x2="140" y2="149"/><circle cx="140" cy="75" r="18"/>
-                  <rect x="1" y="52" width="58" height="46"/><circle cx="58" cy="75" r="18"/>
-                  <rect x="221" y="52" width="58" height="46"/><circle cx="222" cy="75" r="18"/>
-                  <path d="M22 14 A67 67 0 0 1 22 136"/><line x1="1" y1="14" x2="22" y2="14"/><line x1="1" y1="136" x2="22" y2="136"/>
-                  <path d="M258 14 A67 67 0 0 0 258 136"/><line x1="258" y1="14" x2="279" y2="14"/><line x1="258" y1="136" x2="279" y2="136"/>
-                  <line x1="15.75" y1="68" x2="15.75" y2="82" stroke-width="2.4"/><line x1="264.25" y1="68" x2="264.25" y2="82" stroke-width="2.4"/>
-                </g><g fill="none" stroke="#ff8b32" stroke-width="2"><circle cx="15.75" cy="75" r="2.5"/><circle cx="264.25" cy="75" r="2.5"/></g>
+                <defs><pattern id="courtWood" width="18" height="150" patternUnits="userSpaceOnUse"><rect width="18" height="150" fill="#bd8955"/><path d="M0 0V150" stroke="#8e603c" stroke-width=".45" opacity=".5"/></pattern></defs>
+                <rect x="0" y="0" width="280" height="150" fill="url(#courtWood)" stroke="#fff" stroke-width="1.8"/>
+                <g fill="none" stroke="#fff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="140" y1="0" x2="140" y2="150"/>
+                  <circle cx="140" cy="75" r="18"/>
+                  <rect x="0" y="52" width="58" height="46"/>
+                  <rect x="222" y="52" width="58" height="46"/>
+                  <path d="M58 57 A18 18 0 0 1 58 93"/>
+                  <path d="M222 57 A18 18 0 0 0 222 93"/>
+                  <path d="M1 9.6 A67 67 0 0 1 1 140.4"/>
+                  <path d="M279 9.6 A67 67 0 0 0 279 140.4"/>
+                  <path d="M4 63 A12 12 0 0 1 4 87"/>
+                  <path d="M276 63 A12 12 0 0 0 276 87"/>
+                  <line x1="8" y1="66" x2="8" y2="84" stroke-width="2.4"/>
+                  <line x1="272" y1="66" x2="272" y2="84" stroke-width="2.4"/>
+                  <line x1="0" y1="0" x2="0" y2="150"/>
+                </g>
+                <g fill="none" stroke="#f07828" stroke-width="2"><circle cx="15.75" cy="75" r="2.7"/><circle cx="264.25" cy="75" r="2.7"/></g>
               </svg>
             </div>
             <div class="palette">

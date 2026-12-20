@@ -2758,7 +2758,8 @@ const PIECES = [
   { id: 'a3', type: 'attack', label: '3' }, { id: 'a4', type: 'attack', label: '4' },
   { id: 'a5', type: 'attack', label: '5' }, { id: 'ball', type: 'ball', label: '🏀' },
   { id: 'd1', type: 'defense', label: 'X1' }, { id: 'd2', type: 'defense', label: 'X2' },
-  { id: 'd3', type: 'defense', label: 'X3' }, { id: 'screen', type: 'screen', label: 'écr' },
+  { id: 'd3', type: 'defense', label: 'X3' }, { id: 'd4', type: 'defense', label: 'X4' },
+  { id: 'd5', type: 'defense', label: 'X5' }, { id: 'screen', type: 'screen', label: 'écr' },
   { id: 'cone', type: 'cone', label: 'plot' }
 ];
 let plateau = [];          // {id, piece, x, y} x,y en %
@@ -2806,7 +2807,7 @@ $('#courtFull').addEventListener('contextmenu', e => {
 $('#courtFull').addEventListener('dblclick', e => {
   const el = e.target.closest('.piece'); if (!el) return;
   const p = plateau.find(x => x.id === el.dataset.pid); if (!p) return;
-  const flip = { a1: 'd1', a2: 'd2', a3: 'd3', a4: 'd1', a5: 'd5', d1: 'a1', d2: 'a2', d3: 'a3', d5: 'a5', ball: 'cone', cone: 'ball' };
+  const flip = { a1: 'd1', a2: 'd2', a3: 'd3', a4: 'd4', a5: 'd5', d1: 'a1', d2: 'a2', d3: 'a3', d4: 'a4', d5: 'a5', ball: 'cone', cone: 'ball' };
   p.piece = flip[p.piece] || (PIECES.find(x => x.type === 'defense' && !plateau.some(q => q.piece === x.id)) || PIECES[6]).id;
   renderPlateau();
 });
@@ -2849,13 +2850,19 @@ $('#courtFull').addEventListener('drop', e => {
 });
 $('#btnClearPieces').addEventListener('click', () => { plateau = []; renderPlateau(); });
 $('#btnPlayClear').addEventListener('click', () => {
-  plateau = []; $('#playName').value = ''; renderPlateau(); toast('Nouveau plateau.');
+  if (typeof tacticPause === 'function') tacticPause();
+  plateau = []; tacticFrames = [tacticClone(plateau)]; tacticFrameIndex = 0;
+  $('#playName').value = ''; renderPlateau();
+  const info = $('#tacticStepInfo'); if (info) info.textContent = 'Étape 1 / 1';
+  toast('Nouveau plateau.');
 });
 $('#btnPlaySave').addEventListener('click', () => {
   const nom = $('#playName').value.trim();
   if (!nom) return toast('Donne un nom au système (ex : Horns 1).', true);
   if (!plateau.length) return toast('Place au moins une pièce sur le terrain.', true);
-  db.plays.push({ id: uid(), nom, mode: $('#playMode').value, pieces: JSON.parse(JSON.stringify(plateau)), frames: JSON.parse(JSON.stringify(tacticFrames)), date: todayISO() });
+  const framesASauver = tacticClone(tacticFrames);
+  if (!framesASauver.length || JSON.stringify(framesASauver[framesASauver.length - 1]) !== JSON.stringify(plateau)) framesASauver.push(tacticClone(plateau));
+  db.plays.push({ id: uid(), nom, mode: $('#playMode').value, pieces: tacticClone(plateau), frames: framesASauver, date: todayISO() });
   save(); renderPlays();
   toast('Système enregistré.');
 });

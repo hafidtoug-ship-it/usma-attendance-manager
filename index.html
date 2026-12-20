@@ -992,6 +992,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <p>Bilan sportif complet : victoires/défaites, points marqués et encaissés, réussite aux tirs et aux lancers, état de l'effectif par poste, présences, axes de travail prioritaires et prochaines échéances.</p>
               <button class="mini" data-rap="general">Générer</button>
             </div>
+            <div class="rap-card"><div class="rap-ico">📈</div><h4>Bilan collectif de progression</h4><p>Synthèse des objectifs individuels, des évaluations technique/tactique/physique/mental, des statistiques et de l’assiduité du groupe. Avec priorités de travail pour le staff.</p><button class="mini" data-rap="progressioncollective">Générer le bilan collectif</button></div>
             <div class="rap-card">
               <div class="rap-ico">✅</div>
               <h4>Rapport des absences</h4>
@@ -3855,6 +3856,53 @@ function rapGeneral() {
   imprimer('Rapport général du club', h);
 }
 
+/* ---------------- BILAN COLLECTIF DE PROGRESSION ---------------- */
+async function rapBilanProgressionCollective(){
+ if(!estConnecte()||estJoueuse())return toast('Ce bilan est réservé au staff connecté.',true);
+ let goals=[],evaluations=[];
+ try{
+  const [g,e]=await Promise.all([
+   sbAuth('/rest/v1/player_development_goals?team_id=eq.'+TEAM_ID+'&select=id,player_id,title,category,baseline_value,current_value,target_value,direction,status,proposal_status,origin&order=created_at.desc',{headers:authHeaders()}),
+   sbAuth('/rest/v1/coach_player_period_evaluations?team_id=eq.'+TEAM_ID+'&select=player_id,period_label,category,rating,strengths,work_on,coach_observation,updated_at&order=updated_at.desc',{headers:authHeaders()})
+  ]);
+  goals=g||[];evaluations=e||[];
+ }catch(err){return toast('Chargement des données de progression impossible : '+err.message,true);}
+ const validGoals=goals.filter(g=>g.proposal_status==='approved'||g.origin!=='player');
+ const active=validGoals.filter(g=>g.status==='active').length,achieved=validGoals.filter(g=>g.status==='achieved').length;
+ const pending=goals.filter(g=>g.proposal_status==='pending'||g.proposal_status==='revision_requested').length;
+ const playerMap={};db.joueurs.forEach(j=>playerMap[j.id]=j);
+ const byPlayer={};
+ validGoals.forEach(g=>{const p=byPlayer[g.player_id]||(byPlayer[g.player_id]={total:0,active:0,achieved:0});p.total++;if(g.status==='active')p.active++;if(g.status==='achieved')p.achieved++;});
+ const evCats=['technical','tactical','physical','mental'],labels={technical:'Technique',tactical:'Tactique',physical:'Physique',mental:'Mental'};
+ const latestBy={};evaluations.forEach(e=>{const k=e.player_id+'|'+e.category;const prev=latestBy[k];if(!prev||String(e.updated_at||'')>String(prev.updated_at||''))latestBy[k]=e;});
+ const averages=evCats.map(c=>{const a=Object.values(latestBy).filter(e=>e.category===c&&e.rating!==null&&e.rating!==undefined).map(e=>Number(e.rating)).filter(Number.isFinite);return {category:c,count:a.length,avg:a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null};});
+ const matchList=matchsUniques().filter(m=>m.nous||m.eux),agg=aggStats();
+ const scorers=db.joueurs.map(j=>({j,a:agg[j.id]||{mj:0,pts:0}})).filter(x=>x.a.mj>0).sort((a,b)=>moy(b.a.pts,b.a.mj)-moy(a.a.pts,a.a.mj)).slice(0,5);
+ const past=db.presences.filter(p=>p.date&&p.date<=todayISO());
+ const attendance=past.length&&db.joueurs.length?Math.round(past.reduce((sum,p)=>sum+db.joueurs.filter(j=>{const st=statutDe(p,j.id);return st==='present'||st==='retard';}).length/db.joueurs.length*100,0)/past.length):null;
+ let h=kpiHTML([[String(validGoals.length),'Objectifs validés / suivis'],[String(achieved),'Objectifs atteints'],[String(evaluations.length),'Évaluations enregistrées'],[attendance===null?'—':attendance+' %','Présence moyenne']]);
+ h+='<h2>1. Progression des objectifs individuels</h2>';
+ h+=tabHTML(['Indicateur','Nombre','Lecture'],[['Objectifs suivis',String(validGoals.length),'Objectifs coach et propositions joueuses validées'],['En cours',String(active),'Objectifs à poursuivre'],['Atteints',String(achieved),'Objectifs déclarés atteints'],['Propositions en attente',String(pending),'À examiner par le staff']]);
+ h+='<h3>Suivi par joueuse</h3>'+tabHTML(['Joueuse','Objectifs suivis','En cours','Atteints'],Object.entries(byPlayer).sort((a,b)=>b[1].achieved-a[1].achieved||b[1].total-a[1].total).map(([id,p])=>[esc(playerMap[id]?.nom||'Joueuse'),String(p.total),String(p.active),String(p.achieved)]));
+ h+='<h2>2. Évaluations techniques, tactiques, physiques et mentales</h2>'+tabHTML(['Domaine','Joueuses évaluées','Moyenne / 5'],averages.map(a=>[labels[a.category],String(a.count),a.avg===null?'Non renseigné':String(a.avg)]));
+ h+='<p>La moyenne est calculée à partir de la dernière évaluation connue de chaque joueuse dans chaque domaine. Les domaines sans note restent indiqués comme non renseignés.</p>';
+ h+='<h2>3. Production sportive en match</h2><p>'+matchList.length+' rencontre(s) avec score enregistré. Le bilan collectif est de '+matchList.filter(m=>m.nous>m.eux).length+' victoire(s) et '+matchList.filter(m=>m.nous<m.eux).length+' défaite(s) ; moyenne de '+nb(moy(matchList.reduce((n,m)=>n+num(m.nous),0),matchList.length||1))+' points marqués par match.</p>';
+ h+=tabHTML(['Joueuse','Matchs renseignés','Points cumulés','Points / match'],scorers.map(x=>[esc(x.j.nom),String(x.a.mj),String(x.a.pts),String(moy(x.a.pts,x.a.mj))]));
+ h+='<h2>4. Assiduité du groupe</h2><p>'+(attendance===null?'Données de présence insuffisantes.':'Sur '+past.length+' séance(s) passée(s), la présence moyenne du groupe est de '+attendance+' %.')+'</p>';
+ h+='<h2>5. Priorités de travail proposées au staff</h2><div class="box">';
+ const priorities=[];
+ if(pending)priorities.push(pending+' proposition(s) d’objectif joueuse(s) restent à examiner.');
+ const weak=averages.filter(a=>a.avg!==null).sort((a,b)=>a.avg-b.avg)[0];
+ if(weak&&weak.avg<3.5)priorities.push('Prioriser le domaine '+labels[weak.category]+' (moyenne '+weak.avg+'/5) dans les contenus de séance.');
+ const missing=averages.filter(a=>a.count===0);
+ if(missing.length)priorities.push('Compléter les évaluations : '+missing.map(a=>labels[a.category]).join(', ')+'.');
+ if(attendance!==null&&attendance<85)priorities.push('Renforcer le suivi de l’assiduité : '+attendance+' % de présence moyenne.');
+ if(!priorities.length)priorities.push('Poursuivre le suivi périodique et actualiser les objectifs individuels après chaque cycle de travail.');
+ h+=priorities.map((x,i)=>'<p><b>'+(i+1)+'.</b> '+esc(x)+'</p>').join('')+'</div>';
+ h+='<p style="font-size:9pt;color:#6B7280">Bilan généré depuis les données existantes de CoachPro. Les statistiques et évaluations non renseignées ne sont pas estimées. Les données médicales individuelles ne sont pas incluses.</p>';
+ imprimer('Bilan collectif de progression — '+(db.club||'USMA'),h);
+}
+
 /* ---------------- 2. ABSENCES ---------------- */
 /* Ce rapport utilise exactement le même calcul que le rapport d'assiduité :
    présence effective = présente + retard ; séances manquées = injustifiée +
@@ -4097,7 +4145,7 @@ function renderRapports() {
 $('#view-rapports').addEventListener('click', e => {
   const b = e.target.closest('[data-rap]');
   if (!b) return;
-  ({ general: rapGeneral, absences: rapAbsences, matchs: rapParMatch,
+  ({ general: rapGeneral, progressioncollective: rapBilanProgressionCollective, absences: rapAbsences, matchs: rapParMatch,
      planning: rapPlanning, vierge: rapVierge,
      assiduite: rapAssiduite, detailpres: rapDetailPresences,
      bilanjoueuses: () => {

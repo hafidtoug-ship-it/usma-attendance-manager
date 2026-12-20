@@ -1711,11 +1711,38 @@ $('#filtreEffectif').addEventListener('input', renderEffectif);
 $('#teamPhotoUrl').addEventListener('change', e => { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL de photo invalide (http/https).',true);e.target.value=db.teamPhotoUrl||'';return;} db.teamPhotoUrl=u; const im=$('#teamPhotoPreview'); im.src=u; im.style.display=u?'block':'none'; principalProgrammer(); });
 
 function renderEffectif() {
-  const f = $('#filtreEffectif').value.toLowerCase().trim();
-  const list = db.joueurs.filter(j => !f || j.nom.toLowerCase().includes(f) || j.poste.toLowerCase().includes(f) || String(j.num).includes(f));
-  $('#effectifCount').textContent = db.joueurs.length + ' joueur(s) au total';
-  if (!db.joueurs.length) {
+  const f = String($('#filtreEffectif')?.value || '').toLowerCase().trim();
+  const joueurs = Array.isArray(db.joueurs) ? db.joueurs : [];
+  const list = joueurs.filter(j => {
+    const nom = String(j.nom || '').toLowerCase();
+    const poste = String(j.poste || '').toLowerCase();
+    const numero = String(j.num ?? '');
+    const etat = j.dispo === false ? 'indisponible indisponible' : 'disponible';
+    const activite = j.actif === false ? 'archivee inactive' : 'active';
+    return !f || nom.includes(f) || poste.includes(f) || numero.includes(f) || etat.includes(f) || activite.includes(f);
+  });
+  const actives = joueurs.filter(j => j.actif !== false).length;
+  const disponibles = joueurs.filter(j => j.actif !== false && j.dispo !== false).length;
+  const indisponibles = joueurs.filter(j => j.actif !== false && j.dispo === false).length;
+  const archivees = joueurs.length - actives;
+  const postes = ['Meneur','Arrière','Ailier','Ailier fort','Pivot'];
+  const repartition = postes.map(poste => ({poste, n:joueurs.filter(j => j.actif !== false && j.poste === poste).length})).filter(x => x.n);
+  $('#effectifCount').innerHTML =
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+    '<span><b>' + joueurs.length + '</b> joueuse(s) au total</span>' +
+    '<span class="tag win">' + actives + ' actives</span>' +
+    '<span class="tag info">' + disponibles + ' disponibles</span>' +
+    (indisponibles ? '<span class="tag loss">' + indisponibles + ' indisponibles</span>' : '') +
+    (archivees ? '<span class="tag">' + archivees + ' archivées</span>' : '') +
+    (f ? '<span class="hint">' + list.length + ' résultat(s) pour « ' + esc(f) + ' »</span>' : '') +
+    '</div>' +
+    (repartition.length ? '<div class="hint" style="margin-top:6px">Postes : ' + repartition.map(x => esc(x.poste) + ' ' + x.n).join(' · ') + '</div>' : '');
+  if (!joueurs.length) {
     $('#tableEffectif').innerHTML = '<tbody><tr><td><div class="empty">Aucun joueur. Ajoute ton effectif ci-dessus — ou charge le « modèle de départ » dans l\'onglet Données.</div></td></tr></tbody>';
+    return;
+  }
+  if (!list.length) {
+    $('#tableEffectif').innerHTML = '<tbody><tr><td colspan="10"><div class="empty">Aucune joueuse ne correspond à « ' + esc(f) + ' ». Essaie un nom, un poste, un numéro ou un état (disponible, indisponible, active, archivée).</div></td></tr></tbody>';
     return;
   }
   let h = '<thead><tr><th>Photo</th><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';

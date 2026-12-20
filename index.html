@@ -3796,9 +3796,15 @@ function renderDashboard() {
     const j = db.joueurs.find(x => x.id === id);
     if (j && v.mj >= 2 && v.fp / v.mj >= 4) alertes.push(j.nom + ' : ' + (Math.round(v.fp / v.mj * 10) / 10) + ' fautes/match (risque de sortie)');
   });
-  presPassees.slice(-6).forEach(p => {
-    const abs = db.joueurs.filter(j => !p.presents.includes(j.id));
-    if (absHeavy(abs.length, total)) alertes.push(fr(p.date) + ' : ' + abs.length + ' absents sur ' + total);
+  // Les alertes d’assiduité utilisent les statuts réellement chargés (présente, retard,
+  // excusée, malade, etc.) et non l’ancien tableau presents qui peut être incomplet.
+  const presPourAlertes = presPassees.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,6);
+  presPourAlertes.forEach(p => {
+    const abs = db.joueurs.filter(j => {
+      const statut = statutDe(p, j.id);
+      return statut !== 'present' && statut !== 'retard';
+    });
+    if (absHeavy(abs.length, total)) alertes.push(fr(p.date) + ' : ' + abs.length + ' absentes (tous motifs) sur ' + total);
   });
   const indispo = db.joueurs.filter(j => j.dispo === false).map(j => j.nom);
   if (indispo.length) alertes.push('Indisponibles : ' + indispo.join(', '));

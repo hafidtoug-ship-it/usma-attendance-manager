@@ -2797,6 +2797,20 @@ $('#palette').addEventListener('click', e => {
   pieceSelectionnee = b.dataset.piece;
   renderPalette();
 });
+function renderTacticPaths(){
+  const court=$('#courtFull');if(!court)return;
+  let svg=court.querySelector('.tactic-paths');
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','tactic-paths');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');court.insertBefore(svg,court.firstChild);}
+  svg.replaceChildren();
+  const ns='http://www.w3.org/2000/svg',defs=document.createElementNS(ns,'defs');
+  [['move','#ffe36e'],['pass','#fff'],['dribble','#ff9d42']].forEach(([kind,color])=>{const marker=document.createElementNS(ns,'marker');marker.setAttribute('id','arrow-'+kind);marker.setAttribute('markerWidth','6');marker.setAttribute('markerHeight','6');marker.setAttribute('refX','5');marker.setAttribute('refY','3');marker.setAttribute('orient','auto');marker.setAttribute('markerUnits','strokeWidth');const head=document.createElementNS(ns,'path');head.setAttribute('d','M0 0L6 3L0 6Z');head.setAttribute('fill',color);marker.appendChild(head);defs.appendChild(marker);});
+  svg.appendChild(defs);
+  plateau.filter(p=>p.piece==='path'&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x2))&&Number.isFinite(Number(p.y2))).forEach(p=>{
+    const kind=['move','pass','dribble'].includes(p.kind)?p.kind:'move',line=document.createElementNS(ns,'path');
+    line.setAttribute('class',kind);line.setAttribute('d',`M ${p.x} ${p.y} L ${p.x2} ${p.y2}`);line.setAttribute('marker-end','url(#arrow-'+kind+')');line.setAttribute('vector-effect','non-scaling-stroke');svg.appendChild(line);
+    const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('r','1.1');dot.setAttribute('fill',kind==='pass'?'#fff':kind==='dribble'?'#ff9d42':'#ffe36e');svg.appendChild(dot);
+  });
+}
 function renderPlateau() {
   const court = $('#courtFull');
   renderTacticPaths();

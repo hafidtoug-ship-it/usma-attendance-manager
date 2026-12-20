@@ -688,6 +688,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="row-btns"><button class="primary" id="weekSave">📅 Ajouter les 5 séances au planning</button><span id="weekFeedback" class="hint"></span></div>
           <div class="hint">Après chaque entraînement, indique s’il est réalisé ou non dans le calendrier. Le bilan comparera le volume prévu au volume réalisé.</div>
         </div>
+        <div class="panel" id="trainingLoadPanel">
+          <div class="panel-head"><h2>📊 Bilan de charge et de progression</h2><span class="hint">Comparaison du volume prévu et réalisé</span></div>
+          <div class="form-row"><label class="hint">Semaine du <input type="date" id="loadWeek"></label><span class="hint" id="loadWeekRange"></span></div>
+          <div class="cards" id="loadKpis"></div>
+          <div class="grid2"><div><h3 style="font-size:13px">Répartition des séances réalisées</h3><div id="loadDomains" class="mini-list"></div></div><div><h3 style="font-size:13px">Régularité de la semaine</h3><div id="loadRegularity" class="mini-list"></div></div></div>
+          <p class="hint" id="loadNote" style="margin-top:12px">Le bilan utilise les séances du planning et leur statut. Les durées non renseignées sont estimées à partir de la note lorsqu’elle contient une durée.</p>
+        </div>
         <div class="panel">
           <div class="panel-head"><h2>Calendrier</h2><span class="hint">Les 30 prochains jours d'abord, l'historique en dessous.</span></div>
           <div id="planList" class="timeline"></div>
@@ -2089,6 +2096,29 @@ $('#weekSave')?.addEventListener('click',async()=>{
  }catch(e){toast('Semaine ajoutée localement ; synchronisation à vérifier : '+e.message,true);}
  finally{b.disabled=false;}
 });
+function dureePlanning(p){
+  const direct=num(p.duration,0);if(direct>0)return direct;
+  const m=String(p.note||'').match(/(\d{1,3})\s*min/i);return m?num(m[1]):0;
+}
+function renderBilanCharge(){
+  const input=$('#loadWeek');if(!input)return;
+  const monday=weekMonday(input.value||todayISO());if(input.value!==monday)input.value=monday;
+  const d0=new Date(monday+'T12:00:00'),d6=new Date(d0);d6.setDate(d6.getDate()+6);
+  const sunday=d6.toLocaleDateString('sv-SE');
+  const sessions=(db.planning||[]).filter(p=>p.date>=monday&&p.date<=sunday&&(/séance|physique/i.test(p.type||'')));
+  const done=sessions.filter(p=>p.status==='done'),missed=sessions.filter(p=>p.status==='missed'),pending=sessions.filter(p=>(p.status||'planned')==='planned');
+  const volume=sessions.reduce((a,p)=>a+dureePlanning(p),0),realise=done.reduce((a,p)=>a+dureePlanning(p),0),nonRealise=missed.reduce((a,p)=>a+dureePlanning(p),0);
+  const pct=sessions.length?Math.round(done.length/sessions.length*100):0;
+  $('#loadWeekRange').textContent=fr(monday)+' au '+fr(sunday);
+  $('#loadKpis').innerHTML=[[sessions.length,'Séances programmées',done.length+' réalisées'],[volume+' min','Volume planifié',Math.round(volume/60*10)/10+' h'],[realise+' min','Volume réalisé',Math.round(realise/60*10)/10+' h'],[pct+'%','Taux de réalisation',missed.length+' non réalisée(s)']].map(x=>'<div class="kpi"><span>'+x[1]+'</span><strong>'+x[0]+'</strong><small>'+x[2]+'</small></div>').join('');
+  const domains={};done.forEach(p=>{const key=p.domain||((String(p.note||'').match(/·\s*([^·]+?)\s*·\s*\d+\s*min/i)||[])[1])||'Non précisé';domains[key]=(domains[key]||0)+dureePlanning(p);});
+  const entries=Object.entries(domains).sort((a,b)=>b[1]-a[1]);
+  $('#loadDomains').innerHTML=entries.length?entries.map(([k,v])=>'<div class="mini-row"><div class="m-l">'+esc(k)+'</div><div class="m-r">'+v+' min</div></div>').join(''):'<div class="empty">Aucune séance réalisée cette semaine.</div>';
+  $('#loadRegularity').innerHTML=[['Réalisées',done.length],['Encore prévues',pending.length],['Non réalisées',missed.length],['Volume non réalisé',nonRealise+' min']].map(x=>'<div class="mini-row"><div class="m-l">'+x[0]+'</div><div class="m-r">'+x[1]+'</div></div>').join('');
+  $('#loadNote').textContent=sessions.length?'Bilan calculé sur '+sessions.length+' séance(s). Le volume réalisé ne compte que les séances marquées « Réalisée ».':'Aucune séance de type entraînement enregistrée sur cette semaine.';
+}
+$('#loadWeek')?.addEventListener('change',renderBilanCharge);
+$('#loadWeek').value=weekMonday(todayISO());renderBilanCharge();
 function renderPlanning() {
   // Ne jamais republier automatiquement le planning local à chaque affichage :
   // une séance supprimée du serveur serait recréée à la reconnexion.

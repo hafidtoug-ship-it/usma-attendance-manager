@@ -2623,7 +2623,10 @@ function renderStats() {
       <td class="num">${a.ro}</td><td class="num">${a.rd}</td><td class="num">${a.pd}</td><td class="num">${a.int}</td>
       <td class="num">${a.ctr}</td><td class="num">${a.bp}</td><td class="num">${a.fp}</td></tr>`;
   });
-  $('#tableStats').innerHTML = h + '</tbody>';
+  $('#tableStats').innerHTML = rows.length ? h + '</tbody>' :
+    '<tbody><tr><td colspan="18"><div class="empty">Aucune statistique individuelle saisie pour ' +
+    (matchChoisi ? 'ce match.' : 'la période sélectionnée.') +
+    ' Les lignes apparaîtront après la saisie des feuilles de match.</div></td></tr></tbody>';
 
   // bilan équipe
   const t = { pts: 0, enc: 0, t2r: 0, t2t: 0, t3r: 0, t3t: 0, lfr: 0, lft: 0, ro: 0, rd: 0, pd: 0, int: 0, ctr: 0, bp: 0, fp: 0, mj: 0 };
@@ -2636,10 +2639,13 @@ function renderStats() {
     : db.matchs.filter(m => m.nous || m.eux);
   t.enc = jouesM.reduce((s, m) => s + num(m.eux), 0);
   const tire = t.t2r + t.t3r, tent = t.t2t + t.t3t;
-  const V = db.matchs.filter(m => (m.nous || m.eux) && m.nous > m.eux).length, D = db.matchs.filter(m => (m.nous || m.eux) && m.nous < m.eux).length;
+  // Le bilan doit respecter le même périmètre que les statistiques affichées :
+  // match sélectionné ou saison complète, sans compter les rencontres à venir.
+  const V = jouesM.filter(m => (m.nous || m.eux) && m.nous > m.eux).length;
+  const D = jouesM.filter(m => (m.nous || m.eux) && m.nous < m.eux).length;
   let th = '<thead><tr><th>Indicateur</th><th>Valeur</th><th>Commentaire</th></tr></thead><tbody>';
   const line = (k, v, c) => `<tr><td class="bold">${k}</td><td class="num bold">${v}</td><td class="hint">${c}</td></tr>`;
-  th += line('Bilan', V + ' V – ' + D + ' D', jouesM.length ? 'Sur ' + jouesM.length + ' match(s)' : 'Aucun match joué');
+  th += line('Bilan', V + ' V – ' + D + ' D', jouesM.length ? 'Sur ' + jouesM.length + ' match(s) dans le périmètre affiché' : 'Aucun match joué dans ce périmètre');
   th += line('Points marqués / match', moy(t.pts, jouesM.length || 1), 'Moyenne sur les matchs joués');
   th += line('Points encaissés / match', moy(t.enc, jouesM.length || 1), 'Différentiel : ' + (moy(t.pts - t.enc, jouesM.length || 1)));
   const pTir = pctSimple(tire, tent), p3 = pctSimple(t.t3r, t.t3t), pLF = pctSimple(t.lfr, t.lft);

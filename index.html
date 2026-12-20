@@ -3231,8 +3231,42 @@ function renderAlerts() {
   const alerts=[];
   const total=db.joueurs.length||1;
   const fouls={};
-  (db.matchs||[]).forEach(m=>Object.entries(m.stats||{}).forEach(([id,st])=>{fouls[id]=fouls[id]||{fp:0,mj:0};fouls[id].fp+=num(st.fp);fouls[id].mj++;}));
+  (db.matchs||[]).forEach(m=>Object.entries(m.stats||{}).forEach(([id,st])=>{
+    if(!st || !['fp','ptsDirect','tirs2r','tirs2t','tirs3r','tirs3t','rebO','rebD','pd','int','ctr','bp'].some(k=>st[k]!==undefined&&st[k]!==null&&num(st[k])>0)) return;
+    fouls[id]=fouls[id]||{fp:0,mj:0};fouls[id].fp+=num(st.fp);fouls[id].mj++;
+  }));
   Object.entries(fouls).forEach(([id,v])=>{const j=db.joueurs.find(x=>x.id===id);if(j&&v.mj>=2&&v.fp/v.mj>=4)alerts.push({type:'Discipline',text:`${j.nom} : ${Math.round(v.fp/v.mj*10)/10} fautes par match (risque de sortie)`,date:'',severity:'Attention'});});
+
+  // Comparaison individuelle : 3 dernières fiches renseignées contre les 3 précédentes.
+  // Une alerte n'est produite que si les deux périodes disposent de 3 matchs mesurables.
+  const matchsPerf=matchsUniques().slice().filter(m=>m.date&&(m.nous||m.eux))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const moyenne=(arr,fn)=>arr.length?arr.reduce((sum,x)=>sum+fn(x),0)/arr.length:0;
+  const pctTirs=x=>(x.t2t+x.t3t)>0?100*(x.t2r+x.t3r)/(x.t2t+x.t3t):null;
+  db.joueurs.forEach(j=>{
+    const fiches=matchsPerf.map(m=>m.stats&&m.stats[j.id]).filter(st=>{
+      if(!st)return false;
+      return (!st.boxscoreSaisi&&st.ptsDirect!==undefined&&st.ptsDirect!==null&&num(st.ptsDirect)>0) ||
+        ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k=>num(st[k])>0);
+    }).slice(0,6);
+    if(fiches.length<6)return;
+    const recent=fiches.slice(0,3), precedent=fiches.slice(3,6);
+    const indicateurs=arr=>({
+      pts:moyenne(arr,pts),
+      impact:moyenne(arr,st=>num(st.rebO)+num(st.rebD)+num(st.pd)+num(st.int)),
+      tirs:arr.reduce((a,st)=>({r:a.r+num(st.tirs2r)+num(st.tirs3r),t:a.t+num(st.tirs2t)+num(st.tirs3t)}),{r:0,t:0})
+    });
+    const r=indicateurs(recent),p=indicateurs(precedent);
+    const variations=[];
+    if(p.pts>=2 && r.pts<=p.pts*0.75) variations.push('points/match en baisse de '+Math.round((p.pts-r.pts)/p.pts*100)+' %');
+    if(p.impact>=2 && r.impact<=p.impact*0.70) variations.push('rebonds + passes + interceptions en baisse');
+    const pr=p.tirs.t?100*p.tirs.r/p.tirs.t:null, rr=r.tirs.t?100*r.tirs.r/r.tirs.t:null;
+    if(pr!==null&&rr!==null&&p.tirs.t>=10&&r.tirs.t>=10&&rr<=pr-10) variations.push('réussite aux tirs en baisse de '+Math.round(pr-rr)+' points');
+    if(variations.length) alerts.push({type:'Performance · Vigilance',text:j.nom+' : '+variations.join(' ; ')+'. Comparaison sur 3 matchs récents et 3 précédents.',date:'',severity:'À suivre',action:'stats',actionLabel:'Analyser les statistiques'});
+    else if((p.pts>=2&&r.pts>=p.pts*1.25&&r.pts-p.pts>=2)||(p.impact>=2&&r.impact>=p.impact*1.25&&r.impact-p.impact>=2))
+      alerts.push({type:'Performance · Progression',text:j.nom+' : progression observée sur les 3 derniers matchs par rapport aux 3 précédents.',date:'',severity:'Positif',action:'stats',actionLabel:'Voir les statistiques'});
+  });
+
   // Ne jamais créer d'alerte d'absence à partir d'une séance future du planning.
   const now=new Date();
   const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');

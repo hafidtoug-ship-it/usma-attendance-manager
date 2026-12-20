@@ -2052,7 +2052,7 @@ async function synchroniserSeancePlanning(item,silent=false){
 /* ---------------- PROGRAMMATION HEBDOMADAIRE ---------------- */
 const weekDomains=['Tactique','Technique','Physique','Collectif','Récupération'];
 function weekMonday(date){const d=new Date(date+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toLocaleDateString('sv-SE');}
-function weekDate(offset){const d=new Date($('#weekStart').value+'T12:00:00');d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE');}
+function weekDate(offset){const d=new Date(weekMonday($('#weekStart').value||todayISO())+'T12:00:00');d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE');}
 function renderWeekRows(){
  const host=$('#weekRows');if(!host)return;
  const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];

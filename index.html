@@ -681,6 +681,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <button class="primary" id="btnAddPlan">+ Ajouter</button>
           </div>
         </div>
+        <div class="panel" id="weeklyProgramPanel">
+          <div class="panel-head"><h2>Programmer une semaine d’entraînement</h2><span class="hint">5 créneaux modifiables · aucun événement existant n’est remplacé</span></div>
+          <div class="form-row wrap"><label class="hint">Début de semaine (lundi) <input type="date" id="weekStart"></label><button class="ghost sm" id="weekLoadTemplate">Charger les objectifs collectifs</button></div>
+          <div id="weekRows" class="table-wrap"></div>
+          <div class="row-btns"><button class="primary" id="weekSave">📅 Ajouter les 5 séances au planning</button><span id="weekFeedback" class="hint"></span></div>
+          <div class="hint">Après chaque entraînement, indique s’il est réalisé ou non dans le calendrier. Le bilan comparera le volume prévu au volume réalisé.</div>
+        </div>
         <div class="panel">
           <div class="panel-head"><h2>Calendrier</h2><span class="hint">Les 30 prochains jours d'abord, l'historique en dessous.</span></div>
           <div id="planList" class="timeline"></div>
@@ -1363,7 +1370,10 @@ function validerSauvegarde(d) {
       heure: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.heure || '') ? p.heure : '',
       type: vUnDes(p.type, ['Séance', 'Match', 'Physique', 'Vidéo', 'Tournoi'], 'Séance'),
       lieu: vTexte(p.lieu, LIMITES.nom, ''),
-      note: vTexte(p.note, LIMITES.texte, '')
+      note: vTexte(p.note, LIMITES.texte, ''),
+      status: vUnDes(p.status, ['planned','done','missed'], 'planned'),
+      domain: vTexte(p.domain, 40, ''),
+      duration: Math.max(0, Math.min(240, num(p.duration, 0)))
     });
   });
 
@@ -2039,6 +2049,46 @@ async function synchroniserSeancePlanning(item,silent=false){
   if(!silent)toast('Séance publiée pour les joueuses et les justificatifs.');
  }catch(e){toast('Planning local enregistré, mais publication Supabase échouée : '+e.message,true);}
 }
+/* ---------------- PROGRAMMATION HEBDOMADAIRE ---------------- */
+const weekDomains=['Tactique','Technique','Physique','Collectif','Récupération'];
+function weekMonday(date){const d=new Date(date+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toLocaleDateString('sv-SE');}
+function weekDate(offset){const d=new Date($('#weekStart').value+'T12:00:00');d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE');}
+function renderWeekRows(){
+ const host=$('#weekRows');if(!host)return;
+ const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+ host.innerHTML='<table class="data-table"><thead><tr><th>Jour / date</th><th>Thème de travail</th><th>Domaine</th><th>Durée</th><th>Intensité</th><th>Heure</th></tr></thead><tbody>'+days.map((d,i)=>'<tr><td><b>'+d+'</b><div class="hint">'+fr(weekDate(i))+'</div></td><td><input data-week-theme="'+i+'" value="'+['Défense collective et communication','Fondamentaux techniques','Travail physique et transitions','Attaque placée et lecture du jeu','Révision tactique et situations de match'][i]+'" style="min-width:190px"></td><td><select data-week-domain="'+i+'">'+weekDomains.map(x=>'<option '+(x===['Tactique','Technique','Physique','Collectif','Tactique'][i]?'selected':'')+'>'+x+'</option>').join('')+'</select></td><td><input data-week-duration="'+i+'" type="number" min="30" max="180" value="90" style="width:65px"></td><td><select data-week-intensity="'+i+'"><option>Faible</option><option '+(i===4?'selected':'')+'>Moyenne</option><option '+(i===1||i===2?'selected':'')+'>Élevée</option></select></td><td><input data-week-time="'+i+'" type="time" value="18:00" style="width:105px"></td></tr>').join('')+'</tbody></table>';
+}
+$('#weekStart')?.addEventListener('change',renderWeekRows);
+$('#weekStart').value=weekMonday(todayISO());renderWeekRows();
+$('#weekLoadTemplate')?.addEventListener('click',async()=>{
+ try{const rows=await sbAuth('/rest/v1/training_plans?team_id=eq.'+encodeURIComponent(TEAM_ID)+'&coach_id=eq.'+encodeURIComponent(maSession.user.id)+'&theme=like.CA_COLLECTIF:*&select=theme,intensity,goals,session_date&order=session_date.asc',{headers:authHeaders()});
+ const items=(rows||[]).filter(x=>String(x.theme||'').startsWith('CA_COLLECTIF:'));
+ if(!items.length)return toast('Aucun objectif collectif à intégrer.');
+ $('[data-week-theme]').forEach((el,i)=>{if(items[i])el.value=String(items[i].theme).replace(/^CA_COLLECTIF:/,'');});
+ $('[data-week-domain]').forEach((el,i)=>{if(items[i]&&weekDomains.includes(items[i].intensity))el.value=items[i].intensity;});
+ $('#weekFeedback').textContent=items.length+' objectif(s) chargé(s) dans les thèmes de la semaine.';
+ }catch(e){toast('Chargement des objectifs impossible : '+e.message,true);}
+});
+$('#weekSave')?.addEventListener('click',async()=>{
+ if(!estConnecte()||estJoueuse())return toast('Programmation réservée au staff connecté.',true);
+ const start=weekMonday($('#weekStart').value||todayISO()),existing=new Set(db.planning.map(x=>x.date+'|'+(x.heure||'')+'|'+x.type));
+ const entries=[];
+ for(let i=0;i<5;i++){
+  const date=weekDate(i),theme=$('[data-week-theme="'+i+'"]').value.trim(),heure=$('[data-week-time="'+i+'"]').value,type=$('[data-week-domain="'+i+'"]').value,duration=Math.max(30,Math.min(180,num($('[data-week-duration="'+i+'"]').value,90))),intensity=$('[data-week-intensity="'+i+'"]').value;
+  if(!theme)continue;
+  const key=date+'|'+heure+'|Séance';if(existing.has(key))continue;
+  entries.push({id:uid(),date,heure,type:'Séance',lieu:'',note:theme+' · '+type+' · '+duration+' min · intensité '+intensity,status:'planned',domain:type,duration});
+ }
+ if(!entries.length)return toast('Aucune nouvelle séance à ajouter : vérifie les thèmes et les créneaux déjà programmés.',true);
+ const b=$('#weekSave');b.disabled=true;
+ try{
+  db.planning.push(...entries);save();renderPlanning();renderDashboard();
+  for(const item of entries)await synchroniserSeancePlanning(item,true);
+  $('#weekFeedback').textContent=entries.length+' séance(s) ajoutée(s) et envoyée(s) au planning des joueuses.';
+  toast(entries.length+' séances ajoutées au planning.');
+ }catch(e){toast('Semaine ajoutée localement ; synchronisation à vérifier : '+e.message,true);}
+ finally{b.disabled=false;}
+});
 function renderPlanning() {
   // Ne jamais republier automatiquement le planning local à chaque affichage :
   // une séance supprimée du serveur serait recréée à la reconnexion.
@@ -2052,12 +2102,17 @@ function renderPlanning() {
     return `<div class="hint mb" style="margin-top:6px">${titre}</div>` + arr.map(p => `
       <div class="tl-item t-${/Vidéo/.test(p.type) ? 'Vidéo' : p.type}${past ? ' past' : ''}">
         <div class="tl-when">${fr(p.date)}${p.heure ? ' · ' + p.heure : ''}</div>
-        <div class="tl-what"><b>${esc(p.type)}</b> ${p.lieu ? '· ' + esc(p.lieu) : ''}${p.note ? '<br><small class="hint">' + esc(p.note) + '</small>' : ''}</div>
+        <div class="tl-what"><b>${esc(p.type)}</b> ${p.lieu ? '· ' + esc(p.lieu) : ''}${p.note ? '<br><small class="hint">' + esc(p.note) + '</small>' : ''}<br><select data-plan-status="${esc(p.id)}" aria-label="État de la séance"><option value="planned" ${(p.status||'planned')==='planned'?'selected':''}>Prévue</option><option value="done" ${p.status==='done'?'selected':''}>Réalisée</option><option value="missed" ${p.status==='missed'?'selected':''}>Non réalisée</option></select></div>
         <button class="icon-btn" data-delplan="${p.id}" title="Supprimer">✕</button>
       </div>`).join('');
   };
   $('#planList').innerHTML = bloc(futurs, 'À venir', false) + bloc(passes, 'Historique', true);
 }
+$('#planList').addEventListener('change',e=>{
+ const s=e.target.closest('[data-plan-status]');if(!s)return;
+ const p=db.planning.find(x=>String(x.id)===String(s.dataset.planStatus));if(!p)return;
+ p.status=s.value;save();renderDashboard();toast('État de la séance mis à jour.');
+});
 $('#planList').addEventListener('click', async e => {
   const b = e.target.closest('[data-delplan]'); if (!b) return;
   const item = db.planning.find(p => String(p.id) === String(b.dataset.delplan)); if (!item) return;

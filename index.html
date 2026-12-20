@@ -2844,8 +2844,34 @@ $('#tacticPreset')?.addEventListener('change',e=>{const k=e.target.value;if(!tac
 /* =========================================================
    SÉANCES
    ========================================================= */
+/* Collection internationale 2025-2026 : adaptations originales
+   inspirées des axes pédagogiques WABC/FIBA et fédérations nationales.
+   Identifiants fixes + insertion idempotente : aucune duplication. */
+const EXOS_INTERNATIONAUX_2026 = [
+  {id:'intl26_shoot_relocate',nom:'Tir après passe + relocation',cat:'Tir',duree:12,source:'WABC/FIBA · développement du tir et mouvement sans ballon',desc:'3 joueuses : passeuse, tireuse, défenseuse en retard. La tireuse reçoit en position, déclenche rapidement ou fait une passe supplémentaire, puis se replace dans un nouvel espace après sa passe. Progression : défenseuse active puis lecture tir / drive / extra-pass. 4 séries de 45 secondes. Critère : équilibre, qualité de réception et décision adaptée.'},
+  {id:'intl26_attack_switch',nom:'Attaquer le changement défensif (2c2)',cat:'Collectif',duree:14,source:'WABC/FIBA 2025 · Attacking the Switch',desc:'2c2 sur demi-terrain. Après écran porteur, la défense change systématiquement. Les attaquantes doivent identifier le mismatch : attaquer vite si avantage de taille/vitesse, jouer le slip si défense en retard ou ressortir si aide précoce. 6 possessions par duo. Critère : reconnaître l’avantage avant le deuxième dribble.'},
+  {id:'intl26_jump_switch',nom:'Jump switch et communication (3c3)',cat:'Défense',duree:12,source:'WABC/FIBA 2025 · Jump Switching',desc:'3 attaquantes extérieures avec écrans successifs, 3 défenseuses. Sur signal du coach, la défense réalise un jump switch avec annonce précoce et prise en charge immédiate. Alterner changement classique et jump switch selon la position du ballon. Critère : aucune hésitation, protection de la pénétration et contrôle du rebond.'},
+  {id:'intl26_gap_drive',nom:'Gap defense : protéger la pénétration (3c3)',cat:'Défense',duree:15,source:'WABC/FIBA 2025 · Defending Penetration',desc:'3c3 demi-terrain. Les défenseuses côté faible sont placées dans les gaps, prêtes à stopper la pénétration sans abandonner inutilement leur joueuse. L’attaque cherche drive, passe de sortie et tir ouvert. Faire tourner les rôles toutes les 3 possessions. Critère : première aide au bon timing, rotation et close-out contrôlé.'},
+  {id:'intl26_advantage_3v2',nom:'Avantage à exploiter : 3c2 évolutif',cat:'Jeu réduit',duree:14,source:'Basketball Australia 2026 · lecture et décision',desc:'Départ 3 attaquantes contre 2 défenseuses depuis le milieu de terrain. La troisième défenseuse entre après le premier avantage. L’attaque doit lire rapidement : finir, fixer-passer ou renverser. Limiter à 8 secondes. Progression : départ 2c1 puis 3c3. Critère : créer un tir de qualité sans dribble inutile.'},
+  {id:'intl26_five_out',nom:'Five-out : drive, kick et coupe',cat:'Collectif',duree:15,source:'Tendances internationales 2025-2026 · spacing et jeu à cinq',desc:'5 joueuses réparties autour de la ligne à trois points. Sur pénétration, les partenaires ajustent leurs espaces : corner lift, drift, 45 cut ou remplacement du spot. Défense d’abord passive, puis active. 5 séquences de 90 secondes. Critère : garder les lignes de pénétration ouvertes et enchaîner sans arrêt du ballon.'},
+  {id:'intl26_short_roll',nom:'Short roll et lecture 4c3',cat:'Collectif',duree:14,source:'WABC/FIBA · lecture des couvertures du pick-and-roll',desc:'3 attaquantes contre 2 défenseuses sur pick-and-roll. La joueuse qui pose l’écran reçoit dans la zone intermédiaire et lit : finition, passe à la joueuse dans le corner ou passe à la coupeuse côté faible. Ajouter une défenseuse en retard pour créer le 4c3. Critère : réception orientée et décision en moins de 2 secondes.'},
+  {id:'intl26_transition_stop',nom:'Transition défensive : protéger l’axe',cat:'Défense',duree:12,source:'FIBA · principes de jeu et transition',desc:'4 attaquantes partent en contre-attaque contre 3 défenseuses. La première défenseuse protège le cercle et ralentit le ballon, les suivantes récupèrent l’axe et les joueuses libres. Après tir ou perte, inversion immédiate des rôles. Critère : stopper le ballon, protéger le cercle, communiquer les prises en charge.'},
+  {id:'intl26_3v3_constraints',nom:'3c3 à contraintes : lire avant d’agir',cat:'Jeu réduit',duree:15,source:'Canada Basketball · Modified Games / contraintes pédagogiques',desc:'3c3 continu. Le coach change une règle toutes les 2 minutes : panier après passe supplémentaire = 3 points ; panier après coupe = 2 ; aucune joueuse ne peut garder le ballon plus de 3 secondes. Les règles doivent provoquer des lectures, pas dicter une solution unique. Critère : qualité des décisions et adaptation.'},
+  {id:'intl26_closeout_read',nom:'Close-out : contenir ou orienter',cat:'Défense',duree:12,source:'Basketball Australia 2026 · défense individuelle et lecture',desc:'Par groupes de 3 : passe extérieure, réceptionneuse et défenseuse. La défenseuse part d’une aide et réalise un close-out équilibré. L’attaquante choisit tir, drive ou passe selon la distance. Orienter vers la main faible et protéger l’axe. Critère : main haute, petits appuis à l’arrivée, pas de faute sur tir.'}
+];
+function integrerExosInternationaux() {
+  if (!Array.isArray(db.exos)) db.exos = [];
+  const ids = new Set(db.exos.map(x => x.id));
+  const nouveaux = EXOS_INTERNATIONAUX_2026.filter(x => !ids.has(x.id));
+  if (nouveaux.length) {
+    db.exos.push(...nouveaux.map(x => ({...x, international:true, perso:false})));
+    save(true);
+  }
+  return nouveaux.length;
+}
 function renderExos() {
   if (!db.exos.length) db.exos = exosBase();
+  integrerExosInternationaux();
   const f = $('#filtreExo').value.toLowerCase().trim(), cat = $('#filtreCat').value;
   const list = db.exos.filter(x => (!cat || x.cat === cat) && (!f || (x.nom + ' ' + x.desc + ' ' + x.cat).toLowerCase().includes(f)));
   if (!list.length) { $('#exoGrid').innerHTML = '<div class="empty">Aucun exercice ne correspond.</div>'; }
@@ -2855,6 +2881,7 @@ function renderExos() {
         <div class="exo-meta"><span class="tag info">${esc(x.cat)}</span><span>${x.duree} min</span></div>
         <h4>${esc(x.nom)}</h4>
         <p>${esc(x.desc)}</p>
+        ${x.international ? '<div class="hint" style="font-size:11px;margin-top:6px">🌍 Collection internationale · ' + esc(x.source || 'Adaptation coaching') + '</div>' : ''}
         <div class="exo-meta">
           <button class="mini" data-add="${x.id}">+ Ajouter à ma séance</button>
           ${x.perso ? '<button class="icon-btn" data-delexo="' + x.id + '">✕</button>' : ''}

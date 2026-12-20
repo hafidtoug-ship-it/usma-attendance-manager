@@ -4768,22 +4768,24 @@ async function renderMoi() {
     ['Points / match', matchsAvecStat ? nb(moyennePts) : '—', 'Sur les matchs avec une fiche statistique']
   ]);
 
-  // Objectifs créés par le coach : consultation uniquement dans l'espace joueuse.
+  // Objectifs personnels : la joueuse peut proposer un objectif, soumis à validation du coach.
   let objectifsPerso=[], progressionsPerso=[];
   try {
-    objectifsPerso=await sbAuth('/rest/v1/player_development_goals?player_id=eq.'+moi.id+'&team_id=eq.'+(moi.team_id||TEAM_ID)+'&origin=neq.player&select=id,title,category,baseline_value,current_value,target_value,direction,unit,due_date,status,coach_note,origin,proposal_status&order=due_date.asc',{headers:authHeaders()});
-    progressionsPerso=await sbAuth('/rest/v1/player_development_goal_updates?player_id=eq.'+moi.id+'&select=id,goal_id,previous_value,current_value,player_note,recorded_at&order=recorded_at.desc',{headers:authHeaders()});
+    objectifsPerso=await sbAuth('/rest/v1/player_development_goals?player_id=eq.'+moi.id+'&team_id=eq.'+(moi.team_id||TEAM_ID)+'&select=id,title,category,baseline_value,current_value,target_value,direction,unit,due_date,status,coach_note,origin,proposal_status&order=created_at.desc',{headers:authHeaders()});
+    progressionsPerso=await sbAuth('/rest/v1/player_development_goal_updates?player_id=eq.'+moi.id+'&select=id,goal_id,previous_value,current_value,player_note,coach_note,event_type,recorded_at&order=recorded_at.desc',{headers:authHeaders()});
   } catch(e){console.warn('Objectifs joueuse indisponibles',e);}
   const progressMap={};(progressionsPerso||[]).forEach(p=>{(progressMap[p.goal_id]||(progressMap[p.goal_id]=[])).push(p);});
+  const proposalForm='<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>Proposer mon propre objectif</b><p class="hint">Décris ton objectif, ta valeur actuelle et ta cible. Le coach devra le valider avant son suivi.</p><label class="hint">Mon objectif</label><input id="playerGoalTitle" maxlength="120" placeholder="Ex. Améliorer ma réussite aux lancers francs"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px"><div><label class="hint">Catégorie</label><select id="playerGoalCategory"><option value="technical">Technique</option><option value="shooting">Tir</option><option value="defense">Défense</option><option value="physical">Physique</option><option value="tactical">Tactique</option><option value="attendance">Assiduité</option><option value="other">Autre</option></select></div><div><label class="hint">Unité</label><input id="playerGoalUnit" maxlength="20" placeholder="% / réussites"></div><div><label class="hint">Valeur actuelle</label><input id="playerGoalBaseline" type="number" step="0.01" value="0"></div><div><label class="hint">Valeur visée</label><input id="playerGoalTarget" type="number" step="0.01" placeholder="Ex. 70"></div><div><label class="hint">Échéance</label><input id="playerGoalDue" type="date"></div></div><button class="primary sm" id="btnPlayerGoalProposal" style="margin-top:10px">Envoyer ma proposition au coach</button><div id="playerGoalProposalState" class="hint" style="margin-top:7px"></div></article>';
   const goalsHtml=objectifsPerso.length?objectifsPerso.map(g=>{
-    const history=progressMap[g.id]||[];
-    const valeurActuelle=history.length?history[0].current_value:g.current_value;
+    const history=progressMap[g.id]||[],playerHistory=history.filter(p=>p.event_type!=='coach_observation');
+    const valeurActuelle=playerHistory.length?playerHistory[0].current_value:g.current_value;
     const progress=(g.target_value!=null&&num(g.target_value)!==num(g.baseline_value))?Math.max(0,Math.min(100,Math.round((g.direction==='decrease'?(num(g.baseline_value)-num(valeurActuelle)):(num(valeurActuelle)-num(g.baseline_value)))/(g.direction==='decrease'?(num(g.baseline_value)-num(g.target_value)):(num(g.target_value)-num(g.baseline_value)))*100))):null;
-    const historyHtml=history.length?'<div class="player-note"><b>Historique de progression</b>'+history.map(p=>'<div style="padding:6px 0;border-top:1px solid var(--line)">'+esc(fr(String(p.recorded_at||'').slice(0,10)))+' · '+esc(String(p.current_value))+' '+esc(g.unit||'')+'</div>').join('')+'</div>':'';
-    return '<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>'+esc(g.title)+'</b><div class="hint">'+esc(g.category||'Objectif')+' · Échéance '+esc(fr(g.due_date||''))+' · '+esc(g.status==='achieved'?'Atteint':g.status==='paused'?'En pause':g.status==='cancelled'?'Annulé':'En cours')+'</div>'+(g.coach_note?'<p class="player-note">Observation du coach : '+esc(g.coach_note)+'</p>':'')+(progress!==null?'<div class="player-bar"><span style="width:'+progress+'%"></span></div><small class="hint">Progression : '+progress+'% ('+esc(String(valeurActuelle??'—'))+'/'+esc(String(g.target_value??'—'))+' '+esc(g.unit||'')+')</small>':'')+historyHtml+'</article>';
-  }).join(''):'<div class="player-empty">Aucun objectif créé par le coach pour ton profil.</div>';
-  const photoObjectifs = moiPhoto ? '<div class="player-hero" style="margin-bottom:12px"><div class="ph-left"><div class="player-avatar"><img src="' + esc(moiPhoto) + '" alt="Photo de profil" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div><div><b>' + esc(moi.full_name || moi.nom || '') + '</b><p>Mon suivi des objectifs</p></div></div></div>' : '';
-  h += playerSection('Mes objectifs individuels','Objectifs définis et suivis par ton coach. Consultation uniquement.',photoObjectifs + goalsHtml);
+    const state=g.origin==='player'?({pending:'Proposition en attente du coach',revision_requested:'Modification demandée par le coach',rejected:'Proposition refusée',approved:'Objectif validé par le coach'}[g.proposal_status]||'Proposition envoyée'):'Objectif défini par le coach';
+    const historyHtml=history.length?'<div class="player-note"><b>Historique de progression</b>'+history.map(p=>'<div style="padding:6px 0;border-top:1px solid var(--line)">'+esc(fr(String(p.recorded_at||'').slice(0,10)))+' · '+esc(String(p.current_value))+' '+esc(g.unit||'')+(p.player_note?' — '+esc(p.player_note):'')+(p.coach_note?' · '+esc(p.coach_note):'')+'</div>').join('')+'</div>':'';
+    return '<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)"><b>'+esc(g.title)+'</b><div class="hint">'+esc(g.category||'Objectif')+' · Échéance '+esc(fr(g.due_date||''))+'</div><p class="player-tag '+(g.proposal_status==='approved'?'good':g.proposal_status==='rejected'?'bad':'warn')+'">'+esc(state)+'</p>'+(g.coach_note?'<p class="player-note">Observation du coach : '+esc(g.coach_note)+'</p>':'')+(progress!==null?'<div class="player-bar"><span style="width:'+progress+'%"></span></div><small class="hint">Progression : '+progress+'% ('+esc(String(valeurActuelle??'—'))+'/'+esc(String(g.target_value??'—'))+' '+esc(g.unit||'')+')</small>':'')+historyHtml+'</article>';
+  }).join(''):'<div class="player-empty">Aucun objectif enregistré pour ton profil. Tu peux proposer ton premier objectif ci-dessus.</div>';
+  const photoObjectifs = moiPhoto ? '<div class="player-hero" style="margin-bottom:12px"><div class="ph-left"><div class="player-avatar"><img src="'+esc(moiPhoto)+'" alt="Photo de profil" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div><div><b>'+esc(moi.full_name||moi.nom||'')+'</b><p>Mon suivi des objectifs</p></div></div></div>' : '';
+  h += playerSection('Mes objectifs individuels','Consulte les objectifs de ton coach et propose ton propre objectif.',photoObjectifs+proposalForm+goalsHtml);
 
   // Planning visible dans la fiche privée joueuse : séances et matchs à venir.
   let planningJoueuse = (db.planning || []).filter(p => p && p.date >= todayISO()).slice().sort((a,b) => (String(a.date) + String(a.heure || '')).localeCompare(String(b.date) + String(b.heure || '')));
@@ -4862,6 +4864,23 @@ async function renderMoi() {
   }
   h += playerSection('Mes statistiques de match', 'Uniquement tes performances individuelles.', statContenu);
   zone.innerHTML = h;
+
+  const proposalBtn=zone.querySelector('#btnPlayerGoalProposal');
+  if(proposalBtn)proposalBtn.addEventListener('click',async()=>{
+    const title=zone.querySelector('#playerGoalTitle')?.value.trim()||'';
+    const baseline=Number(zone.querySelector('#playerGoalBaseline')?.value);
+    const target=Number(zone.querySelector('#playerGoalTarget')?.value);
+    const due=zone.querySelector('#playerGoalDue')?.value||null;
+    const state=zone.querySelector('#playerGoalProposalState');
+    if(title.length<3||!Number.isFinite(baseline)||!Number.isFinite(target)||target===baseline){state.textContent='Indique un objectif et deux valeurs différentes.';return;}
+    if(due&&due<todayISO()){state.textContent='Choisis une échéance future.';return;}
+    proposalBtn.disabled=true;proposalBtn.textContent='Envoi…';state.textContent='Enregistrement de ta proposition…';
+    try{
+      await sbAuth('/rest/v1/player_development_goals',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal','Content-Type':'application/json'}),body:JSON.stringify([{club_id:moi.club_id,team_id:moi.team_id||TEAM_ID,player_id:moi.id,title,category:zone.querySelector('#playerGoalCategory').value,baseline_value:baseline,current_value:baseline,target_value:target,direction:target>=baseline?'increase':'decrease',unit:zone.querySelector('#playerGoalUnit').value.trim(),due_date:due,status:'active',origin:'player',proposal_status:'pending',created_by:maSession.user.id,updated_by:maSession.user.id}])});
+      toast('Proposition envoyée au coach pour validation.');await renderMoi();
+    }catch(e){state.textContent='Envoi impossible : '+e.message;proposalBtn.disabled=false;proposalBtn.textContent='Envoyer ma proposition au coach';}
+  });
+
   const photoInput=zone.querySelector('#joueusePhotoProfil'),photoBtn=zone.querySelector('#btnJoueusePhotoProfil'),photoState=zone.querySelector('#joueusePhotoEtat');
   if(photoBtn)photoBtn.addEventListener('click',async()=>{
     const file=photoInput&&photoInput.files&&photoInput.files[0];if(!file){photoState.textContent='Choisis une photo avant de continuer.';return;}

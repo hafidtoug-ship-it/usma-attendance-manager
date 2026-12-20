@@ -6841,7 +6841,7 @@ function initCalendrierUI() {
   if (!zone || zone.dataset.pret) return;
   zone.dataset.pret = '1';
 
-  zone.addEventListener('click', ev => {
+  zone.addEventListener('click', async ev => {
     const del = ev.target.closest('[data-calDel]');
     if (del) {
       const j = calDuSaison().find(x => x.id === del.dataset.calDel);

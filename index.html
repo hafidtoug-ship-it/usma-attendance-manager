@@ -6593,12 +6593,33 @@ function calStats() {
   return s;
 }
 
+/* Bilan saison unifié : inclut les résultats USMA du calendrier et les matchs USMA saisis dans le championnat, sans compter deux fois une même journée/adversaire. */
+function calStatsUnifie() {
+  const lignes = matchesChampionnatComplet().filter(m =>
+    equipeNormalisee(m.a) === 'USMA' || equipeNormalisee(m.b) === 'USMA');
+  if (!lignes.length) return calStats();
+  const s = { j: 0, g: 0, p: 0, pf: 0, pc: 0, pts: 0, forfaits: 0, penalites: 0 };
+  lignes.forEach(m => {
+    if (m.statut === 'Non jouée' || m.statut === 'À jouer') return;
+    const usmaA = equipeNormalisee(m.a) === 'USMA';
+    const n = usmaA ? num(m.sa) : num(m.sb);
+    const e = usmaA ? num(m.sb) : num(m.sa);
+    s.j++; s.pf += n; s.pc += e;
+    if (m.forfait === (usmaA ? 'A' : 'B')) { s.forfaits++; }
+    else if (m.forfait) { s.g++; s.pts += 2; }
+    else if (n > e) { s.g++; s.pts += 2; }
+    else if (n < e) { s.p++; s.pts += 1; }
+  });
+  s.diff = s.pf - s.pc;
+  return s;
+}
+
 /* --- rendu principal --- */
 function renderCalendrier() {
   const zone = document.getElementById('tableCalendrier');
   if (!zone) return;
   const liste = calTrier();
-  const s = calStats();
+  const s = calStatsUnifie();
 
   if (!liste.length) {
     zone.innerHTML = '<tbody><tr><td><div class="empty">Aucune journée enregistrée. Clique sur '
@@ -6826,7 +6847,10 @@ function initCalendrierUI() {
       const j = calDuSaison().find(x => x.id === del.dataset.calDel);
       if (!confirm('Retirer cette journée du calendrier uniquement ? Le match et ses statistiques resteront dans Matchs & Marque.')) return;
       db.calendrier = calDuSaison().filter(x => x.id !== del.dataset.calDel);
-      save(true); renderCalendrier(); calProgrammerSync();
+      save(true);
+      try { localStorage.removeItem('coachpro_cal_pending'); } catch (e) {}
+      renderCalendrier();
+      await calSyncPousser(true, true);
       return;
     }
     if (ev.target.closest('#calAjouter')) { calAjouterJournee(); toast('Journée ajoutée : complète la date, l\'adversaire et le score.'); return; }
@@ -6966,7 +6990,7 @@ function calProgrammerSync() {
   calSyncTimer = setTimeout(calSyncPousser, 2500);
 }
 
-async function calSyncPousser(silencieux) {
+async function calSyncPousser(silencieux, autoriserCalendrierVide = false) {
   if (typeof estConnecte !== 'function' || !estConnecte()) {
     if (!silencieux) toast('Connecte-toi pour envoyer le calendrier au club.', true);
     try { localStorage.setItem('coachpro_cal_pending', '1'); } catch (e) {}
@@ -6986,7 +7010,7 @@ async function calSyncPousser(silencieux) {
     const distante = existantes && existantes[0] ? (existantes[0].workspace_data || {}) : {};
     const calDistant = Array.isArray(distante.calendrier) ? distante.calendrier : [];
     // Une panne de chargement ne doit jamais remplacer un calendrier distant par un tableau vide.
-    if (!donnees.calendrier.length && calDistant.length) {
+    if (!autoriserCalendrierVide && !donnees.calendrier.length && calDistant.length) {
       if (!silencieux) toast('Envoi bloqué : le calendrier local est vide alors que le club contient ' + calDistant.length + ' journées. Recharge depuis le club.', true);
       return false;
     }
@@ -7122,6 +7146,20 @@ function matchesChampionnat() {
   if (!Array.isArray(db.championnat)) db.championnat = [];
   return db.championnat;
 }
+function dedoublonnerRencontres(lignes) {
+  const uniques = new Map();
+  (lignes || []).forEach(m => {
+    const a = equipeNormalisee(m.a), b = equipeNormalisee(m.b);
+    const cleEquipes = [a, b].sort().join('|');
+    const cle = String(num(m.j)) + '|' + cleEquipes;
+    const precedent = uniques.get(cle);
+    const jouee = m.statut !== 'Non jouée' && m.statut !== 'À jouer';
+    const precedentJoue = precedent && precedent.statut !== 'Non jouée' && precedent.statut !== 'À jouer';
+    if (!precedent || (jouee && !precedentJoue)) uniques.set(cle, m);
+  });
+  return Array.from(uniques.values());
+}
+
 function matchesChampionnatComplet() {
   const lignes = matchesChampionnat().map(m => Object.assign({}, m));
   calDuSaison().forEach(c => {
@@ -7145,7 +7183,7 @@ function matchesChampionnatComplet() {
       forfait: '', penalite: 0, source_calendrier: true
     });
   });
-  return lignes;
+  return dedoublonnerRencontres(lignes);
 }
 
 /* Ajoute une rencontre : journée, équipe A, équipe B, scores. */
@@ -7220,7 +7258,7 @@ function renderClassementAuto() {
 function renderChampionnat() {
   const zone = document.getElementById('champCorps');
   if (!zone) return;
-  const liste = matchesChampionnat().slice().sort((a, b) =>
+  const liste = dedoublonnerRencontres(matchesChampionnat()).slice().sort((a, b) =>
     num(a.j) - num(b.j) || String(a.a).localeCompare(String(b.a)));
   const noms = (Array.isArray(db.classement) ? db.classement.map(e => e.equipe) : []).filter(Boolean);
   const opts = noms.map(n => '<option value="' + esc(n) + '">').join('');
@@ -7285,7 +7323,7 @@ function pdfCalendrier() {
     if (ja && jb && ja !== jb) return ja - jb;
     return String(a.date || '').localeCompare(String(b.date || ''));
   });
-  const s = calStats();
+  const s = calStatsUnifie();
   if (!liste.length) return toast("Aucune journée au programme : clique d'abord sur « Ajouter une journée ».", true);
 
   let h = '<p><b>USMA — Saison ' + esc(db.saison || '2026-2027') + '</b><br>Document généré le ' + frLong(todayISO()) + '</p>';

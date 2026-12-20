@@ -993,6 +993,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <button class="mini" data-rap="general">Générer</button>
             </div>
             <div class="rap-card"><div class="rap-ico">📈</div><h4>Bilan collectif de progression</h4><p>Synthèse des objectifs individuels, des évaluations technique/tactique/physique/mental, des statistiques et de l’assiduité du groupe. Avec priorités de travail pour le staff.</p><button class="mini" data-rap="progressioncollective">Générer le bilan collectif</button></div>
+            <div class="rap-card"><div class="rap-ico">🎯</div><h4>Évaluation collective par cycle</h4><p>Compare les cycles d’évaluation de l’équipe, les quatre domaines de performance, les joueuses évaluées et les axes collectifs à travailler.</p><button class="mini" data-rap="evaluationcycle">Générer le bilan par cycle</button></div>
             <div class="rap-card">
               <div class="rap-ico">✅</div>
               <h4>Rapport des absences</h4>
@@ -3903,6 +3904,48 @@ async function rapBilanProgressionCollective(){
  imprimer('Bilan collectif de progression — '+(db.club||'USMA'),h);
 }
 
+
+/* ---------------- ÉVALUATION COLLECTIVE PAR CYCLE ---------------- */
+async function rapEvaluationCollectiveCycle(){
+ if(!estConnecte()||estJoueuse())return toast('Cette évaluation est réservée au staff connecté.',true);
+ let rows=[];
+ try{
+  rows=await sbAuth('/rest/v1/coach_player_period_evaluations?team_id=eq.'+TEAM_ID+'&select=player_id,period_label,category,rating,strengths,work_on,coach_observation,updated_at&order=updated_at.desc',{headers:authHeaders()})||[];
+ }catch(err){return toast('Chargement des cycles impossible : '+err.message,true);}
+ if(!rows.length)return toast('Aucune évaluation périodique enregistrée. Renseigne d’abord les évaluations individuelles pour comparer les cycles.',true);
+ const labels={technical:'Technique',tactical:'Tactique',physical:'Physique',mental:'Mental'};
+ const cats=Object.keys(labels), periods={};
+ rows.forEach(r=>{const p=String(r.period_label||'Période non précisée').trim();(periods[p]||(periods[p]=[])).push(r);});
+ const ordered=Object.keys(periods).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+ const summary=ordered.map(p=>{
+  const list=periods[p],latest={};
+  list.forEach(r=>{const k=r.player_id+'|'+r.category;if(!latest[k]||String(r.updated_at||'')>String(latest[k].updated_at||''))latest[k]=r;});
+  const vals=Object.values(latest),ratings=vals.map(x=>Number(x.rating)).filter(Number.isFinite);
+  const perCat=cats.map(c=>{const a=vals.filter(x=>x.category===c&&x.rating!==null&&x.rating!==undefined).map(x=>Number(x.rating)).filter(Number.isFinite);return {c,n:a.length,avg:a.length?a.reduce((x,y)=>x+y,0)/a.length:null};});
+  return {period:p,players:new Set(vals.map(x=>x.player_id)).size,ratings:ratings.length,avg:ratings.length?ratings.reduce((x,y)=>x+y,0)/ratings.length:null,perCat};
+ });
+ const first=summary[0],last=summary[summary.length-1],delta=first&&last&&first.avg!==null&&last.avg!==null?Math.round((last.avg-first.avg)*10)/10:null;
+ const playerNames={};db.joueurs.forEach(j=>playerNames[j.id]=j.nom);
+ let h=kpiHTML([[String(summary.length),'Cycles renseignés'],[String(last.players||0),'Joueuses évaluées · dernier cycle'],[last.avg===null?'—':last.avg.toFixed(1)+'/5','Moyenne · dernier cycle'],[delta===null?'—':(delta>0?'+':'')+delta,'Évolution moyenne']]);
+ h+='<h2>1. Comparaison des cycles de travail</h2>';
+ h+=tabHTML(['Cycle','Joueuses évaluées','Notes prises en compte','Moyenne / 5','Évolution vs cycle précédent'],summary.map((x,i)=>[esc(x.period),String(x.players),String(x.ratings),x.avg===null?'—':x.avg.toFixed(1),i===0||x.avg===null||summary[i-1].avg===null?'—':((x.avg-summary[i-1].avg)>0?'+':'')+(x.avg-summary[i-1].avg).toFixed(1)]));
+ h+='<h2>2. Niveau collectif par domaine</h2>';
+ h+=tabHTML(['Domaine','Dernier cycle · joueuses évaluées','Moyenne / 5'],(last.perCat||[]).map(x=>[labels[x.c],String(x.n),x.avg===null?'Non renseigné':x.avg.toFixed(1)]));
+ const weakest=(last.perCat||[]).filter(x=>x.avg!==null).sort((a,b)=>a.avg-b.avg)[0];
+ h+='<h2>3. Objectifs collectifs proposés pour le prochain cycle</h2><div class="box">';
+ const objectives=[];
+ if(weakest&&weakest.avg<3.5)objectives.push('Renforcer le domaine '+labels[weakest.c]+' : moyenne actuelle '+weakest.avg.toFixed(1)+'/5. Définir un objectif mesurable et une situation d’évaluation en fin de cycle.');
+ (last.perCat||[]).filter(x=>x.n===0).forEach(x=>objectives.push('Évaluer le domaine '+labels[x.c]+' : aucune note exploitable dans le dernier cycle.'));
+ if(last.players<db.joueurs.length)objectives.push('Compléter l’évaluation de '+(db.joueurs.length-last.players)+' joueuse(s) afin de disposer d’une vision collective représentative.');
+ if(!objectives.length)objectives.push('Maintenir les quatre domaines, fixer une cible chiffrée par domaine pour le prochain cycle et refaire la mesure à sa clôture.');
+ h+=objectives.map((x,i)=>'<p><b>'+(i+1)+'.</b> '+esc(x)+'</p>').join('')+'</div>';
+ h+='<h2>4. Dernières observations du staff</h2>';
+ const obs=rows.filter(x=>String(x.coach_observation||'').trim()).slice(0,12);
+ h+=obs.length?tabHTML(['Joueuse','Cycle','Domaine','Observation'],obs.map(x=>[esc(playerNames[x.player_id]||'Joueuse'),esc(x.period_label||'—'),esc(labels[x.category]||x.category||'—'),esc(x.coach_observation)])):'<p>Aucune observation du staff renseignée.</p>';
+ h+='<p style="font-size:9pt;color:#6B7280">Comparaison fondée exclusivement sur les évaluations périodiques enregistrées. Les cycles sont présentés selon leur libellé ; les objectifs proposés sont des pistes de travail et ne sont pas enregistrés automatiquement.</p>';
+ imprimer('Évaluation collective par cycle — '+(db.club||'USMA'),h);
+}
+
 /* ---------------- 2. ABSENCES ---------------- */
 /* Ce rapport utilise exactement le même calcul que le rapport d'assiduité :
    présence effective = présente + retard ; séances manquées = injustifiée +
@@ -4145,7 +4188,7 @@ function renderRapports() {
 $('#view-rapports').addEventListener('click', e => {
   const b = e.target.closest('[data-rap]');
   if (!b) return;
-  ({ general: rapGeneral, progressioncollective: rapBilanProgressionCollective, absences: rapAbsences, matchs: rapParMatch,
+  ({ general: rapGeneral, progressioncollective: rapBilanProgressionCollective, evaluationcycle: rapEvaluationCollectiveCycle, absences: rapAbsences, matchs: rapParMatch,
      planning: rapPlanning, vierge: rapVierge,
      assiduite: rapAssiduite, detailpres: rapDetailPresences,
      bilanjoueuses: () => {

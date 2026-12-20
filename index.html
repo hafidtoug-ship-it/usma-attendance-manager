@@ -6087,6 +6087,27 @@ async function sbTable(chemin, options) {
   }, options || {}));
 }
 
+// Lecture paginée PostgREST : évite la limite serveur par défaut (souvent 1 000 lignes).
+async function sbTableToutesPages(chemin, taillePage) {
+  const taille = Math.max(100, Math.min(1000, Number(taillePage) || 500));
+  const toutes = [];
+  for (let debut = 0; ; debut += taille) {
+    const fin = debut + taille - 1;
+    const page = await sbTable(chemin, {
+      headers: Object.assign({}, authHeaders(), {
+        'Prefer': 'return=representation',
+        'Range-Unit': 'items',
+        'Range': debut + '-' + fin
+      })
+    });
+    if (!Array.isArray(page)) throw new Error('Réponse paginée invalide pour ' + chemin);
+    toutes.push.apply(toutes, page);
+    if (page.length < taille) break;
+    if (debut > 1000000) throw new Error('Pagination interrompue : volume anormalement élevé.');
+  }
+  return toutes;
+}
+
 /* =========================================================
    ESPACE ENTRAÎNEUR : sauvegarde les modules non relationnels
    (exercices, plans, notes, tactique, zones de tir, etc.) dans
@@ -6127,13 +6148,14 @@ async function principalSauver(silencieux) {
   try {
     const lignes = await sbTable('coachpro_workspace?on_conflict=club_id,team_id,owner_id,workspace_key', {
       method: 'POST',
-      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, authHeaders()),
+      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
       body: JSON.stringify([{
         club_id: CLUB_ID, team_id: TEAM_ID, owner_id: maSession.user.id,
         workspace_key: 'principal', workspace_data: principalConstruireDonnees(),
         updated_at: new Date().toISOString()
       }])
     });
+    if (!Array.isArray(lignes) || !lignes.length) throw new Error('Supabase n’a pas confirmé la sauvegarde de l’espace de travail.');
     try { localStorage.removeItem('coachpro_principal_pending'); } catch (e) {}
     if (!silencieux) majEtatSync('Données de travail enregistrées dans le club.');
     return true;
@@ -6166,7 +6188,7 @@ async function syncChargerTout() {
     const [joueurs, seances, presences, matchs, stats, blessures, principalRows] = await Promise.all([
       sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id&order=player_number'),
       sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type,session_time&order=session_date'),
-      sbTable('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late'),
+      sbTableToutesPages('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late&order=session_id.asc,player_id.asc', 500),
       sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
       sbTable('match_player_stats?club_id=eq.' + CLUB_ID + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
       sbTable('medical_records?club_id=eq.' + CLUB_ID + '&select=player_id,injury,injury_date,expected_return,actual_return,certificate_status,notes'),
@@ -6466,11 +6488,18 @@ async function syncEnregistrerMatch(m, silencieux) {
           .some(k => s[k] !== undefined && s[k] !== null && num(s[k]) > 0);
       return aDesDonnees ? ligne : null;
     }).filter(Boolean);
-    if (lignes.length) await sbTable('match_player_stats?on_conflict=match_id,player_id', {
-      method: 'POST',
-      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
-      body: JSON.stringify(lignes)
-    });
+    if (lignes.length) {
+      const statsEnregistrees = await sbTable('match_player_stats?on_conflict=match_id,player_id', {
+        method: 'POST',
+        headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
+        body: JSON.stringify(lignes)
+      });
+      const idsConfirmes = new Set((statsEnregistrees || []).map(x => x.match_id + ':' + x.player_id));
+      const manquantes = lignes.filter(x => !idsConfirmes.has(x.match_id + ':' + x.player_id));
+      if (!Array.isArray(statsEnregistrees) || manquantes.length) {
+        throw new Error('Confirmation incomplète des statistiques : ' + manquantes.length + ' ligne(s) non confirmée(s).');
+      }
+    }
     m.supabaseId = mid;
     if (!silencieux) majEtatSync('Match enregistré dans le club.');
     return { ok: true, id: mid };

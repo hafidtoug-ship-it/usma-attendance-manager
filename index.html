@@ -1047,7 +1047,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <p>Bilan sportif complet : victoires/défaites, points marqués et encaissés, réussite aux tirs et aux lancers, état de l'effectif par poste, présences, axes de travail prioritaires et prochaines échéances.</p>
               <button class="mini" data-rap="general">Générer</button>
             </div>
-            <div class="rap-card"><div class="rap-ico">📈</div><h4>Bilan collectif de progression</h4><p>Synthèse des objectifs individuels, des évaluations technique/tactique/physique/mental, des statistiques et de l’assiduité du groupe. Avec priorités de travail pour le staff.</p><button class="mini" data-rap="progressioncollective">Générer le bilan collectif</button></div>
+            <div class="rap-card"><div class="rap-ico">👥</div><h4>Bilan collectif de l’équipe</h4><p>Comparatif des joueuses : assiduité, statistiques en match et évaluations des quatre domaines. Avec axes de travail.</p><button class="mini" data-rap="bilancollectifequipe">Générer le bilan équipe</button></div><div class="rap-card"><div class="rap-ico">📈</div><h4>Bilan collectif de progression</h4><p>Synthèse des objectifs individuels, des évaluations technique/tactique/physique/mental, des statistiques et de l’assiduité du groupe. Avec priorités de travail pour le staff.</p><button class="mini" data-rap="progressioncollective">Générer le bilan collectif</button></div>
             <div class="rap-card"><div class="rap-ico">🎯</div><h4>Évaluation collective par cycle</h4><p>Compare les cycles d’évaluation de l’équipe, les quatre domaines de performance, les joueuses évaluées et les axes collectifs à travailler.</p><button class="mini" data-rap="evaluationcycle">Générer le bilan par cycle</button></div>
             <div class="rap-card">
               <div class="rap-ico">✅</div>
@@ -4085,6 +4085,36 @@ async function rapBilanProgressionCollective(){
 
 
 /* ---------------- PLAN D'ACTION COLLECTIF ---------------- */
+/* ---------------- BILAN COLLECTIF DE L’EQUIPE ---------------- */
+async function rapBilanCollectifEquipe(){
+ if(!estConnecte()||estJoueuse())return toast('Ce bilan est réservé au staff connecté.',true);
+ if(!db.joueurs.length)return toast('Aucune joueuse dans l’effectif.',true);
+ let evaluations=[];
+ try{evaluations=await sbAuth('/rest/v1/coach_player_period_evaluations?team_id=eq.'+TEAM_ID+'&select=player_id,category,rating,period_label,updated_at&order=updated_at.desc',{headers:authHeaders()})||[];}
+ catch(err){return toast('Chargement des évaluations impossible : '+err.message,true);}
+ const labels={technical:'Technique',tactical:'Tactique',physical:'Physique',mental:'Mental'},cats=Object.keys(labels),latest={};
+ evaluations.forEach(e=>{const k=e.player_id+'|'+e.category;if(!latest[k]||String(e.updated_at||'')>String(latest[k].updated_at||''))latest[k]=e;});
+ const agg=aggStats(),past=db.presences.filter(p=>p.date&&p.date<=todayISO());
+ const rows=db.joueurs.map(j=>{const c=compteAssiduite(j.id),a=agg[j.id]||{mj:0,pts:0,pd:0,rd:0,ro:0};
+  const notes=cats.map(cat=>latest[j.id+'|'+cat]).filter(x=>x&&x.rating!==null&&x.rating!==undefined).map(x=>Number(x.rating)).filter(Number.isFinite);
+  return {j,c,a,avg:notes.length?notes.reduce((x,y)=>x+y,0)/notes.length:null,evalCount:notes.length};});
+ const avgPresence=past.length&&rows.length?Math.round(rows.reduce((n,x)=>n+x.c.taux,0)/rows.length):null;
+ const matchList=matchsUniques().filter(m=>m.nous||m.eux),v=matchList.filter(m=>m.nous>m.eux).length,d=matchList.filter(m=>m.nous<m.eux).length;
+ let h=kpiHTML([[String(db.joueurs.length),'Joueuses dans l’effectif'],[String(past.length),'Séances passées'],[avgPresence===null?'—':avgPresence+' %','Assiduité moyenne'],[matchList.length+' · '+v+' V / '+d+' D','Matchs renseignés']]);
+ h+='<h2>1. Comparatif individuel du groupe</h2>'+tabHTML(['Joueuse','Présence','Abs. injust.','Matchs avec stats','Pts / match','Rebonds / match','Passes / match','Évaluation / 5'],rows.sort((a,b)=>(b.avg??-1)-(a.avg??-1)).map(x=>[esc(x.j.nom||'Joueuse'),past.length?nb(x.c.taux)+' %':'—',String(x.c.injustifiee),String(x.a.mj),x.a.mj?String(moy(x.a.pts,x.a.mj)):'—',x.a.mj?String(moy(x.a.ro+x.a.rd,x.a.mj)):'—',x.a.mj?String(moy(x.a.pd,x.a.mj)):'—',x.avg===null?'Non évaluée':x.avg.toFixed(1)+'/5']));
+ const evAvg=cats.map(cat=>{const vals=Object.values(latest).filter(x=>x.category===cat&&x.rating!==null&&x.rating!==undefined).map(x=>Number(x.rating)).filter(Number.isFinite);return {cat,n:vals.length,avg:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};});
+ h+='<h2>2. Repères collectifs par domaine</h2>'+tabHTML(['Domaine','Joueuses évaluées','Moyenne / 5'],evAvg.map(x=>[labels[x.cat],String(x.n),x.avg===null?'Non renseigné':x.avg.toFixed(1)]));
+ h+='<h2>3. Bilan sportif collectif</h2>'+tabHTML(['Indicateur','Valeur'],[['Matchs avec score',String(matchList.length)],['Victoires',String(v)],['Défaites',String(d)],['Points marqués / match',String(moy(matchList.reduce((n,m)=>n+num(m.nous),0),matchList.length||1))],['Points encaissés / match',String(moy(matchList.reduce((n,m)=>n+num(m.eux),0),matchList.length||1))],['Joueuses avec statistiques',String(rows.filter(x=>x.a.mj>0).length)],['Joueuses évaluées',String(rows.filter(x=>x.evalCount>0).length)]]);
+ const weakest=evAvg.filter(x=>x.avg!==null).sort((a,b)=>a.avg-b.avg)[0];h+='<h2>4. Axes de travail à examiner</h2><div class="box">';
+ const todo=[];if(weakest)todo.push('Domaine ayant la moyenne la plus basse parmi les domaines évalués : '+labels[weakest.cat]+' ('+weakest.avg.toFixed(1)+'/5). À confirmer avec les observations terrain.');
+ if(past.length&&avgPresence!==null&&avgPresence<85)todo.push('Assiduité moyenne du groupe : '+avgPresence+' %. Examiner les situations individuelles et les contraintes avant toute décision.');
+ if(rows.some(x=>x.a.mj===0))todo.push(rows.filter(x=>x.a.mj===0).length+' joueuse(s) sans statistiques de match saisies : vérifier la participation ou la complétude des feuilles.');
+ if(!evaluations.length)todo.push('Aucune évaluation périodique disponible : compléter les quatre domaines avant d’interpréter la progression.');
+ if(!todo.length)todo.push('Poursuivre le suivi régulier et comparer ces indicateurs au prochain cycle.');
+ h+=todo.map((x,i)=>'<p><b>'+(i+1)+'.</b> '+esc(x)+'</p>').join('')+'</div><p style="font-size:9pt;color:#6B7280">Rapport fondé sur les feuilles de présence, les feuilles de marque et les dernières évaluations disponibles. Les statistiques absentes ne sont pas estimées. Les données médicales ne sont pas incluses.</p>';
+ imprimer('Bilan collectif de l’équipe — '+(db.club||'USMA'),h);
+}
+
 function caPayloadStatus(row){const x=Array.isArray(row.exercises)?row.exercises[0]:{};return x&&x.status||'todo';}
 function caSafeText(v){return esc(String(v||'—'));}
 async function chargerPlanActionCollectif(){
@@ -4406,7 +4436,7 @@ function renderRapports() {
 $('#view-rapports').addEventListener('click', e => {
   const b = e.target.closest('[data-rap]');
   if (!b) return;
-  ({ general: rapGeneral, progressioncollective: rapBilanProgressionCollective, evaluationcycle: rapEvaluationCollectiveCycle, absences: rapAbsences, matchs: rapParMatch,
+  ({ general: rapGeneral, bilancollectifequipe: rapBilanCollectifEquipe, progressioncollective: rapBilanProgressionCollective, evaluationcycle: rapEvaluationCollectiveCycle, absences: rapAbsences, matchs: rapParMatch,
      planning: rapPlanning, vierge: rapVierge,
      assiduite: rapAssiduite, detailpres: rapDetailPresences,
      bilanjoueuses: () => {

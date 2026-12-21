@@ -2908,7 +2908,7 @@ function renderPlateau(animate3D=false) {
   renderTacticPaths();
   renderPerspectivePreview();
   if(window.renderCoachProTactic3D) window.renderCoachProTactic3D(plateau,PIECES,animate3D);
-  $('.piece', court).forEach(n => n.remove());
+  $('.piece',court).forEach(n => n.remove());
   plateau.forEach(p => {
     const def = PIECES.find(x => x.id === p.piece) || PIECES[0];
     const el = document.createElement('div');

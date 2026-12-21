@@ -2957,6 +2957,7 @@ $('#courtFull').addEventListener('pointermove', e => {
   p.x = Math.round(x*10)/10; p.y = Math.round(y*10)/10;
   const el = $$('.piece', $('#courtFull')).find(n => n.dataset.pid === pointerTacticId);
   if (el) { el.style.left = p.x+'%'; el.style.top = p.y+'%'; }
+  if(window.renderCoachProTactic3D) requestAnimationFrame(()=>window.renderCoachProTactic3D(plateau,PIECES));
   e.preventDefault();
 });
 function terminerDeplacementTactique(e) {
@@ -8587,14 +8588,15 @@ function pdfCalendrier() {
     const bx=side*11.1;
     line([[side*14,-2.45],[bx,-2.45],[bx,2.45],[side*14,2.45]]);
     arc(bx,0,1.8,-Math.PI/2,Math.PI/2);
-    arc(bx,0,6.75,side===1?Math.PI/2:Math.PI/2,side===1?Math.PI*1.5:Math.PI*1.5,80);
+    arc(side*12.9,0,6.75,side===1?Math.PI/2:-Math.PI/2,side===1?Math.PI*1.5:Math.PI/2,80);
+    line([[side*14,-6.7],[side*12.9,-6.7]]);line([[side*14,6.7],[side*12.9,6.7]]);
     const hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,8,32),new THREE.MeshStandardMaterial({color:0xff7827}));
     hoop.rotation.x=Math.PI/2;hoop.position.set(side*12.9,.08,0);group.add(hoop);
     const board=new THREE.Mesh(new THREE.BoxGeometry(.12,1.05,1.8),new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:.25,roughness:.4}));
     board.position.set(side*13.25,.55,0);group.add(board);
    });
    ready=true;status('WebGL actif · glisser pour tourner · molette pour zoomer');
-   bindControls();resize();render();
+   bindControls();resize();if(typeof plateau!=='undefined'&&typeof PIECES!=='undefined')sync(plateau,PIECES);render();
   }catch(e){console.error('CoachPro 3D init',e);status('Erreur moteur 3D : '+(e.message||'initialisation'));}
  }
  function resize(){if(!renderer||!camera)return;const c=canvas(),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.set(Math.cos(azimuth)*Math.cos(elevation)*distance,Math.sin(elevation)*distance,Math.sin(azimuth)*Math.cos(elevation)*distance);camera.lookAt(0,0,0);}

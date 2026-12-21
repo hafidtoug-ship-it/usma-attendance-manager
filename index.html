@@ -8645,8 +8645,8 @@ function pdfCalendrier() {
    const pts=[new THREE.Vector3(x,.16,z),new THREE.Vector3(x2,.16,z2)];
    const geo=new THREE.BufferGeometry().setFromPoints(pts),mat=new THREE.LineBasicMaterial({color,linewidth:3});
    const pathLine=new THREE.Line(geo,mat);pathLine.userData.dynamic=true;group.add(pathLine);
-   const angle=Math.atan2(z2-z,x2-x),arrow=new THREE.Mesh(new THREE.ConeGeometry(.16,.48,12),new THREE.MeshStandardMaterial({color}));
-   arrow.rotation.x=Math.PI/2;arrow.rotation.z=-angle;arrow.position.set(x2,.19,z2);arrow.userData.dynamic=true;group.add(arrow);
+   const direction=new THREE.Vector3(x2-x,0,z2-z).normalize(),arrow=new THREE.Mesh(new THREE.ConeGeometry(.16,.48,12),new THREE.MeshStandardMaterial({color}));
+   arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);arrow.position.set(x2-direction.x*.22,.19,z2-direction.z*.22);arrow.userData.dynamic=true;group.add(arrow);
   });
   pieces.filter(p=>p.piece!=='path').forEach(p=>{
    const d=pdefs.find(x=>x.id===p.piece)||pdefs[0],x=(Number(p.x)/100-.5)*27.2,z=(Number(p.y)/100-.5)*14.2;

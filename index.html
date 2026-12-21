@@ -538,6 +538,15 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .library-detail h2{margin:10px 0}
 .library-detail h3{font-size:14px;margin-top:18px}
 @media(max-width:680px){.library-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.library-pro .panel-head{align-items:flex-start;flex-direction:column}.library-toolbar>*{width:100%;min-width:0}.library-results-head{align-items:flex-start;flex-direction:column}.library-card-actions>*{flex:1}}
+/* Contraste de la bibliothèque en thème sombre : cartes et filtres restent lisibles. */
+.library-pro .library-kpi{background:#1b2632!important;color:#e7edf4!important;border-color:#344252!important}
+.library-pro .library-kpi strong{color:#f3f6fa!important}
+.library-pro .library-kpi span{color:#aeb9c6!important}
+.library-pro .library-chip{background:#1b2632!important;color:#dce5ef!important;border-color:#344252!important}
+.library-pro .library-chip b{color:inherit;opacity:.8}
+.library-pro .library-chip.active{background:#245d91!important;color:#fff!important;border-color:#397db6!important}
+.library-pro .library-toolbar input,.library-pro .library-toolbar select{background:#111820!important;color:#e7edf4!important;border-color:#344252!important;color-scheme:dark}
+.library-pro .library-toolbar input::placeholder{color:#9aa7b5!important}
 </style>
 </head>
 <body>

@@ -8600,21 +8600,30 @@ function pdfCalendrier() {
    const floor=new THREE.Mesh(new THREE.BoxGeometry(28,.22,15),new THREE.MeshStandardMaterial({color:0xb9824f,roughness:.82}));
    floor.position.y=-.16;group.add(floor);
    const lineMat=new THREE.LineBasicMaterial({color:0xfff5e6});
-   function line(points,closed=false){const pts=points.map(p=>new THREE.Vector3(p[0],.0,p[1]));if(closed&&pts.length)pts.push(pts[0].clone());const geo=new THREE.BufferGeometry().setFromPoints(pts);group.add(new THREE.Line(geo,lineMat));}
+   function line(points,closed=false){const pts=points.map(p=>new THREE.Vector3(p[0],.015,p[1]));if(closed&&pts.length)pts.push(pts[0].clone());const geo=new THREE.BufferGeometry().setFromPoints(pts);group.add(new THREE.Line(geo,lineMat));}
+   function arc(cx,cz,r,start,end,segments=72){const pts=[];for(let i=0;i<=segments;i++){const t=start+(end-start)*i/segments;pts.push([cx+Math.cos(t)*r,cz+Math.sin(t)*r]);}line(pts);}
+   // Terrain FIBA 28 x 15 m, axes: X length, Z width.
    line([[-14,-7.5],[14,-7.5],[14,7.5],[-14,7.5]],true);
-   line([[0,-7.5],[0,7.5]]);
-   function arc(cx,cz,r,start,end,segments=64){const a=[];for(let i=0;i<=segments;i++){const t=start+(end-start)*i/segments;a.push([cx+Math.cos(t)*r,cz+Math.sin(t)*r]);}line(a);}
-   arc(0,0,1.8,0,Math.PI*2);
+   line([[0,-7.5],[0,7.5]]);arc(0,0,1.8,0,Math.PI*2);
    [-1,1].forEach(side=>{
-    const bx=side*11.1;
-    line([[side*14,-2.45],[bx,-2.45],[bx,2.45],[side*14,2.45]]);
-    arc(bx,0,1.8,-Math.PI/2,Math.PI/2);
-    arc(side*12.9,0,6.75,side===1?Math.PI/2:-Math.PI/2,side===1?Math.PI*1.5:Math.PI/2,80);
-    line([[side*14,-6.7],[side*12.9,-6.7]]);line([[side*14,6.7],[side*12.9,6.7]]);
-    const hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,8,32),new THREE.MeshStandardMaterial({color:0xff7827}));
-    hoop.rotation.x=Math.PI/2;hoop.position.set(side*12.9,.08,0);group.add(hoop);
+    const hoopX=side*12.425,freeThrowX=side*8.2,cornerX=side*(12.425-Math.sqrt(6.75*6.75-6.6*6.6));
+    // Restricted area / lane: 4.90 m wide, 5.80 m deep.
+    line([[side*14,-2.45],[freeThrowX,-2.45],[freeThrowX,2.45],[side*14,2.45]]);
+    // Free-throw circle: inner half and outer half.
+    arc(freeThrowX,0,1.8,side===1?Math.PI/2:-Math.PI/2,side===1?Math.PI*1.5:Math.PI/2,64);
+    arc(freeThrowX,0,1.8,side===1?-Math.PI/2:Math.PI/2,side===1?Math.PI/2:Math.PI*1.5,64);
+    // FIBA three-point line: 6.75 m arc plus 0.90 m corner lines.
+    arc(hoopX,0,6.75,side===1?1.87:-1.27,side===1?4.41:1.27,96);
+    line([[side*14,-6.6],[cornerX,-6.6]]);
+    line([[side*14,6.6],[cornerX,6.6]]);
+    // No-charge semi-circle and basket ring.
+    arc(hoopX,0,1.25,side===1?Math.PI/2:-Math.PI/2,side===1?Math.PI*1.5:Math.PI/2,40);
+    const hoop=new THREE.Mesh(new THREE.TorusGeometry(.225,.035,8,32),new THREE.MeshStandardMaterial({color:0xff7827}));
+    hoop.rotation.x=Math.PI/2;hoop.position.set(hoopX,.08,0);group.add(hoop);
     const board=new THREE.Mesh(new THREE.BoxGeometry(.12,1.05,1.8),new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:.25,roughness:.4}));
-    board.position.set(side*13.25,.55,0);group.add(board);
+    board.position.set(side*13.2,.55,0);group.add(board);
+    const support=new THREE.Mesh(new THREE.BoxGeometry(.18,1.8,.18),new THREE.MeshStandardMaterial({color:0x333b45,metalness:.35}));
+    support.position.set(side*13.55,.9,0);group.add(support);
    });
    ready=true;status('WebGL actif · glisser pour tourner · molette pour zoomer');
    bindControls();resize();if(typeof plateau!=='undefined'&&typeof PIECES!=='undefined')sync(plateau,PIECES);render();

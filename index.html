@@ -2931,7 +2931,7 @@ $('#courtFull').addEventListener('click', e => {
     const r=$('#courtFull').getBoundingClientRect(),x=Math.max(1,Math.min(99,(e.clientX-r.left)/r.width*100)),y=Math.max(1,Math.min(99,(e.clientY-r.top)/r.height*100));
     if(!tacticPathStart){tacticPathStart={x,y};$('#pathHint').textContent='Départ placé. Touche maintenant le point d’arrivée.';return;}
     plateau.push({id:uid(),piece:'path',kind:tacticPathMode,x:Math.round(tacticPathStart.x*10)/10,y:Math.round(tacticPathStart.y*10)/10,x2:Math.round(x*10)/10,y2:Math.round(y*10)/10});
-    tacticPathStart=null;tacticPathMode=null;$('#pathHint').textContent='Tracé ajouté. Tu peux en tracer un autre.';renderPlateau();return;
+    tacticPathStart=null;tacticPathMode=null;$('#pathHint').textContent='Tracé ajouté. Tu peux en tracer un autre.';renderPlateau();tacticPersistDraft();return;
   }
   if (e.target.closest('.piece')) return;
   const r = $('#courtFull').getBoundingClientRect();
@@ -2983,7 +2983,7 @@ $('#courtFull').addEventListener('dblclick', e => {
   const p = plateau.find(x => x.id === el.dataset.pid); if (!p) return;
   const flip = { a1: 'd1', a2: 'd2', a3: 'd3', a4: 'd4', a5: 'd5', d1: 'a1', d2: 'a2', d3: 'a3', d4: 'a4', d5: 'a5', ball: 'cone', cone: 'ball' };
   p.piece = flip[p.piece] || (PIECES.find(x => x.type === 'defense' && !plateau.some(q => q.piece === x.id)) || PIECES[6]).id;
-  renderPlateau();
+  renderPlateau();tacticPersistDraft();
 });
 $('#courtFull').addEventListener('dragstart', e => {
   const el = e.target.closest('.piece'); if (!el) return;
@@ -3092,8 +3092,8 @@ $('#btnTacticGif')?.addEventListener('click',()=>{
  try{
   tacticFrames.forEach(frame=>{if(use3D)window.renderCoachProTactic3D(frame,PIECES,false);else drawFallback(frame);gif.addFrame(gifCanvas,{copy:true,delay:900});});
   window.renderCoachProTactic3D?.(plateau,PIECES,false);
-  gif.on('finished',blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=($('#playName').value||'systeme-basket').replace(/[^a-z0-9-_]/gi,'-')+(use3D?'-3D':'')+'.gif';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('GIF '+(use3D?'3D ':'')+'exporté.');});
-  gif.on('abort',()=>toast('Export GIF interrompu.',true));gif.render();
+  gif.on('finished',blob=>{window.renderCoachProTactic3D?.(plateau,PIECES,false);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=($('#playName').value||'systeme-basket').replace(/[^a-z0-9-_]/gi,'-')+(use3D?'-3D':'')+'.gif';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('GIF '+(use3D?'3D ':'')+'exporté.');});
+  gif.on('abort',()=>{window.renderCoachProTactic3D?.(plateau,PIECES,false);toast('Export GIF interrompu.',true);});gif.render();
  }catch(err){console.error('CoachPro GIF export',err);toast('Impossible de préparer le GIF : '+(err.message||'erreur inconnue'),true);window.renderCoachProTactic3D?.(plateau,PIECES,false);}
 });
 /* TACTICAL PLAYBACK */

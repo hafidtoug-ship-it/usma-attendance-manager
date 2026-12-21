@@ -8639,12 +8639,23 @@ function pdfCalendrier() {
 <script>
 /* CoachPro Tactical 3D — scène WebGL indépendante, synchronisée avec le plateau 2D. */
 (function(){
- let renderer,scene,camera,group,raf=0,azimuth=-0.72,elevation=0.82,distance=23,focusX=0,drag=null,ready=false,animationToken=0;
+ let renderer,scene,camera,group,raf=0,azimuth=-0.72,elevation=0.82,distance=23,focusX=0,drag=null,ready=false,animationToken=0,fallbackLoading=false;
  const canvas=()=>document.getElementById('tactic3DCanvas');
  const status=t=>{const e=document.getElementById('tactic3DStatus');if(e)e.textContent=t;};
  function init(){
   const c=canvas();if(!c)return;
-  if(!window.THREE){status('Moteur 3D indisponible — vérifie la connexion.');return;}
+  if(!window.THREE){
+   status('Chargement du moteur 3D…');
+   if(!fallbackLoading){
+    fallbackLoading=true;
+    const fallback=document.createElement('script');
+    fallback.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+    fallback.onload=()=>{fallbackLoading=false;init();};
+    fallback.onerror=()=>{fallbackLoading=false;status('Moteur 3D inaccessible. Vérifie la connexion puis actualise la page.');};
+    document.head.appendChild(fallback);
+   }
+   return;
+  }
   try{
    renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -8683,7 +8694,7 @@ function pdfCalendrier() {
     const support=new THREE.Mesh(new THREE.BoxGeometry(.18,1.8,.18),new THREE.MeshStandardMaterial({color:0x333b45,metalness:.35}));
     support.position.set(side*13.55,.9,0);group.add(support);
    });
-   ready=true;status('WebGL actif · glisser pour tourner · molette pour zoomer');
+   ready=true;status('Terrain 3D actif · glisse pour tourner · molette pour zoomer');
    bindControls();resize();if(typeof plateau!=='undefined'&&typeof PIECES!=='undefined')sync(plateau,PIECES);render();
   }catch(e){console.error('CoachPro 3D init',e);status('Erreur moteur 3D : '+(e.message||'initialisation'));}
  }

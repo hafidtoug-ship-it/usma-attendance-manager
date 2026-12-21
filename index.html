@@ -3016,6 +3016,7 @@ $('#courtFull').addEventListener('drop', e => {
   p.x = Math.round(Math.min(99, Math.max(1, x)) * 10) / 10;
   p.y = Math.round(Math.min(99, Math.max(1, y)) * 10) / 10;
   renderPlateau();
+  tacticPersistDraft();
 });
 document.querySelectorAll('[data-path-mode]').forEach(b=>b.addEventListener('click',()=>{tacticPathMode=b.dataset.pathMode;tacticPathStart=null;$('#pathHint').textContent='Mode '+(tacticPathMode==='move'?'déplacement':tacticPathMode==='pass'?'passe':'dribble')+' : touche le départ puis l’arrivée.';}));
 $('#btnPathCancel')?.addEventListener('click',()=>{tacticPathMode=null;tacticPathStart=null;$('#pathHint').textContent='Tracé annulé.';});
@@ -3093,7 +3094,8 @@ function tacticRestoreDraft(){
   if(!valide(d.pieces)||!d.frames.every(valide))return false;
   plateau=tacticClone(d.pieces);tacticFrames=tacticClone(d.frames);tacticFrameIndex=Math.max(0,Math.min(tacticFrames.length-1,Number(d.frameIndex)||0));
   if($('#courtType'))$('#courtType').value=d.courtType==='half'?'half':'full';
-  setCourtType();tacticShow(tacticFrameIndex);
+  setCourtType();renderPlateau();
+  const stepInfo=$('#tacticStepInfo');if(stepInfo)stepInfo.textContent='Étape '+(tacticFrameIndex+1)+' / '+tacticFrames.length;
   const status=$('#tacticDraftStatus');if(status)status.textContent='✓ Brouillon restauré';
   return true;
 }

@@ -5327,7 +5327,7 @@ async function sbAuth(chemin, options, sansSecondEssai) {
   // afin de tester l'interface avec les politiques RLS sans modifier les données USMA.
   const hote = location.hostname;
   const estProduction = hote === 'hafidtougbasket.vercel.app';
-  const estPreviewCoachPro = hote.startsWith('hafidtoubasket-') && hote.endsWith('.vercel.app');
+  const estPreviewCoachPro = hote.startsWith('hafidtougbasket-') && hote.endsWith('.vercel.app');
   const methode = String((options && options.method) || 'GET').toUpperCase();
   const cheminAuthAutorise = /^\/auth\/v1\/(token\?grant_type=(password|refresh_token)|user)$/.test(chemin);
   if (!estProduction && !estPreviewCoachPro) {

@@ -1890,7 +1890,7 @@ async function onEffectifEdit(e) {
     else if (f === 'num' || f === 'taille') j[f] = e.target.value === '' ? 0 : parseInt(e.target.value, 10);
     else j[f] = e.target.value;
     save(true); renderDashboard();
-    if (['num','nom','poste','actif'].includes(f)) {
+    if (['num','nom','poste','actif','dispo'].includes(f)) {
       const r = await syncEnregistrerJoueuse(j, true);
       if (r && r.erreur) toast('Modification locale ; erreur Supabase : ' + r.erreur, true);
       else if (r && r.ok) toast('Fiche joueuse enregistrée.');
@@ -6523,7 +6523,7 @@ async function syncChargerTout() {
     });
     principalEnChargement = true;
     const [joueurs, seances, presences, matchs, stats, blessures, principalRows] = await Promise.all([
-      sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id&order=player_number'),
+      sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,is_available,auth_user_id&order=player_number'),
       sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type,session_time&order=session_date'),
       sbTableToutesPages('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late&order=session_id.asc,player_id.asc', 500),
       sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
@@ -6537,7 +6537,7 @@ async function syncChargerTout() {
     const idsJoueursEquipe = new Set((membresJoueurs || []).map(x => x.player_id));
     db.joueurs = (joueurs || []).filter(j => idsJoueursEquipe.has(j.id)).map(j => ({
       id: j.id, nom: j.full_name, num: j.player_number, poste: j.position || '',
-      taille: 0, naissance: '', dispo: true, actif: j.is_active !== false, note: '', supabase: true
+      taille: 0, naissance: '', dispo: j.is_available !== false, actif: j.is_active !== false, note: '', supabase: true
     }));
 
     const parSeance = {};
@@ -6726,7 +6726,8 @@ async function syncEnregistrerJoueuse(j, silencieux) {
       full_name: String(j.nom || '').trim(),
       position: j.poste || null,
       club_id: CLUB_ID,
-      is_active: j.actif !== false
+      is_active: j.actif !== false,
+      is_available: j.dispo !== false
     };
     if (!payload.full_name) throw new Error('Le nom de la joueuse est obligatoire.');
     let pid = j.supabase ? j.id : null;

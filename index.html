@@ -3074,7 +3074,28 @@ $('#playList').addEventListener('click', e => {
 });
 
 // Pas de faux mode 3D : l'édition tactique reste pleinement interactive en 2D jusqu'à l'intégration WebGL réelle.
-$('#btnTacticGif')?.addEventListener('click',()=>{if(tacticFrames.length<2)return toast('Ajoute au moins deux étapes avant le GIF.',true);if(typeof GIF==='undefined')return toast('Module GIF non chargé. Vérifie la connexion internet.',true);const rect=$('#courtFull').getBoundingClientRect(),c=document.createElement('canvas'),scale=2;c.width=Math.round(rect.width*scale);c.height=Math.round(rect.height*scale);const ctx=c.getContext('2d'),gif=new GIF({workers:2,quality:10,width:c.width,height:c.height,workerScript:'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'});tacticFrames.forEach(frame=>{ctx.fillStyle='#c9945d';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#f8f5ed';ctx.lineWidth=3;ctx.strokeRect(5,5,c.width-10,c.height-10);ctx.beginPath();ctx.moveTo(c.width/2,0);ctx.lineTo(c.width/2,c.height);ctx.stroke();ctx.beginPath();ctx.arc(c.width/2,c.height/2,c.height*.12,0,Math.PI*2);ctx.stroke();frame.filter(p=>p.piece==='path'&&Number.isFinite(p.x2)&&Number.isFinite(p.y2)).forEach(p=>{const x=p.x/100*c.width,y=p.y/100*c.height,x2=p.x2/100*c.width,y2=p.y2/100*c.height;ctx.strokeStyle=p.kind==='pass'?'#fff':p.kind==='dribble'?'#ff9d42':'#ffe36e';ctx.lineWidth=5;ctx.setLineDash(p.kind==='pass'?[10,7]:p.kind==='dribble'?[3,6]:[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y,x2-x),h=20;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-.5),y2-h*Math.sin(a-.5));ctx.lineTo(x2-h*Math.cos(a+.5),y2-h*Math.sin(a+.5));ctx.closePath();ctx.fillStyle=ctx.strokeStyle;ctx.fill();});frame.filter(p=>p.piece!=='path').forEach(p=>{const d=PIECES.find(z=>z.id===p.piece)||PIECES[0],x=p.x/100*c.width,y=p.y/100*c.height;ctx.beginPath();ctx.arc(x,y,c.width*.035,0,Math.PI*2);ctx.fillStyle=d.type==='defense'?'#4c9aff':d.type==='ball'?'#ff6b00':d.type==='screen'?'#8b98a8':'#f27b21';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#151b22';ctx.font=`bold ${Math.round(c.width*.025)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.label,x,y);});gif.addFrame(c,{copy:true,delay:900});});gif.on('finished',blob=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=($('#playName').value||'systeme-basket').replace(/[^a-z0-9-_]/gi,'-')+'.gif';a.click();URL.revokeObjectURL(u);toast('GIF exporté.');});gif.render();});
+$('#btnTacticGif')?.addEventListener('click',()=>{
+ if(tacticFrames.length<2)return toast('Ajoute au moins deux étapes avant le GIF.',true);
+ if(typeof GIF==='undefined')return toast('Module GIF non chargé. Vérifie la connexion internet.',true);
+ const canvas3D=$('#tactic3DCanvas'),status=$('#tactic3DStatus');
+ const use3D=!!(canvas3D&&window.renderCoachProTactic3D&&status?.textContent.includes('WebGL actif')&&canvas3D.width>0&&canvas3D.height>0);
+ const rect=$('#courtFull').getBoundingClientRect(),c=document.createElement('canvas'),scale=2;
+ c.width=Math.max(320,Math.round(rect.width*scale));c.height=Math.max(180,Math.round(rect.height*scale));
+ const gifCanvas=use3D?canvas3D:c,gw=gifCanvas.width,gh=gifCanvas.height;
+ const gif=new GIF({workers:2,quality:10,width:gw,height:gh,workerScript:'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'});
+ const drawFallback=frame=>{
+  const ctx=c.getContext('2d');ctx.fillStyle='#c9945d';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#f8f5ed';ctx.lineWidth=3;ctx.strokeRect(5,5,c.width-10,c.height-10);
+  ctx.beginPath();ctx.moveTo(c.width/2,0);ctx.lineTo(c.width/2,c.height);ctx.stroke();ctx.beginPath();ctx.arc(c.width/2,c.height/2,c.height*.12,0,Math.PI*2);ctx.stroke();
+  frame.filter(p=>p.piece==='path'&&Number.isFinite(p.x2)&&Number.isFinite(p.y2)).forEach(p=>{const x=p.x/100*c.width,y=p.y/100*c.height,x2=p.x2/100*c.width,y2=p.y2/100*c.height;ctx.strokeStyle=p.kind==='pass'?'#fff':p.kind==='dribble'?'#ff9d42':'#ffe36e';ctx.lineWidth=5;ctx.setLineDash(p.kind==='pass'?[10,7]:p.kind==='dribble'?[3,6]:[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();});
+  frame.filter(p=>p.piece!=='path').forEach(p=>{const d=PIECES.find(z=>z.id===p.piece)||PIECES[0],x=p.x/100*c.width,y=p.y/100*c.height;ctx.beginPath();ctx.arc(x,y,c.width*.035,0,Math.PI*2);ctx.fillStyle=d.type==='defense'?'#4c9aff':d.type==='ball'?'#ff6b00':d.type==='screen'?'#8b98a8':'#f27b21';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#151b22';ctx.font=`bold ${Math.round(c.width*.025)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.label,x,y);});
+ };
+ try{
+  tacticFrames.forEach(frame=>{if(use3D)window.renderCoachProTactic3D(frame,PIECES,false);else drawFallback(frame);gif.addFrame(gifCanvas,{copy:true,delay:900});});
+  window.renderCoachProTactic3D?.(plateau,PIECES,false);
+  gif.on('finished',blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=($('#playName').value||'systeme-basket').replace(/[^a-z0-9-_]/gi,'-')+(use3D?'-3D':'')+'.gif';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('GIF '+(use3D?'3D ':'')+'exporté.');});
+  gif.on('abort',()=>toast('Export GIF interrompu.',true));gif.render();
+ }catch(err){console.error('CoachPro GIF export',err);toast('Impossible de préparer le GIF : '+(err.message||'erreur inconnue'),true);window.renderCoachProTactic3D?.(plateau,PIECES,false);}
+});
 /* TACTICAL PLAYBACK */
 
 const courtTypeSelect=$('#courtType');

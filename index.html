@@ -507,6 +507,32 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+
+<style id="coachpro-library-pro-css">
+.library-pro{border:1px solid var(--line,#dce3ec);background:linear-gradient(145deg,rgba(32,91,143,.045),transparent 48%)}
+.library-pro .panel-head{align-items:center;gap:14px}
+.library-pro .panel-head h2{margin:8px 0 3px}
+.library-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.library-kpi{padding:13px 15px;border:1px solid var(--line,#dce3ec);border-radius:12px;background:var(--card,#fff);display:flex;flex-direction:column;gap:3px}
+.library-kpi strong{font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
+.library-kpi span,.library-results-head .hint{font-size:12px;color:var(--muted,#6b7280)}
+.library-toolbar{display:flex;gap:9px;flex-wrap:wrap}
+.library-toolbar input{min-width:220px}
+.library-chips{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}
+.library-chip{border:1px solid var(--line,#dce3ec);border-radius:999px;background:var(--card,#fff);padding:7px 11px;font-size:12px;cursor:pointer;color:inherit}
+.library-chip b{margin-left:5px;opacity:.65}
+.library-chip.active{background:var(--accent,#245d91);border-color:var(--accent,#245d91);color:#fff}
+.library-results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+.library-exo-card{display:flex;flex-direction:column;min-height:215px}
+.library-exo-card h4{margin:10px 0 5px}
+.library-exo-card p{flex:1}
+.library-duration{font-variant-numeric:tabular-nums;font-weight:650}
+.library-source{font-size:11px;margin:6px 0}
+.library-card-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.library-detail h2{margin:10px 0}
+.library-detail h3{font-size:14px;margin-top:18px}
+@media(max-width:680px){.library-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.library-pro .panel-head{align-items:flex-start;flex-direction:column}.library-toolbar>*{width:100%;min-width:0}.library-results-head{align-items:flex-start;flex-direction:column}.library-card-actions>*{flex:1}}
+</style>
 </head>
 <body>
 
@@ -957,17 +983,21 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div id="videoCoachGrid" class="video-coach-grid"></div>
           <p class="hint">Les vidéos restent hébergées par leurs organismes d’origine. Leur disponibilité, langue et éventuelles restrictions dépendent du site source.</p>
         </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Exercices de la bibliothèque</h2><span class="hint">Clique « Ajouter à ma séance » pour construire la séance du jour.</span></div>
-          <div class="form-row">
-            <input id="filtreExo" placeholder="Filtrer par mot-clé (tir, défense, passe…)" class="grow">
-            <select id="filtreCat">
-              <option value="">Toutes catégories</option>
-              <option>Échauffement</option><option>Tir</option><option>Dribble</option><option>Passe</option>
-              <option>Défense</option><option>Rebond</option><option>Physique</option><option>Collectif</option><option>Jeu réduit</option>
-            </select>
-            <button class="ghost sm" id="btnExoNouveau">+ Mon exercice</button>
+        <div class="panel library-pro" id="exerciseLibraryPanel">
+          <div class="panel-head"><div><span class="tag info">COACHPRO · PERFORMANCE</span><h2>🏀 Bibliothèque professionnelle</h2><p class="hint">Recherche, filtre et compose tes contenus d’entraînement sans perdre tes exercices existants.</p></div><button class="primary sm" id="btnExoNouveau">＋ Créer un exercice</button></div>
+          <div class="library-kpis" aria-live="polite">
+            <div class="library-kpi"><strong id="libTotal">0</strong><span>Exercices</span></div>
+            <div class="library-kpi"><strong id="libCategories">0</strong><span>Domaines</span></div>
+            <div class="library-kpi"><strong id="libInternational">0</strong><span>Ressources internationales</span></div>
+            <div class="library-kpi"><strong id="libMinutes">0 min</strong><span>Volume affiché</span></div>
           </div>
+          <div class="library-toolbar">
+            <input id="filtreExo" placeholder="⌕ Rechercher un exercice, une compétence ou un mot-clé…" class="grow" aria-label="Rechercher dans la bibliothèque">
+            <select id="filtreCat" aria-label="Filtrer par domaine"><option value="">Tous les domaines</option><option>Échauffement</option><option>Tir</option><option>Dribble</option><option>Passe</option><option>Défense</option><option>Rebond</option><option>Physique</option><option>Collectif</option><option>Jeu réduit</option></select>
+            <select id="triExo" aria-label="Trier les exercices"><option value="recent">Ordre de la bibliothèque</option><option value="nom">Nom A–Z</option><option value="duree">Durée croissante</option><option value="categorie">Domaine</option></select>
+          </div>
+          <div id="libraryCategoryChips" class="library-chips" aria-label="Filtres rapides par domaine"></div>
+          <div class="library-results-head"><strong id="libraryResultCount">Exercices</strong><span class="hint">Ouvre la fiche pour lire les consignes, puis ajoute l’exercice à ta séance.</span></div>
           <div class="exo-grid" id="exoGrid"></div>
         </div>
 
@@ -3084,25 +3114,39 @@ function renderVideoCoachBibliotheque(){
 }
 
 function renderExos() {
-  if (!db.exos.length) db.exos = exosBase();
+  if (!Array.isArray(db.exos) || !db.exos.length) db.exos = exosBase();
   integrerExosInternationaux();
-  const f = $('#filtreExo').value.toLowerCase().trim(), cat = $('#filtreCat').value;
-  const list = db.exos.filter(x => (!cat || x.cat === cat) && (!f || (x.nom + ' ' + x.desc + ' ' + x.cat).toLowerCase().includes(f)));
-  if (!list.length) { $('#exoGrid').innerHTML = '<div class="empty">Aucun exercice ne correspond.</div>'; }
-  else {
-    $('#exoGrid').innerHTML = list.map(x => `
-      <div class="exo-card">
-        <div class="exo-meta"><span class="tag info">${esc(x.cat)}</span><span>${x.duree} min</span></div>
+  const search = ($('#filtreExo')?.value || '').toLowerCase().trim();
+  const cat = $('#filtreCat')?.value || '';
+  const sort = $('#triExo')?.value || 'recent';
+  const all = db.exos.filter(x => x && x.nom);
+  const categories = [...new Set(all.map(x => x.cat || 'Collectif'))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const chips = document.getElementById('libraryCategoryChips');
+  if (chips) chips.innerHTML = '<button type="button" class="library-chip '+(!cat?'active':'')+'" data-cat-filter="">Tous <b>'+all.length+'</b></button>' + categories.map(c=>'<button type="button" class="library-chip '+(cat===c?'active':'')+'" data-cat-filter="'+esc(c)+'">'+esc(c)+' <b>'+all.filter(x=>(x.cat||'Collectif')===c).length+'</b></button>').join('');
+  const list = all.filter(x => (!cat || x.cat === cat) && (!search || [x.nom,x.desc,x.cat,x.source].join(' ').toLowerCase().includes(search)));
+  if(sort==='nom') list.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  if(sort==='duree') list.sort((a,b)=>num(a.duree)-num(b.duree));
+  if(sort==='categorie') list.sort((a,b)=>(a.cat||'').localeCompare(b.cat||'','fr') || a.nom.localeCompare(b.nom,'fr'));
+  const totalMinutes=list.reduce((n,x)=>n+num(x.duree),0);
+  const setText=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  setText('libTotal',all.length); setText('libCategories',categories.length);
+  setText('libInternational',all.filter(x=>x.international).length); setText('libMinutes',totalMinutes+' min');
+  setText('libraryResultCount',list.length+' exercice'+(list.length>1?'s':'')+' affiché'+(list.length>1?'s':''));
+  const grid=$('#exoGrid');
+  if (!list.length) grid.innerHTML = '<div class="empty">Aucun exercice ne correspond. Essaie un autre mot-clé ou domaine.</div>';
+  else grid.innerHTML = list.map(x => `
+      <article class="exo-card library-exo-card">
+        <div class="exo-meta"><span class="tag info">${esc(x.cat||'Collectif')}</span><span class="library-duration">◷ ${num(x.duree)} min</span></div>
         <h4>${esc(x.nom)}</h4>
-        <p>${esc(x.desc)}</p>
-        ${x.international ? '<div class="hint" style="font-size:11px;margin-top:6px">🌍 Collection internationale · ' + esc(x.source || 'Adaptation coaching') + '</div>' : ''}
-        <div class="exo-meta">
-          ${x.international && EXO_DIAGRAMMES[x.id] ? '<button class="mini" data-schema="' + x.id + '">↗ Voir le schéma</button>' : ''}
-          <button class="mini" data-add="${x.id}">+ Ajouter à ma séance</button>
-          ${x.perso ? '<button class="icon-btn" data-delexo="' + x.id + '">✕</button>' : ''}
+        <p>${esc(x.desc||'Consignes à compléter par le coach.')}</p>
+        ${x.international ? '<div class="hint library-source">🌍 Ressource internationale · ' + esc(x.source || 'Adaptation coaching') + '</div>' : ''}
+        <div class="library-card-actions">
+          <button class="ghost sm" data-detail-exo="${esc(x.id)}">Voir la fiche</button>
+          ${x.international && EXO_DIAGRAMMES[x.id] ? '<button class="ghost sm" data-schema="' + esc(x.id) + '">Schéma</button>' : ''}
+          <button class="primary sm" data-add="${esc(x.id)}">＋ Ajouter</button>
+          ${x.perso ? '<button class="icon-btn" data-delexo="' + esc(x.id) + '" aria-label="Supprimer cet exercice">✕</button>' : ''}
         </div>
-      </div>`).join('');
-  }
+      </article>`).join('');
   renderSeance();
   renderSeancesList();
 }
@@ -3111,7 +3155,11 @@ renderVideoCoachBibliotheque();
 document.getElementById('videoCoachGrid')?.addEventListener('click',e=>{const b=e.target.closest('[data-fiche-video]');if(b)ouvrirFicheVideoCoach(Number(b.dataset.ficheVideo));});
 $('#filtreExo').addEventListener('input', renderExos);
 $('#filtreCat').addEventListener('change', renderExos);
+document.getElementById('triExo')?.addEventListener('change',renderExos);
+document.getElementById('libraryCategoryChips')?.addEventListener('click',e=>{const b=e.target.closest('[data-cat-filter]');if(!b)return;$('#filtreCat').value=b.dataset.catFilter;renderExos();});
 $('#exoGrid').addEventListener('click', e => {
+  const detail=e.target.closest('[data-detail-exo]');
+  if(detail){const x=db.exos.find(y=>String(y.id)===detail.dataset.detailExo);if(!x)return;openModal('<div class="library-detail"><span class="tag info">'+esc(x.cat||'Collectif')+'</span><h2>'+esc(x.nom)+'</h2><p class="hint">Durée indicative : '+num(x.duree)+' minutes</p><h3>Objectif et consignes</h3><p>'+esc(x.desc||'À compléter par le coach.')+'</p>'+(x.source?'<p class="hint">Source / inspiration : '+esc(x.source)+'</p>':'')+'<div class="row-btns"><button class="primary" id="detailAddExo">＋ Ajouter à ma séance</button><button class="ghost" data-close>Fermer</button></div></div>');document.getElementById('detailAddExo')?.addEventListener('click',()=>{db.seanceCourante.lignes.push({id:uid(),nom:x.nom,cat:x.cat,duree:x.duree,desc:x.desc,note:''});if(!$('#seanceTitre').value)$('#seanceTitre').value='Séance du '+fr(todayISO());save(true);closeModal();renderSeance();toast('Exercice ajouté à la séance.');});return;}
   const schema=e.target.closest('[data-schema]'); if(schema){ouvrirSchemaExo(schema.dataset.schema);return;}
   const a = e.target.closest('[data-add]');
   if (a) {

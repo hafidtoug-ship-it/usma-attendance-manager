@@ -194,19 +194,19 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .legend b{color:var(--txt)}
 
 /* ---------- Tactics ---------- */
-.tactic-wrap{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(205px,.72fr) minmax(390px,1.45fr);gap:14px;align-items:start}
-.tactic-perspective,.tactic-tools,.tactic-board{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+/* Tableau tactique : vue du dessus prioritaire, outils dans une colonne latérale. */
+.tactic-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,310px);gap:14px;align-items:start}
+.tactic-perspective{display:none!important}
+.tactic-tools,.tactic-board{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tactic-board{grid-column:1;grid-row:1}
+.tactic-tools{grid-column:2;grid-row:1;position:sticky;top:12px}
 .tactic-stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .tactic-stage-head strong{font-size:13px}.tactic-stage-head small{font-size:10px;color:var(--muted)}
-.tactic-perspective-scene{position:relative;min-height:290px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 55%,#34465b 0,#182332 68%,#111923 100%)}
-.tactic-perspective-scene svg{width:100%;height:auto;max-height:380px;display:block}
 .tactic-tools .palette{gap:14px}.tactic-tools .pal-row{gap:6px}.tactic-tools .pal-btn{width:40px;height:40px;font-size:12px}
 .tactic-board .court-full{margin:0 auto}
 .tactic-board .court-full.court-half{max-width:100%}
-.tactic-tools .play-list{max-height:210px}
-.tactic-perspective-foot{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.45}
-@media(max-width:1120px){.tactic-wrap{grid-template-columns:minmax(210px,.85fr) minmax(190px,.7fr) minmax(320px,1.3fr)}}
-@media(max-width:900px){.tactic-wrap{grid-template-columns:1fr}.tactic-perspective-scene{min-height:230px}.tactic-board{order:1}.tactic-tools{order:2}.tactic-perspective{order:3}}
+.tactic-tools .play-list{max-height:260px}
+@media(max-width:900px){.tactic-wrap{grid-template-columns:1fr}.tactic-board{grid-column:1;grid-row:1}.tactic-tools{grid-column:1;grid-row:2;position:static}}
 .court-full{position:relative;width:100%;aspect-ratio:28/15;background:#bd8955;border:2px solid #fff;border-radius:3px;overflow:hidden;box-shadow:0 5px 16px rgba(0,0,0,.22)}
 .court-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .tactic-paths{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}.tactic-paths .move{stroke:#ffe36e;stroke-width:3.2;fill:none;marker-end:url(#arrowMove)}.tactic-paths .pass{stroke:#fff;stroke-width:2.7;stroke-dasharray:5 3;fill:none;marker-end:url(#arrowPass)}.tactic-paths .dribble{stroke:#ff9d42;stroke-width:3;stroke-dasharray:2 3;fill:none;marker-end:url(#arrowDribble)}
@@ -225,9 +225,9 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 @keyframes tacticMovePulse{0%{filter:brightness(1.35) drop-shadow(0 0 0 rgba(255,255,255,0))}45%{filter:brightness(1.2) drop-shadow(0 0 7px rgba(255,255,255,.65))}100%{filter:brightness(1) drop-shadow(0 0 0 rgba(255,255,255,0))}}
 @keyframes tacticBallPulse{0%{scale:1}45%{scale:1.28}100%{scale:1}}
 @media(prefers-reduced-motion:reduce){.piece.tactic-moving{animation:none!important}.piece{scroll-behavior:auto!important;transition:none!important}}
-.piece.attack{background:#f27b21;color:#14181f}
-.piece.defense{background:#4c9aff;color:#0d1117}
-.piece.ball{background:#ff6b00;color:#fff;border-color:#fff}
+.piece.attack{background:#d92732;color:#fff;border:2px solid #fff;box-shadow:0 2px 7px #0008}
+.piece.defense{background:#17191d;color:#fff;border:2px solid #fff;box-shadow:0 2px 7px #0008}
+.piece.ball{background:#ef7b22;color:#fff;border:2px solid #fff;box-shadow:0 2px 7px #0008}
 .piece.screen{background:#8b98a8;color:#10161d}
 .piece.cone{background:#b07cff;color:#fff}
 .piece.dragging{opacity:.75;cursor:grabbing}

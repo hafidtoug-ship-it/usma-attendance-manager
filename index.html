@@ -3159,12 +3159,15 @@ document.getElementById('triExo')?.addEventListener('change',renderExos);
 document.getElementById('libraryCategoryChips')?.addEventListener('click',e=>{const b=e.target.closest('[data-cat-filter]');if(!b)return;$('#filtreCat').value=b.dataset.catFilter;renderExos();});
 $('#exoGrid').addEventListener('click', e => {
   const detail=e.target.closest('[data-detail-exo]');
-  if(detail){const x=db.exos.find(y=>String(y.id)===detail.dataset.detailExo);if(!x)return;openModal('<div class="library-detail"><span class="tag info">'+esc(x.cat||'Collectif')+'</span><h2>'+esc(x.nom)+'</h2><p class="hint">Durée indicative : '+num(x.duree)+' minutes</p><h3>Objectif et consignes</h3><p>'+esc(x.desc||'À compléter par le coach.')+'</p>'+(x.source?'<p class="hint">Source / inspiration : '+esc(x.source)+'</p>':'')+'<div class="row-btns"><button class="primary" id="detailAddExo">＋ Ajouter à ma séance</button><button class="ghost" data-close>Fermer</button></div></div>');document.getElementById('detailAddExo')?.addEventListener('click',()=>{db.seanceCourante.lignes.push({id:uid(),nom:x.nom,cat:x.cat,duree:x.duree,desc:x.desc,note:''});if(!$('#seanceTitre').value)$('#seanceTitre').value='Séance du '+fr(todayISO());save(true);closeModal();renderSeance();toast('Exercice ajouté à la séance.');});return;}
+  if(detail){const x=db.exos.find(y=>String(y.id)===detail.dataset.detailExo);if(!x)return;openModal('<div class="library-detail"><span class="tag info">'+esc(x.cat||'Collectif')+'</span><h2>'+esc(x.nom)+'</h2><p class="hint">Durée indicative : '+num(x.duree)+' minutes</p><h3>Objectif et consignes</h3><p>'+esc(x.desc||'À compléter par le coach.')+'</p>'+(x.source?'<p class="hint">Source / inspiration : '+esc(x.source)+'</p>':'')+'<div class="row-btns"><button class="primary" id="detailAddExo">＋ Ajouter à ma séance</button><button class="ghost" data-close>Fermer</button></div></div>');document.getElementById('detailAddExo')?.addEventListener('click',()=>{if(!db.seanceCourante||typeof db.seanceCourante!=='object')db.seanceCourante={titre:'',lignes:[]};if(!Array.isArray(db.seanceCourante.lignes))db.seanceCourante.lignes=[];db.seanceCourante.lignes.push({id:uid(),nom:x.nom,cat:x.cat||'Collectif',duree:num(x.duree,10),desc:x.desc||'',note:''});if(!$('#seanceTitre').value)$('#seanceTitre').value='Séance du '+fr(todayISO());save(true);closeModal();renderSeance();toast('Exercice ajouté à la séance.');});return;}
   const schema=e.target.closest('[data-schema]'); if(schema){ouvrirSchemaExo(schema.dataset.schema);return;}
   const a = e.target.closest('[data-add]');
   if (a) {
-    const x = db.exos.find(y => y.id === a.dataset.add);
-    db.seanceCourante.lignes.push({ id: uid(), nom: x.nom, cat: x.cat, duree: x.duree, desc: x.desc, note: '' });
+    const x = db.exos.find(y => String(y.id) === a.dataset.add);
+    if (!x) return;
+    if (!db.seanceCourante || typeof db.seanceCourante !== 'object') db.seanceCourante = { titre: '', lignes: [] };
+    if (!Array.isArray(db.seanceCourante.lignes)) db.seanceCourante.lignes = [];
+    db.seanceCourante.lignes.push({ id: uid(), nom: x.nom, cat: x.cat || 'Collectif', duree: num(x.duree, 10), desc: x.desc || '', note: '' });
     if (!$('#seanceTitre').value) $('#seanceTitre').value = 'Séance du ' + fr(todayISO());
     save(true); renderSeance();
     toast('Ajouté à la séance.');

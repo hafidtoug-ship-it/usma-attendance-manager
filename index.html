@@ -922,20 +922,23 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
               <button class="primary sm" id="btnPlaySave">💾 Enregistrer le système</button>
             </div>
           </div>
-          <div class="panel-tools" style="flex-wrap:wrap;margin:10px 0 14px"><label for="courtType" class="hint">Type de terrain</label><select id="courtType" class="w220"><option value="full">Terrain complet (28 × 15 m)</option><option value="half">Demi-terrain (14 × 15 m)</option></select><select id="tacticPreset" class="w220"><option value="">📚 Systèmes modèles…</option><optgroup label="Attaque placée"><option value="horns">Horns</option><option value="fiveout">Five Out</option><option value="fourout">Four Out / One In</option><option value="motion">Motion offense</option><option value="flex">Flex offense</option><option value="shuffle">Shuffle cut</option><option value="stack">Stack / stagger</option><option value="pistol">Pistol action</option><option value="zoom">Zoom action</option><option value="elevator">Elevator screen</option></optgroup><optgroup label="Écrans et jeu à deux"><option value="pickroll">Pick & Roll central</option><option value="sidepick">Side Pick & Roll</option><option value="repick">Pick & Repick</option><option value="reject">Reject screen</option><option value="shortroll">Short Roll</option><option value="slip">Slip screen</option><option value="handoff">Dribble hand-off</option><option value="Spain">Spain Pick & Roll</option></optgroup><optgroup label="Remises en jeu"><option value="sideline">Remise latérale – SLOB</option><option value="sidelinebox">SLOB Box</option><option value="sidelinez">SLOB contre zone</option><option value="baseline">Remise fond – BLOB</option><option value="baselinebox">BLOB Box</option><option value="baselinezone">BLOB contre zone</option><option value="lastshot">Dernière possession</option></optgroup><optgroup label="Sorties de pression"><option value="pressbreak">Sortie press 1-2-1-1</option><option value="press221">Sortie press 2-2-1</option><option value="press131">Sortie press 1-3-1</option><option value="pressman">Sortie pressing individuel</option><option value="pressdiamond">Sortie diamant</option><option value="transition">Transition offensive</option></optgroup><optgroup label="Défense individuelle"><option value="packline">Pack Line</option><option value="manhelp">Homme à homme + aides</option><option value="switch">Switch all</option><option value="hedge">Hedge & recover</option><option value="ice">ICE side pick</option><option value="blitz">Blitz / trap P&R</option><option value="deny">Deny / pression lignes de passe</option></optgroup><optgroup label="Défenses de zone"><option value="zone23">Zone 2-3</option><option value="zone32">Zone 3-2</option><option value="zone131">Zone 1-3-1</option><option value="zone122">Zone 1-2-2</option><option value="zone212">Zone 2-1-2</option><option value="zonematch">Zone Match-up</option><option value="boxone">Box-and-One</option><option value="diamond">Diamond-and-One</option><option value="triangle2">Triangle-and-Two</option><option value="lowman">Low Man Rotation</option><option value="xout">X-Out côté faible</option><option value="stunt">Stunt & Recover</option><option value="sidetrap">Trap ligne de touche</option><option value="baselinetrap">Trap ligne de fond</option><option value="drop">Drop P&amp;R + tag roller</option><option value="help4v3">Aide et rotation : 4c3</option><option value="transition32">Transition défensive : 3c2</option></optgroup><optgroup label="Fin de match / situations spéciales"><option value="ato">ATO : sortie temps mort</option><option value="down3">Dernière possession : -3 points</option><option value="down2">Dernière possession : -2 points</option></optgroup></select><button class="ghost sm" id="btnTacticStep">➕ Ajouter étape</button><button class="ghost sm" id="btnTacticBack">◀ Précédente</button><button class="ghost sm" id="btnTacticNext">Suivante ▶</button><button class="primary sm" id="btnTacticPlay">▶ Lire</button><button class="ghost sm" id="btnTacticStop">⏸ Pause</button><button class="ghost sm" id="btnTacticGif">🎞 Export GIF</button><button class="ghost sm" id="btnTactic3D" disabled title="Le moteur 3D WebGL est en cours de reconstruction">🧊 3D réelle — en préparation</button><label class="hint" for="tacticSpeed">Vitesse</label><select id="tacticSpeed" class="w120" aria-label="Vitesse de lecture"><option value="1.4">Lente</option><option value="1" selected>Normale</option><option value="0.7">Rapide</option></select><span id="tacticStepInfo" class="hint">Étape 1 / 1</span><span id="tacticDraftStatus" class="hint" role="status">Brouillon local</span></div><p class="hint mb">Place les pièces et ajoute les étapes. Lis l’animation ou exporte ton système en GIF.</p>
+          <div class="panel-tools" style="flex-wrap:wrap;margin:10px 0 14px"><label for="courtType" class="hint">Type de terrain</label><select id="courtType" class="w220"><option value="full">Terrain complet (28 × 15 m)</option><option value="half">Demi-terrain (14 × 15 m)</option></select><select id="tacticPreset" class="w220"><option value="">📚 Systèmes modèles…</option><optgroup label="Attaque placée"><option value="horns">Horns</option><option value="fiveout">Five Out</option><option value="fourout">Four Out / One In</option><option value="motion">Motion offense</option><option value="flex">Flex offense</option><option value="shuffle">Shuffle cut</option><option value="stack">Stack / stagger</option><option value="pistol">Pistol action</option><option value="zoom">Zoom action</option><option value="elevator">Elevator screen</option></optgroup><optgroup label="Écrans et jeu à deux"><option value="pickroll">Pick & Roll central</option><option value="sidepick">Side Pick & Roll</option><option value="repick">Pick & Repick</option><option value="reject">Reject screen</option><option value="shortroll">Short Roll</option><option value="slip">Slip screen</option><option value="handoff">Dribble hand-off</option><option value="Spain">Spain Pick & Roll</option></optgroup><optgroup label="Remises en jeu"><option value="sideline">Remise latérale – SLOB</option><option value="sidelinebox">SLOB Box</option><option value="sidelinez">SLOB contre zone</option><option value="baseline">Remise fond – BLOB</option><option value="baselinebox">BLOB Box</option><option value="baselinezone">BLOB contre zone</option><option value="lastshot">Dernière possession</option></optgroup><optgroup label="Sorties de pression"><option value="pressbreak">Sortie press 1-2-1-1</option><option value="press221">Sortie press 2-2-1</option><option value="press131">Sortie press 1-3-1</option><option value="pressman">Sortie pressing individuel</option><option value="pressdiamond">Sortie diamant</option><option value="transition">Transition offensive</option></optgroup><optgroup label="Défense individuelle"><option value="packline">Pack Line</option><option value="manhelp">Homme à homme + aides</option><option value="switch">Switch all</option><option value="hedge">Hedge & recover</option><option value="ice">ICE side pick</option><option value="blitz">Blitz / trap P&R</option><option value="deny">Deny / pression lignes de passe</option></optgroup><optgroup label="Défenses de zone"><option value="zone23">Zone 2-3</option><option value="zone32">Zone 3-2</option><option value="zone131">Zone 1-3-1</option><option value="zone122">Zone 1-2-2</option><option value="zone212">Zone 2-1-2</option><option value="zonematch">Zone Match-up</option><option value="boxone">Box-and-One</option><option value="diamond">Diamond-and-One</option><option value="triangle2">Triangle-and-Two</option><option value="lowman">Low Man Rotation</option><option value="xout">X-Out côté faible</option><option value="stunt">Stunt & Recover</option><option value="sidetrap">Trap ligne de touche</option><option value="baselinetrap">Trap ligne de fond</option><option value="drop">Drop P&amp;R + tag roller</option><option value="help4v3">Aide et rotation : 4c3</option><option value="transition32">Transition défensive : 3c2</option></optgroup><optgroup label="Fin de match / situations spéciales"><option value="ato">ATO : sortie temps mort</option><option value="down3">Dernière possession : -3 points</option><option value="down2">Dernière possession : -2 points</option></optgroup></select><button class="ghost sm" id="btnTacticStep">➕ Ajouter étape</button><button class="ghost sm" id="btnTacticBack">◀ Précédente</button><button class="ghost sm" id="btnTacticNext">Suivante ▶</button><button class="primary sm" id="btnTacticPlay">▶ Lire</button><button class="ghost sm" id="btnTacticStop">⏸ Pause</button><button class="ghost sm" id="btnTacticGif">🎞 Export GIF</button><span class="tag info" id="tactic3DModeLabel">🧊 3D WebGL</span><label class="hint" for="tacticSpeed">Vitesse</label><select id="tacticSpeed" class="w120" aria-label="Vitesse de lecture"><option value="1.4">Lente</option><option value="1" selected>Normale</option><option value="0.7">Rapide</option></select><span id="tacticStepInfo" class="hint">Étape 1 / 1</span><span id="tacticDraftStatus" class="hint" role="status">Brouillon local</span></div><p class="hint mb">Place les pièces et ajoute les étapes. Lis l’animation ou exporte ton système en GIF.</p>
           <div class="tactic-wrap">
             <section class="tactic-perspective" aria-label="Vue perspective du système">
               <div class="tactic-stage-head"><strong>🏀 Vue terrain · perspective</strong><small>APERÇU</small></div>
               <div class="tactic-perspective-scene" id="tacticPerspective">
-                <svg viewBox="0 0 320 300" role="img" aria-label="Terrain de basketball en perspective">
+                <canvas id="tactic3DCanvas" role="img" aria-label="Terrain de basketball 3D interactif" style="width:100%;height:300px;display:block;touch-action:none;cursor:grab"></canvas>
+                <div id="tactic3DStatus" class="hint" role="status" style="position:absolute;left:10px;bottom:8px;background:#111c;padding:4px 8px;border-radius:6px">Initialisation du moteur 3D…</div>
+                <div style="position:absolute;right:8px;top:8px;display:flex;gap:5px"><button class="ghost sm" id="tactic3DReset" type="button">↺ Vue</button><button class="ghost sm" id="tactic3DZoomIn" type="button">＋</button><button class="ghost sm" id="tactic3DZoomOut" type="button">－</button></div>
+                <svg viewBox="0 0 320 300" role="img" aria-label="Terrain de basketball en perspective" style="display:none">
                   <defs><linearGradient id="tacticFloor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5a46b"/><stop offset="1" stop-color="#8c5732"/></linearGradient><filter id="tacticShadow"><feGaussianBlur stdDeviation="3"/></filter></defs>
                   <ellipse cx="160" cy="260" rx="125" ry="18" fill="#000" opacity=".35" filter="url(#tacticShadow)"/>
                   <polygon points="62,34 258,34 306,258 14,258" fill="url(#tacticFloor)" stroke="#f8f1e5" stroke-width="2"/>
                   <g fill="none" stroke="#fff7e9" stroke-width="1.7" opacity=".9"><path d="M62 34L14 258M258 34L306 258M160 34V258M14 258H306"/><path d="M112 34V92H208V34M112 92A48 34 0 0 0 208 92"/><path d="M112 34A48 34 0 0 1 208 34"/><ellipse cx="160" cy="146" rx="27" ry="15"/><path d="M44 118Q160 62 276 118"/></g>
-                  <g id="tacticPerspectivePieces"></g>
+                  <g id="tacticPerspectivePieces" style="display:none"></g>
                 </svg>
               </div>
-              <div class="tactic-perspective-foot">Projection en perspective synchronisée avec les positions du tableau. La vue 3D interactive complète sera ajoutée séparément.</div>
+              <div class="tactic-perspective-foot">Véritable scène 3D WebGL · glisse pour tourner la caméra, molette pour zoomer. Les pièces suivent le tableau tactique.</div>
             </section>
             <aside class="tactic-tools">
               <div class="tactic-stage-head"><strong>🧰 Outils de création</strong><small>COMMANDES</small></div>
@@ -2904,6 +2907,7 @@ function renderPlateau() {
   const court = $('#courtFull');
   renderTacticPaths();
   renderPerspectivePreview();
+  if(window.renderCoachProTactic3D) window.renderCoachProTactic3D(plateau,PIECES);
   $('.piece', court).forEach(n => n.remove());
   plateau.forEach(p => {
     const def = PIECES.find(x => x.id === p.piece) || PIECES[0];
@@ -8550,6 +8554,88 @@ function pdfCalendrier() {
 })();
 
 </script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* CoachPro Tactical 3D — scène WebGL indépendante, synchronisée avec le plateau 2D. */
+(function(){
+ let renderer,scene,camera,group,raf=0,azimuth=-0.72,elevation=0.82,distance=23,drag=null,ready=false;
+ const canvas=()=>document.getElementById('tactic3DCanvas');
+ const status=t=>{const e=document.getElementById('tactic3DStatus');if(e)e.textContent=t;};
+ function init(){
+  const c=canvas();if(!c)return;
+  if(!window.THREE){status('Moteur 3D indisponible — vérifie la connexion.');return;}
+  try{
+   renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+   renderer.setClearColor(0x172331,1);
+   if('outputEncoding' in renderer)renderer.outputEncoding=THREE.sRGBEncoding;
+   scene=new THREE.Scene();scene.background=new THREE.Color(0x172331);
+   camera=new THREE.PerspectiveCamera(38,1,.1,120);
+   scene.add(new THREE.HemisphereLight(0xffffff,0x59402b,2.1));
+   const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-8,18,10);scene.add(sun);
+   group=new THREE.Group();scene.add(group);
+   const floor=new THREE.Mesh(new THREE.BoxGeometry(28,.22,15),new THREE.MeshStandardMaterial({color:0xb9824f,roughness:.82}));
+   floor.position.y=-.16;group.add(floor);
+   const lineMat=new THREE.LineBasicMaterial({color:0xfff5e6});
+   function line(points,closed=false){const pts=points.map(p=>new THREE.Vector3(p[0],.0,p[1]));if(closed&&pts.length)pts.push(pts[0].clone());const geo=new THREE.BufferGeometry().setFromPoints(pts);group.add(new THREE.Line(geo,lineMat));}
+   line([[-14,-7.5],[14,-7.5],[14,7.5],[-14,7.5]],true);
+   line([[0,-7.5],[0,7.5]]);
+   function arc(cx,cz,r,start,end,segments=64){const a=[];for(let i=0;i<=segments;i++){const t=start+(end-start)*i/segments;a.push([cx+Math.cos(t)*r,cz+Math.sin(t)*r]);}line(a);}
+   arc(0,0,1.8,0,Math.PI*2);
+   [-1,1].forEach(side=>{
+    const bx=side*11.1;
+    line([[side*14,-2.45],[bx,-2.45],[bx,2.45],[side*14,2.45]]);
+    arc(bx,0,1.8,-Math.PI/2,Math.PI/2);
+    arc(bx,0,6.75,side===1?Math.PI/2:Math.PI/2,side===1?Math.PI*1.5:Math.PI*1.5,80);
+    const hoop=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,8,32),new THREE.MeshStandardMaterial({color:0xff7827}));
+    hoop.rotation.x=Math.PI/2;hoop.position.set(side*12.9,.08,0);group.add(hoop);
+    const board=new THREE.Mesh(new THREE.BoxGeometry(.12,1.05,1.8),new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:.25,roughness:.4}));
+    board.position.set(side*13.25,.55,0);group.add(board);
+   });
+   ready=true;status('WebGL actif · glisser pour tourner · molette pour zoomer');
+   bindControls();resize();render();
+  }catch(e){console.error('CoachPro 3D init',e);status('Erreur moteur 3D : '+(e.message||'initialisation'));}
+ }
+ function resize(){if(!renderer||!camera)return;const c=canvas(),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.set(Math.cos(azimuth)*Math.cos(elevation)*distance,Math.sin(elevation)*distance,Math.sin(azimuth)*Math.cos(elevation)*distance);camera.lookAt(0,0,0);}
+ function render(){if(!ready)return;resize();renderer.render(scene,camera);}
+ function material(color){return new THREE.MeshStandardMaterial({color,roughness:.6,metalness:.02});}
+ function labelSprite(text,color){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');x.fillStyle=color;x.beginPath();x.arc(64,64,56,0,Math.PI*2);x.fill();x.lineWidth=8;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='bold 58px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(String(text),64,66);const tx=new THREE.CanvasTexture(cv);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(.95,.95,1);return sp;}
+ function sync(pieces,pdefs){
+  if(!ready)return;
+  while(group.children.length>0){const child=group.children[group.children.length-1];if(child.userData.dynamic){group.remove(child);child.traverse?.(o=>{o.geometry?.dispose?.();if(o.material?.map)o.material.map.dispose();o.material?.dispose?.();});}else break;}
+  pieces.filter(p=>p.piece!=='path').forEach(p=>{
+   const d=pdefs.find(x=>x.id===p.piece)||pdefs[0],x=(Number(p.x)/100-.5)*27.2,z=(Number(p.y)/100-.5)*14.2;
+   const color=d.type==='defense'?0x3185ee:d.type==='ball'?0xf47721:d.type==='screen'?0x8b98a8:0xe85d35;
+   if(p.piece==='ball'){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.28,20,14),material(0xf47721));m.position.set(x,.42,z);m.userData.dynamic=true;group.add(m);
+    const seam=new THREE.Mesh(new THREE.TorusGeometry(.19,.012,5,24),material(0x422716));seam.rotation.x=Math.PI/2;seam.position.copy(m.position);seam.userData.dynamic=true;group.add(seam);
+   }else if(p.piece==='screen'){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,.25,.35),material(color));m.position.set(x,.35,z);m.rotation.y=(Number(p.angle)||0)*Math.PI/180;m.userData.dynamic=true;group.add(m);
+   }else{
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.5,24),material(color));body.position.set(x,.38,z);body.userData.dynamic=true;group.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),material(0xf0c9a2));head.position.set(x,.78,z);head.userData.dynamic=true;group.add(head);
+    const sp=labelSprite(d.label,d.type==='defense'?'#287bdc':'#df5e31');sp.position.set(x,1.25,z);sp.userData.dynamic=true;group.add(sp);
+   }
+  });
+  render();
+ }
+ function bindControls(){
+  const c=canvas();
+  c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing';});
+  c.addEventListener('pointermove',e=>{if(!drag)return;azimuth-=(e.clientX-drag.x)*.008;elevation=Math.max(.18,Math.min(1.42,elevation+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};render();});
+  const end=()=>{drag=null;c.style.cursor='grab';};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  c.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(13,Math.min(38,distance+e.deltaY*.025));render();},{passive:false});
+  document.getElementById('tactic3DReset')?.addEventListener('click',()=>{azimuth=-.72;elevation=.82;distance=23;render();});
+  document.getElementById('tactic3DZoomIn')?.addEventListener('click',()=>{distance=Math.max(13,distance-2);render();});
+  document.getElementById('tactic3DZoomOut')?.addEventListener('click',()=>{distance=Math.min(38,distance+2);render();});
+  if(window.ResizeObserver){new ResizeObserver(render).observe(c);}else window.addEventListener('resize',render);
+ }
+ window.renderCoachProTactic3D=sync;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
 <script>

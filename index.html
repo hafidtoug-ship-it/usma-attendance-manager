@@ -8635,7 +8635,7 @@ function pdfCalendrier() {
  function labelSprite(text,color){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');x.fillStyle=color;x.beginPath();x.arc(64,64,56,0,Math.PI*2);x.fill();x.lineWidth=8;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='bold 58px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(String(text),64,66);const tx=new THREE.CanvasTexture(cv);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(.95,.95,1);return sp;}
  function sync(pieces,pdefs,animate=false){
   if(!ready)return;
-  const previous=new Map();group.children.forEach(o=>{if(o.userData?.dynamic&&o.userData.pid&&!previous.has(o.userData.pid)&&o.userData.basePosition)previous.set(o.userData.pid,o.userData.basePosition.clone());});
+  const previous=new Map(),previousAngles=new Map();group.children.forEach(o=>{if(o.userData?.dynamic&&o.userData.pid&&o.userData.basePosition){if(!previous.has(o.userData.pid))previous.set(o.userData.pid,o.userData.basePosition.clone());if(o.userData.isScreen&&!previousAngles.has(o.userData.pid))previousAngles.set(o.userData.pid,o.rotation.y);}});
   const targets=[];animationToken++;
   while(group.children.length>0){const child=group.children[group.children.length-1];if(child.userData.dynamic){group.remove(child);child.traverse?.(o=>{o.geometry?.dispose?.();if(o.material?.map)o.material.map.dispose();o.material?.dispose?.();});}else break;}
   function addDynamic(obj,pid,base,offset=new THREE.Vector3()){obj.userData.dynamic=true;obj.userData.pid=pid;obj.userData.basePosition=base.clone();obj.userData.offset=offset.clone();group.add(obj);targets.push(obj);}
@@ -8655,7 +8655,7 @@ function pdfCalendrier() {
     const base=new THREE.Vector3(x,.42,z),m=new THREE.Mesh(new THREE.SphereGeometry(.28,20,14),material(0xf47721));addDynamic(m,p.id,base);
     const seam=new THREE.Mesh(new THREE.TorusGeometry(.19,.012,5,24),material(0x422716));seam.rotation.x=Math.PI/2;addDynamic(seam,p.id,base);
    }else if(p.piece==='screen'){
-    const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,.25,.35),material(color));m.rotation.y=(Number(p.angle)||0)*Math.PI/180;addDynamic(m,p.id,new THREE.Vector3(x,.35,z));
+    const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,.25,.35),material(color));m.rotation.y=(Number(p.angle)||0)*Math.PI/180;addDynamic(m,p.id,new THREE.Vector3(x,.35,z));m.userData.isScreen=true;m.userData.targetRotationY=m.rotation.y;
    }else{
     const base=new THREE.Vector3(x,.38,z),body=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.5,24),material(color));addDynamic(body,p.id,base);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),material(0xf0c9a2));addDynamic(head,p.id,base,new THREE.Vector3(0,.4,0));
@@ -8671,7 +8671,7 @@ function pdfCalendrier() {
    targets.filter(o=>o.userData.pid===ballPiece.id&&o!==ball).forEach(o=>{const off=o.userData.offset||new THREE.Vector3();o.userData.basePosition=new THREE.Vector3(ex,.42,ez);o.userData.toPosition=o.userData.basePosition.clone().add(off);o.userData.fromPosition=new THREE.Vector3(sx,.42,sz).add(off);o.position.copy(o.userData.fromPosition);});
   }
   targets.forEach(o=>{const base=o.userData.basePosition,off=o.userData.offset,from=previous.get(o.userData.pid);const target=o.userData.toPosition||base.clone().add(off);o.userData.toPosition=target;if(!o.userData.fromPosition){if(animate&&from){o.position.copy(from).add(off);o.userData.fromPosition=o.position.clone();}else{o.position.copy(target);o.userData.fromPosition=target.clone();}}});
-  if(animate&&targets.some(o=>previous.has(o.userData.pid)||o.userData.fromPosition.distanceToSquared(o.userData.toPosition)>0.0001)){const tick=t=>{if(token!==animationToken)return;const k=Math.min(1,(t-now)/duration),e=k*k*(3-2*k);targets.forEach(o=>{const a=o.userData.fromPosition,b=o.userData.toPosition;o.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e,a.z+(b.z-a.z)*e);});render();if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}else render();
+  if(animate&&targets.some(o=>previous.has(o.userData.pid)||o.userData.fromPosition.distanceToSquared(o.userData.toPosition)>0.0001||(o.userData.isScreen&&Math.abs((previousAngles.get(o.userData.pid)??o.userData.targetRotationY)-o.userData.targetRotationY)>.001))){const tick=t=>{if(token!==animationToken)return;const k=Math.min(1,(t-now)/duration),e=k*k*(3-2*k);targets.forEach(o=>{const a=o.userData.fromPosition,b=o.userData.toPosition;o.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e,a.z+(b.z-a.z)*e);if(o.userData.isScreen){const start=previousAngles.get(o.userData.pid)??o.userData.targetRotationY;o.rotation.y=start+(o.userData.targetRotationY-start)*e;}});render();if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}else render();
  }
  function bindControls(){
   const c=canvas();

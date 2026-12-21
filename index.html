@@ -3099,7 +3099,7 @@ $('#btnTacticGif')?.addEventListener('click',()=>{
 /* TACTICAL PLAYBACK */
 
 const courtTypeSelect=$('#courtType');
-function setCourtType(){const court=$('#courtFull'),svg=$('#courtSvg'),half=courtTypeSelect?.value==='half';court.classList.toggle('court-half',half);court.style.aspectRatio=half?'14/15':'28/15';svg?.setAttribute('viewBox',half?'140 0 140 150':'0 0 280 150');}
+function setCourtType(){const court=$('#courtFull'),svg=$('#courtSvg'),half=courtTypeSelect?.value==='half';court.classList.toggle('court-half',half);court.style.aspectRatio=half?'14/15':'28/15';svg?.setAttribute('viewBox',half?'140 0 140 150':'0 0 280 150');window.setCoachProTactic3DCourt?.(half);}
 courtTypeSelect?.addEventListener('change',setCourtType);setCourtType();
 window.addEventListener('load',()=>{try{tacticRestoreDraft();}catch(e){console.warn('Brouillon tactique non restauré',e);}});
 let tacticFrames=[JSON.parse(JSON.stringify(plateau))],tacticFrameIndex=0,tacticTimer=null;
@@ -8581,7 +8581,7 @@ function pdfCalendrier() {
 <script>
 /* CoachPro Tactical 3D — scène WebGL indépendante, synchronisée avec le plateau 2D. */
 (function(){
- let renderer,scene,camera,group,raf=0,azimuth=-0.72,elevation=0.82,distance=23,drag=null,ready=false,animationToken=0;
+ let renderer,scene,camera,group,raf=0,azimuth=-0.72,elevation=0.82,distance=23,focusX=0,drag=null,ready=false,animationToken=0;
  const canvas=()=>document.getElementById('tactic3DCanvas');
  const status=t=>{const e=document.getElementById('tactic3DStatus');if(e)e.textContent=t;};
  function init(){
@@ -8620,7 +8620,7 @@ function pdfCalendrier() {
    bindControls();resize();if(typeof plateau!=='undefined'&&typeof PIECES!=='undefined')sync(plateau,PIECES);render();
   }catch(e){console.error('CoachPro 3D init',e);status('Erreur moteur 3D : '+(e.message||'initialisation'));}
  }
- function resize(){if(!renderer||!camera)return;const c=canvas(),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.set(Math.cos(azimuth)*Math.cos(elevation)*distance,Math.sin(elevation)*distance,Math.sin(azimuth)*Math.cos(elevation)*distance);camera.lookAt(0,0,0);}
+ function resize(){if(!renderer||!camera)return;const c=canvas(),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.set(focusX+Math.cos(azimuth)*Math.cos(elevation)*distance,Math.sin(elevation)*distance,Math.sin(azimuth)*Math.cos(elevation)*distance);camera.lookAt(focusX,0,0);}
  function render(){if(!ready)return;resize();renderer.render(scene,camera);}
  function material(color){return new THREE.MeshStandardMaterial({color,roughness:.6,metalness:.02});}
  function labelSprite(text,color){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');x.fillStyle=color;x.beginPath();x.arc(64,64,56,0,Math.PI*2);x.fill();x.lineWidth=8;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='bold 58px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(String(text),64,66);const tx=new THREE.CanvasTexture(cv);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(.95,.95,1);return sp;}
@@ -8653,7 +8653,7 @@ function pdfCalendrier() {
     const sp=labelSprite(d.label,d.type==='defense'?'#287bdc':'#df5e31');addDynamic(sp,p.id,base,new THREE.Vector3(0,.87,0));
    }
   });
-  const token=animationToken,now=performance.now(),duration=animate?650:0;
+  const token=animationToken,now=performance.now(),duration=animate?Math.round(720*(Number(document.getElementById('tacticSpeed')?.value)||1)):0;
   targets.forEach(o=>{const base=o.userData.basePosition,off=o.userData.offset,from=previous.get(o.userData.pid);const target=base.clone().add(off);o.userData.toPosition=target;if(animate&&from){o.position.copy(from).add(off);o.userData.fromPosition=o.position.clone();}else{o.position.copy(target);o.userData.fromPosition=target.clone();}});
   if(animate&&targets.some(o=>previous.has(o.userData.pid))){const tick=t=>{if(token!==animationToken)return;const k=Math.min(1,(t-now)/duration),e=k*k*(3-2*k);targets.forEach(o=>{const a=o.userData.fromPosition,b=o.userData.toPosition;o.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e,a.z+(b.z-a.z)*e);});render();if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}else render();
  }
@@ -8669,6 +8669,7 @@ function pdfCalendrier() {
   if(window.ResizeObserver){new ResizeObserver(render).observe(c);}else window.addEventListener('resize',render);
  }
  window.renderCoachProTactic3D=sync;
+ window.setCoachProTactic3DCourt=half=>{focusX=half?7:0;distance=half?17:23;render();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>

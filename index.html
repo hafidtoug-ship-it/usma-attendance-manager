@@ -2210,7 +2210,7 @@ async function synchroniserSeancePlanning(item,silent=false){
  }catch(e){toast('Planning local enregistré, mais publication Supabase échouée : '+e.message,true);}
 }
 /* ---------------- PROGRAMMATION HEBDOMADAIRE ---------------- */
-const weekDomains=['Tactique','Technique','Physique','Collectif','Récupération'];
+const weekDomains=['Tactique','Technique','Physique','Collectif','Récupération','Jour de match'];
 function weekMonday(date){const d=new Date(date+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toLocaleDateString('sv-SE');}
 function weekDate(offset){const d=new Date(($('#weekStart').value||todayISO())+'T12:00:00');d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE');}
 function weekDayName(date){return ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][new Date(date+'T12:00:00').getDay()];}
@@ -2247,10 +2247,11 @@ $('#weekSave')?.addEventListener('click',async()=>{
  const start=$('#weekStart').value||todayISO(),existing=new Set(db.planning.map(x=>x.date+'|'+(x.heure||'')+'|'+x.type));
  const entries=[];
  for(let i=0;i<5;i++){
-  const date=weekDate(i),theme=$('[data-week-theme="'+i+'"]').value.trim(),heure=$('[data-week-time="'+i+'"]').value,type=$('[data-week-domain="'+i+'"]').value,duration=Math.max(30,Math.min(180,num($('[data-week-duration="'+i+'"]').value,90))),intensity=$('[data-week-intensity="'+i+'"]').value;
+  const date=weekDate(i),theme=$('[data-week-theme="'+i+'"]').value.trim(),heure=$('[data-week-time="'+i+'"]').value,domain=$('[data-week-domain="'+i+'"]').value,duration=Math.max(30,Math.min(180,num($('[data-week-duration="'+i+'"]').value,90))),intensity=$('[data-week-intensity="'+i+'"]').value;
   if(!theme)continue;
-  const key=date+'|'+heure+'|Séance';if(existing.has(key))continue;
-  entries.push({id:uid(),date,heure,type:'Séance',lieu:'',note:theme+' · '+type+' · '+duration+' min · intensité '+intensity,status:'planned',domain:type,duration});
+  const eventType=domain==='Jour de match'?'Match':'Séance';
+  const key=date+'|'+heure+'|'+eventType;if(existing.has(key))continue;
+  entries.push({id:uid(),date,heure,type:eventType,lieu:'',note:theme+' · '+domain+' · '+duration+' min · intensité '+intensity,status:'planned',domain,duration});
  }
  if(!entries.length)return toast('Aucune nouvelle séance à ajouter : vérifie les thèmes et les créneaux déjà programmés.',true);
  const b=$('#weekSave');b.disabled=true;

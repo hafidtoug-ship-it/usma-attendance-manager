@@ -790,7 +790,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
         <div class="panel">
           <div class="panel-head">
             <h2>Feuille de match — qui joue</h2>
-            <span class="hint">12 joueuses maximum sur la feuille, les autres sont présentes mais non convoquées</span>
+            <span class="hint">12 joueuses maximum sur la feuille ; les autres sont classées comme joueuses non sélectionnées</span>
           </div>
           <div id="convocCorps"></div>
         </div>
@@ -5422,7 +5422,7 @@ function rapUnMatch(idMatch, discret) {
   }
 
   if (horsFeuille.length) {
-    h += '<h2>' + (nonSaisies.length ? '4' : '3') + '. Présentes mais non convoquées</h2><p>'
+    h += '<h2>' + (nonSaisies.length ? '4' : '3') + '. Joueuses non sélectionnées</h2><p>'
       + horsFeuille.length + ' joueuse(s) ne figurent pas sur la feuille de match : '
       + esc(horsFeuille.map(j => j.nom).join(', ')) + '. Elles n\'ont donc pas de statistiques pour cette rencontre.</p>';
   }
@@ -7586,7 +7586,7 @@ function renderConvocation() {
 
   h += '<div class="conv-legende">'
     + '<span class="pill s-present">Convoquée</span>'
-    + '<span class="pill s-excusee">Présente mais non convoquée</span>'
+    + '<span class="pill s-excusee">Joueuse non sélectionnée</span>'
     + '<span class="hint">Clique sur une joueuse pour la convoquer ou la retirer. Le motif sert à garder une trace de ton choix.</span>'
     + '</div>';
 
@@ -7597,7 +7597,7 @@ function renderConvocation() {
     h += '<div class="conv-liste">' + convoquees.map(j => carteConvocation(m, j, true)).join('') + '</div>';
   }
 
-  h += '<h3 style="margin:18px 0 8px">Présentes mais non convoquées (' + autres.length + ')</h3>';
+  h += '<h3 style="margin:18px 0 8px">Joueuses non sélectionnées (' + autres.length + ')</h3>';
   if (!autres.length) {
     h += '<div class="empty">Toutes les joueuses de l\'effectif sont sur la feuille.</div>';
   } else {
@@ -7611,7 +7611,7 @@ function renderConvocation() {
     + '</div>';
 
   h += '<p class="hint">La règle est de ' + NB_CONVOQUES + ' joueuses inscrites sur la feuille de match. '
-    + 'Les autres restent dans l\'effectif : elles sont présentes mais ne participent pas à la rencontre. '
+    + 'Les autres restent dans l\'effectif : elles ne sont pas sélectionnées pour participer à la rencontre. '
     + 'Le motif n\'est pas une justification officielle, c\'est ta note de coach, conservée pour la saison.</p>';
 
   zone.innerHTML = h;
@@ -7725,7 +7725,7 @@ function pdfFeuilleDeMatch() {
   if (!convoquees.length) return toast('Aucune joueuse convoquée : coche au moins une joueuse.', true);
 
   let h = kpiHTML([[convoquees.length + '/' + NB_CONVOQUES, 'Joueuses sur la feuille'],
-    [autres.length, 'Présentes non convoquées'], [db.joueurs.length, 'Effectif total']]);
+    [autres.length, 'Joueuses non sélectionnées'], [db.joueurs.length, 'Effectif total']]);
   h += '<h2>1. La rencontre</h2>';
   h += tabHTML(['Élément', 'Valeur'], [
     ['Adversaire', '<b>' + esc(m.adv) + '</b>'], ['Date', frLong(m.date)],
@@ -7740,7 +7740,7 @@ function pdfFeuilleDeMatch() {
         '<span class="num">' + (a.matchs ? nb(a.pointsParMatch) : '—') + '</span>',
         esc(sel.motifs[j.id] || '—')];
     }));
-  h += '<h2>3. Présentes mais non convoquées</h2>';
+  h += '<h2>3. Joueuses non sélectionnées</h2>';
   if (autres.length) {
     h += tabHTML(['N°', 'N° licence', 'Joueuse', 'Poste', 'Présence', 'Motif'], 
       autres.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {

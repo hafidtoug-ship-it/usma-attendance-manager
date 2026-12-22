@@ -1824,9 +1824,10 @@ function renderEffectif() {
     const nom = String(j.nom || '').toLowerCase();
     const poste = String(j.poste || '').toLowerCase();
     const numero = String(j.num ?? '');
+    const licence = String(j.licence || '').toLowerCase();
     const etat = j.dispo === false ? 'indisponible indisponible' : 'disponible';
     const activite = j.actif === false ? 'archivee inactive' : 'active';
-    return !f || nom.includes(f) || poste.includes(f) || numero.includes(f) || etat.includes(f) || activite.includes(f);
+    return !f || nom.includes(f) || poste.includes(f) || numero.includes(f) || licence.includes(f) || etat.includes(f) || activite.includes(f);
   });
   const actives = joueurs.filter(j => j.actif !== false).length;
   const disponibles = joueurs.filter(j => j.actif !== false && j.dispo !== false).length;
@@ -5785,7 +5786,7 @@ async function maFicheJoueuse() {
   if (!estConnecte()) return null;
   try {
     const l = await sbAuth('/rest/v1/players?auth_user_id=eq.' + maSession.user.id +
-      '&select=id,player_number,full_name,position,club_id,email', { headers: authHeaders() });
+      '&select=id,player_number,license_number,full_name,position,club_id,email', { headers: authHeaders() });
     const joueuse = (l && l[0]) || null;
     if (!joueuse) return null;
     // L'appartenance d'équipe est stockée dans team_members, pas dans players.
@@ -5917,7 +5918,7 @@ async function renderMoi() {
   let h = '<div class="player-hero"><div class="ph-left"><div class="player-avatar">' + (moiPhoto ? '<img src="' + esc(moiPhoto) + '" alt="Photo de profil" onerror="this.parentNode.textContent=\'🏀\'" style="width:100%;height:100%;object-fit:cover;border-radius:16px">' : '🏀') + '</div><div><h2>' +
     esc(moi.full_name || profil?.full_name || 'Mon espace') + '</h2><p>Mon espace personnel · Saison ' +
     esc(db.saison || '2026-2027') + ' · Tes informations privées</p></div></div><div class="player-number">N° ' +
-    esc(moi.player_number || '—') + '</div></div>';
+    esc(moi.player_number || '—') + '</div></div><p class="hint">Licence fédérale : ' + esc(moi.license_number || 'Non renseignée') + '</p>';
   h += '<div class=\"panel\" style=\"padding:12px;margin:10px 0\"><b>Ma photo de profil</b><p class=\"hint\">Tu peux modifier ta photo personnelle (JPG, PNG ou WEBP · 5 Mo maximum). Elle sera visible dans ta fiche joueuse.</p><input id=\"joueusePhotoProfil\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\"><button class=\"primary sm\" id=\"btnJoueusePhotoProfil\" style=\"margin-top:8px\">Changer ma photo</button><div id=\"joueusePhotoEtat\" class=\"hint\" style=\"margin-top:6px\"></div></div>';
   h += playerKpis([
     ['Mon taux de présence', totalSeances ? nb(tauxPresence) + '%' : '—', presenceEffective + ' présence(s) effective(s) sur ' + totalSeances + ' séance(s)'],

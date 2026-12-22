@@ -1852,12 +1852,13 @@ function renderEffectif() {
     $('#tableEffectif').innerHTML = '<tbody><tr><td colspan="10"><div class="empty">Aucune joueuse ne correspond à « ' + esc(f) + ' ». Essaie un nom, un poste, un numéro ou un état (disponible, indisponible, active, archivée).</div></td></tr></tbody>';
     return;
   }
-  let h = '<thead><tr><th>Photo</th><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
+  let h = '<thead><tr><th>Photo</th><th>#</th><th>Nom</th><th>N° licence</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
   list.forEach(j => {
     h += `<tr data-id="${j.id}">
       <td><div style="display:flex;align-items:center;gap:6px"><img src="${esc(j.photo_url || '')}" alt="Photo ${esc(j.nom)}" onerror="this.style.display='none'" style="width:52px;height:62px;object-fit:cover;border-radius:8px;${j.photo_url ? '' : 'display:none;'}"><label class="ghost sm" style="display:inline-block;cursor:pointer;max-width:110px">📷 Choisir photo<input data-player-photo="${esc(j.id)}" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100px;font-size:11px"></label></div></td>
       <td class="num"><input data-f="num" type="number" value="${j.num}" style="width:56px"></td>
       <td class="bold"><input data-f="nom" value="${esc(j.nom)}" style="width:100%;min-width:130px"></td>
+      <td><input data-f="licence" type="text" value="${esc(j.licence || '')}" placeholder="N° licence fédérale" style="width:145px"></td>
       <td><select data-f="poste">${['Meneur', 'Arrière', 'Ailier', 'Ailier fort', 'Pivot'].map(p => `<option${p === j.poste ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
       <td class="num"><input data-f="taille" type="number" value="${j.taille || ''}" style="width:64px"></td>
       <td><input data-f="naissance" type="date" value="${j.naissance || ''}"></td>
@@ -1897,9 +1898,14 @@ async function onEffectifEdit(e) {
     if (f === 'dispo' || f === 'actif') j[f] = e.target.checked;
     else if (f === 'photo_url') { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL photo invalide (http/https).',true);e.target.value=j.photo_url||'';return;} j.photo_url=u; }
     else if (f === 'num' || f === 'taille') j[f] = e.target.value === '' ? 0 : parseInt(e.target.value, 10);
-    else j[f] = e.target.value;
+    else if (f === 'licence') {
+      const value = String(e.target.value || '').trim();
+      const duplicate = value && db.joueurs.some(x => x.id !== j.id && String(x.licence || '').trim().toLowerCase() === value.toLowerCase());
+      if (duplicate) { toast('Ce numéro de licence est déjà attribué à une autre joueuse.', true); e.target.value = j.licence || ''; return; }
+      j.licence = value;
+    } else j[f] = e.target.value;
     save(true); renderDashboard();
-    if (['num','nom','poste','actif','dispo'].includes(f)) {
+    if (['num','nom','licence','poste','actif','dispo'].includes(f)) {
       const r = await syncEnregistrerJoueuse(j, true);
       if (r && r.erreur) toast('Modification locale ; erreur Supabase : ' + r.erreur, true);
       else if (r && r.ok) toast('Fiche joueuse enregistrée.');
@@ -2575,7 +2581,7 @@ function renderLive() {
   joueurs.forEach(j => {
     const s = ligneStats(m, j);
     const cell = (k, w) => `<td class="num"><input data-id="${j.id}" data-k="${k}" type="number" min="0" value="${s[k]}" style="width:${w || 46}px" aria-label="${LIB[k] || k}" title="${LIB[k] || k}"></td>`;
-    h += `<tr><td class="who bold">${j.num ? '<span class="tag">' + j.num + '</span>' : ''}${esc(j.nom)}</td>`
+    h += `<tr><td class="who bold">${j.num ? '<span class="tag">' + j.num + '</span>' : ''}${esc(j.nom)}<div class="hint" style="font-size:10px">Licence : ${esc(j.licence || 'Non renseignée')}</div></td>`
       + cell('min', 50)
       + cell('tirs2r') + cell('tirs2t')
       + cell('tirs3r') + cell('tirs3t')
@@ -6533,7 +6539,7 @@ async function syncChargerTout() {
     });
     principalEnChargement = true;
     const [joueurs, seances, presences, matchs, stats, blessures, principalRows] = await Promise.all([
-      sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,is_available,auth_user_id&order=player_number'),
+      sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,license_number,full_name,position,is_active,is_available,auth_user_id&order=player_number'),
       sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type,session_time&order=session_date'),
       sbTableToutesPages('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late&order=session_id.asc,player_id.asc', 500),
       sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
@@ -6546,7 +6552,7 @@ async function syncChargerTout() {
     const membresJoueurs = await sbTable('team_members?team_id=eq.' + TEAM_ID + '&member_role=eq.player&select=player_id');
     const idsJoueursEquipe = new Set((membresJoueurs || []).map(x => x.player_id));
     db.joueurs = (joueurs || []).filter(j => idsJoueursEquipe.has(j.id)).map(j => ({
-      id: j.id, nom: j.full_name, num: j.player_number, poste: j.position || '',
+      id: j.id, nom: j.full_name, num: j.player_number, licence: j.license_number || '', poste: j.position || '',
       taille: 0, naissance: '', dispo: j.is_available !== false, actif: j.is_active !== false, note: '', supabase: true
     }));
 
@@ -6733,6 +6739,7 @@ async function syncEnregistrerJoueuse(j, silencieux) {
   try {
     const payload = {
       player_number: Math.max(1, parseInt(j.num || '1', 10) || 1),
+      license_number: String(j.licence || '').trim() || null,
       full_name: String(j.nom || '').trim(),
       position: j.poste || null,
       club_id: CLUB_ID,
@@ -7616,7 +7623,7 @@ function carteConvocation(m, j, convoquee) {
   return '<div class="conv-carte ' + (convoquee ? 'ok' : '') + '" data-jid="' + esc(j.id) + '">'
     + '<div class="conv-tete">'
     + '<button class="conv-btn" data-bascule="' + esc(j.id) + '">' + (convoquee ? '✓' : '+') + '</button>'
-    + '<span class="conv-nom"><b>' + esc(j.nom) + '</b><br><small class="hint">n°' + (j.num || '—') + ' · ' + esc(j.poste || '—') + '</small></span>'
+    + '<span class="conv-nom"><b>' + esc(j.nom) + '</b><br><small class="hint">n°' + (j.num || '—') + ' · licence ' + esc(j.licence || '—') + ' · ' + esc(j.poste || '—') + '</small></span>'
     + '<span class="conv-stats">Présence <b class="' + (a.taux >= 80 ? 'ok' : a.taux >= 60 ? 'mid' : 'ko') + '">' + nb(a.taux) + '%</b>'
     + (a.matchs ? ' · <b>' + nb(a.pointsParMatch) + '</b> pts/m · <b>' + nb(a.fautesParMatch) + '</b> f/m' : '') + '</span>'
     + '</div>'
@@ -7724,20 +7731,20 @@ function pdfFeuilleDeMatch() {
     ['Lieu', esc(m.lieu || '—')], ['Compétition', esc(m.comp || '—')],
     ['Score', (m.nous || m.eux) ? '<b>' + m.nous + ' – ' + m.eux + '</b>' : 'à jouer']]);
   h += '<h2>2. Joueuses convoquées</h2>';
-  h += tabHTML(['N°', 'Joueuse', 'Poste', 'Présence', 'Pts/m', 'Motif de la convocation'],
+  h += tabHTML(['N°', 'N° licence', 'Joueuse', 'Poste', 'Présence', 'Pts/m', 'Motif de la convocation'], 
     convoquees.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {
       const a = apercuJoueuse(j.id);
-      return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.poste || '—'),
+      return [j.num || '—', esc(j.licence || '—'), '<b>' + esc(j.nom) + '</b>', esc(j.poste || '—'),
         '<span class="num">' + nb(a.taux) + ' %</span>',
         '<span class="num">' + (a.matchs ? nb(a.pointsParMatch) : '—') + '</span>',
         esc(sel.motifs[j.id] || '—')];
     }));
   h += '<h2>3. Présentes mais non convoquées</h2>';
   if (autres.length) {
-    h += tabHTML(['N°', 'Joueuse', 'Poste', 'Présence', 'Motif'],
+    h += tabHTML(['N°', 'N° licence', 'Joueuse', 'Poste', 'Présence', 'Motif'], 
       autres.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {
         const a = apercuJoueuse(j.id);
-        return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.poste || '—'),
+        return [j.num || '—', esc(j.licence || '—'), '<b>' + esc(j.nom) + '</b>', esc(j.poste || '—'),
           '<span class="num">' + nb(a.taux) + ' %</span>', esc(sel.motifs[j.id] || '—')];
       }));
     h += '<p>Ces ' + autres.length + ' joueuse(s) font partie de l\'effectif mais ne sont pas inscrites sur la '

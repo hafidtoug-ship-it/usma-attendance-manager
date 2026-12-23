@@ -8354,8 +8354,16 @@ function calSyncUI() {
    ========================================================= */
 const BAREME = { V: 2, D: 1, F: 0, P: -1 };
 
+const EQUIPES_CHAMPIONNAT = ['EIA','FSS','GSC','HDM','JFK','MCA','MTS','NBS','NOR','RCB','RCBBA','SBB',"USA'B",'USMA'];
+function equipeCanonique(nom) {
+  let n=String(nom||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
+  if (n==='GCS') n='GSC';
+  if (n==="USA’B" || n==="USA'B") n="USA'B";
+  return n;
+}
 function matchesChampionnat() {
   if (!Array.isArray(db.championnat)) db.championnat = [];
+  db.championnat.forEach(m => { m.a=equipeCanonique(m.a); m.b=equipeCanonique(m.b); });
   return db.championnat;
 }
 function dedoublonnerRencontres(lignes) {
@@ -8400,10 +8408,15 @@ function matchesChampionnatComplet() {
 
 /* Ajoute une rencontre : journée, équipe A, équipe B, scores. */
 function champAjouter(journee, a, b, sa, sb, forfait, statut) {
+  a=equipeCanonique(a); b=equipeCanonique(b);
+  if (!EQUIPES_CHAMPIONNAT.includes(a) || !EQUIPES_CHAMPIONNAT.includes(b)) return toast('Choisis deux équipes parmi les 14 équipes officielles.', true);
+  if (a===b) return toast('Une équipe ne peut pas jouer contre elle-même.', true);
+  const j=num(journee,0)||(matchesChampionnat().length+1);
+  if (matchesChampionnat().some(m=>num(m.j)===j && [equipeCanonique(m.a),equipeCanonique(m.b)].sort().join('|')===[a,b].sort().join('|'))) return toast('Cette rencontre existe déjà pour cette journée.', true);
   matchesChampionnat().push({
     id: 'ch' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-    j: num(journee, 0) || (matchesChampionnat().length + 1),
-    a: a || '', b: b || '', sa: num(sa, 0), sb: num(sb, 0),
+    j: j,
+    a: a, b: b, sa: num(sa, 0), sb: num(sb, 0),
     forfait: forfait || '', statut: statut || 'Jouée', penalite: 0
   });
   save(true); calProgrammerSync(); renderChampionnat(); renderClassementAuto();
@@ -8413,7 +8426,8 @@ function champAjouter(journee, a, b, sa, sb, forfait, statut) {
 function calcClassementAuto() {
   const equipes = {};
   const assurer = nom => {
-    const n = String(nom || '').trim().replace(/\s+/g, ' ');
+    const n = equipeCanonique(nom);
+    if (!EQUIPES_CHAMPIONNAT.includes(n)) return null;
     const cle = equipeNormalisee(n);
     if (!cle) return null;
     if (!equipes[cle]) equipes[cle] = { equipe: n, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
@@ -8446,7 +8460,7 @@ function calcClassementAuto() {
   });
   // les équipes déjà présentes mais sans rencontre conservent leur ligne
   (Array.isArray(db.classement) ? db.classement : []).forEach(e => {
-    if (e.equipe && String(e.equipe).trim() && !equipes[equipeNormalisee(e.equipe)]) assurer(e.equipe);
+    if (e.equipe && EQUIPES_CHAMPIONNAT.includes(equipeCanonique(e.equipe)) && !equipes[equipeNormalisee(equipeCanonique(e.equipe))]) assurer(equipeCanonique(e.equipe));
   });
   Object.values(equipes).forEach(e => {
     e.diff = e.pf - e.pc;
@@ -8472,7 +8486,7 @@ function renderChampionnat() {
   if (!zone) return;
   const liste = dedoublonnerRencontres(matchesChampionnat()).slice().sort((a, b) =>
     num(a.j) - num(b.j) || String(a.a).localeCompare(String(b.a)));
-  const noms = (Array.isArray(db.classement) ? db.classement.map(e => e.equipe) : []).filter(Boolean);
+  const noms = EQUIPES_CHAMPIONNAT;
   const opts = noms.map(n => '<option value="' + esc(n) + '">').join('');
 
   let h = '<p class="hint mb">Saisis les rencontres du championnat une par une : journée, équipe A, équipe B, '
@@ -8482,16 +8496,16 @@ function renderChampionnat() {
 
   h += '<div class="form-row" style="margin-bottom:12px">'
     + '<input id="chJ" type="number" min="1" max="40" placeholder="J." style="width:64px">'
-    + '<input id="chA" list="chEquipes" placeholder="Équipe A" style="min-width:130px">'
+    + '<select id="chA" style="min-width:130px"><option value="">Équipe A</option>' + noms.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('') + '</select>'
     + '<input id="chSA" type="number" min="0" placeholder="score" style="width:74px">'
     + '<span class="slash">–</span>'
     + '<input id="chSB" type="number" min="0" placeholder="score" style="width:74px">'
-    + '<input id="chB" list="chEquipes" placeholder="Équipe B" style="min-width:130px">'
+    + '<select id="chB" style="min-width:130px"><option value="">Équipe B</option>' + noms.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('') + '</select>'
     + '<select id="chStatut"><option value="Jouée">Jouée / résultat saisi</option><option value="Non jouée">Non jouée / à venir</option></select>'
     + '<select id="chForfait"><option value="">Pas de forfait</option><option value="A">Forfait équipe A</option>'
     + '<option value="B">Forfait équipe B</option></select>'
     + '<button class="primary sm" id="chAjouter">+ Ajouter la rencontre</button>'
-    + '<datalist id="chEquipes">' + opts + '</datalist>'
+    + ''
     + '</div>';
 
   if (!liste.length) {
@@ -8503,10 +8517,10 @@ function renderChampionnat() {
     liste.forEach(m => {
       h += '<tr>'
         + '<td class="num">' + num(m.j) + '</td>'
-        + '<td><input data-ch="a" data-id="' + esc(m.id) + '" value="' + esc(m.a || '') + '" style="min-width:110px"></td>'
+        + '<td><select data-ch="a" data-id="' + esc(m.id) + '">' + noms.map(n=>'<option value="'+esc(n)+'"'+(equipeCanonique(m.a)===n?' selected':'')+'>'+esc(n)+'</option>').join('') + '</select></td>'
         + '<td class="num"><input type="number" min="0" data-ch="sa" data-id="' + esc(m.id) + '" value="' + num(m.sa) + '" style="width:60px"></td>'
         + '<td class="num"><input type="number" min="0" data-ch="sb" data-id="' + esc(m.id) + '" value="' + num(m.sb) + '" style="width:60px"></td>'
-        + '<td><input data-ch="b" data-id="' + esc(m.id) + '" value="' + esc(m.b || '') + '" style="min-width:110px"></td>'
+        + '<td><select data-ch="b" data-id="' + esc(m.id) + '">' + noms.map(n=>'<option value="'+esc(n)+'"'+(equipeCanonique(m.b)===n?' selected':'')+'>'+esc(n)+'</option>').join('') + '</select></td>'
         + '<td><select data-ch="statut" data-id="' + esc(m.id) + '">' + ['Jouée','Non jouée'].map(v=>'<option value="'+v+'"'+((m.statut||'Jouée')===v?' selected':'')+'>'+v+'</option>').join('') + '</select></td>'
         + '<td><select data-ch="forfait" data-id="' + esc(m.id) + '">'
         + ['', 'A', 'B'].map(v => '<option value="' + v + '"' + (m.forfait === v ? ' selected' : '') + '>'

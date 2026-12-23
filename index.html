@@ -7834,9 +7834,7 @@ function renderCalendrier() {
   const s = calStatsUnifie();
 
   if (!liste.length) {
-    zone.innerHTML = '<tbody><tr><td><div class="empty">Aucune journée enregistrée. Clique sur '
-      + '« Charger le programme de la saison » pour reprendre tes 9 journées de championnat, '
-      + 'ou sur « Ajouter une journée ».</div></td></tr></tbody>';
+    zone.innerHTML = '<tbody><tr><td><div class="empty">Aucune journée enregistrée. Le championnat se joue en aller-retour sur 26 journées (13 aller + 13 retour). Ajoute ou charge le calendrier officiel.</div></td></tr></tbody>';
   } else {
     let h = '<thead><tr><th>J.</th><th>Date</th><th>Adversaire</th><th>Lieu</th>'
       + '<th>Nous</th><th>Eux</th><th>Statut rencontre</th><th>Résultat</th><th>Marge</th><th></th></tr></thead><tbody>';
@@ -7878,7 +7876,8 @@ function renderCalendrier() {
         [s.pts, 'Points au classement'], [nb(moy(s.pf, s.j)) + ' / ' + nb(moy(s.pc, s.j)), 'Marqués / encaissés par match'],
         [(s.diff > 0 ? '+' : '') + s.diff, 'Différentiel de points']])
         + tabHTML(['Indicateur', 'Valeur', 'Lecture'], [
-          ['Journées jouées', '<span class="num">' + s.j + '</span>', 'sur ' + calDuSaison().length + ' au programme'],
+          ['Matchs joués par l’USMA', '<span class="num">' + s.j + '</span>', 'sur 26 journées au championnat · aller-retour'],
+          ['Avancement du championnat', '<span class="num">' + (function(){const us=matchesChampionnatComplet().filter(m=>equipeNormalisee(m.a)==='USMA'||equipeNormalisee(m.b)==='USMA');return us.reduce((mx,m)=>Math.max(mx,num(m.j)),0);})() + ' / 26 journées</span>', 'Phase aller : journées 1 à 13 · Phase retour : journées 14 à 26'],
           ['Victoires', '<span class="num">' + s.g + '</span>', (s.j ? nb(pct(s.g, s.j)) : 0) + ' % des rencontres'],
           ['Défaites', '<span class="num">' + s.p + '</span>', 'à travailler : ' + (s.p || 0) + ' match(s)'],
           ['Points marqués', '<span class="num">' + s.pf + '</span>', nb(moy(s.pf, s.j)) + ' par match'],

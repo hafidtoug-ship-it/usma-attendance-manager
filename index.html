@@ -7965,7 +7965,7 @@ function renderClassement() {
     div.id = 'calClassActions';
     div.className = 'row-btns';
     div.style.marginTop = '12px';
-    div.innerHTML = '<button class="ghost sm" id="clAjouter">+ Ajouter une équipe</button>'
+    div.innerHTML = '<span class="hint">Championnat officiel : 14 équipes fixes</span>'
       + '<button class="ghost sm" id="clMajUsma">Mettre l\'USMA à jour depuis mes résultats</button>'
       ;
     zone.parentNode.appendChild(div);
@@ -8119,7 +8119,12 @@ function initCalendrierUI() {
       const m = matchesChampionnat().find(x => x.id === ev.target.dataset.id);
       if (!m) return;
       if (f === 'sa' || f === 'sb' || f === 'penalite') m[f] = Math.max(0, parseInt(ev.target.value || '0', 10) || 0);
-      else m[f] = ev.target.value;
+      else m[f] = f === 'a' || f === 'b' ? equipeCanonique(ev.target.value) : ev.target.value;
+      if (f === 'a' || f === 'b') {
+        if (m.a === m.b || matchesChampionnat().some(x => x.id !== m.id && num(x.j) === num(m.j) && [equipeCanonique(x.a),equipeCanonique(x.b)].sort().join('|') === [m.a,m.b].sort().join('|'))) {
+          toast('Modification refusée : cette équipe ou cette rencontre créerait un doublon.', true); renderChampionnat(); return;
+        }
+      }
       save(true); calProgrammerSync();
       db.classement = calcClassementAuto();
       renderClassement();
@@ -8369,7 +8374,7 @@ function matchesChampionnat() {
 function dedoublonnerRencontres(lignes) {
   const uniques = new Map();
   (lignes || []).forEach(m => {
-    const a = equipeNormalisee(m.a), b = equipeNormalisee(m.b);
+    const a = equipeNormalisee(equipeCanonique(m.a)), b = equipeNormalisee(equipeCanonique(m.b));
     const cleEquipes = [a, b].sort().join('|');
     const cle = String(num(m.j)) + '|' + cleEquipes;
     const precedent = uniques.get(cle);

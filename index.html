@@ -8469,7 +8469,7 @@ function calcClassementAuto() {
   });
   Object.values(equipes).forEach(e => {
     e.diff = e.pf - e.pc;
-    e.pts = e.g * BAREME.V + e.p * BAREME.D + e.forfaits * BAREME.F - e.penalites * Math.abs(BAREME.P);
+    e.pts = e.g * BAREME.V + Math.max(0, e.p - e.forfaits) * BAREME.D + e.forfaits * BAREME.F - e.penalites * Math.abs(BAREME.P);
     e.id = 'cl' + Math.abs(hash(e.equipe));
   });
   return Object.values(equipes).sort((a, b) =>

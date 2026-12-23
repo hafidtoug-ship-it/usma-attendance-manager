@@ -1141,9 +1141,10 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <div class="panel">
               <h3>Attribuer un administrateur</h3>
               <label>Club</label><select id="cpClubAssign" class="grow"><option value="">Choisir un club</option></select>
-              <label>Compte CoachPro existant</label><select id="cpClubUser" class="grow"><option value="">Choisir un compte</option></select>
+              <label>Adresse e-mail du responsable</label><input id="cpClubEmailSearch" class="grow" type="email" placeholder="responsable@exemple.com" autocomplete="off">
+              <label>Compte CoachPro correspondant</label><select id="cpClubUser" class="grow"><option value="">Saisir une adresse e-mail</option></select>
               <button class="primary" id="cpClubAssignBtn">Attribuer comme administrateur</button>
-              <p class="hint">Le compte du responsable doit déjà exister dans CoachPro.</p>
+              <p class="hint" id="cpClubEmailHint">Saisis l’adresse utilisée pour créer son compte CoachPro. Si elle n’existe pas encore, le responsable devra d’abord créer son compte.</p>
             </div>
           </div>
           <div id="cpClubStatus" class="hint" aria-live="polite"></div>
@@ -7107,6 +7108,16 @@ async function adminCharger() {
 }
 
 /* --- administration centrale des clubs --- */
+const cpClubProfiles = [];
+function filtrerComptesClub(){
+  const input=document.getElementById('cpClubEmailSearch'),select=document.getElementById('cpClubUser'),hint=document.getElementById('cpClubEmailHint');
+  if(!input||!select)return;
+  const email=(input.value||'').trim().toLowerCase();
+  const found=cpClubProfiles.filter(u=>String(u.email||'').toLowerCase().includes(email));
+  select.innerHTML='<option value="">'+(email?'Choisir le compte correspondant':'Saisir une adresse e-mail')+'</option>'+found.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.email||'')+' · '+esc(u.full_name||'Compte CoachPro')+'</option>').join('');
+  if(hint)hint.textContent=email&&!found.length?'Aucun compte CoachPro ne correspond. Le responsable doit d’abord créer son compte avec cette adresse.':'Sélectionne le compte correspondant à cette adresse e-mail.';
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cpClubEmailSearch')filtrerComptesClub();});
 async function renderPlateformeClubs(){
   const table=document.getElementById('cpClubTable'), clubSel=document.getElementById('cpClubAssign'), userSel=document.getElementById('cpClubUser');
   if(!estConnecte()||!estAdminPlateforme()){if(table)table.innerHTML='<tbody><tr><td>Accès réservé à l’administrateur central.</td></tr></tbody>';return;}
@@ -7118,6 +7129,8 @@ async function renderPlateformeClubs(){
       sbTable('teams?select=id,club_id,name,category,is_active')
     ]);
     const list=clubs||[];
+    cpClubProfiles.splice(0,cpClubProfiles.length,...(users||[]));
+    filtrerComptesClub();
     if(clubSel)clubSel.innerHTML='<option value="">Choisir un club</option>'+list.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
     if(userSel)userSel.innerHTML='<option value="">Choisir un compte</option>'+(users||[]).map(u=>'<option value="'+esc(u.id)+'">'+esc(u.full_name||u.email||u.id)+' · '+esc(u.email||'')+'</option>').join('');
     if(table)table.innerHTML='<thead><tr><th>Club</th><th>Identifiant</th><th>Équipes</th><th>État</th></tr></thead><tbody>'+list.map(c=>'<tr><td><strong>'+esc(c.name)+'</strong></td><td>'+esc(c.slug)+'</td><td>'+teams.filter(t=>t.club_id===c.id).length+'</td><td>'+(c.is_active?'Actif':'Suspendu')+'</td></tr>').join('')+'</tbody>';
@@ -7142,8 +7155,8 @@ document.addEventListener('click',async function(e){
       create.disabled=false;create.textContent='Créer l’espace club';return;
     }
     if(assign){
-      const club_id=document.getElementById('cpClubAssign').value,user_id=document.getElementById('cpClubUser').value;
-      if(!club_id||!user_id)return toast('Choisis un club et un compte.',true);
+      const club_id=document.getElementById('cpClubAssign').value,user_id=document.getElementById('cpClubUser').value,email=(document.getElementById('cpClubEmailSearch').value||'').trim();
+      if(!club_id||!email||!user_id)return toast('Saisis l’e-mail et sélectionne le compte CoachPro correspondant.',true);
       assign.disabled=true;assign.textContent='Attribution…';
       await sbTable('club_members',{method:'POST',body:JSON.stringify([{club_id,user_id,member_role:'club_admin'}])});
       if(status)status.textContent='Administrateur du club attribué.';

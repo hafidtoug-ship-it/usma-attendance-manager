@@ -577,7 +577,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button><button class="nav-item" data-view="actioncollectif">🎯 Plan d’action collectif</button></div>
-      <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
+      <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="donnees">💾 Données</button><button class="nav-item" data-view="clubs" id="navPlatformClubs" style="display:none">🏢 Gestion des clubs</button></div>
     </nav>
 </div>
     <div class="side-foot">
@@ -1123,6 +1123,32 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <span class="hint">Réservé à l'entraîneur</span>
           </div>
           <div id="comptesCorps"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-clubs">
+        <div class="panel">
+          <div class="panel-head"><h2>🏢 Administration centrale · Clubs CoachPro</h2><span class="tag win">Accès administrateur central</span></div>
+          <p class="hint">Crée les espaces des clubs et attribue un administrateur à partir d’un compte CoachPro existant. Les données sportives restent séparées par club.</p>
+          <div class="grid2">
+            <div class="panel">
+              <h3>Créer un club</h3>
+              <label>Nom officiel du club</label><input id="cpClubName" class="grow" placeholder="Ex. MC Alger" maxlength="100">
+              <label>Identifiant unique</label><input id="cpClubSlug" class="grow" placeholder="ex. mca" maxlength="60">
+              <button class="primary" id="cpClubCreate">Créer l’espace club</button>
+              <p class="hint">Aucune donnée USMA n’est copiée.</p>
+            </div>
+            <div class="panel">
+              <h3>Attribuer un administrateur</h3>
+              <label>Club</label><select id="cpClubAssign" class="grow"><option value="">Choisir un club</option></select>
+              <label>Compte CoachPro existant</label><select id="cpClubUser" class="grow"><option value="">Choisir un compte</option></select>
+              <button class="primary" id="cpClubAssignBtn">Attribuer comme administrateur</button>
+              <p class="hint">Le compte du responsable doit déjà exister dans CoachPro.</p>
+            </div>
+          </div>
+          <div id="cpClubStatus" class="hint" aria-live="polite"></div>
+          <div class="panel-head"><h3>Clubs enregistrés</h3><button class="ghost sm" id="cpClubRefresh">Actualiser</button></div>
+          <div class="table-wrap"><table class="data-table" id="cpClubTable"><tbody><tr><td>Chargement…</td></tr></tbody></table></div>
         </div>
       </section>
 
@@ -1713,11 +1739,12 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', objectifs: 'Objectifs individuels'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels'
 };
 function show(view) {
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
+  if (view === 'clubs' && !estAdminPlateforme()) view = 'dashboard';
   if (typeof estJoueuse === 'function' && estJoueuse() &&
       !['moi', 'equipe'].includes(view)) {
     view = 'moi';
@@ -1765,6 +1792,7 @@ function show(view) {
   if (view === 'notes') renderNotes();
   if (view === 'tactique') { renderPlateau(); renderPalette(); renderPlays(); }
   if (view === 'admin') { renderAdmin(); if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses(); }
+  if (view === 'clubs') renderPlateformeClubs();
   if (view === 'moi') renderMoi();
   if (view === 'equipe') renderEquipeResultats();
   if (typeof garderPerimetreJoueuse === 'function') garderPerimetreJoueuse();
@@ -5735,6 +5763,8 @@ function majBandeauRole() {
 /* --- application des droits à l'interface --- */
 function appliquerDroits() {
   const joueuse = estJoueuse();
+  const navClubs = document.getElementById('navPlatformClubs');
+  if (navClubs) navClubs.style.display = (!joueuse && estAdminPlateforme()) ? '' : 'none';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
   const interdits = ['dashboard', 'alertes', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
@@ -7076,6 +7106,57 @@ async function adminCharger() {
   }
 }
 
+/* --- administration centrale des clubs --- */
+async function renderPlateformeClubs(){
+  const table=document.getElementById('cpClubTable'), clubSel=document.getElementById('cpClubAssign'), userSel=document.getElementById('cpClubUser');
+  if(!estConnecte()||!estAdminPlateforme()){if(table)table.innerHTML='<tbody><tr><td>Accès réservé à l’administrateur central.</td></tr></tbody>';return;}
+  if(table)table.innerHTML='<tbody><tr><td>Chargement des clubs…</td></tr></tbody>';
+  try{
+    const [clubs,users,teams]=await Promise.all([
+      sbTable('clubs?select=id,name,slug,is_active,created_at&order=name'),
+      sbTable('profiles?select=id,full_name,email,role&order=full_name'),
+      sbTable('teams?select=id,club_id,name,category,is_active')
+    ]);
+    const list=clubs||[];
+    if(clubSel)clubSel.innerHTML='<option value="">Choisir un club</option>'+list.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+    if(userSel)userSel.innerHTML='<option value="">Choisir un compte</option>'+(users||[]).map(u=>'<option value="'+esc(u.id)+'">'+esc(u.full_name||u.email||u.id)+' · '+esc(u.email||'')+'</option>').join('');
+    if(table)table.innerHTML='<thead><tr><th>Club</th><th>Identifiant</th><th>Équipes</th><th>État</th></tr></thead><tbody>'+list.map(c=>'<tr><td><strong>'+esc(c.name)+'</strong></td><td>'+esc(c.slug)+'</td><td>'+teams.filter(t=>t.club_id===c.id).length+'</td><td>'+(c.is_active?'Actif':'Suspendu')+'</td></tr>').join('')+'</tbody>';
+  }catch(e){if(table)table.innerHTML='<tbody><tr><td>Lecture impossible : '+esc(e.message)+'</td></tr></tbody>';}
+}
+document.addEventListener('click',async function(e){
+  const create=e.target.closest('#cpClubCreate'), assign=e.target.closest('#cpClubAssignBtn'), refresh=e.target.closest('#cpClubRefresh');
+  if(!create&&!assign&&!refresh)return;
+  if(!estConnecte()||!estAdminPlateforme())return toast('Action réservée à l’administrateur central.',true);
+  const status=document.getElementById('cpClubStatus');
+  try{
+    if(refresh){await renderPlateformeClubs();return;}
+    if(create){
+      const name=(document.getElementById('cpClubName').value||'').trim();
+      const slug=(document.getElementById('cpClubSlug').value||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+      if(name.length<2||slug.length<2)return toast('Renseigne le nom et un identifiant valide.',true);
+      create.disabled=true;create.textContent='Création…';
+      await sbTable('clubs',{method:'POST',body:JSON.stringify([{name,slug,is_active:true}])});
+      document.getElementById('cpClubName').value='';document.getElementById('cpClubSlug').value='';
+      if(status)status.textContent='Espace club créé. Attribue maintenant son administrateur.';
+      toast('Espace club créé.');await renderPlateformeClubs();
+      create.disabled=false;create.textContent='Créer l’espace club';return;
+    }
+    if(assign){
+      const club_id=document.getElementById('cpClubAssign').value,user_id=document.getElementById('cpClubUser').value;
+      if(!club_id||!user_id)return toast('Choisis un club et un compte.',true);
+      assign.disabled=true;assign.textContent='Attribution…';
+      await sbTable('club_members',{method:'POST',body:JSON.stringify([{club_id,user_id,member_role:'club_admin'}])});
+      if(status)status.textContent='Administrateur du club attribué.';
+      toast('Administrateur du club attribué.');await renderPlateformeClubs();
+      assign.disabled=false;assign.textContent='Attribuer comme administrateur';return;
+    }
+  }catch(err){
+    if(create){create.disabled=false;create.textContent='Créer l’espace club';}
+    if(assign){assign.disabled=false;assign.textContent='Attribuer comme administrateur';}
+    toast('Opération impossible : '+err.message,true);
+  }
+});
+ 
 /* --- écran principal --- */
 async function renderAdmin() {
   const zone = document.getElementById('adminCorps');

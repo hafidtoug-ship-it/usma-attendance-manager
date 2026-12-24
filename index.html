@@ -1333,11 +1333,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <input id="authEmail" type="email" placeholder="ton.email@exemple.com" autocomplete="username" required>
       <label for="authPwd">Mot de passe</label>
       <input id="authPwd" type="password" placeholder="Ton mot de passe" autocomplete="current-password" required>
-      <p class="hint" id="authRegisterHelp" hidden>Pour créer un espace joueuse, utilise exactement l’adresse email que tu as communiquée à ton entraîneur pour ta fiche USMA. Mot de passe : 6 caractères minimum.</p>
+      <p class="hint" id="authRegisterHelp" hidden>Crée ton compte CoachPro avec ton adresse e-mail personnelle. L’administrateur pourra ensuite associer ton compte à un club. Mot de passe : 6 caractères minimum.</p>
       <button class="primary" id="authGo" type="button">Se connecter</button>
-      <button class="primary hidden" id="authCreer" type="button">Créer mon compte joueuse</button>
+      <button class="primary hidden" id="authCreer" type="button">Créer mon compte CoachPro</button>
       <button class="ghost" id="authGoogle" type="button">Continuer avec Google</button>
-      <button class="ghost sm" id="authSwitch" type="button">Créer un compte joueuse</button>
+      <button class="ghost sm" id="authSwitch" type="button">Créer un compte CoachPro</button>
     </div>
 
     <div class="auth-user hidden" id="authUserBox">
@@ -6174,13 +6174,13 @@ function afficherModeEcranAuth(mode) {
   const bascule = document.getElementById('authSwitch');
   const aide = document.getElementById('authRegisterHelp');
   const mdp = document.getElementById('authPwd');
-  if (titre) titre.textContent = inscription ? 'Créer un compte joueuse' : 'Connexion';
+  if (titre) titre.textContent = inscription ? 'Créer un compte CoachPro' : 'Connexion';
   if (message) message.textContent = inscription
-    ? 'Crée ton accès personnel CoachPro avec l’adresse email enregistrée sur ta fiche joueuse.'
+    ? 'Crée ton compte personnel CoachPro. Après inscription, ton accès sera associé à ton rôle et à ton club.'
     : 'Connecte-toi avec ton compte USMA. Le système reconnaît automatiquement ton rôle.';
   if (boutonLogin) boutonLogin.classList.toggle('hidden', inscription);
   if (boutonSignup) boutonSignup.classList.toggle('hidden', !inscription);
-  if (bascule) bascule.textContent = inscription ? 'J’ai déjà un compte — Se connecter' : 'Créer un compte joueuse';
+  if (bascule) bascule.textContent = inscription ? 'J’ai déjà un compte — Se connecter' : 'Créer un compte CoachPro';
   if (aide) aide.hidden = !inscription;
   const google = document.getElementById('authGoogle');
   if (google) google.hidden = inscription;
@@ -6240,7 +6240,7 @@ function initAuthUI() {
       etat.textContent = 'Saisis une adresse email valide et un mot de passe de 6 caractères minimum.';
       return;
     }
-    etat.textContent = 'Création du compte joueuse…';
+    etat.textContent = 'Création de ton compte CoachPro…';
     try {
       const resultat = await authInscription(e, p);
       if (resultat && resultat.access_token && resultat.user) {
@@ -6248,7 +6248,7 @@ function initAuthUI() {
         localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: resultat.access_token, refresh_token: resultat.refresh_token, user: resultat.user }));
         await chargerProfil();
         if (!profil || profil.role !== 'player') {
-          throw new Error('Ce formulaire est réservé aux comptes joueuses. Pour le compte entraîneur, utilise ton accès existant.');
+          throw new Error('');
         }
         const liaison = await authLierFicheParEmail();
         if (liaison && (liaison.status === 'linked' || liaison.status === 'already_linked')) {
@@ -7159,7 +7159,8 @@ document.addEventListener('click',async function(e){
       if(!club_id||!email||!user_id)return toast('Saisis l’e-mail et sélectionne le compte CoachPro correspondant.',true);
       assign.disabled=true;assign.textContent='Attribution…';
       await sbTable('club_members',{method:'POST',body:JSON.stringify([{club_id,user_id,member_role:'club_admin'}])});
-      if(status)status.textContent='Administrateur du club attribué.';
+      await sbTable('profiles?id=eq.'+encodeURIComponent(user_id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({role:'coach'})});
+      if(status)status.textContent='Administrateur du club attribué. Le rôle CoachPro a été mis à jour.';
       toast('Administrateur du club attribué.');await renderPlateformeClubs();
       assign.disabled=false;assign.textContent='Attribuer comme administrateur';return;
     }

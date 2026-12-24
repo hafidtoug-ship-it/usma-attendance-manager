@@ -4554,6 +4554,11 @@ async function chargerContexteOrganisation() {
   organisationCourante = { clubName: '', teamName: '', season: '' }; majIdentiteClub();
   return false;
 }
+function nomEquipeCourante() { return organisationCourante.teamName || organisationCourante.clubName || 'Mon équipe'; }
+function equipeEstLaMienne(nom) {
+  const n = equipeNormalisee(nom);
+  return !!n && [organisationCourante.teamName, organisationCourante.clubName].filter(Boolean).some(x => equipeNormalisee(x) === n);
+}
 function majIdentiteClub() {
   const h = document.getElementById('clubHeroName'), se = document.getElementById('clubHeroSeason'), ph = document.getElementById('clubHeroPhoto');
   if (h) h.textContent = organisationCourante.teamName || organisationCourante.clubName || 'Mon club';
@@ -6890,11 +6895,11 @@ function renderClassement() {
   let classementProvisoire = false;
   let sourceClassement = db.classement.slice();
   // En attendant les résultats des autres rencontres du championnat,
-  // afficher au moins le bilan USMA déjà présent dans le calendrier.
+  // afficher au moins le bilan de l'équipe courante déjà présent dans le calendrier.
   if (!matchesChampionnat().length) {
     const bilan = calStats();
-    if (bilan.j > 0 && (!sourceClassement.length || sourceClassement.every(e => String(e.equipe || '').trim().toUpperCase() === 'USMA'))) {
-      sourceClassement = [{ id: 'usma-calendrier-provisoire', equipe: 'USMA',
+    if (bilan.j > 0 && (!sourceClassement.length || sourceClassement.every(e => equipeEstLaMienne(e.equipe)))) {
+      sourceClassement = [{ id: 'equipe-calendrier-provisoire', equipe: nomEquipeCourante(),
         j: bilan.j, g: bilan.g, p: bilan.p, n: 0, forfaits: 0, penalites: 0,
         pf: bilan.pf, pc: bilan.pc, diff: bilan.diff, pts: bilan.pts }];
       classementProvisoire = true;
@@ -6910,10 +6915,10 @@ function renderClassement() {
       + 'puis complète les autres équipes si tu veux suivre le championnat entier.</div></td></tr>';
   }
   lignes.forEach((e, i) => {
-    const nous = String(e.equipe || '').toUpperCase().indexOf('USMA') !== -1;
+    const nous = equipeEstLaMienne(e.equipe);
     h += '<tr' + (nous ? ' style="background:rgba(242,123,33,.10)"' : '') + '>'
       + '<td class="num bold">' + (i + 1) + '</td>'
-      + '<td><input data-cl="equipe" data-id="' + esc(e.id) + '" value="' + esc(e.equipe || '') + '" style="min-width:140px"' + (nous ? ' class="bold"' : '') + (classementProvisoire ? ' disabled title="Bilan calculé à partir du calendrier USMA"' : '') + '></td>'
+      + '<td><input data-cl="equipe" data-id="' + esc(e.id) + '" value="' + esc(e.equipe || '') + '" style="min-width:140px"' + (nous ? ' class="bold"' : '') + (classementProvisoire ? ' disabled title="Bilan calculé à partir du calendrier de l’équipe"' : '') + '></td>'
       + '<td class="num">' + num(e.j) + '</td><td class="num">' + num(e.g) + '</td>'
       + '<td class="num">' + num(e.p) + '</td>'
       + '<td class="num">' + num(e.forfaits) + '</td>'
@@ -6941,7 +6946,7 @@ function renderClassement() {
     div.className = 'row-btns';
     div.style.marginTop = '12px';
     div.innerHTML = '<button class="ghost sm" id="clAjouter">+ Ajouter une équipe</button>'
-      + '<button class="ghost sm" id="clMajUsma">Mettre l\'USMA à jour depuis mes résultats</button>'
+      + '<button class="ghost sm" id="clMajUsma">Mettre mon équipe à jour depuis mes résultats</button>'
       ;
     zone.parentNode.appendChild(div);
   }
@@ -7369,8 +7374,8 @@ function matchesChampionnatComplet() {
     const dateCalendrier = String(c.date || '').trim();
     const dejaSaisi = lignes.some(m => {
       const a = adversaireNormalise(m.a), b = adversaireNormalise(m.b);
-      const estUsma = a === 'USMA' || b === 'USMA';
-      const autre = a === 'USMA' ? b : b === 'USMA' ? a : '';
+      const estUsma = equipeEstLaMienne(m.a) || equipeEstLaMienne(m.b);
+      const autre = equipeEstLaMienne(m.a) ? b : equipeEstLaMienne(m.b) ? a : '';
       const roundMatch = round > 0 && num(m.j) > 0 && num(m.j) === round;
       const dateMatch = dateCalendrier && String(m.date || '').trim() === dateCalendrier;
       // Ne pas dédupliquer seulement sur l'adversaire : USMA peut le jouer
@@ -7379,7 +7384,7 @@ function matchesChampionnatComplet() {
     });
     if (!dejaSaisi) lignes.push({
       id: 'auto-usma-' + String(c.id || round), j: round || 0,
-      a: 'USMA', b: c.adv, sa: num(c.nous), sb: num(c.eux),
+      a: nomEquipeCourante(), b: c.adv, sa: num(c.nous), sb: num(c.eux),
       forfait: '', penalite: 0, source_calendrier: true
     });
   });
@@ -7466,7 +7471,7 @@ function renderChampionnat() {
   let h = '<p class="hint mb">Saisis les rencontres du championnat une par une : journée, équipe A, équipe B, '
     + 'et le score. Le classement se recalcule entièrement à partir de ces lignes, avec le barème '
     + '<b>victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point</b>. '
-    + 'Pour une rencontre de ton équipe, écris <b>USMA</b> : elle sera intégrée au classement.</p>';
+    + 'Pour une rencontre de ton équipe, écris <b>' + esc(nomEquipeCourante()) + '</b> : elle sera intégrée au classement.</p>';
 
   h += '<div class="form-row" style="margin-bottom:12px">'
     + '<input id="chJ" type="number" min="1" max="40" placeholder="J." style="width:64px">'
@@ -7483,7 +7488,7 @@ function renderChampionnat() {
     + '</div>';
 
   if (!liste.length) {
-    h += '<div class="empty">Aucune rencontre des autres équipes saisie. Les résultats USMA du calendrier sont intégrés automatiquement au classement. '
+    h += '<div class="empty">Aucune rencontre des autres équipes saisie. Les résultats de ' + esc(nomEquipeCourante()) + ' du calendrier sont intégrés automatiquement au classement. '
       + 'Ajoute ici les autres matchs du championnat pour obtenir le classement complet.</div>';
   } else {
     h += '<div class="table-wrap"><table class="data-table"><thead><tr><th>J.</th><th>Équipe A</th><th>A</th>'

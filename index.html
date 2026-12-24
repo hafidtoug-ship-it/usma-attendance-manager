@@ -3188,7 +3188,7 @@ function renderAlerts() {
 }
 
 function renderDashboard() {
-  if ($('#clubHeroPhoto')) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; }
+  if ($('#clubHeroPhoto') && !organisationCourante.photoUrl) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; }
   majIdentiteClub();
   $('#kpiJoueurs').textContent = db.joueurs.length;
   $('#kpiJoueursSub').textContent = db.joueurs.filter(j => j.dispo !== false).length + ' disponibles';

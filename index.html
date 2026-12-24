@@ -4497,12 +4497,20 @@ async function chargerContexteOrganisation() {
   const uid = encodeURIComponent(maSession.user.id);
   // Pour une joueuse, l'affectation est portée par sa fiche joueur.
   if (profil && profil.role === 'player') {
-    const joueurs = await sbAuth('/rest/v1/players?auth_user_id=eq.' + uid + '&select=club_id,team_id&limit=1',
+    const joueurs = await sbAuth('/rest/v1/players?auth_user_id=eq.' + uid + '&select=id,club_id&limit=1',
       { headers: authHeaders() });
     if (joueurs && joueurs[0]) {
-      CLUB_ID = joueurs[0].club_id || null;
-      TEAM_ID = joueurs[0].team_id || null;
-      return !!(CLUB_ID && TEAM_ID);
+      const affectationsJoueuse = await sbAuth('/rest/v1/team_members?player_id=eq.' +
+        encodeURIComponent(joueurs[0].id) + '&member_role=eq.player&select=team_id&limit=1',
+        { headers: authHeaders() });
+      const equipeJoueuse = affectationsJoueuse && affectationsJoueuse[0] ? await sbAuth(
+        '/rest/v1/teams?id=eq.' + encodeURIComponent(affectationsJoueuse[0].team_id) +
+        '&select=id,club_id&limit=1', { headers: authHeaders() }) : [];
+      if (equipeJoueuse && equipeJoueuse[0]) {
+        CLUB_ID = equipeJoueuse[0].club_id;
+        TEAM_ID = equipeJoueuse[0].id;
+        return true;
+      }
     }
   }
   // Coach / responsable : priorité à une affectation d'équipe explicite.

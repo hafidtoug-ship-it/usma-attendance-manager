@@ -498,7 +498,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
   </aside>
 
   <main class="main">
-    <div class="club-hero dashboard-club-hero" id="clubHero"><img id="clubHeroPhoto" alt="Photo de groupe USMA" src="usma_logo_transparent.png"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p>Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="effectif">Modifier la photo de groupe</button></div>
+    <div class="club-hero dashboard-club-hero" id="clubHero"><img id="clubHeroPhoto" alt="Photo de groupe USMA" src="usma_logo_transparent.png"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p id="clubHeroClubName">Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="effectif">Modifier la photo de groupe</button></div>
     <header class="topbar">
       <h1 id="viewTitle">Tableau de bord</h1>
 
@@ -929,6 +929,18 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
       <!-- ============ ADMINISTRATION DES COMPTES ============ -->
       <section class="view" id="view-admin">
+        <div class="panel" id="clubBrandingPanel" style="display:none">
+          <div class="panel-head"><h2>🏷️ Identité de mon club et de mon équipe</h2><span class="hint">Réservé à l’administrateur du club</span></div>
+          <div class="form-row">
+            <label class="grow">Nom du club<input id="brandingClubName" maxlength="100" placeholder="Nom du club"></label>
+            <label class="grow">Nom de l’équipe<input id="brandingTeamName" maxlength="100" placeholder="Nom de l’équipe"></label>
+          </div>
+          <div class="form-row" style="align-items:center;margin-top:12px">
+            <label class="grow">Photo de groupe / logo de l’équipe<input id="brandingTeamPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <img id="brandingTeamPreview" alt="Aperçu de la photo de groupe" style="display:none;max-height:120px;max-width:220px;object-fit:contain;border-radius:10px">
+          </div>
+          <div class="form-row" style="margin-top:12px"><button class="primary" id="btnSaveBranding">Enregistrer l’identité</button><span class="hint" id="brandingStatus">Les changements seront visibles dans l’espace de votre équipe.</span></div>
+        </div>
         <div class="panel">
           <div class="panel-head">
             <h2>Comptes &amp; accès des joueuses</h2>
@@ -1609,6 +1621,8 @@ $('#btnAddJoueur').addEventListener('click', async () => {
 });
 $('#filtreEffectif').addEventListener('input', renderEffectif);
 $('#teamPhotoUrl').addEventListener('change', e => { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL de photo invalide (http/https).',true);e.target.value=db.teamPhotoUrl||'';return;} db.teamPhotoUrl=u; const im=$('#teamPhotoPreview'); im.src=u; im.style.display=u?'block':'none'; principalProgrammer(); });
+document.getElementById('btnSaveBranding')?.addEventListener('click', enregistrerIdentiteClub);
+document.getElementById('brandingTeamPhoto')?.addEventListener('change', e => { const file=e.target.files && e.target.files[0]; if(!file)return; const preview=document.getElementById('brandingTeamPreview'); if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block';} televerserPhotoEquipe(file,e.target); });
 
 function renderEffectif() {
   const f = $('#filtreEffectif').value.toLowerCase().trim();
@@ -4522,12 +4536,15 @@ async function chargerContexteOrganisation() {
     '&select=team_id,member_role&order=created_at.asc&limit=1', { headers: authHeaders() });
   if (affectations && affectations[0] && affectations[0].team_id) {
     const equipes = await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(affectations[0].team_id) +
-      '&select=id,club_id,name,season&limit=1', { headers: authHeaders() });
+      '&select=id,club_id,name,season,team_photo_path&limit=1', { headers: authHeaders() });
     if (equipes && equipes[0]) {
       TEAM_ID = equipes[0].id; CLUB_ID = equipes[0].club_id;
-      const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name&limit=1', { headers: authHeaders() });
-      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027' };
-      majIdentiteClub(); return true;
+      const [ci, cm] = await Promise.all([
+        sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name,logo_url&limit=1', { headers: authHeaders() }),
+        sbAuth('/rest/v1/club_members?club_id=eq.' + encodeURIComponent(CLUB_ID) + '&user_id=eq.' + uid + '&select=member_role&limit=1', { headers: authHeaders() })
+      ]);
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', canManageBranding: plateformeAdmin || !!(cm && cm[0] && cm[0].member_role === 'club_admin') };
+      await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
     }
   }
   // Administrateur de club sans affectation d'équipe : première équipe de son club.
@@ -4536,20 +4553,20 @@ async function chargerContexteOrganisation() {
   if (clubs && clubs[0] && clubs[0].club_id) {
     CLUB_ID = clubs[0].club_id;
     const equipes = await sbAuth('/rest/v1/teams?club_id=eq.' + encodeURIComponent(CLUB_ID) +
-      '&is_active=eq.true&select=id,club_id,name,season&order=created_at.asc&limit=1', { headers: authHeaders() });
+      '&is_active=eq.true&select=id,club_id,name,season,team_photo_path&order=created_at.asc&limit=1', { headers: authHeaders() });
     if (equipes && equipes[0]) {
       TEAM_ID = equipes[0].id;
-      const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name&limit=1', { headers: authHeaders() });
-      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027' };
-      majIdentiteClub(); return true;
+      const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name,logo_url&limit=1', { headers: authHeaders() });
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', canManageBranding: plateformeAdmin || !!(clubs[0] && clubs[0].member_role === 'club_admin') };
+      await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
     }
   }
   // Aucun accès métier : surtout ne jamais retomber par défaut sur l'USMA.
   if (plateformeAdmin) {
     CLUB_ID = '6477afd4-8c1f-4b01-a447-7d61f4900cb8';
     TEAM_ID = 'aeed0bf0-0588-4ca6-996b-c88a28910f72';
-    organisationCourante = { clubName: 'USMA', teamName: 'USMA Senior Dames', season: '2026/2027' };
-    majIdentiteClub(); return true;
+    organisationCourante = { clubName: 'USMA', teamName: 'USMA Senior Dames', season: '2026/2027', teamPhotoPath: '', photoUrl: '', canManageBranding: true };
+    majIdentiteClub(); majFormulaireBranding(); return true;
   }
   organisationCourante = { clubName: '', teamName: '', season: '' }; majIdentiteClub();
   return false;
@@ -4560,10 +4577,58 @@ function equipeEstLaMienne(nom) {
   return !!n && [organisationCourante.teamName, organisationCourante.clubName].filter(Boolean).some(x => equipeNormalisee(x) === n);
 }
 function majIdentiteClub() {
-  const h = document.getElementById('clubHeroName'), se = document.getElementById('clubHeroSeason'), ph = document.getElementById('clubHeroPhoto');
+  const h = document.getElementById('clubHeroName'), se = document.getElementById('clubHeroSeason'), ph = document.getElementById('clubHeroPhoto'), sub = document.getElementById('clubHeroClubName');
   if (h) h.textContent = organisationCourante.teamName || organisationCourante.clubName || 'Mon club';
   if (se) se.textContent = 'SAISON ' + String(organisationCourante.season || db.saison || '2026-2027').replace('/', '–');
-  if (ph) ph.alt = 'Photo de groupe ' + (organisationCourante.clubName || 'du club');
+  if (sub) sub.textContent = organisationCourante.clubName || 'Centre de pilotage sportif · CoachPro';
+  if (ph) { ph.alt = 'Photo de groupe ' + (organisationCourante.teamName || organisationCourante.clubName || 'du club'); if (organisationCourante.photoUrl) ph.src = organisationCourante.photoUrl; }
+}
+function majFormulaireBranding() {
+  const panel = document.getElementById('clubBrandingPanel');
+  if (panel) panel.style.display = organisationCourante.canManageBranding ? '' : 'none';
+  const c = document.getElementById('brandingClubName'), t = document.getElementById('brandingTeamName'), im = document.getElementById('brandingTeamPreview');
+  if (c) c.value = organisationCourante.clubName || '';
+  if (t) t.value = organisationCourante.teamName || '';
+  if (im) { im.src = organisationCourante.photoUrl || ''; im.style.display = organisationCourante.photoUrl ? 'block' : 'none'; }
+}
+async function chargerPhotoEquipe() {
+  if (!organisationCourante.teamPhotoPath || !estConnecte()) return;
+  try {
+    const signed = await sbAuth('/storage/v1/object/sign/coachpro-private/' + organisationCourante.teamPhotoPath, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ expiresIn: 3600 }) });
+    const url = signed.signedURL || signed.signedUrl;
+    if (url) organisationCourante.photoUrl = urlPhotoSig(SUPABASE_URL + url);
+  } catch (e) { console.warn('Photo de groupe indisponible', e); }
+}
+async function enregistrerIdentiteClub() {
+  if (!organisationCourante.canManageBranding || !CLUB_ID || !TEAM_ID) return toast('Seul l’administrateur du club peut modifier son identité.', true);
+  const clubName = String(document.getElementById('brandingClubName').value || '').trim();
+  const teamName = String(document.getElementById('brandingTeamName').value || '').trim();
+  if (!clubName || !teamName) return toast('Renseigne le nom du club et celui de l’équipe.', true);
+  const status = document.getElementById('brandingStatus'), btn = document.getElementById('btnSaveBranding');
+  if (btn) btn.disabled = true; if (status) status.textContent = 'Enregistrement…';
+  try {
+    await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID), { method: 'PATCH', headers: Object.assign({}, authHeaders(), { 'Prefer': 'return=minimal' }), body: JSON.stringify({ name: clubName }) });
+    await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(TEAM_ID), { method: 'PATCH', headers: Object.assign({}, authHeaders(), { 'Prefer': 'return=minimal' }), body: JSON.stringify({ name: teamName }) });
+    organisationCourante.clubName = clubName; organisationCourante.teamName = teamName; majIdentiteClub();
+    if (status) status.textContent = 'Identité enregistrée dans Supabase.'; toast('Nom du club et de l’équipe enregistrés.');
+  } catch (e) { if (status) status.textContent = 'Enregistrement impossible.'; toast('Erreur : ' + e.message, true); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function televerserPhotoEquipe(file, input) {
+  if (!organisationCourante.canManageBranding || !TEAM_ID) return toast('Modification réservée à l’administrateur du club.', true);
+  if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) return toast('Choisis une image JPG, PNG ou WEBP de 5 Mo maximum.', true);
+  input.disabled = true;
+  try {
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = TEAM_ID + '/group/team-photo-' + Date.now() + '.' + ext;
+    await sbAuth('/storage/v1/object/coachpro-private/' + path, { method: 'POST', headers: Object.assign({}, authHeaders(), { 'Content-Type': file.type, 'x-upsert': 'true' }), body: file });
+    await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(TEAM_ID), { method: 'PATCH', headers: Object.assign({}, authHeaders(), { 'Prefer': 'return=minimal' }), body: JSON.stringify({ team_photo_path: path }) });
+    organisationCourante.teamPhotoPath = path;
+    const signed = await sbAuth('/storage/v1/object/sign/coachpro-private/' + path, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ expiresIn: 3600 }) });
+    const url = signed.signedURL || signed.signedUrl; if (!url) throw new Error('Photo enregistrée, mais aperçu indisponible.');
+    organisationCourante.photoUrl = urlPhotoSig(SUPABASE_URL + url); majIdentiteClub(); majFormulaireBranding(); toast('Photo de groupe enregistrée pour cette équipe.');
+  } catch (e) { toast('Erreur photo : ' + e.message, true); }
+  finally { input.disabled = false; input.value = ''; }
 }
 
 /* --- restauration de la session à l'ouverture --- */
@@ -5410,7 +5475,7 @@ function authSurveiller() {
    ========================================================= */
 let CLUB_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
 let TEAM_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
-let organisationCourante = { clubName: '', teamName: '', season: '' };
+let organisationCourante = { clubName: '', teamName: '', season: '', teamPhotoPath: '', photoUrl: '', canManageBranding: false };
 function espaceCompteActiver(userId) {
   if (!userId) return;
   const uidCompte = String(userId), actif = localStorage.getItem('coachpro_active_user');

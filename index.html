@@ -1552,7 +1552,10 @@ function show(view) {
   if (view === 'medical') renderMedical();
   if (view === 'notes') renderNotes();
   if (view === 'tactique') { renderPlateau(); renderPalette(); renderPlays(); }
-  if (view === 'admin') { renderAdmin(); if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses(); }
+  if (view === 'admin') {
+    if (estResponsableEquipe()) { toast('La gestion des comptes est réservée à l’administration du club.'); show('dashboard'); return; }
+    renderAdmin(); if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses();
+  }
   if (view === 'moi') renderMoi();
   if (view === 'equipe') renderEquipeResultats();
   if (typeof garderPerimetreJoueuse === 'function') garderPerimetreJoueuse();
@@ -4543,6 +4546,7 @@ function authDeconnexion() {
 
 function estConnecte() { return !!(maSession && maSession.user); }
 function estJoueuse() { return modeJoueuse || (profil && profil.role === 'player'); }
+function estResponsableEquipe() { return !!(profil && profil.role === 'team_manager'); }
 function estAdminPlateforme() { return !!plateformeAdmin; }
 
 /* --- interface de l'écran de connexion --- */
@@ -4563,7 +4567,9 @@ function majEcranAuth() {
       ? 'Compte joueuse — tu vois tes présences et tes statistiques, et les résultats de ton équipe.'
       : plateformeAdmin
         ? 'Administrateur central — accès aux clubs autorisés.'
-        : 'Compte entraîneur — accès à ton club et à tes équipes.');
+        : estResponsableEquipe()
+          ? 'Responsable d’équipe — gestion de l’équipe qui t’est attribuée.'
+          : 'Compte entraîneur — accès à ton club et à tes équipes.');
   } else {
     form.classList.remove('hidden');
     usr.classList.add('hidden');
@@ -4586,7 +4592,7 @@ function majBandeauRole() {
   if (estConnecte()) {
     b.className = 'bandeau on';
     b.innerHTML = '👤 ' + esc((profil && profil.full_name) || maSession.user.email) +
-      ' <span class="tag ' + (estJoueuse() ? 'loss' : 'win') + '">' + (estJoueuse() ? 'joueuse — lecture seule' : 'entraîneur') + '</span>' +
+      ' <span class="tag ' + (estJoueuse() ? 'loss' : 'win') + '">' + (estJoueuse() ? 'joueuse — lecture seule' : estResponsableEquipe() ? 'responsable d’équipe' : plateformeAdmin ? 'administrateur central' : 'entraîneur') + '</span>' +
       (estJoueuse() ? ' <span class="hint">Tu vois tes présences, tes statistiques et les résultats de ton équipe.</span>' : '') +
       ' <button class="ghost sm" id="bandeauAuth">Gérer le compte</button>';
   } else {
@@ -4602,24 +4608,26 @@ function majBandeauRole() {
 /* --- application des droits à l'interface --- */
 function appliquerDroits() {
   const joueuse = estJoueuse();
+  const responsable = estResponsableEquipe();
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
   const interdits = ['dashboard', 'alertes', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
+  const interditsResponsable = ['admin', 'donnees', 'medical'];
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
-    n.style.display = (joueuse && interdits.indexOf(v) !== -1) ? 'none' : '';
+    n.style.display = (joueuse && interdits.indexOf(v) !== -1) || (responsable && interditsResponsable.indexOf(v) !== -1) ? 'none' : '';
   });
   // Masquer aussi les rubriques de menu qui ne contiennent plus aucun accès autorisé.
   document.querySelectorAll('.nav-group').forEach(group => {
     const visibles = [...group.querySelectorAll('.nav-item')]
       .some(n => n.style.display !== 'none');
-    group.style.display = joueuse && !visibles ? 'none' : '';
+    group.style.display = (joueuse || responsable) && !visibles ? 'none' : '';
   });
   // Les vues de gestion restent fermées dans le DOM de navigation pour le rôle joueuse.
-  if (joueuse) {
-    interdits.forEach(v => {
+  if (joueuse || responsable) {
+    (joueuse ? interdits : interditsResponsable).forEach(v => {
       const section = document.getElementById('view-' + v);
       if (section) section.classList.remove('active');
     });
@@ -4646,6 +4654,7 @@ function appliquerDroits() {
   const bs = document.getElementById('btnSauver'); if (bs) bs.style.display = joueuse ? 'none' : '';
   const bc = document.getElementById('btnCloud'); if (bc) bc.style.display = 'none';
   if (joueuse) show('moi');
+  else if (responsable && ['admin','donnees','medical'].includes(document.querySelector('.view.active')?.id?.replace('view-',''))) show('dashboard');
 }
 
 /* --- le joueur connecté est-il rattaché à une fiche ? --- */
@@ -5956,8 +5965,8 @@ async function adminCharger() {
 async function renderAdmin() {
   const zone = document.getElementById('adminCorps');
   if (!zone) return;
-  if (!estConnecte()) {
-    zone.innerHTML = '<div class="empty">Connecte-toi avec ton compte entraîneur pour gérer les comptes des joueuses.</div>';
+  if (!estConnecte() || estResponsableEquipe()) {
+    zone.innerHTML = '<div class="empty">La gestion des comptes est réservée à l’entraîneur ou à l’administrateur du club.</div>';
     return;
   }
   const r = await adminCharger();
@@ -6233,7 +6242,7 @@ function adminErreur(message) {
 async function renderComptesJoueuses() {
   const zone = document.getElementById('comptesCorps');
   if (!zone) return;
-  if (!estConnecte() || (profil && profil.role !== 'coach' && !plateformeAdmin)) {
+  if (!estConnecte() || estResponsableEquipe() || (profil && profil.role !== 'coach' && !plateformeAdmin)) {
     zone.innerHTML = '<div class="empty">Cette gestion est réservée à l’entraîneur.</div>';
     return;
   }

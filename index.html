@@ -509,7 +509,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
-      <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
+      <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="clubs" id="navGestionClubs" style="display:none">🏢 Gestion des clubs</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
     </nav>
 </div>
     <div class="side-foot">
@@ -955,6 +955,32 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <span class="hint">Réservé à l'entraîneur</span>
           </div>
           <div id="comptesCorps"></div>
+        </div>
+      </section>
+
+      <!-- ============ GESTION CENTRALE DES CLUBS ============ -->
+      <section class="view" id="view-clubs">
+        <div class="panel">
+          <div class="panel-head"><h2>🏢 Gestion centrale des clubs</h2><span class="hint">Administrateur central CoachPro uniquement</span></div>
+          <p class="hint mb">Créer un club, lui ajouter une équipe et attribuer un administrateur à partir d’un compte CoachPro déjà créé. Les données existantes des clubs ne sont pas modifiées.</p>
+          <div class="form-row">
+            <label class="grow">Nom du club<input id="centralClubName" maxlength="100" placeholder="Ex. Club de basketball"></label>
+            <label class="grow">Identifiant (slug)<input id="centralClubSlug" maxlength="80" placeholder="ex-club"></label>
+          </div>
+          <div class="form-row">
+            <label class="grow">Nom de la première équipe<input id="centralTeamName" maxlength="100" placeholder="Équipe senior dames"></label>
+            <label class="grow">Saison<input id="centralTeamSeason" maxlength="20" placeholder="2026-2027" value="2026-2027"></label>
+          </div>
+          <div class="form-row"><button class="primary" id="btnCentralCreateClub">Créer le club et son équipe</button><span class="hint" id="centralClubStatus">Aucun club ne sera créé sans validation du bouton.</span></div>
+          <div class="divider"></div>
+          <h3>Clubs enregistrés</h3><div id="centralClubsList"><p class="hint">Chargement…</p></div>
+          <div class="divider"></div>
+          <h3>Attribuer un administrateur de club</h3>
+          <div class="form-row">
+            <label class="grow">Club<select id="centralAssignClub"><option value="">Choisir un club</option></select></label>
+            <label class="grow">Email du compte CoachPro<input id="centralAssignEmail" type="email" placeholder="admin@club.com"></label>
+          </div>
+          <div class="form-row"><button class="primary" id="btnCentralAssignAdmin">Attribuer administrateur</button><span class="hint">Le compte doit déjà exister dans CoachPro.</span></div>
         </div>
       </section>
 
@@ -1515,9 +1541,10 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', objectifs: 'Objectifs individuels'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels'
 };
 function show(view) {
+  if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
   if (typeof estJoueuse === 'function' && estJoueuse() &&
@@ -1531,6 +1558,7 @@ function show(view) {
   if (clubHero) clubHero.style.display = view === 'dashboard' ? 'flex' : 'none';
   if (view === 'dashboard') renderDashboard();
   if (view === 'objectifs') renderObjectifs();
+  if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
   if (view === 'calendrier') {
     renderCalendrier();
@@ -1622,6 +1650,8 @@ $('#btnAddJoueur').addEventListener('click', async () => {
 $('#filtreEffectif').addEventListener('input', renderEffectif);
 $('#teamPhotoUrl').addEventListener('change', e => { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL de photo invalide (http/https).',true);e.target.value=db.teamPhotoUrl||'';return;} db.teamPhotoUrl=u; const im=$('#teamPhotoPreview'); im.src=u; im.style.display=u?'block':'none'; principalProgrammer(); });
 document.getElementById('btnSaveBranding')?.addEventListener('click', enregistrerIdentiteClub);
+document.getElementById('btnCentralCreateClub')?.addEventListener('click', centralCreerClub);
+document.getElementById('btnCentralAssignAdmin')?.addEventListener('click', centralAttribuerAdmin);
 document.getElementById('brandingTeamPhoto')?.addEventListener('change', e => { const file=e.target.files && e.target.files[0]; if(!file)return; const preview=document.getElementById('brandingTeamPreview'); if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block';} televerserPhotoEquipe(file,e.target); });
 
 function renderEffectif() {
@@ -4503,6 +4533,8 @@ async function chargerProfil() {
     plateformeAdmin = !!(admins && admins.length);
   } catch (e) { plateformeAdmin = false; }
   await chargerContexteOrganisation();
+  const navClubs = document.getElementById('navGestionClubs');
+  if (navClubs) navClubs.style.display = plateformeAdmin ? '' : 'none';
   espaceCompteActiver(maSession.user.id);
   return profil;
 }
@@ -4570,6 +4602,51 @@ async function chargerContexteOrganisation() {
   }
   organisationCourante = { clubName: '', teamName: '', season: '' }; majIdentiteClub();
   return false;
+}
+async function centralChargerClubs() {
+  if (!plateformeAdmin) return;
+  const zone=document.getElementById('centralClubsList'), select=document.getElementById('centralAssignClub');
+  if (!zone || !select) return;
+  try {
+    const clubs=await sbAuth('/rest/v1/clubs?select=id,name,slug,is_active&order=created_at.asc',{headers:authHeaders()});
+    zone.innerHTML=clubs.length ? '<div class="table-wrap"><table><thead><tr><th>Club</th><th>Identifiant</th><th>État</th></tr></thead><tbody>'+clubs.map(x=>'<tr><td>'+esc(x.name||'')+'</td><td>'+esc(x.slug||'')+'</td><td>'+(x.is_active===false?'Inactif':'Actif')+'</td></tr>').join('')+'</tbody></table></div>' : '<p class="hint">Aucun club enregistré.</p>';
+    select.innerHTML='<option value="">Choisir un club</option>'+clubs.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||'Club')+'</option>').join('');
+  } catch(e) { zone.innerHTML='<p class="hint">Impossible de charger les clubs : '+esc(e.message)+'</p>'; }
+}
+async function centralCreerClub() {
+  if (!plateformeAdmin) return toast('Accès réservé à l’administrateur central.',true);
+  const name=String(document.getElementById('centralClubName').value||'').trim();
+  const slug=String(document.getElementById('centralClubSlug').value||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+  const teamName=String(document.getElementById('centralTeamName').value||'').trim();
+  const season=String(document.getElementById('centralTeamSeason').value||'').trim();
+  if(!name||!slug||!teamName||!season) return toast('Renseigne tous les champs du club et de son équipe.',true);
+  const btn=document.getElementById('btnCentralCreateClub'), status=document.getElementById('centralClubStatus');
+  btn.disabled=true; status.textContent='Création…';
+  try {
+    const exists=await sbAuth('/rest/v1/clubs?slug=eq.'+encodeURIComponent(slug)+'&select=id&limit=1',{headers:authHeaders()});
+    if(exists&&exists.length) throw new Error('Cet identifiant de club existe déjà.');
+    const made=await sbAuth('/rest/v1/clubs',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'}),body:JSON.stringify({name,slug,is_active:true})});
+    if(!made||!made[0]||!made[0].id) throw new Error('Le club n’a pas été confirmé par la base.');
+    await sbAuth('/rest/v1/teams',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'}),body:JSON.stringify({club_id:made[0].id,name:teamName,season,is_active:true})});
+    status.textContent='Club et équipe créés.';
+    document.getElementById('centralClubName').value=''; document.getElementById('centralClubSlug').value=''; document.getElementById('centralTeamName').value='';
+    await centralChargerClubs(); toast('Club et équipe créés avec succès.');
+  } catch(e) { status.textContent='Création incomplète ou refusée.'; toast('Erreur : '+e.message,true); }
+  finally { btn.disabled=false; }
+}
+async function centralAttribuerAdmin() {
+  if (!plateformeAdmin) return toast('Accès réservé à l’administrateur central.',true);
+  const clubId=document.getElementById('centralAssignClub').value;
+  const email=String(document.getElementById('centralAssignEmail').value||'').trim().toLowerCase();
+  if(!clubId||!email) return toast('Choisis un club et renseigne l’email du compte CoachPro.',true);
+  const btn=document.getElementById('btnCentralAssignAdmin'); btn.disabled=true;
+  try {
+    const users=await sbAuth('/rest/v1/profiles?email=eq.'+encodeURIComponent(email)+'&select=id,email&limit=1',{headers:authHeaders()});
+    if(!users||!users[0]) throw new Error('Aucun compte CoachPro trouvé avec cet email. Le compte doit être créé avant attribution.');
+    await sbAuth('/rest/v1/club_members?on_conflict=club_id,user_id',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({club_id:clubId,user_id:users[0].id,member_role:'club_admin'})});
+    document.getElementById('centralAssignEmail').value=''; toast('Administrateur attribué au club.');
+  } catch(e) { toast('Attribution impossible : '+e.message,true); }
+  finally { btn.disabled=false; }
 }
 function nomEquipeCourante() { return organisationCourante.teamName || organisationCourante.clubName || 'Mon équipe'; }
 function equipeEstLaMienne(nom) {

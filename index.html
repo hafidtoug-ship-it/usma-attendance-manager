@@ -4460,17 +4460,6 @@ async function authConnexion(email, pwd) {
   maSession = data;
   localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user }));
   await chargerProfil();
-  // Une joueuse qui utilise l'adresse enregistrée sur sa fiche est reliée automatiquement.
-  // Cette fonction RPC ne reçoit aucun identifiant de joueuse du navigateur.
-  if (profil && profil.role === 'player') {
-    const liaison = await authLierFicheParEmail();
-    if (liaison && liaison.status === 'linked') {
-      await chargerProfil();
-      toast('Ton compte est maintenant relié à ta fiche joueuse.');
-    } else if (liaison && liaison.status === 'ambiguous_email') {
-      console.warn('Plusieurs fiches correspondent à cette adresse : liaison manuelle nécessaire.');
-    }
-  }
   if (typeof authSurveiller === 'function') authSurveiller();
   return data;
 }
@@ -4549,6 +4538,32 @@ function estJoueuse() { return modeJoueuse || (profil && profil.role === 'player
 function estResponsableEquipe() { return !!(profil && profil.role === 'team_manager'); }
 function estAdminPlateforme() { return !!plateformeAdmin; }
 
+/* Compte neuf : aucun accès métier tant qu'un administrateur ne l'a pas attribué. */
+function afficherEcranCompteAttente() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  let zone = document.getElementById('view-compte-attente');
+  if (!zone) {
+    zone = document.createElement('section');
+    zone.id = 'view-compte-attente';
+    zone.className = 'view active';
+    const parent = document.querySelector('.content') || document.body;
+    parent.appendChild(zone);
+  }
+  zone.className = 'view active';
+  zone.innerHTML = '<div class="panel" style="max-width:680px;margin:40px auto;text-align:center">'
+    + '<div style="font-size:42px">🔐</div><h2>Compte en attente de validation</h2>'
+    + '<p>Ton compte CoachPro est personnel et indépendant. Il n’est relié à aucun club, aucune équipe et aucune fiche joueuse.</p>'
+    + '<p class="hint">Un administrateur devra choisir ton rôle et attribuer explicitement les accès nécessaires. Aucune donnée d’équipe ne sera chargée avant cette validation.</p>'
+    + '<button class="ghost" id="attenteDeconnexion">Se déconnecter</button></div>';
+  const btn = document.getElementById('attenteDeconnexion');
+  if (btn) btn.onclick = () => {
+    authDeconnexion();
+    zone.classList.remove('active');
+    majEcranAuth();
+    majBandeauRole();
+  };
+}
+
 /* --- interface de l'écran de connexion --- */
 function majEcranAuth() {
   const box = document.getElementById('auth');
@@ -4563,13 +4578,15 @@ function majEcranAuth() {
     form.classList.add('hidden');
     usr.classList.remove('hidden');
     qui.textContent = (profil && profil.full_name) || (maSession.user && maSession.user.email) || '';
-    info.textContent = (profil && profil.role === 'player'
-      ? 'Compte joueuse — tu vois tes présences et tes statistiques, et les résultats de ton équipe.'
-      : plateformeAdmin
-        ? 'Administrateur central — accès aux clubs autorisés.'
-        : estResponsableEquipe()
-          ? 'Responsable d’équipe — gestion de l’équipe qui t’est attribuée.'
-          : 'Compte entraîneur — accès à ton club et à tes équipes.');
+    info.textContent = (profil && profil.role === 'pending'
+      ? 'Compte créé — en attente de validation et d’attribution des accès.'
+      : profil && profil.role === 'player'
+        ? 'Compte joueuse — accès à la fiche qui lui est attribuée.'
+        : plateformeAdmin
+          ? 'Administrateur central — accès aux clubs autorisés.'
+          : estResponsableEquipe()
+            ? 'Responsable d’équipe — gestion de l’équipe qui t’est attribuée.'
+            : 'Compte entraîneur — accès à ton club et à tes équipes.');
   } else {
     form.classList.remove('hidden');
     usr.classList.add('hidden');
@@ -4592,7 +4609,7 @@ function majBandeauRole() {
   if (estConnecte()) {
     b.className = 'bandeau on';
     b.innerHTML = '👤 ' + esc((profil && profil.full_name) || maSession.user.email) +
-      ' <span class="tag ' + (estJoueuse() ? 'loss' : 'win') + '">' + (estJoueuse() ? 'joueuse — lecture seule' : estResponsableEquipe() ? 'responsable d’équipe' : plateformeAdmin ? 'administrateur central' : 'entraîneur') + '</span>' +
+      ' <span class="tag ' + (profil && profil.role === 'pending' ? 'info' : estJoueuse() ? 'loss' : 'win') + '">' + (profil && profil.role === 'pending' ? 'compte en attente' : estJoueuse() ? 'joueuse — lecture seule' : estResponsableEquipe() ? 'responsable d’équipe' : plateformeAdmin ? 'administrateur central' : 'entraîneur') + '</span>' +
       (estJoueuse() ? ' <span class="hint">Tu vois tes présences, tes statistiques et les résultats de ton équipe.</span>' : '') +
       ' <button class="ghost sm" id="bandeauAuth">Gérer le compte</button>';
   } else {
@@ -4609,6 +4626,8 @@ function majBandeauRole() {
 function appliquerDroits() {
   const joueuse = estJoueuse();
   const responsable = estResponsableEquipe();
+  const attente = !!(profil && profil.role === 'pending');
+  if (attente) { afficherEcranCompteAttente(); return; }
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
   const interdits = ['dashboard', 'alertes', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
@@ -5059,13 +5078,13 @@ function afficherModeEcranAuth(mode) {
   const bascule = document.getElementById('authSwitch');
   const aide = document.getElementById('authRegisterHelp');
   const mdp = document.getElementById('authPwd');
-  if (titre) titre.textContent = inscription ? 'Créer un compte joueuse' : 'Connexion';
+  if (titre) titre.textContent = inscription ? 'Créer un compte CoachPro' : 'Connexion';
   if (message) message.textContent = inscription
-    ? 'Crée ton accès personnel CoachPro avec l’adresse email enregistrée sur ta fiche joueuse.'
+    ? 'Crée un compte personnel indépendant. Son rôle et ses accès seront attribués ensuite par un administrateur.'
     : 'Connecte-toi avec ton compte USMA. Le système reconnaît automatiquement ton rôle.';
   if (boutonLogin) boutonLogin.classList.toggle('hidden', inscription);
   if (boutonSignup) boutonSignup.classList.toggle('hidden', !inscription);
-  if (bascule) bascule.textContent = inscription ? 'J’ai déjà un compte — Se connecter' : 'Créer un compte joueuse';
+  if (bascule) bascule.textContent = inscription ? 'J’ai déjà un compte — Se connecter' : 'Créer un compte';
   if (aide) aide.hidden = !inscription;
   const google = document.getElementById('authGoogle');
   if (google) google.hidden = inscription;
@@ -5102,7 +5121,10 @@ function initAuthUI() {
       if (typeof majBandeauRole === 'function') majBandeauRole();
       if (typeof appliquerDroits === 'function') appliquerDroits();
       toast('Bienvenue ' + ((profil && profil.full_name) || e));
-      if (estJoueuse()) {
+      if (profil && profil.role === 'pending') {
+        modeJoueuse = false;
+        afficherEcranCompteAttente();
+      } else if (estJoueuse()) {
         if (typeof calSyncCharger === 'function') await calSyncCharger();
         await renderMoi();
       } else {
@@ -5125,29 +5147,22 @@ function initAuthUI() {
       etat.textContent = 'Saisis une adresse email valide et un mot de passe de 6 caractères minimum.';
       return;
     }
-    etat.textContent = 'Création du compte joueuse…';
+    etat.textContent = 'Création du compte indépendant…';
     try {
       const resultat = await authInscription(e, p);
       if (resultat && resultat.access_token && resultat.user) {
         maSession = resultat;
         localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: resultat.access_token, refresh_token: resultat.refresh_token, user: resultat.user }));
         await chargerProfil();
-        if (!profil || profil.role !== 'player') {
-          throw new Error('Ce formulaire est réservé aux comptes joueuses. Pour le compte entraîneur, utilise ton accès existant.');
-        }
-        const liaison = await authLierFicheParEmail();
-        if (liaison && (liaison.status === 'linked' || liaison.status === 'already_linked')) {
-          await chargerProfil();
-          toast('Compte créé et fiche joueuse reliée.');
-        } else {
-          toast('Compte créé. La fiche sera reliée lorsque ton email correspondra à celui enregistré par l’entraîneur.');
+        if (!profil || profil.role !== 'pending') {
+          throw new Error('Le compte a été créé, mais son rôle initial n’est pas en attente. Vérifie le profil avant toute attribution.');
         }
         if (typeof authSurveiller === 'function') authSurveiller();
-        modeJoueuse = true;
+        modeJoueuse = false;
         fermerEcranAuth();
         if (typeof majBandeauRole === 'function') majBandeauRole();
         if (typeof appliquerDroits === 'function') appliquerDroits();
-        await renderMoi();
+        afficherEcranCompteAttente();
       } else {
         afficherModeEcranAuth('login');
         etat.textContent = 'Compte créé. Vérifie ta boîte email, confirme ton adresse, puis reviens ici pour te connecter.';
@@ -5173,29 +5188,22 @@ async function initAuth() {
   const retourGoogle = authLireRetourOAuth();
   const ok = await authRestaurer();
   if (ok) {
-    if (retourGoogle && profil && profil.role === 'player') {
-      const liaisonGoogle = await authLierFicheParEmail();
-      if (liaisonGoogle && (liaisonGoogle.status === 'linked' || liaisonGoogle.status === 'already_linked')) {
-        await chargerProfil();
-      } else {
-        authDeconnexion();
-        majEcranAuth();
-        const etatGoogle = document.getElementById('authEtat');
-        if (etatGoogle) etatGoogle.textContent = 'Cette adresse Google ne correspond pas à une fiche joueuse USMA autorisée. Utilise l’adresse enregistrée par ton entraîneur.';
-        return;
-      }
-    }
     modeJoueuse = !!(profil && profil.role === 'player');
     fermerEcranAuth();
-    if (typeof majBandeauRole === 'function') majBandeauRole(); if (typeof appliquerDroits === 'function') appliquerDroits();
-    if (estJoueuse()) {
-      await calSyncCharger();
-      await renderMoi();
+    if (typeof majBandeauRole === 'function') majBandeauRole();
+    if (profil && profil.role === 'pending') {
+      afficherEcranCompteAttente();
     } else {
-      await syncChargerTout();
-      await calSyncCharger();
-      await syncViderFile(false);
-      if (typeof renderAll === 'function') renderAll();
+      if (typeof appliquerDroits === 'function') appliquerDroits();
+      if (estJoueuse()) {
+        await calSyncCharger();
+        await renderMoi();
+      } else {
+        await syncChargerTout();
+        await calSyncCharger();
+        await syncViderFile(false);
+        if (typeof renderAll === 'function') renderAll();
+      }
     }
   } else {
     majEcranAuth();

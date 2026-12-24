@@ -6971,7 +6971,7 @@ function initCalendrierUI() {
     const del = ev.target.closest('[data-chDel]');
     if (del) {
       db.championnat = matchesChampionnat().filter(x => x.id !== del.dataset.chDel);
-      save(true); calProgrammerSync(); renderChampionnat(); renderClassementAuto();
+      save(true); calProgrammerSync(); renderChampionnat(); renderClassement();
       return;
     }
     if (ev.target.closest('#chRecalculer')) {
@@ -6997,7 +6997,7 @@ function initCalendrierUI() {
       if (f === 'sa' || f === 'sb' || f === 'penalite') m[f] = Math.max(0, parseInt(ev.target.value || '0', 10) || 0);
       else m[f] = ev.target.value;
       save(true); calProgrammerSync();
-      db.classement = calcClassementAuto();
+      // Ne pas remplacer le classement officiel par un calcul partiel à chaque saisie.
       renderClassement();
       return;
     }
@@ -7298,7 +7298,7 @@ function champAjouter(journee, a, b, sa, sb, forfait, statut) {
     a: a || '', b: b || '', sa: num(sa, 0), sb: num(sb, 0),
     forfait: forfait || '', statut: statut || 'Jouée', penalite: 0
   });
-  save(true); calProgrammerSync(); renderChampionnat(); renderClassementAuto();
+  save(true); calProgrammerSync(); renderChampionnat(); renderClassement();
 }
 
 /* Recalcule le classement entier depuis les rencontres saisies. */

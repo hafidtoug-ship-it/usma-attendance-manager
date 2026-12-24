@@ -6785,7 +6785,12 @@ function renderClassement() {
   const zone = document.getElementById('tableClassement');
   if (!zone) return;
   if (!Array.isArray(db.classement)) db.classement = [];
-  if (matchesChampionnatComplet().length) db.classement = calcClassementAuto();
+  // Le classement officiel enregistré reste la référence tant que le relevé
+  // complet des rencontres du championnat n'a pas été validé. Le recalcul
+  // automatique reste disponible via le bouton explicite "Recalculer".
+  if (!db.classement.length && matchesChampionnatComplet().length) {
+    db.classement = calcClassementAuto();
+  }
   let classementProvisoire = false;
   let sourceClassement = db.classement.slice();
   // En attendant les résultats des autres rencontres du championnat,
@@ -7180,9 +7185,39 @@ async function calSyncCharger(silencieux) {
       return false;
     }
 
+    // Réconcilier le calendrier avec TOUS les matchs actifs déjà chargés depuis
+    // la table matches. L'ancien code ne complétait le calendrier que s'il était vide,
+    // ce qui laissait les dernières journées absentes après une saison déjà commencée.
+    let calendrierModifie = false;
+    if (!Array.isArray(db.calendrier)) db.calendrier = [];
+    matchsUniques().forEach(m => {
+      const mid = m.supabaseId || m.id;
+      if (!mid) return;
+      let c = db.calendrier.find(x => x.matchId === mid);
+      if (!c) c = db.calendrier.find(x =>
+        String(x.date || '') === String(m.date || '') &&
+        adversaireNormalise(x.adv) === adversaireNormalise(m.adv));
+      if (c) {
+        if (c.matchId !== mid) { c.matchId = mid; calendrierModifie = true; }
+        if (!num(c.j) && num(m.journee)) { c.j = num(m.journee); calendrierModifie = true; }
+        if (num(m.nous) || num(m.eux)) {
+          if (num(c.nous) !== num(m.nous) || num(c.eux) !== num(m.eux)) {
+            c.nous = num(m.nous); c.eux = num(m.eux); calendrierModifie = true;
+          }
+        }
+      } else {
+        db.calendrier.push({
+          id: 'cal-' + mid, j: num(m.journee), date: m.date,
+          adv: m.adv, lieu: m.lieu || 'Domicile',
+          nous: num(m.nous), eux: num(m.eux), matchId: mid
+        });
+        calendrierModifie = true;
+      }
+    });
     if (Array.isArray(d.classement) && d.classement.length) db.classement = d.classement;
     if (Array.isArray(d.championnat)) db.championnat = d.championnat;
     if (Array.isArray(d.planning)) db.planning = d.planning;
+    if (calendrierModifie) await calSyncPousser(true);
     if (typeof save === 'function') save(true);
     if (typeof estJoueuse === 'function' && estJoueuse()) await renderMoi();
     else if (typeof estJoueuse === 'function' && !estJoueuse()) await calSyncPousser(true);

@@ -4485,7 +4485,57 @@ async function chargerProfil() {
       { headers: authHeaders() });
     plateformeAdmin = !!(admins && admins.length);
   } catch (e) { plateformeAdmin = false; }
+  await chargerContexteOrganisation();
   return profil;
+}
+
+/* --- isolation multi-clubs : le compte détermine son club et son équipe --- */
+async function chargerContexteOrganisation() {
+  CLUB_ID = null;
+  TEAM_ID = null;
+  if (!maSession || !maSession.user) return false;
+  const uid = encodeURIComponent(maSession.user.id);
+  // Pour une joueuse, l'affectation est portée par sa fiche joueur.
+  if (profil && profil.role === 'player') {
+    const joueurs = await sbAuth('/rest/v1/players?auth_user_id=eq.' + uid + '&select=club_id,team_id&limit=1',
+      { headers: authHeaders() });
+    if (joueurs && joueurs[0]) {
+      CLUB_ID = joueurs[0].club_id || null;
+      TEAM_ID = joueurs[0].team_id || null;
+      return !!(CLUB_ID && TEAM_ID);
+    }
+  }
+  // Coach / responsable : priorité à une affectation d'équipe explicite.
+  const affectations = await sbAuth('/rest/v1/team_members?user_id=eq.' + uid +
+    '&select=team_id,member_role&order=created_at.asc&limit=1', { headers: authHeaders() });
+  if (affectations && affectations[0] && affectations[0].team_id) {
+    const equipes = await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(affectations[0].team_id) +
+      '&select=id,club_id&limit=1', { headers: authHeaders() });
+    if (equipes && equipes[0]) {
+      TEAM_ID = equipes[0].id;
+      CLUB_ID = equipes[0].club_id;
+      return true;
+    }
+  }
+  // Administrateur de club sans affectation d'équipe : première équipe de son club.
+  const clubs = await sbAuth('/rest/v1/club_members?user_id=eq.' + uid +
+    '&select=club_id,member_role&order=created_at.asc&limit=1', { headers: authHeaders() });
+  if (clubs && clubs[0] && clubs[0].club_id) {
+    CLUB_ID = clubs[0].club_id;
+    const equipes = await sbAuth('/rest/v1/teams?club_id=eq.' + encodeURIComponent(CLUB_ID) +
+      '&is_active=eq.true&select=id,club_id&order=created_at.asc&limit=1', { headers: authHeaders() });
+    if (equipes && equipes[0]) {
+      TEAM_ID = equipes[0].id;
+      return true;
+    }
+  }
+  // Aucun accès métier : surtout ne jamais retomber par défaut sur l'USMA.
+  if (plateformeAdmin) {
+    CLUB_ID = '6477afd4-8c1f-4b01-a447-7d61f4900cb8';
+    TEAM_ID = 'aeed0bf0-0588-4ca6-996b-c88a28910f72';
+    return true;
+  }
+  return false;
 }
 
 /* --- restauration de la session à l'ouverture --- */
@@ -5330,8 +5380,8 @@ function authSurveiller() {
    Sans connexion, les saisies sont mises en file d'attente et
    partent dès que le réseau revient.
    ========================================================= */
-const CLUB_ID = '6477afd4-8c1f-4b01-a447-7d61f4900cb8';   // USMA
-const TEAM_ID = 'aeed0bf0-0588-4ca6-996b-c88a28910f72';   // USMA Senior Dames 2026/2027
+let CLUB_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
+let TEAM_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
 const FILE_ATTENTE = 'coachpro_file_attente';
 
 let syncDispo = false;        // connecté ET réseau disponible

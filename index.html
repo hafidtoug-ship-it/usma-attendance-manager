@@ -1097,11 +1097,11 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <input id="authEmail" type="email" placeholder="ton.email@exemple.com" autocomplete="username" required>
       <label for="authPwd">Mot de passe</label>
       <input id="authPwd" type="password" placeholder="Ton mot de passe" autocomplete="current-password" required>
-      <p class="hint" id="authRegisterHelp" hidden>Pour créer un espace joueuse, utilise exactement l’adresse email que tu as communiquée à ton entraîneur pour ta fiche USMA. Mot de passe : 6 caractères minimum.</p>
+      <p class="hint" id="authRegisterHelp" hidden>Chaque nouveau compte est indépendant et démarre sans club, équipe ni fiche joueuse. Un administrateur attribuera ensuite le rôle et les accès nécessaires. Mot de passe : 6 caractères minimum.</p>
       <button class="primary" id="authGo" type="button">Se connecter</button>
       <button class="primary hidden" id="authCreer" type="button">Créer mon compte joueuse</button>
       <button class="ghost" id="authGoogle" type="button">Continuer avec Google</button>
-      <button class="ghost sm" id="authSwitch" type="button">Créer un compte joueuse</button>
+      <button class="ghost sm" id="authSwitch" type="button">Créer un compte</button>
     </div>
 
     <div class="auth-user hidden" id="authUserBox">
@@ -4550,6 +4550,9 @@ function afficherEcranCompteAttente() {
     parent.appendChild(zone);
   }
   zone.className = 'view active';
+  document.querySelectorAll('.nav-item, .nav-group').forEach(el => { el.style.display = 'none'; });
+  const nav = document.getElementById('nav'); if (nav) nav.style.display = 'none';
+  const foot = document.querySelector('.side-foot'); if (foot) foot.style.display = 'none';
   zone.innerHTML = '<div class="panel" style="max-width:680px;margin:40px auto;text-align:center">'
     + '<div style="font-size:42px">🔐</div><h2>Compte en attente de validation</h2>'
     + '<p>Ton compte CoachPro est personnel et indépendant. Il n’est relié à aucun club, aucune équipe et aucune fiche joueuse.</p>'
@@ -4628,6 +4631,8 @@ function appliquerDroits() {
   const responsable = estResponsableEquipe();
   const attente = !!(profil && profil.role === 'pending');
   if (attente) { afficherEcranCompteAttente(); return; }
+  const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
+  const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
   const interdits = ['dashboard', 'alertes', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',

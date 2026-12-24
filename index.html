@@ -498,7 +498,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
   </aside>
 
   <main class="main">
-    <div class="club-hero dashboard-club-hero" id="clubHero"><img id="clubHeroPhoto" alt="Photo de groupe USMA" src="usma_logo_transparent.png"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p id="clubHeroClubName">Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="effectif">Modifier la photo de groupe</button></div>
+    <div class="club-hero dashboard-club-hero" id="clubHero"><img id="clubHeroPhoto" alt="Photo de groupe USMA" src="usma_logo_transparent.png"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p id="clubHeroClubName">Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="admin">Modifier le nom et le logo</button></div>
     <header class="topbar">
       <h1 id="viewTitle">Tableau de bord</h1>
 
@@ -930,13 +930,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
       <!-- ============ ADMINISTRATION DES COMPTES ============ -->
       <section class="view" id="view-admin">
         <div class="panel" id="clubBrandingPanel" style="display:none">
-          <div class="panel-head"><h2>🏷️ Identité de mon club et de mon équipe</h2><span class="hint">Réservé à l’administrateur du club</span></div>
+          <div class="panel-head"><h2>🏷️ Personnaliser mon club et mon équipe</h2><span class="hint">Réservé à l’administrateur du club</span></div>
           <div class="form-row">
             <label class="grow">Nom du club<input id="brandingClubName" maxlength="100" placeholder="Nom du club"></label>
             <label class="grow">Nom de l’équipe<input id="brandingTeamName" maxlength="100" placeholder="Nom de l’équipe"></label>
           </div>
           <div class="form-row" style="align-items:center;margin-top:12px">
-            <label class="grow">Photo de groupe / logo de l’équipe<input id="brandingTeamPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label class="grow">Logo ou photo du club / de l’équipe (JPG, PNG ou WEBP · 5 Mo max)<input id="brandingTeamPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
             <img id="brandingTeamPreview" alt="Aperçu de la photo de groupe" style="display:none;max-height:120px;max-width:220px;object-fit:contain;border-radius:10px">
           </div>
           <div class="form-row" style="margin-top:12px"><button class="primary" id="btnSaveBranding">Enregistrer l’identité</button><span class="hint" id="brandingStatus">Les changements seront visibles dans l’espace de votre équipe.</span></div>
@@ -4575,7 +4575,7 @@ async function chargerContexteOrganisation() {
         sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name,logo_url&limit=1', { headers: authHeaders() }),
         sbAuth('/rest/v1/club_members?club_id=eq.' + encodeURIComponent(CLUB_ID) + '&user_id=eq.' + uid + '&select=member_role&limit=1', { headers: authHeaders() })
       ]);
-      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', canManageBranding: plateformeAdmin || !!(cm && cm[0] && cm[0].member_role === 'club_admin') };
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '', canManageBranding: plateformeAdmin || !!(cm && cm[0] && cm[0].member_role === 'club_admin') };
       await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
     }
   }
@@ -4589,7 +4589,7 @@ async function chargerContexteOrganisation() {
     if (equipes && equipes[0]) {
       TEAM_ID = equipes[0].id;
       const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name,logo_url&limit=1', { headers: authHeaders() });
-      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', canManageBranding: plateformeAdmin || !!(clubs[0] && clubs[0].member_role === 'club_admin') };
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '', canManageBranding: plateformeAdmin || !!(clubs[0] && clubs[0].member_role === 'club_admin') };
       await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
     }
   }
@@ -4658,7 +4658,12 @@ function majIdentiteClub() {
   if (h) h.textContent = organisationCourante.teamName || organisationCourante.clubName || 'Mon club';
   if (se) se.textContent = 'SAISON ' + String(organisationCourante.season || db.saison || '2026-2027').replace('/', '–');
   if (sub) sub.textContent = organisationCourante.clubName || 'Centre de pilotage sportif · CoachPro';
-  if (ph) { ph.alt = 'Photo de groupe ' + (organisationCourante.teamName || organisationCourante.clubName || 'du club'); if (organisationCourante.photoUrl) ph.src = organisationCourante.photoUrl; }
+  if (ph) {
+    ph.alt = 'Logo ou photo de ' + (organisationCourante.clubName || 'du club');
+    const image = organisationCourante.photoUrl || organisationCourante.logoUrl || '';
+    if (image) { ph.src = image; ph.style.display = ''; }
+    else { ph.removeAttribute('src'); ph.style.display = 'none'; }
+  }
 }
 function majFormulaireBranding() {
   const panel = document.getElementById('clubBrandingPanel');
@@ -4666,7 +4671,7 @@ function majFormulaireBranding() {
   const c = document.getElementById('brandingClubName'), t = document.getElementById('brandingTeamName'), im = document.getElementById('brandingTeamPreview');
   if (c) c.value = organisationCourante.clubName || '';
   if (t) t.value = organisationCourante.teamName || '';
-  if (im) { im.src = organisationCourante.photoUrl || ''; im.style.display = organisationCourante.photoUrl ? 'block' : 'none'; }
+  if (im) { const image = organisationCourante.photoUrl || organisationCourante.logoUrl || ''; if (image) { im.src = image; im.style.display = 'block'; } else { im.removeAttribute('src'); im.style.display = 'none'; } }
 }
 async function chargerPhotoEquipe() {
   if (!organisationCourante.teamPhotoPath || !estConnecte()) return;

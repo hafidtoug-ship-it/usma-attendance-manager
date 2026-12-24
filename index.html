@@ -1432,6 +1432,8 @@ function save(silent) {
   saveTimer = setTimeout(() => {
     try {
       localStorage.setItem('coachpro_basket_v1', JSON.stringify(db));
+      const compteActif = localStorage.getItem('coachpro_active_user');
+      if (compteActif) localStorage.setItem('coachpro_basket_v1_user_' + compteActif, JSON.stringify(db));
       localStorage.setItem('coachpro_maj', new Date().toISOString());
       if (typeof cloudProgrammer === 'function') cloudProgrammer();
       if (typeof principalProgrammer === 'function') principalProgrammer();
@@ -3172,7 +3174,8 @@ function renderAlerts() {
 }
 
 function renderDashboard() {
-  if ($('#clubHeroPhoto')) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; $('#clubHeroSeason').textContent='SAISON '+(db.saison||$('#season').value||'2026–2027'); $('#clubHeroName').textContent=(db.club||'USMA')+' · SENIOR DAMES'; }
+  if ($('#clubHeroPhoto')) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; }
+  majIdentiteClub();
   $('#kpiJoueurs').textContent = db.joueurs.length;
   $('#kpiJoueursSub').textContent = db.joueurs.filter(j => j.dispo !== false).length + ' disponibles';
   const matchsAffiches = matchsUniques();
@@ -4486,6 +4489,7 @@ async function chargerProfil() {
     plateformeAdmin = !!(admins && admins.length);
   } catch (e) { plateformeAdmin = false; }
   await chargerContexteOrganisation();
+  espaceCompteActiver(maSession.user.id);
   return profil;
 }
 
@@ -4518,11 +4522,12 @@ async function chargerContexteOrganisation() {
     '&select=team_id,member_role&order=created_at.asc&limit=1', { headers: authHeaders() });
   if (affectations && affectations[0] && affectations[0].team_id) {
     const equipes = await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(affectations[0].team_id) +
-      '&select=id,club_id&limit=1', { headers: authHeaders() });
+      '&select=id,club_id,name,season&limit=1', { headers: authHeaders() });
     if (equipes && equipes[0]) {
-      TEAM_ID = equipes[0].id;
-      CLUB_ID = equipes[0].club_id;
-      return true;
+      TEAM_ID = equipes[0].id; CLUB_ID = equipes[0].club_id;
+      const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name&limit=1', { headers: authHeaders() });
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027' };
+      majIdentiteClub(); return true;
     }
   }
   // Administrateur de club sans affectation d'équipe : première équipe de son club.
@@ -4531,19 +4536,29 @@ async function chargerContexteOrganisation() {
   if (clubs && clubs[0] && clubs[0].club_id) {
     CLUB_ID = clubs[0].club_id;
     const equipes = await sbAuth('/rest/v1/teams?club_id=eq.' + encodeURIComponent(CLUB_ID) +
-      '&is_active=eq.true&select=id,club_id&order=created_at.asc&limit=1', { headers: authHeaders() });
+      '&is_active=eq.true&select=id,club_id,name,season&order=created_at.asc&limit=1', { headers: authHeaders() });
     if (equipes && equipes[0]) {
       TEAM_ID = equipes[0].id;
-      return true;
+      const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name&limit=1', { headers: authHeaders() });
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027' };
+      majIdentiteClub(); return true;
     }
   }
   // Aucun accès métier : surtout ne jamais retomber par défaut sur l'USMA.
   if (plateformeAdmin) {
     CLUB_ID = '6477afd4-8c1f-4b01-a447-7d61f4900cb8';
     TEAM_ID = 'aeed0bf0-0588-4ca6-996b-c88a28910f72';
-    return true;
+    organisationCourante = { clubName: 'USMA', teamName: 'USMA Senior Dames', season: '2026/2027' };
+    majIdentiteClub(); return true;
   }
+  organisationCourante = { clubName: '', teamName: '', season: '' }; majIdentiteClub();
   return false;
+}
+function majIdentiteClub() {
+  const h = document.getElementById('clubHeroName'), se = document.getElementById('clubHeroSeason'), ph = document.getElementById('clubHeroPhoto');
+  if (h) h.textContent = organisationCourante.teamName || organisationCourante.clubName || 'Mon club';
+  if (se) se.textContent = 'SAISON ' + String(organisationCourante.season || db.saison || '2026-2027').replace('/', '–');
+  if (ph) ph.alt = 'Photo de groupe ' + (organisationCourante.clubName || 'du club');
 }
 
 /* --- restauration de la session à l'ouverture --- */
@@ -5390,6 +5405,29 @@ function authSurveiller() {
    ========================================================= */
 let CLUB_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
 let TEAM_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
+let organisationCourante = { clubName: '', teamName: '', season: '' };
+function espaceCompteActiver(userId) {
+  if (!userId) return;
+  const uidCompte = String(userId), actif = localStorage.getItem('coachpro_active_user');
+  if (actif === uidCompte) return;
+  if (actif) {
+    try { localStorage.setItem('coachpro_basket_v1_user_' + actif, JSON.stringify(db)); } catch (e) {}
+  } else {
+    try {
+      localStorage.setItem('coachpro_basket_v1_legacy_backup', JSON.stringify(db));
+      if (uidCompte === '06133d49-8193-431d-b715-3fa3ae270ba3') localStorage.setItem('coachpro_basket_v1_user_' + uidCompte, JSON.stringify(db));
+    } catch (e) {}
+  }
+  clearTimeout(saveTimer); clearTimeout(principalTimer); clearTimeout(calSyncTimer);
+  let cache = null;
+  try { cache = JSON.parse(localStorage.getItem('coachpro_basket_v1_user_' + uidCompte) || 'null'); } catch (e) {}
+  db = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), cache && typeof cache === 'object' ? cache : {});
+  localStorage.setItem('coachpro_basket_v1', JSON.stringify(db));
+  localStorage.setItem('coachpro_active_user', uidCompte);
+  ['coachpro_cal_pending','coachpro_cal_maj','coachpro_principal_pending','coachpro_maj',FILE_ATTENTE].forEach(k => localStorage.removeItem(k));
+  fileAttente = []; syncDispo = false; principalEnChargement = false;
+}
+
 const FILE_ATTENTE = 'coachpro_file_attente';
 
 let syncDispo = false;        // connecté ET réseau disponible

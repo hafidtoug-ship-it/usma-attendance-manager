@@ -7033,10 +7033,9 @@ function renderClassement() {
   const zone = document.getElementById('tableClassement');
   if (!zone) return;
   if (!Array.isArray(db.classement)) db.classement = [];
-  // Le classement officiel enregistré reste la référence tant que le relevé
-  // complet des rencontres du championnat n'a pas été validé. Le recalcul
-  // automatique reste disponible via le bouton explicite "Recalculer".
-  if (!db.classement.length && matchesChampionnatComplet().length) {
+  // Le classement est recalculé depuis les rencontres du championnat et le calendrier USMA.
+  // Cela évite de conserver d'anciennes lignes en double ou des statistiques devenues obsolètes.
+  if (matchesChampionnatComplet().length) {
     db.classement = calcClassementAuto();
   }
   let classementProvisoire = false;
@@ -7465,6 +7464,11 @@ async function calSyncCharger(silencieux) {
     if (Array.isArray(d.classement) && d.classement.length) db.classement = d.classement;
     if (Array.isArray(d.championnat)) db.championnat = d.championnat;
     if (Array.isArray(d.planning)) db.planning = d.planning;
+    if (matchesChampionnatComplet().length) {
+      const ancienClassement = JSON.stringify(db.classement || []);
+      db.classement = calcClassementAuto();
+      if (JSON.stringify(db.classement) !== ancienClassement) calendrierModifie = true;
+    }
     if (calendrierModifie) await calSyncPousser(true);
     if (typeof save === 'function') save(true);
     if (typeof estJoueuse === 'function' && estJoueuse()) await renderMoi();
@@ -7513,7 +7517,21 @@ function matchesChampionnat() {
   return db.championnat;
 }
 function matchesChampionnatComplet() {
-  const lignes = matchesChampionnat().map(m => Object.assign({}, m));
+  // Dédupliquer les anciennes saisies répétées d'une même rencontre (même journée + mêmes équipes).
+  // Si une ligne "Jouée" et une ligne "Non jouée" coexistent, conserver le résultat joué.
+  const uniques = new Map();
+  matchesChampionnat().forEach(m => {
+    const a = adversaireNormalise(m.a), b = adversaireNormalise(m.b);
+    const equipes = [a, b].sort().join('|');
+    const cle = (num(m.j) || 0) + '|' + equipes;
+    const precedent = uniques.get(cle);
+    const jouee = x => !!x && x.statut !== 'Non jouée' && x.statut !== 'À jouer';
+    if (!precedent || (jouee(m) && !jouee(precedent)) ||
+        (jouee(m) === jouee(precedent) && (num(m.sa) + num(m.sb) > num(precedent.sa) + num(precedent.sb)))) {
+      uniques.set(cle, Object.assign({}, m));
+    }
+  });
+  const lignes = Array.from(uniques.values());
   calDuSaison().forEach(c => {
     if (!calJouee(c) || !String(c.adv || '').trim()) return;
     const round = num(c.j);
@@ -7556,7 +7574,11 @@ function calcClassementAuto() {
     const n = String(nom || '').trim().replace(/\s+/g, ' ');
     const cle = equipeNormalisee(n);
     if (!cle) return null;
-    if (!equipes[cle]) equipes[cle] = { equipe: n, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
+    // Les alias "USMA" et "USMA Senior Dames 2026/2027" désignent une seule équipe.
+    const nomCanonique = equipeEstLaMienne(n) ? nomEquipeCourante() : n;
+    const cleCanonique = equipeNormalisee(nomCanonique);
+    if (!equipes[cleCanonique]) equipes[cleCanonique] = { equipe: nomCanonique, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
+    return equipes[cleCanonique];
     return equipes[cle];
   };
   matchesChampionnatComplet().forEach(m => {

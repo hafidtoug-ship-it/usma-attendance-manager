@@ -7579,7 +7579,6 @@ function calcClassementAuto() {
     const cleCanonique = equipeNormalisee(nomCanonique);
     if (!equipes[cleCanonique]) equipes[cleCanonique] = { equipe: nomCanonique, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
     return equipes[cleCanonique];
-    return equipes[cle];
   };
   matchesChampionnatComplet().forEach(m => {
     if (m.statut === 'Non jouée' || m.statut === 'À jouer') return;

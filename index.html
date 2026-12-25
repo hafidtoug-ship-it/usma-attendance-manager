@@ -7475,7 +7475,13 @@ async function calSyncCharger(silencieux) {
       }
     });
     if (Array.isArray(d.classement) && d.classement.length) db.classement = d.classement;
-    if (Array.isArray(d.championnat)) db.championnat = d.championnat;
+    if (Array.isArray(d.championnat)) {
+      db.championnat = d.championnat;
+      // Toute correction d'alias (GCS -> GSC, nom équipe -> USMA) est persistée.
+      const avantAlias = JSON.stringify(db.championnat);
+      matchesChampionnat();
+      if (JSON.stringify(db.championnat) !== avantAlias) calendrierModifie = true;
+    }
     if (Array.isArray(d.planning)) db.planning = d.planning;
     if (matchesChampionnatComplet().length) {
       const ancienClassement = JSON.stringify(db.classement || []);
@@ -7611,7 +7617,8 @@ function calcClassementAuto() {
       // forfait : l'équipe qui déclare forfait perd, 0 point, l'adversaire gagne 2 points
       const perdant = m.forfait === 'A' ? A : B;
       const gagnant = m.forfait === 'A' ? B : A;
-      if (perdant) { perdant.j++; perdant.p++; perdant.forfaits++; }
+      // Forfait = 0 point : ne pas compter cette défaite comme une défaite sportive à 1 point.
+      if (perdant) { perdant.j++; perdant.forfaits++; }
       if (gagnant) { gagnant.j++; gagnant.g++; }
     } else {
       if (A) A.j++; if (B) B.j++;

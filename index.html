@@ -2141,11 +2141,19 @@ function pts(s) { if (s && !s.boxscoreSaisi && s.ptsDirect !== undefined && s.pt
    Une rencontre peut apparaître deux fois dans les anciennes sauvegardes après
    une reprogrammation. On conserve la fiche qui possède le plus de statistiques. */
 function equipeNormalisee(nom) {
-  // Clé technique stable : neutralise casse, accents et espaces sans
-  // fusionner des abréviations distinctes (ex. NBS et NB Staoueli).
-  return String(nom || '').trim().toUpperCase()
+  // Clé stable : neutralise casse, accents, espaces et l'ancien alias erroné GCS.
+  let n = String(nom || '').trim().toUpperCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, ' ');
+  if (n === 'GCS') n = 'GSC';
+  return n;
+}
+function nomEquipeCanonique(nom) {
+  const brut = String(nom || '').trim().replace(/\s+/g, ' ');
+  if (!brut) return '';
+  if (equipeNormalisee(brut) === 'GSC') return 'GSC';
+  if (equipeEstLaMienne(brut)) return 'USMA';
+  return brut;
 }
 function adversaireNormalise(nom) {
   return equipeNormalisee(String(nom || '').split('—')[0]);
@@ -4648,10 +4656,15 @@ async function centralAttribuerAdmin() {
   } catch(e) { toast('Attribution impossible : '+e.message,true); }
   finally { btn.disabled=false; }
 }
-function nomEquipeCourante() { return organisationCourante.teamName || organisationCourante.clubName || 'Mon équipe'; }
+function nomEquipeCourante() {
+  const club = String(organisationCourante.clubName || '').trim();
+  if (equipeNormalisee(club) === 'USMA') return 'USMA';
+  return organisationCourante.teamName || club || 'Mon équipe';
+}
 function equipeEstLaMienne(nom) {
   const n = equipeNormalisee(nom);
-  return !!n && [organisationCourante.teamName, organisationCourante.clubName].filter(Boolean).some(x => equipeNormalisee(x) === n);
+  return !!n && [organisationCourante.teamName, organisationCourante.clubName, 'USMA'].filter(Boolean)
+    .some(x => equipeNormalisee(x) === n || (equipeNormalisee(x) === 'USMA' && n === 'USMA'));
 }
 function majIdentiteClub() {
   const h = document.getElementById('clubHeroName'), se = document.getElementById('clubHeroSeason'), ph = document.getElementById('clubHeroPhoto'), sub = document.getElementById('clubHeroClubName');
@@ -7514,6 +7527,12 @@ const BAREME = { V: 2, D: 1, F: 0, P: -1 };
 
 function matchesChampionnat() {
   if (!Array.isArray(db.championnat)) db.championnat = [];
+  // Réécriture en mémoire des alias historiques : GCS n'est pas une équipe.
+  db.championnat.forEach(m => {
+    if (!m || typeof m !== 'object') return;
+    if (m.a) m.a = nomEquipeCanonique(m.a);
+    if (m.b) m.b = nomEquipeCanonique(m.b);
+  });
   return db.championnat;
 }
 function matchesChampionnatComplet() {
@@ -7534,6 +7553,7 @@ function matchesChampionnatComplet() {
   const lignes = Array.from(uniques.values());
   calDuSaison().forEach(c => {
     if (!calJouee(c) || !String(c.adv || '').trim()) return;
+    c.adv = nomEquipeCanonique(c.adv);
     const round = num(c.j);
     const adv = adversaireNormalise(c.adv);
     const dateCalendrier = String(c.date || '').trim();
@@ -7575,7 +7595,7 @@ function calcClassementAuto() {
     const cle = equipeNormalisee(n);
     if (!cle) return null;
     // Les alias "USMA" et "USMA Senior Dames 2026/2027" désignent une seule équipe.
-    const nomCanonique = equipeEstLaMienne(n) ? nomEquipeCourante() : n;
+    const nomCanonique = nomEquipeCanonique(n);
     const cleCanonique = equipeNormalisee(nomCanonique);
     if (!equipes[cleCanonique]) equipes[cleCanonique] = { equipe: nomCanonique, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
     return equipes[cleCanonique];

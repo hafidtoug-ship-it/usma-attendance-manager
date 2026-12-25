@@ -66,27 +66,33 @@
           ['Bibliothèque','Ouvrez « Bibliothèque de séances » pour consulter les exercices disponibles et construire le contenu de l’entraînement.'],
           ['Notes et scouting','Utilisez « Notes & Scouting » pour consigner les observations techniques, tactiques ou relatives à l’adversaire. Évitez d’y enregistrer des informations médicales confidentielles.']
         ]},
-        {id:'objectifs',icon:'🎯',title:'11. Objectifs et progression',roles:['player','coach','admin'],items:[
+        {id:'player-space',icon:'🙋',title:'11. Espace personnel du joueur / de la joueuse',roles:['player'],items:[
+          ['Ma fiche','Ouvrez « Ma fiche » pour consulter les informations personnelles et sportives associées à votre compte. Si une information est incorrecte, demandez sa correction à votre entraîneur ou à l’administrateur.'],
+          ['Mes présences et absences','Consultez les présences et absences affichées dans votre espace. Si une absence est incorrecte, transmettez le justificatif au responsable selon la procédure du club.'],
+          ['Mes statistiques et résultats','Consultez les statistiques individuelles et les résultats de votre équipe lorsqu’ils sont publiés. Les statistiques dépendent des données saisies et validées par le staff.'],
+          ['Mes informations personnelles','Gardez vos coordonnées à jour et ne partagez pas les captures contenant des informations privées.']
+        ]},
+        {id:'objectifs',icon:'🎯',title:'12. Objectifs et progression',roles:['player','coach','admin'],items:[
           ['Pour le joueur','Consultez « Ma fiche » et les objectifs visibles. Vous pouvez proposer un objectif si cette fonction est activée. Décrivez clairement le résultat visé et la manière de le mesurer.'],
           ['Pour l’entraîneur','Consultez les propositions, validez-les ou demandez une modification, puis ajoutez des observations et suivez les progrès.'],
           ['Mesurer un objectif','Utilisez une valeur de départ, une cible et des mises à jour datées. La progression dépend des valeurs renseignées et du sens de l’objectif.']
         ]},
-        {id:'medical',icon:'🩺',title:'12. Suivi médical',roles:['coach','admin','player'],items:[
+        {id:'medical',icon:'🩺',title:'13. Suivi médical',roles:['coach','admin','player'],items:[
           ['Consulter','Ouvrez le suivi médical uniquement si votre compte dispose de l’autorisation nécessaire. Un joueur ne doit consulter que ses propres informations.'],
           ['Ajouter ou mettre à jour','Les personnes autorisées renseignent les informations utiles et vérifient la date, les observations et les recommandations. Ne remplacez jamais l’avis d’un professionnel de santé par une note de suivi sportif.'],
           ['Confidentialité','Les informations médicales sont sensibles. Ne les exportez ni ne les partagez avec des personnes non autorisées.']
         ]},
-        {id:'rapports',icon:'📄',title:'13. Rapports et PDF',roles:['coach','manager','admin'],items:[
+        {id:'rapports',icon:'📄',title:'14. Rapports et PDF',roles:['coach','manager','admin'],items:[
           ['Générer un rapport','Ouvrez « Rapports PDF », sélectionnez le rapport et la période ou le joueur, puis vérifiez les informations affichées.'],
           ['Enregistrer en PDF','Choisissez « Imprimer / Enregistrer en PDF », puis sélectionnez « Enregistrer au format PDF » dans la fenêtre d’impression.'],
           ['Avant diffusion','Vérifiez les noms, dates, résultats et totaux. Ne diffusez pas de données personnelles ou médicales à des destinataires non autorisés.']
         ]},
-        {id:'admin',icon:'🔑',title:'14. Comptes, clubs et accès',roles:['admin'],items:[
+        {id:'admin',icon:'🔑',title:'15. Comptes, clubs et accès',roles:['admin'],items:[
           ['Créer et associer un compte','Créez ou retrouvez le compte utilisateur, attribuez le rôle adéquat puis associez-le au club, à l’équipe et à la fiche joueur si nécessaire.'],
           ['Rôles et autorisations','Attribuez uniquement les droits nécessaires. Vérifiez les accès après chaque changement de rôle avec un compte de test adapté.'],
           ['Données','Les outils d’administration des données sont réservés aux personnes autorisées. Ne supprimez et ne réinitialisez aucune donnée pour résoudre un simple problème d’affichage.']
         ]},
-        {id:'securite',icon:'🛡️',title:'15. Sécurité et dépannage',roles:['all'],items:[
+        {id:'securite',icon:'🛡️',title:'16. Sécurité et dépannage',roles:['all'],items:[
           ['Je ne vois pas mon équipe','Vérifiez que votre compte est associé au bon club, à la bonne équipe et à la saison. Demandez à l’administrateur de contrôler votre rôle.'],
           ['Une donnée n’apparaît pas','Rouvrez la rubrique et consultez l’historique. Vérifiez la connexion internet et attendez la synchronisation avant toute nouvelle saisie.'],
           ['Une action est bloquée','Votre rôle peut ne pas autoriser cette action. Contactez l’administrateur au lieu d’utiliser le compte d’un autre utilisateur.'],
@@ -154,27 +160,33 @@
           ['مكتبة الحصص','افتح «مكتبة الحصص» لمشاهدة التمارين المتاحة وتحضير محتوى التدريب.'],
           ['الملاحظات والتحليل','استعمل «الملاحظات والتحليل» لتسجيل الملاحظات الفنية والتكتيكية ومعلومات المنافس. لا تسجل فيها معلومات طبية سرية.']
         ]},
-        {id:'objectifs',icon:'🎯',title:'11. الأهداف والتطور',roles:['player','coach','admin'],items:[
+        {id:'player-space',icon:'🙋',title:'11. الفضاء الشخصي للاعب / اللاعبة',roles:['player'],items:[
+          ['بطاقتي','افتح «بطاقتي» للاطلاع على المعلومات الشخصية والرياضية المرتبطة بحسابك. إذا وجدت معلومة خاطئة، اطلب تصحيحها من المدرب أو المسؤول.'],
+          ['الحضور والغياب','راجع الحضور والغياب الظاهرين في فضائك. إذا كان الغياب مسجلاً بطريقة غير صحيحة، أرسل التبرير إلى المسؤول وفق إجراءات النادي.'],
+          ['إحصائياتي ونتائج الفريق','اطلع على الإحصائيات الفردية ونتائج فريقك عند نشرها. تعتمد الإحصائيات على البيانات التي أدخلها الطاقم وصادق عليها.'],
+          ['معلوماتي الشخصية','حافظ على تحديث معلومات الاتصال ولا تشارك صوراً تحتوي على معلومات خاصة.']
+        ]},
+        {id:'objectifs',icon:'🎯',title:'12. الأهداف والتطور',roles:['player','coach','admin'],items:[
           ['بالنسبة للاعب','راجع «بطاقتي» والأهداف الظاهرة. يمكنك اقتراح هدف إذا كانت هذه الوظيفة مفعلة. اشرح النتيجة المطلوبة وكيفية قياسها.'],
           ['بالنسبة للمدرب','راجع الاقتراحات، وافق عليها أو اطلب تعديلها، ثم أضف الملاحظات وتابع التقدم.'],
           ['قياس الهدف','استعمل قيمة البداية والهدف والتحديثات المؤرخة. يعتمد التقدم على القيم المدخلة واتجاه الهدف.']
         ]},
-        {id:'medical',icon:'🩺',title:'12. المتابعة الطبية',roles:['coach','admin','player'],items:[
+        {id:'medical',icon:'🩺',title:'13. المتابعة الطبية',roles:['coach','admin','player'],items:[
           ['الاطلاع','افتح المتابعة الطبية فقط إذا كان حسابك يملك الصلاحية اللازمة. لا يجوز للاعب الاطلاع إلا على معلوماته الطبية الخاصة.'],
           ['الإضافة أو التحديث','يقوم الأشخاص المخولون بإدخال المعلومات الضرورية والتحقق من التاريخ والملاحظات والتوصيات. لا تعوض الملاحظة الرياضية رأي الطبيب أو المختص الصحي.'],
           ['السرية','المعلومات الطبية حساسة. لا تصدرها ولا تشاركها مع أشخاص غير مخولين.']
         ]},
-        {id:'rapports',icon:'📄',title:'13. التقارير وملفات PDF',roles:['coach','manager','admin'],items:[
+        {id:'rapports',icon:'📄',title:'14. التقارير وملفات PDF',roles:['coach','manager','admin'],items:[
           ['إنشاء تقرير','افتح «تقارير PDF»، اختر التقرير والفترة أو اللاعب، ثم راجع المعلومات المعروضة.'],
           ['الحفظ بصيغة PDF','اختر «طباعة / حفظ بصيغة PDF»، ثم اختر «حفظ بصيغة PDF» في نافذة الطباعة.'],
           ['قبل الإرسال','تحقق من الأسماء والتواريخ والنتائج والمجاميع. لا ترسل معلومات شخصية أو طبية إلى أشخاص غير مخولين.']
         ]},
-        {id:'admin',icon:'🔑',title:'14. الحسابات والأندية والصلاحيات',roles:['admin'],items:[
+        {id:'admin',icon:'🔑',title:'15. الحسابات والأندية والصلاحيات',roles:['admin'],items:[
           ['إنشاء وربط حساب','أنشئ حساب المستخدم أو ابحث عنه، حدد الدور المناسب ثم اربطه بالنادي والفريق وببطاقة اللاعب عند الحاجة.'],
           ['الأدوار والصلاحيات','امنح فقط الصلاحيات الضرورية. تحقق من الوصول بعد كل تغيير باستعمال حساب اختبار مناسب.'],
           ['البيانات','أدوات إدارة البيانات مخصصة للأشخاص المخولين. لا تحذف ولا تعِد تهيئة البيانات لحل مشكلة عرض بسيطة.']
         ]},
-        {id:'securite',icon:'🛡️',title:'15. الأمان وحل المشاكل',roles:['all'],items:[
+        {id:'securite',icon:'🛡️',title:'16. الأمان وحل المشاكل',roles:['all'],items:[
           ['لا أرى فريقي','تحقق من ربط حسابك بالنادي والفريق والموسم الصحيح. اطلب من المسؤول مراجعة دورك.'],
           ['المعلومة لا تظهر','افتح القسم مجدداً وراجع السجل. تحقق من اتصال الإنترنت وانتظر المزامنة قبل إعادة الإدخال.'],
           ['لا أستطيع تنفيذ إجراء','قد لا يسمح دورك بهذا الإجراء. اتصل بالمسؤول ولا تستعمل حساب شخص آخر.'],

@@ -2874,7 +2874,7 @@ function renderVideoLibrary() {
   const list = VIDEOCOACH.filter(v => (!cat || v.cat === cat) && (!f || (v.titre + ' ' + v.cat + ' ' + v.objectif).toLowerCase().includes(f)));
   $('#videoGrid').innerHTML = list.map(v => `
     <div class="exo-card">
-      <div class="exo-meta"><span class="tag info">${esc(v.cat)}</span><span>\${esc(v.source || "FIBA / WABC")}</span></div>
+      <div class="exo-meta"><span class="tag info">${esc(v.cat)}</span><span>${esc(v.source || 'FIBA / WABC')}</span></div>
       <h4>${esc(v.titre)}</h4><p>${esc(v.objectif)}</p>
       <div class="exo-meta"><a class="file-btn" href="${v.url}" target="_blank" rel="noopener noreferrer">▶ Voir la vidéo / source</a>
       <button class="mini" data-video-fiche="${v.id}">📄 Fiche pédagogique</button></div>
@@ -2885,7 +2885,7 @@ $('#videoCategory').addEventListener('change', renderVideoLibrary);
 $('#videoGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-video-fiche]'); if (!b) return;
   const v = VIDEOCOACH.find(x => x.id === b.dataset.videoFiche); if (!v) return;
-  openModal(`<h3>${esc(v.titre)}</h3><div class="hint mb">${esc(v.cat)} · Ressource internationale \${esc(v.source || "FIBA / WABC")}</div>
+  openModal(`<h3>${esc(v.titre)}</h3><div class="hint mb">${esc(v.cat)} · Ressource internationale ${esc(v.source || 'FIBA / WABC')}</div>
     <h4>Objectif pédagogique</h4><p>${esc(v.objectif)}</p>
     <h4>Points clés</h4><ul>${v.points.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
     <h4>Consignes de coaching</h4><p>${esc(v.consignes)}</p>

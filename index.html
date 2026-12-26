@@ -3834,7 +3834,7 @@ function rapParMatch() {
       const s = m.stats[j.id];
       if (!s) return;
       if (s.statut === 'NJ') {
-        lignes.push(['<b>' + esc(j.nom) + '</b>', '<b>NPJ</b>', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—']);
+        lignes.push(['<b>' + esc(j.nom) + '</b>', '<b>NPJ</b>', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—']);
         return;
       }
       const vide = ['min', 'tirs2t', 'tirs3t', 'lft', 'rebO', 'rebD', 'pd', 'bp', 'fp', 'int', 'ctr'].every(k => !num(s[k]));
@@ -3844,7 +3844,7 @@ function rapParMatch() {
       tot.r3 += s.tirs3r; tot.t3 += s.tirs3t; tot.lr += s.lfr; tot.lt += s.lft;
       tot.ro += s.rebO; tot.rd += s.rebD; tot.pd += s.pd; tot.inter += num(s.int); tot.ctr += num(s.ctr);
       tot.bp += s.bp; tot.fp += s.fp;
-      lignes.push(['<b>' + esc(j.nom) + '</b>', '<span class="num">' + s.min + '</span>',
+      lignes.push(['<b>' + esc(j.nom) + '</b>', '<b>MJ</b>', '<span class="num">' + s.min + '</span>',
         '<span class="num">' + t2r + '/' + t2t + '</span>', '<span class="num">' + s.tirs3r + '/' + s.tirs3t + '</span>',
         '<span class="num">' + s.lfr + '/' + s.lft + '</span>', '<span class="num"><b>' + pts(s) + '</b></span>',
         '<span class="num">' + s.rebO + '</span>', '<span class="num">' + s.rebD + '</span>', '<span class="num">' + s.pd + '</span>',
@@ -3856,12 +3856,12 @@ function rapParMatch() {
       '<p>Score final : <b>' + m.nous + '-' + m.eux + '</b> &nbsp;·&nbsp; ' + esc(m.comp) + ' &nbsp;·&nbsp; ' + esc(m.lieu) +
       ' &nbsp;·&nbsp; Réussite aux tirs : <b>' + nb(pct(tot.tr, tot.tt)) + ' %</b> &nbsp;·&nbsp; Lancers : <b>' + nb(pct(tot.lr, tot.lt)) + ' %</b></p>';
     if (lignes.length) {
-      lignes.push(['<b>TOTAL ÉQUIPE</b>', '', '<span class="num">' + tot.tr + '/' + tot.tt + '</span>',
+      lignes.push(['<b>TOTAL ÉQUIPE</b>', '', '', '<span class="num">' + tot.tr + '/' + tot.tt + '</span>',
         '<span class="num">' + tot.r3 + '/' + tot.t3 + '</span>', '<span class="num">' + tot.lr + '/' + tot.lt + '</span>',
         '<span class="num"><b>' + tot.p + '</b></span>', '<span class="num">' + tot.ro + '</span>', '<span class="num">' + tot.rd + '</span>',
         '<span class="num">' + tot.pd + '</span>', '<span class="num">' + tot.inter + '</span>', '<span class="num">' + tot.ctr + '</span>',
         '<span class="num">' + tot.bp + '</span>', '<span class="num">' + tot.fp + '</span>']);
-      h += tabHTML(['Joueuse', 'MJ / statut', 'Min', '2 pts', '3 pts', 'LF', 'Pts', 'RO', 'RD', 'PD', 'Int', 'Ctr', 'BP'], lignes);
+      h += tabHTML(['Joueuse', 'MJ / statut', 'Min', '2 pts', '3 pts', 'LF', 'Pts', 'RO', 'RD', 'PD', 'Int', 'Ctr', 'BP', 'F'], lignes);
       // marquer la ligne de total
       h = h.replace(/<tr>((?:(?!<\/tr>).)*TOTAL ÉQUIPE(?:(?!<\/tr>).)*)<\/tr>/, '<tr class="tot">$1</tr>');
     } else h += '<p><i>Aucune statistique saisie pour ce match.</i></p>';

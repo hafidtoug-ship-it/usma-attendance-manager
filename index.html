@@ -2486,8 +2486,10 @@ function renderStats() {
     .sort((x, y) => (y.a.mj - x.a.mj) || (moy(y.a.pts, y.a.mj) - moy(x.a.pts, x.a.mj)) || String(x.j.nom || '').localeCompare(String(y.j.nom || ''), 'fr'));
   rows.forEach(({ j, a }) => {
     const tire = a.t2r + a.t3r, tent = a.t2t + a.t3t;
+    const statutMatch = matchChoisi && matchChoisi.stats && matchChoisi.stats[j.id];
+    const mjAffiche = matchChoisi && statutMatch && statutMatch.statut === 'NJ' ? '<b>NPJ</b>' : a.mj;
     h += `<tr><td class="bold">${j.num ? '<span class="tag">' + j.num + '</span>' : ''}${esc(j.nom)}</td>
-      <td class="num">${a.mj}</td><td class="num">${a.min}</td><td class="num bold">${a.pts}</td><td class="num bold">${a.mj ? moy(a.pts, a.mj) : '—'}</td>
+      <td class="num">${mjAffiche}</td><td class="num">${a.min}</td><td class="num bold">${a.pts}</td><td class="num bold">${a.mj ? moy(a.pts, a.mj) : '—'}</td>
       <td class="num">${tire}/${tent || '—'}</td><td class="num">${pctTxt(tire, tent)}</td>
       <td class="num">${a.t3r}/${a.t3t || '—'}</td><td class="num">${pctTxt(a.t3r, a.t3t)}</td>
       <td class="num">${a.lfr}/${a.lft || '—'}</td><td class="num">${pctTxt(a.lfr, a.lft)}</td>
@@ -3831,6 +3833,10 @@ function rapParMatch() {
     db.joueurs.forEach(j => {
       const s = m.stats[j.id];
       if (!s) return;
+      if (s.statut === 'NJ') {
+        lignes.push(['<b>' + esc(j.nom) + '</b>', '<b>NPJ</b>', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—']);
+        return;
+      }
       const vide = ['min', 'tirs2t', 'tirs3t', 'lft', 'rebO', 'rebD', 'pd', 'bp', 'fp', 'int', 'ctr'].every(k => !num(s[k]));
       if (vide && !s.tirs2r && !s.tirs3r && !s.lfr) return;
       const t2r = num(s.tirs2r), t2t = num(s.tirs2t);
@@ -3838,7 +3844,7 @@ function rapParMatch() {
       tot.r3 += s.tirs3r; tot.t3 += s.tirs3t; tot.lr += s.lfr; tot.lt += s.lft;
       tot.ro += s.rebO; tot.rd += s.rebD; tot.pd += s.pd; tot.inter += num(s.int); tot.ctr += num(s.ctr);
       tot.bp += s.bp; tot.fp += s.fp;
-      lignes.push(['<b>' + esc(j.nom) + '</b>', '<span class="num">' + s.min + '</span>',
+      lignes.push(['<b>' + esc(j.nom) + '</b>', '<b>MJ</b>', '<span class="num">' + s.min + '</span>',
         '<span class="num">' + t2r + '/' + t2t + '</span>', '<span class="num">' + s.tirs3r + '/' + s.tirs3t + '</span>',
         '<span class="num">' + s.lfr + '/' + s.lft + '</span>', '<span class="num"><b>' + pts(s) + '</b></span>',
         '<span class="num">' + s.rebO + '</span>', '<span class="num">' + s.rebD + '</span>', '<span class="num">' + s.pd + '</span>',
@@ -3850,12 +3856,12 @@ function rapParMatch() {
       '<p>Score final : <b>' + m.nous + '-' + m.eux + '</b> &nbsp;·&nbsp; ' + esc(m.comp) + ' &nbsp;·&nbsp; ' + esc(m.lieu) +
       ' &nbsp;·&nbsp; Réussite aux tirs : <b>' + nb(pct(tot.tr, tot.tt)) + ' %</b> &nbsp;·&nbsp; Lancers : <b>' + nb(pct(tot.lr, tot.lt)) + ' %</b></p>';
     if (lignes.length) {
-      lignes.push(['<b>TOTAL ÉQUIPE</b>', '', '<span class="num">' + tot.tr + '/' + tot.tt + '</span>',
+      lignes.push(['<b>TOTAL ÉQUIPE</b>', '', '', '<span class="num">' + tot.tr + '/' + tot.tt + '</span>',
         '<span class="num">' + tot.r3 + '/' + tot.t3 + '</span>', '<span class="num">' + tot.lr + '/' + tot.lt + '</span>',
         '<span class="num"><b>' + tot.p + '</b></span>', '<span class="num">' + tot.ro + '</span>', '<span class="num">' + tot.rd + '</span>',
         '<span class="num">' + tot.pd + '</span>', '<span class="num">' + tot.inter + '</span>', '<span class="num">' + tot.ctr + '</span>',
         '<span class="num">' + tot.bp + '</span>', '<span class="num">' + tot.fp + '</span>']);
-      h += tabHTML(['Joueur', 'Min', '2 pts', '3 pts', 'LF', 'Pts', 'RO', 'RD', 'PD', 'Int', 'Ctr', 'BP', 'F'], lignes);
+      h += tabHTML(['Joueuse', 'MJ / statut', 'Min', '2 pts', '3 pts', 'LF', 'Pts', 'RO', 'RD', 'PD', 'Int', 'Ctr', 'BP', 'F'], lignes);
       // marquer la ligne de total
       h = h.replace(/<tr>((?:(?!<\/tr>).)*TOTAL ÉQUIPE(?:(?!<\/tr>).)*)<\/tr>/, '<tr class="tot">$1</tr>');
     } else h += '<p><i>Aucune statistique saisie pour ce match.</i></p>';

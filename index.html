@@ -4384,8 +4384,10 @@ function rapUnMatch(idMatch, discret) {
   const nonSaisies = perimetre.filter(j => !st[j.id]);
   const horsFeuille = aSel ? db.joueurs.filter(j => selM.convoquees.indexOf(j.id) === -1) : [];
   if (nonSaisies.length) {
-    h += '<h2>3. Joueuses sans statistiques</h2><p>' + nonSaisies.length + ' joueuse(s) n\'ont aucune ligne pour ce '
-      + 'match : ' + esc(nonSaisies.map(j => j.nom).join(', ')) + '.</p>';
+    h += '<h2>3. Joueuses n\'ayant pas joué (NPJ)</h2><p>' + nonSaisies.length
+      + ' joueuse(s) n\'ont pas participé à cette rencontre :</p>';
+    h += tabHTML(['Joueuse', 'Statut'], nonSaisies.map(j =>
+      ['<b>' + esc(j.nom) + '</b>', '<b>NPJ — N\'a pas joué</b>']));
   }
 
   if (horsFeuille.length) {

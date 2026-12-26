@@ -2305,6 +2305,7 @@ function renderLive() {
   }
   let h = `<thead><tr>
     <th rowspan="2">Joueur</th>
+    <th rowspan="2">Statut</th>
     <th rowspan="2">Min</th>
     <th colspan="2">Tirs à 2 pts</th>
     <th colspan="2">Tirs à 3 pts</th>
@@ -2323,6 +2324,7 @@ function renderLive() {
     const s = ligneStats(m, j);
     const cell = (k, w) => `<td class="num"><input data-id="${j.id}" data-k="${k}" type="number" min="0" value="${s[k]}" style="width:${w || 46}px" aria-label="${LIB[k] || k}" title="${LIB[k] || k}"></td>`;
     h += `<tr><td class="who bold">${j.num ? '<span class="tag">' + j.num + '</span>' : ''}${esc(j.nom)}</td>`
+      + `<td><select data-id="${j.id}" data-status="1" aria-label="Statut de participation"><option value="J" ${s.statut !== "NJ" ? "selected" : ""}>J</option><option value="NJ" ${s.statut === "NJ" ? "selected" : ""}>NJ</option></select></td>`
       + cell('min', 50)
       + cell('tirs2r') + cell('tirs2t')
       + cell('tirs3r') + cell('tirs3t')
@@ -2363,6 +2365,18 @@ function majTotaux(m) {
      <span class="hint">Tirs manqués : ${loupe}</span>` +
     (!lignesSaisies ? '<div class="hint" style="margin-top:6px">Aucune statistique individuelle enregistrée pour ce match. Le score collectif est conservé ; saisis la feuille de marque puis enregistre.</div>' : '');
 }
+$('#tableLive').addEventListener('change', e => {
+  const statut = e.target.closest('select[data-status]'); if (!statut) return;
+  const m = matchActif(); if (!m) return;
+  const j = db.joueurs.find(x => x.id === statut.dataset.id); if (!j) return;
+  const s = ligneStats(m, j);
+  s.statut = statut.value === 'NJ' ? 'NJ' : 'J';
+  if (s.statut === 'NJ') {
+    ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','fp','rebO','rebD','pd','int','ctr','bp','ptsDirect'].forEach(k => { s[k] = 0; });
+    s.boxscoreSaisi = false; s.saisieManuelle = false;
+  }
+  save(true); renderLive(); renderStats();
+});
 $('#tableLive').addEventListener('input', e => {
   const inp = e.target.closest('input[data-k]'); if (!inp) return;
   const m = matchActif(); if (!m) return;
@@ -2388,7 +2402,7 @@ function aggStats() {
   db.joueurs.forEach(j => agg[j.id] = { mj: 0, min: 0, t2r: 0, t2t: 0, t3r: 0, t3t: 0, lfr: 0, lft: 0, ro: 0, rd: 0, pd: 0, int: 0, ctr: 0, bp: 0, fp: 0, pts: 0 });
   matchsUniques().forEach(m => {
     db.joueurs.forEach(j => {
-      const s = m.stats && m.stats[j.id]; if (!s) return;
+      const s = m.stats && m.stats[j.id]; if (!s || s.statut === 'NJ') return;
       const a = agg[j.id], v = k => num(s[k], 0);
       const hasData = (!s.boxscoreSaisi && s.ptsDirect !== undefined && s.ptsDirect !== null && num(s.ptsDirect) > 0) || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k => v(k) > 0);
       if (!hasData) return;

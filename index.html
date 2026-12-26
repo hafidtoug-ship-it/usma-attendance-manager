@@ -4382,14 +4382,14 @@ function rapUnMatch(idMatch, discret) {
         '<span class="num">' + num(s.pd) + '</span>', '<span class="num">' + num(s.int) + '</span>',
         '<span class="num">' + num(s.ctr) + '</span>', '<span class="num">' + num(s.bp) + '</span>'];
     }));
-  h += '<p><b>Totaux de l\\'équipe :</b> ' + tp + ' points · tirs ' + tire + '/' + tent + ' (' + nb(pct(tire, tent))
+  h += '<p><b>Totaux de l\'équipe :</b> ' + tp + ' points · tirs ' + tire + '/' + tent + ' (' + nb(pct(tire, tent))
     + ' %) · lancers ' + lfr + '/' + lft + ' (' + nb(pct(lfr, lft)) + ' %) · fautes ' + fautes + '.</p>';
 
   const horsFeuille = aSel ? db.joueurs.filter(j => selM.convoquees.indexOf(j.id) === -1) : [];
   if (horsFeuille.length) {
     h += '<h2>3. Présentes mais non convoquées</h2><p>'
       + horsFeuille.length + ' joueuse(s) ne figurent pas sur la feuille de match : '
-      + esc(horsFeuille.map(j => j.nom).join(', ')) + '. Elles n\\'ont donc pas de statistiques pour cette rencontre.</p>';
+      + esc(horsFeuille.map(j => j.nom).join(', ')) + '. Elles n\'ont donc pas de statistiques pour cette rencontre.</p>';
   }
   h += '<h2>' + (horsFeuille.length ? '4' : '3') + '. Lecture du match</h2>';
   const lecture = [];

@@ -657,6 +657,31 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <button class="primary" id="btnAddPlan">+ Ajouter</button>
           </div>
         </div>
+        <div class="panel" id="planningHebdoPanel">
+          <div class="panel-head"><h2>Programmer mes entraînements de la semaine</h2><span class="hint">Choisis librement les jours entre dimanche et samedi.</span></div>
+          <div class="form-row" style="margin-bottom:10px">
+            <label class="hint">À partir du <input type="date" id="pWeekStart"></label>
+            <label class="hint">Nombre de semaines <input type="number" id="pWeekCount" min="1" max="12" value="1" style="width:72px"></label>
+            <label class="hint">Heure <input type="time" id="pWeekTime" value="18:00"></label>
+            <input id="pWeekPlace" placeholder="Salle / lieu" class="w180">
+            <input id="pWeekTheme" placeholder="Thème (ex. défense, transition…)" class="grow">
+          </div>
+          <div class="hint" style="margin:8px 0">Jours d'entraînement — sélectionne les 5 jours souhaités (ou un autre nombre si nécessaire) :</div>
+          <div class="form-row" id="pWeekDays">
+            <label><input type="checkbox" value="0" data-weekday> Dimanche</label>
+            <label><input type="checkbox" value="1" data-weekday> Lundi</label>
+            <label><input type="checkbox" value="2" data-weekday> Mardi</label>
+            <label><input type="checkbox" value="3" data-weekday> Mercredi</label>
+            <label><input type="checkbox" value="4" data-weekday> Jeudi</label>
+            <label><input type="checkbox" value="5" data-weekday> Vendredi</label>
+            <label><input type="checkbox" value="6" data-weekday> Samedi</label>
+            <span class="hint" id="pWeekCountLabel">0 jour sélectionné</span>
+          </div>
+          <div class="row-btns" style="margin-top:12px;margin-bottom:0">
+            <button class="primary" id="btnGenerateWeek">📅 Programmer les entraînements</button>
+            <button class="ghost sm" id="btnClearWeekDays">Réinitialiser les jours</button>
+          </div>
+        </div>
         <div class="panel">
           <div class="panel-head"><h2>Calendrier</h2><span class="hint">Les 30 prochains jours d'abord, l'historique en dessous.</span></div>
           <div id="planList" class="timeline"></div>
@@ -2007,6 +2032,44 @@ $('#btnMedSave').addEventListener('click',async()=>{const name=$('#medPlayer').v
    PLANNING
    ========================================================= */
 $('#pDate').value = todayISO();
+$('#pWeekStart').value = todayISO();
+function majCompteurJoursPlanning() {
+  const n = $('#pWeekDays [data-weekday]:checked').length;
+  $('#pWeekCountLabel').textContent = n + ' jour(s) sélectionné(s)' + (n === 5 ? ' — 5 entraînements/semaine' : '');
+}
+$('#pWeekDays').addEventListener('change', majCompteurJoursPlanning);
+$('#btnClearWeekDays').addEventListener('click', () => {
+  $('#pWeekDays [data-weekday]').forEach(x => { x.checked = false; });
+  majCompteurJoursPlanning();
+});
+$('#btnGenerateWeek').addEventListener('click', async () => {
+  const start = $('#pWeekStart').value;
+  const weeks = Math.max(1, Math.min(12, num($('#pWeekCount').value, 1)));
+  const days = $('#pWeekDays [data-weekday]:checked').map(x => Number(x.value));
+  if (!start) return toast('Choisis la date de début.', true);
+  if (!days.length) return toast('Sélectionne les jours d’entraînement.', true);
+  const [yy, mm, dd] = start.split('-').map(Number);
+  const first = Date.UTC(yy, mm - 1, dd);
+  const planned = [];
+  for (let offset = 0; offset < weeks * 7; offset++) {
+    const date = new Date(first + offset * 86400000);
+    if (!days.includes(date.getUTCDay())) continue;
+    const iso = date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-' + String(date.getUTCDate()).padStart(2, '0');
+    const heure = $('#pWeekTime').value || '';
+    const duplicate = db.planning.some(p => p.date === iso && String(p.heure || '') === heure && String(p.type || '') === 'Séance');
+    if (duplicate) continue;
+    const item = { id: uid(), date: iso, heure, type: 'Séance', lieu: $('#pWeekPlace').value.trim(), note: $('#pWeekTheme').value.trim() };
+    db.planning.push(item); planned.push(item);
+  }
+  if (!planned.length) return toast('Aucune nouvelle séance : ces dates et horaires existent déjà.', true);
+  save(); renderPlanning(); renderDashboard();
+  if (estConnecte()) {
+    try { await calSyncPousser(true); } catch (e) { toast('Planning local créé, synchronisation du calendrier à vérifier : ' + e.message, true); }
+    if (!estJoueuse()) for (const item of planned) await synchroniserSeancePlanning(item, true);
+  }
+  toast(planned.length + ' entraînement(s) programmé(s) sur ' + weeks + ' semaine(s).');
+});
+majCompteurJoursPlanning();
 $('#btnAddPlan').addEventListener('click', () => {
   const d = $('#pDate').value;
   if (!d) return toast('Choisis une date.', true);

@@ -587,6 +587,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <select id="jPoste"><option>Meneur</option><option>Arrière</option><option>Ailier</option><option>Ailier fort</option><option>Pivot</option></select>
             <input id="jTaille" type="number" placeholder="Taille (cm)" class="w110">
             <input id="jNaissance" type="date" class="w160">
+            <input id="jEmail" type="email" placeholder="Email du joueur (facultatif)" class="w220" autocomplete="email">
             <button class="primary" id="btnAddJoueur">+ Ajouter</button>
           </div>
         </div>
@@ -1639,17 +1640,19 @@ document.addEventListener('click', e => {
    ========================================================= */
 $('#btnAddJoueur').addEventListener('click', async () => {
   const nom = $('#jNom').value.trim();
-  if (!nom) return toast('Il faut un nom de joueuse.', true);
+  if (!nom) return toast('Il faut un nom de joueur.', true);
+  const email = String($('#jEmail')?.value || '').trim().toLowerCase();
+  if (email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$/.test(email)) return toast('Adresse email invalide. Vérifie-la ou laisse le champ vide.', true);
   const numero = Math.max(1, parseInt($('#jNum').value || '0', 10) || 0);
   if (!numero) return toast('Indique un numéro de maillot.', true);
   if (db.joueurs.some(j => num(j.num) === numero)) return toast('Ce numéro est déjà utilisé dans cet effectif, y compris les fiches archivées.', true);
   const j = {
     id: uid(), nom, num: numero, poste: $('#jPoste').value,
     taille: num($('#jTaille').value, 0), naissance: $('#jNaissance').value,
-    dispo: true, actif: true, note: ''
+    email: email || '', dispo: true, actif: true, note: ''
   };
   db.joueurs.push(j);
-  $('#jNom').value = ''; $('#jNum').value = ''; $('#jTaille').value = ''; $('#jNaissance').value = '';
+  $('#jNom').value = ''; $('#jNum').value = ''; $('#jTaille').value = ''; $('#jNaissance').value = ''; if ($('#jEmail')) $('#jEmail').value = '';
   save(); renderEffectif(); renderDashboard();
   const r = await syncEnregistrerJoueuse(j, true);
   if (r && r.ok) { renderEffectif(); toast('Joueuse ajoutée et enregistrée dans Supabase.'); }
@@ -6030,6 +6033,7 @@ async function syncEnregistrerJoueuse(j, silencieux) {
       player_number: Math.max(1, parseInt(j.num || '1', 10) || 1),
       full_name: String(j.nom || '').trim(),
       position: j.poste || null,
+      email: String(j.email || '').trim().toLowerCase() || null,
       club_id: CLUB_ID,
       is_active: j.actif !== false
     };

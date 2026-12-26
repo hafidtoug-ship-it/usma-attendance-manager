@@ -8117,8 +8117,8 @@ function pdfCalendrier() {
     if(!ready||!piecesGroup)return;
     while(piecesGroup.children.length)piecesGroup.remove(piecesGroup.children[0]);
     while(pathsGroup.children.length)pathsGroup.remove(pathsGroup.children[0]);
-    const defs=window.PIECES||[];
-    (window.plateau||[]).forEach(p=>{
+    const defs=PIECES;
+    plateau.forEach(p=>{
       const d=defs.find(x=>x.id===p.piece)||{type:'attack',label:'?'},q=coords(p);
       let mesh;
       if(d.type==='ball'){mesh=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),new THREE.MeshStandardMaterial({color:0xf47a21,roughness:.65}));mesh.position.set(q.x,.45,q.z);}
@@ -8128,9 +8128,9 @@ function pdfCalendrier() {
       mesh.castShadow=true;piecesGroup.add(mesh);
       if(d.type!=='ball'&&d.type!=='cone'){const spr=labelSprite(d.label,d.type==='defense'?'#285fa9':d.type==='screen'?'#697481':'#bb5b16');spr.position.set(q.x,.95,q.z);piecesGroup.add(spr);}
     });
-    const frames=window.tacticFrames||[];
+    const frames=tacticFrames;
     if(frames.length>1){
-      const idx=Number(window.tacticFrameIndex)||0,from=frames[Math.max(0,idx-1)]||[],to=frames[idx]||[];
+      const idx=Number(tacticFrameIndex)||0,from=frames[Math.max(0,idx-1)]||[],to=frames[idx]||[];
       from.forEach(p=>{const next=to.find(x=>x.id===p.id);if(!next)return;const a=coords(p),b=coords(next);if(Math.hypot(a.x-b.x,a.z-b.z)<.2)return;
         const material=new THREE.LineDashedMaterial({color:p.piece==='ball'?0xffb02e:0xf6f2e8,dashSize:.28,gapSize:.16});
         const path=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x,.08,a.z),new THREE.Vector3(b.x,.08,b.z)]),material);path.computeLineDistances();pathsGroup.add(path);

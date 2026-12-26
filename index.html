@@ -2466,13 +2466,14 @@ function renderStats() {
     return;
   }
   let h = `<thead><tr><th>Joueur</th><th>MJ</th><th>Min</th><th>Pts</th><th>Pts/m</th><th>Tirs</th><th>% Tir</th><th>3 pts</th><th>% 3pts</th><th>LF</th><th>% LF</th><th>RO</th><th>RD</th><th>PD</th><th>Int</th><th>Ctr</th><th>BP</th><th>F</th></tr></thead><tbody>`;
-  const rows = db.joueurs.map(j => ({ j, a: agg[j.id] }))
-    .filter(({ a }) => a.mj > 0)                       // uniquement les joueuses avec des données
-    .sort((x, y) => moy(y.a.pts, y.a.mj) - moy(x.a.pts, x.a.mj));
+  // Afficher tout l'effectif : un joueur non entré en jeu reste visible avec MJ = 0.
+  // aggStats() ne compte une apparition que lorsqu'une minute ou une statistique positive est saisie.
+  const rows = db.joueurs.map(j => ({ j, a: agg[j.id] || { mj:0,min:0,t2r:0,t2t:0,t3r:0,t3t:0,lfr:0,lft:0,ro:0,rd:0,pd:0,int:0,ctr:0,bp:0,fp:0,pts:0 } }))
+    .sort((x, y) => (y.a.mj - x.a.mj) || (moy(y.a.pts, y.a.mj) - moy(x.a.pts, x.a.mj)) || String(x.j.nom || '').localeCompare(String(y.j.nom || ''), 'fr'));
   rows.forEach(({ j, a }) => {
     const tire = a.t2r + a.t3r, tent = a.t2t + a.t3t;
     h += `<tr><td class="bold">${j.num ? '<span class="tag">' + j.num + '</span>' : ''}${esc(j.nom)}</td>
-      <td class="num">${a.mj}</td><td class="num">${a.min}</td><td class="num bold">${a.pts}</td><td class="num bold">${moy(a.pts, a.mj)}</td>
+      <td class="num">${a.mj}</td><td class="num">${a.min}</td><td class="num bold">${a.pts}</td><td class="num bold">${a.mj ? moy(a.pts, a.mj) : '—'}</td>
       <td class="num">${tire}/${tent || '—'}</td><td class="num">${pctTxt(tire, tent)}</td>
       <td class="num">${a.t3r}/${a.t3t || '—'}</td><td class="num">${pctTxt(a.t3r, a.t3t)}</td>
       <td class="num">${a.lfr}/${a.lft || '—'}</td><td class="num">${pctTxt(a.lfr, a.lft)}</td>

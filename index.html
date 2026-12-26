@@ -976,12 +976,19 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="divider"></div>
           <h3>Clubs enregistrés</h3><div id="centralClubsList"><p class="hint">Chargement…</p></div>
           <div class="divider"></div>
-          <h3>Attribuer un administrateur de club</h3>
+          <h3>Associer un compte à un club</h3>
           <div class="form-row">
             <label class="grow">Club<select id="centralAssignClub"><option value="">Choisir un club</option></select></label>
-            <label class="grow">Email du compte CoachPro<input id="centralAssignEmail" type="email" placeholder="admin@club.com"></label>
+            <label class="grow">Email du compte CoachPro<input id="centralAssignEmail" type="email" placeholder="responsable@club.com" autocomplete="off"></label>
+            <label class="grow">Fonction<select id="centralAssignRole">
+              <option value="club_admin">Administrateur du club</option>
+              <option value="manager">Responsable du club</option>
+            </select></label>
           </div>
-          <div class="form-row"><button class="primary" id="btnCentralAssignAdmin">Attribuer administrateur</button><span class="hint">Le compte doit déjà exister dans CoachPro.</span></div>
+          <div class="form-row"><button class="primary" id="btnCentralAssignAdmin">Associer le compte au club</button><span class="hint">Le compte doit d’abord être créé dans CoachPro. Un compte en attente sera activé lors de l’association.</span></div>
+          <div class="divider"></div>
+          <h3>Responsables et administrateurs associés</h3>
+          <div id="centralClubAssignments"><p class="hint">Chargement des associations…</p></div>
         </div>
       </section>
 
@@ -4532,6 +4539,7 @@ async function authInscription(email, pwd) {
 async function chargerProfil() {
   profil = null;
   plateformeAdmin = false;
+  roleDansClub = null;
   if (!maSession || !maSession.user) return null;
   const lignes = await sbAuth('/rest/v1/profiles?id=eq.' + maSession.user.id +
     '&select=id,full_name,email,role', { headers: authHeaders() });
@@ -4542,7 +4550,16 @@ async function chargerProfil() {
       { headers: authHeaders() });
     plateformeAdmin = !!(admins && admins.length);
   } catch (e) { plateformeAdmin = false; }
+  if (!plateformeAdmin) {
+    try {
+      const check = await sbAuth('/rest/v1/rpc/is_platform_admin', {
+        method: 'POST', headers: authHeaders(), body: '{}'
+      });
+      plateformeAdmin = check === true || !!(check && check.is_platform_admin === true);
+    } catch (e) { /* accès central refusé par défaut si la vérification n'est pas concluante */ }
+  }
   await chargerContexteOrganisation();
+  if (profil.role === 'pending' && ['club_admin','manager','coach'].includes(roleDansClub)) profil.role = 'coach';
   const navClubs = document.getElementById('navGestionClubs');
   if (navClubs) navClubs.style.display = plateformeAdmin ? '' : 'none';
   espaceCompteActiver(maSession.user.id);
@@ -4553,9 +4570,9 @@ async function chargerProfil() {
 async function chargerContexteOrganisation() {
   CLUB_ID = null;
   TEAM_ID = null;
+  roleDansClub = null;
   if (!maSession || !maSession.user) return false;
   const uid = encodeURIComponent(maSession.user.id);
-  // Pour une joueuse, l'affectation est portée par sa fiche joueur.
   if (profil && profil.role === 'player') {
     const joueurs = await sbAuth('/rest/v1/players?auth_user_id=eq.' + uid + '&select=id,club_id&limit=1',
       { headers: authHeaders() });
@@ -4567,47 +4584,55 @@ async function chargerContexteOrganisation() {
         '/rest/v1/teams?id=eq.' + encodeURIComponent(affectationsJoueuse[0].team_id) +
         '&select=id,club_id&limit=1', { headers: authHeaders() }) : [];
       if (equipeJoueuse && equipeJoueuse[0]) {
-        CLUB_ID = equipeJoueuse[0].club_id;
-        TEAM_ID = equipeJoueuse[0].id;
+        CLUB_ID = equipeJoueuse[0].club_id; TEAM_ID = equipeJoueuse[0].id; roleDansClub = 'player';
         return true;
       }
     }
   }
-  // Coach / responsable : priorité à une affectation d'équipe explicite.
+  // Priorité à la dernière association explicite : un compte relié à plusieurs clubs ouvre le dernier club attribué.
+  const clubs = await sbAuth('/rest/v1/club_members?user_id=eq.' + uid +
+    '&select=club_id,member_role,created_at&order=created_at.desc&limit=1', { headers: authHeaders() });
+  if (clubs && clubs[0] && clubs[0].club_id) {
+    CLUB_ID = clubs[0].club_id; roleDansClub = clubs[0].member_role || null;
+    const equipes = await sbAuth('/rest/v1/teams?club_id=eq.' + encodeURIComponent(CLUB_ID) +
+      '&is_active=eq.true&select=id,club_id,name,season,team_photo_path&order=created_at.asc&limit=1', { headers: authHeaders() });
+    const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) +
+      '&select=name,logo_url&limit=1', { headers: authHeaders() });
+    if (equipes && equipes[0]) {
+      TEAM_ID = equipes[0].id;
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe',
+        season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '',
+        photoUrl: '', logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '',
+        canManageBranding: plateformeAdmin || roleDansClub === 'club_admin' };
+    } else {
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: '',
+        season: db.saison || '2026-2027', teamPhotoPath: '', photoUrl: '',
+        logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '',
+        canManageBranding: plateformeAdmin || roleDansClub === 'club_admin' };
+    }
+    await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
+  }
+  // Compatibilité avec les anciennes affectations d'équipe.
   const affectations = await sbAuth('/rest/v1/team_members?user_id=eq.' + uid +
-    '&select=team_id,member_role&order=created_at.asc&limit=1', { headers: authHeaders() });
+    '&select=team_id,member_role&order=created_at.desc&limit=1', { headers: authHeaders() });
   if (affectations && affectations[0] && affectations[0].team_id) {
     const equipes = await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(affectations[0].team_id) +
       '&select=id,club_id,name,season,team_photo_path&limit=1', { headers: authHeaders() });
     if (equipes && equipes[0]) {
-      TEAM_ID = equipes[0].id; CLUB_ID = equipes[0].club_id;
-      const [ci, cm] = await Promise.all([
-        sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name,logo_url&limit=1', { headers: authHeaders() }),
-        sbAuth('/rest/v1/club_members?club_id=eq.' + encodeURIComponent(CLUB_ID) + '&user_id=eq.' + uid + '&select=member_role&limit=1', { headers: authHeaders() })
-      ]);
-      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '', canManageBranding: plateformeAdmin || !!(cm && cm[0] && cm[0].member_role === 'club_admin') };
+      TEAM_ID = equipes[0].id; CLUB_ID = equipes[0].club_id; roleDansClub = affectations[0].member_role || null;
+      const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) +
+        '&select=name,logo_url&limit=1', { headers: authHeaders() });
+      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe',
+        season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '',
+        photoUrl: '', logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '', canManageBranding: plateformeAdmin };
       await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
     }
   }
-  // Administrateur de club sans affectation d'équipe : première équipe de son club.
-  const clubs = await sbAuth('/rest/v1/club_members?user_id=eq.' + uid +
-    '&select=club_id,member_role&order=created_at.asc&limit=1', { headers: authHeaders() });
-  if (clubs && clubs[0] && clubs[0].club_id) {
-    CLUB_ID = clubs[0].club_id;
-    const equipes = await sbAuth('/rest/v1/teams?club_id=eq.' + encodeURIComponent(CLUB_ID) +
-      '&is_active=eq.true&select=id,club_id,name,season,team_photo_path&order=created_at.asc&limit=1', { headers: authHeaders() });
-    if (equipes && equipes[0]) {
-      TEAM_ID = equipes[0].id;
-      const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) + '&select=name,logo_url&limit=1', { headers: authHeaders() });
-      organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe', season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '', photoUrl: '', logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '', canManageBranding: plateformeAdmin || !!(clubs[0] && clubs[0].member_role === 'club_admin') };
-      await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
-    }
-  }
-  // Aucun accès métier : surtout ne jamais retomber par défaut sur l'USMA.
   if (plateformeAdmin) {
     CLUB_ID = '6477afd4-8c1f-4b01-a447-7d61f4900cb8';
-    TEAM_ID = 'aeed0bf0-0588-4ca6-996b-c88a28910f72';
-    organisationCourante = { clubName: 'USMA', teamName: 'USMA Senior Dames', season: '2026/2027', teamPhotoPath: '', photoUrl: '', canManageBranding: true };
+    TEAM_ID = 'aeed0bf0-0588-4ca6-996b-c88a28910f72'; roleDansClub = 'club_admin';
+    organisationCourante = { clubName: 'USMA', teamName: 'USMA Senior Dames', season: '2026/2027',
+      teamPhotoPath: '', photoUrl: '', canManageBranding: true };
     majIdentiteClub(); majFormulaireBranding(); return true;
   }
   organisationCourante = { clubName: '', teamName: '', season: '' }; majIdentiteClub();
@@ -4615,13 +4640,44 @@ async function chargerContexteOrganisation() {
 }
 async function centralChargerClubs() {
   if (!plateformeAdmin) return;
-  const zone=document.getElementById('centralClubsList'), select=document.getElementById('centralAssignClub');
+  const zone = document.getElementById('centralClubsList');
+  const assignments = document.getElementById('centralClubAssignments');
+  const select = document.getElementById('centralAssignClub');
   if (!zone || !select) return;
   try {
-    const clubs=await sbAuth('/rest/v1/clubs?select=id,name,slug,is_active&order=created_at.asc',{headers:authHeaders()});
-    zone.innerHTML=clubs.length ? '<div class="table-wrap"><table><thead><tr><th>Club</th><th>Identifiant</th><th>État</th></tr></thead><tbody>'+clubs.map(x=>'<tr><td>'+esc(x.name||'')+'</td><td>'+esc(x.slug||'')+'</td><td>'+(x.is_active===false?'Inactif':'Actif')+'</td></tr>').join('')+'</tbody></table></div>' : '<p class="hint">Aucun club enregistré.</p>';
-    select.innerHTML='<option value="">Choisir un club</option>'+clubs.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||'Club')+'</option>').join('');
-  } catch(e) { zone.innerHTML='<p class="hint">Impossible de charger les clubs : '+esc(e.message)+'</p>'; }
+    const [clubs, memberships] = await Promise.all([
+      sbAuth('/rest/v1/clubs?select=id,name,slug,is_active&order=created_at.asc', { headers: authHeaders() }),
+      sbAuth('/rest/v1/club_members?select=club_id,user_id,member_role&order=created_at.asc', { headers: authHeaders() })
+    ]);
+    const ids = [...new Set((memberships || []).map(m => m.user_id).filter(Boolean))];
+    const profiles = ids.length ? await sbAuth('/rest/v1/profiles?id=in.(' + ids.map(encodeURIComponent).join(',') +
+      ')&select=id,full_name,email,role', { headers: authHeaders() }) : [];
+    const byId = Object.fromEntries((profiles || []).map(p => [p.id, p]));
+    const roleLabel = role => role === 'club_admin' ? 'Administrateur' :
+      role === 'manager' ? 'Responsable' : role === 'coach' ? 'Entraîneur' : role === 'player' ? 'Joueur' : role;
+    zone.innerHTML = clubs.length ? '<div class="table-wrap"><table><thead><tr><th>Club</th><th>Identifiant</th><th>État</th></tr></thead><tbody>' +
+      clubs.map(x => '<tr><td><b>' + esc(x.name || '') + '</b></td><td>' + esc(x.slug || '') +
+        '</td><td>' + (x.is_active === false ? 'Inactif' : 'Actif') + '</td></tr>').join('') +
+      '</tbody></table></div>' : '<p class="hint">Aucun club enregistré.</p>';
+    if (assignments) assignments.innerHTML = clubs.length ? clubs.map(club => {
+      const linked = memberships.filter(m => m.club_id === club.id);
+      const lines = linked.length ? linked.map(m => {
+        const p = byId[m.user_id] || {};
+        return '<div class="mini-row"><div class="m-l"><b>' + esc(p.full_name || p.email || 'Compte CoachPro') +
+          '</b><span class="m-sub">' + esc(p.email || '') + '</span></div><span class="tag info">' +
+          esc(roleLabel(m.member_role)) + '</span></div>';
+      }).join('') : '<p class="hint">Aucun compte associé.</p>';
+      return '<div class="panel" style="margin:10px 0;padding:12px"><b>' + esc(club.name || 'Club') +
+        '</b><div class="mini-list" style="margin-top:8px">' + lines + '</div></div>';
+    }).join('') : '<p class="hint">Aucun club enregistré.</p>';
+    const previous = select.value;
+    select.innerHTML = '<option value="">Choisir un club</option>' +
+      clubs.map(x => '<option value="' + esc(x.id) + '">' + esc(x.name || 'Club') + '</option>').join('');
+    if (clubs.some(x => x.id === previous)) select.value = previous;
+  } catch (e) {
+    zone.innerHTML = '<p class="hint">Impossible de charger les clubs : ' + esc(e.message) + '</p>';
+    if (assignments) assignments.innerHTML = '<p class="hint">Impossible de charger les associations : ' + esc(e.message) + '</p>';
+  }
 }
 async function centralCreerClub() {
   if (!plateformeAdmin) return toast('Accès réservé à l’administrateur central.',true);
@@ -4645,18 +4701,74 @@ async function centralCreerClub() {
   finally { btn.disabled=false; }
 }
 async function centralAttribuerAdmin() {
-  if (!plateformeAdmin) return toast('Accès réservé à l’administrateur central.',true);
-  const clubId=document.getElementById('centralAssignClub').value;
-  const email=String(document.getElementById('centralAssignEmail').value||'').trim().toLowerCase();
-  if(!clubId||!email) return toast('Choisis un club et renseigne l’email du compte CoachPro.',true);
-  const btn=document.getElementById('btnCentralAssignAdmin'); btn.disabled=true;
+  if (!plateformeAdmin) return toast('Accès réservé à l’administrateur central.', true);
+  const clubId = document.getElementById('centralAssignClub').value;
+  const email = String(document.getElementById('centralAssignEmail').value || '').trim().toLowerCase();
+  const role = document.getElementById('centralAssignRole')?.value || 'club_admin';
+  if (!clubId || !email) return toast('Choisis un club et renseigne l’email du compte CoachPro.', true);
+  if (!['club_admin', 'manager'].includes(role)) return toast('Fonction de club non reconnue.', true);
+  const btn = document.getElementById('btnCentralAssignAdmin');
+  btn.disabled = true;
+  const changedTeams = [];
+  let userIdForRollback = null;
   try {
-    const users=await sbAuth('/rest/v1/profiles?email=eq.'+encodeURIComponent(email)+'&select=id,email&limit=1',{headers:authHeaders()});
-    if(!users||!users[0]) throw new Error('Aucun compte CoachPro trouvé avec cet email. Le compte doit être créé avant attribution.');
-    await sbAuth('/rest/v1/club_members?on_conflict=club_id,user_id',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({club_id:clubId,user_id:users[0].id,member_role:'club_admin'})});
-    document.getElementById('centralAssignEmail').value=''; toast('Administrateur attribué au club.');
-  } catch(e) { toast('Attribution impossible : '+e.message,true); }
-  finally { btn.disabled=false; }
+    const users = await sbAuth('/rest/v1/profiles?email=eq.' + encodeURIComponent(email) +
+      '&select=id,email,full_name,role&limit=2', { headers: authHeaders() });
+    if (!users || !users.length) throw new Error('Aucun compte CoachPro trouvé avec cet email. La personne doit d’abord créer son compte.');
+    if (users.length > 1) throw new Error('Plusieurs comptes correspondent à cette adresse. Vérifie l’adresse email.');
+    const user = users[0]; userIdForRollback = user.id;
+    if (user.role === 'player') throw new Error('Ce compte est déjà un compte joueur/joueuse. Utilise un compte personnel de responsable distinct.');
+    const clubRows = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(clubId) +
+      '&select=id,name&limit=1', { headers: authHeaders() });
+    if (!clubRows || !clubRows[0]) throw new Error('Le club sélectionné est introuvable ou inaccessible.');
+    if (role === 'manager') {
+      const teams = await sbAuth('/rest/v1/teams?club_id=eq.' + encodeURIComponent(clubId) +
+        '&is_active=eq.true&select=id,name', { headers: authHeaders() });
+      if (!teams || !teams.length) throw new Error('Ce club ne possède aucune équipe active. Crée ou active une équipe avant d’attribuer un responsable.');
+      const existing = await sbAuth('/rest/v1/team_members?user_id=eq.' + encodeURIComponent(user.id) +
+        '&select=id,team_id,member_role', { headers: authHeaders() });
+      for (const team of teams) {
+        const row = (existing || []).find(x => x.team_id === team.id);
+        if (row) {
+          if (row.member_role !== 'manager') {
+            await sbAuth('/rest/v1/team_members?id=eq.' + encodeURIComponent(row.id), {
+              method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ member_role: 'manager' })
+            });
+            changedTeams.push({ id: row.id, previousRole: row.member_role });
+          }
+        } else {
+          await sbAuth('/rest/v1/team_members', {
+            method: 'POST', headers: Object.assign({}, authHeaders(), { 'Prefer': 'return=minimal' }),
+            body: JSON.stringify({ team_id: team.id, user_id: user.id, member_role: 'manager' })
+          });
+          changedTeams.push({ team_id: team.id, created: true });
+        }
+      }
+    }
+    await sbAuth('/rest/v1/club_members?on_conflict=club_id,user_id', {
+      method: 'POST', headers: Object.assign({}, authHeaders(), { 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify({ club_id: clubId, user_id: user.id, member_role: role })
+    });
+    document.getElementById('centralAssignEmail').value = '';
+    toast((role === 'club_admin' ? 'Administrateur' : 'Responsable') + ' associé au club ' + clubRows[0].name + '.');
+    await centralChargerClubs();
+  } catch (e) {
+    for (const change of changedTeams.reverse()) {
+      try {
+        if (change.created) {
+          await sbAuth('/rest/v1/team_members?team_id=eq.' + encodeURIComponent(change.team_id) +
+            '&user_id=eq.' + encodeURIComponent(userIdForRollback), { method: 'DELETE', headers: authHeaders() });
+        } else {
+          await sbAuth('/rest/v1/team_members?id=eq.' + encodeURIComponent(change.id), {
+            method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ member_role: change.previousRole })
+          });
+        }
+      } catch (rollbackError) { console.error('Rollback association équipe impossible:', rollbackError); }
+    }
+    toast('Association impossible : ' + e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
 }
 function nomEquipeCourante() {
   const club = String(organisationCourante.clubName || '').trim();
@@ -4775,7 +4887,10 @@ function authDeconnexion() {
 
 function estConnecte() { return !!(maSession && maSession.user); }
 function estJoueuse() { return modeJoueuse || (profil && profil.role === 'player'); }
-function estResponsableEquipe() { return !!(profil && profil.role === 'team_manager'); }
+function estResponsableEquipe() {
+  if (roleDansClub) return roleDansClub === 'manager';
+  return !!(profil && profil.role === 'team_manager');
+}
 function estAdminPlateforme() { return !!plateformeAdmin; }
 
 /* Compte neuf : aucun accès métier tant qu'un administrateur ne l'a pas attribué. */
@@ -4852,7 +4967,7 @@ function majBandeauRole() {
   if (estConnecte()) {
     b.className = 'bandeau on';
     b.innerHTML = '👤 ' + esc((profil && profil.full_name) || maSession.user.email) +
-      ' <span class="tag ' + (profil && profil.role === 'pending' ? 'info' : estJoueuse() ? 'loss' : 'win') + '">' + (profil && profil.role === 'pending' ? 'compte en attente' : estJoueuse() ? 'joueuse — lecture seule' : estResponsableEquipe() ? 'responsable d’équipe' : plateformeAdmin ? 'administrateur central' : 'entraîneur') + '</span>' +
+      ' <span class="tag ' + (profil && profil.role === 'pending' ? 'info' : estJoueuse() ? 'loss' : 'win') + '">' + (profil && profil.role === 'pending' ? 'compte en attente' : estJoueuse() ? 'joueuse — lecture seule' : plateformeAdmin ? 'administrateur central' : estResponsableEquipe() ? 'responsable du club' : 'entraîneur') + '</span>' +
       (estJoueuse() ? ' <span class="hint">Tu vois tes présences, tes statistiques et les résultats de ton équipe.</span>' : '') +
       ' <button class="ghost sm" id="bandeauAuth">Gérer le compte</button>';
   } else {
@@ -4881,7 +4996,9 @@ function appliquerDroits() {
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
-    n.style.display = (joueuse && interdits.indexOf(v) !== -1) || (responsable && interditsResponsable.indexOf(v) !== -1) ? 'none' : '';
+    n.style.display = (v === 'clubs' && !plateformeAdmin) ||
+      (joueuse && (interdits.indexOf(v) !== -1 || v === 'clubs')) ||
+      (responsable && interditsResponsable.indexOf(v) !== -1) ? 'none' : '';
   });
   // Masquer aussi les rubriques de menu qui ne contiennent plus aucun accès autorisé.
   document.querySelectorAll('.nav-group').forEach(group => {
@@ -5573,6 +5690,7 @@ function authSurveiller() {
 let CLUB_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
 let TEAM_ID = null; // Résolu depuis les appartenances Supabase du compte connecté
 let organisationCourante = { clubName: '', teamName: '', season: '', teamPhotoPath: '', photoUrl: '', canManageBranding: false };
+let roleDansClub = null; // Rôle attribué dans le club actif, distinct du rôle global du compte.
 function espaceCompteActiver(userId) {
   if (!userId) return;
   const uidCompte = String(userId), actif = localStorage.getItem('coachpro_active_user');

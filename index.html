@@ -2054,18 +2054,18 @@ $('#btnMedSave').addEventListener('click',async()=>{const name=$('#medPlayer').v
 $('#pDate').value = todayISO();
 $('#pWeekStart').value = todayISO();
 function majCompteurJoursPlanning() {
-  const n = $('#pWeekDays [data-weekday]:checked').length;
+  const n = $$('#pWeekDays [data-weekday]:checked').length;
   $('#pWeekCountLabel').textContent = n + ' jour(s) sélectionné(s)' + (n === 5 ? ' — 5 entraînements/semaine' : '');
 }
 $('#pWeekDays').addEventListener('change', majCompteurJoursPlanning);
 $('#btnClearWeekDays').addEventListener('click', () => {
-  $('#pWeekDays [data-weekday]').forEach(x => { x.checked = false; });
+  $$('#pWeekDays [data-weekday]').forEach(x => { x.checked = false; });
   majCompteurJoursPlanning();
 });
 $('#btnGenerateWeek').addEventListener('click', async () => {
   const start = $('#pWeekStart').value;
   const weeks = Math.max(1, Math.min(12, num($('#pWeekCount').value, 1)));
-  const days = $('#pWeekDays [data-weekday]:checked').map(x => Number(x.value));
+  const days = $$('#pWeekDays [data-weekday]:checked').map(x => Number(x.value));
   if (!start) return toast('Choisis la date de début.', true);
   if (!days.length) return toast('Sélectionne les jours d’entraînement.', true);
   const [yy, mm, dd] = start.split('-').map(Number);

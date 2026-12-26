@@ -8086,7 +8086,7 @@ function pdfCalendrier() {
 (function(){
   let renderer, scene, camera, piecesGroup, pathsGroup, canvas, ready=false;
   let radius=23, angle=Math.PI/4, elevation=0.78, dragging=false, lastX=0, lastY=0;
-  const target=new THREE.Vector3(0,0,0);
+  const target={x:0,y:0,z:0};
   function line(points,color=0xffffff,opacity=1){
     const geo=new THREE.BufferGeometry().setFromPoints(points);
     const mat=new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity});

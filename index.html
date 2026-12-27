@@ -509,6 +509,21 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
   .panel-head .hint{overflow-wrap:anywhere}
   #calBilan{min-width:0;max-width:100%;overflow-x:auto}
 }
+/* Analyse individuelle : cartes et barres fluides sur téléphone. */
+.stats-individual-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:16px 0 10px}
+.stats-individual-tools label{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%;flex:1 1 135px}
+.stats-individual-tools select{width:100%;min-width:0;max-width:100%}
+.stats-individual-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;margin:12px 0}
+.stats-individual-card{border:1px solid var(--line);background:var(--panel2);padding:11px;border-radius:9px;min-width:0;overflow-wrap:anywhere}
+.stats-individual-card strong{display:block;font-size:20px;margin-top:4px}
+.stats-individual-card small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.stats-trend-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.8fr) auto;gap:9px;align-items:center;margin:9px 0}
+.stats-trend-label{min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.35}
+.stats-trend-label small{display:block;color:var(--muted)}
+.stats-trend-track{height:12px;border-radius:5px;background:var(--panel2);overflow:hidden;min-width:0}
+.stats-trend-fill{height:100%;background:var(--orange2,#f59e0b);border-radius:5px}
+.stats-trend-value{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.stats-individual-heading{font-size:14px;margin:17px 0 8px}
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">
@@ -852,7 +867,16 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="panel-tools"><label for="statsPlayer">Joueur / joueuse</label><select id="statsPlayer" class="w300"></select><button type="button" class="primary" id="btnStatsPlayerPdf" disabled>📄 Bilan individuel PDF</button></div>
           <div class="chips" id="statsPlayerSummary" aria-live="polite"></div>
           <p class="hint" id="statsPlayerDetail"></p>
+          <div class="stats-individual-tools hidden" id="statsPlayerTrendTools">
+            <label class="hint" for="statsTrendMetric">Indicateur
+              <select id="statsTrendMetric"><option value="points">Points</option><option value="rebonds">Rebonds</option><option value="passes">Passes décisives</option><option value="interceptions">Interceptions</option><option value="contres">Contres</option><option value="pertes">Balles perdues</option><option value="fautes">Fautes</option><option value="minutes">Minutes</option></select>
+            </label>
+            <label class="hint" for="statsTrendRange">Période du graphique
+              <select id="statsTrendRange"><option value="5">5 derniers matchs renseignés</option><option value="10">10 derniers matchs renseignés</option><option value="all">Tout le périmètre</option></select>
+            </label>
+          </div>
           <div id="statsPlayerTrend" aria-live="polite"></div>
+          <div id="statsPlayerShooting" aria-live="polite"></div>
           <div class="table-wrap"><table class="data-table" id="statsPlayerHistory"></table></div>
         </div>
         <div class="panel">
@@ -2648,18 +2672,74 @@ function aggStatsPour(matchId) {
   return aggStats(matchId ? matchsUniques().filter(m => m.id === matchId) : undefined);
 }
 
+/* Analyse descriptive à partir des données de l'équipe active, sans écriture. */
+const INDICATEURS_PERFORMANCE = Object.freeze({
+  points:{label:'Points',val:s=>pts(s)},
+  rebonds:{label:'Rebonds',val:s=>num(s.rebO)+num(s.rebD)},
+  passes:{label:'Passes décisives',val:s=>num(s.pd)},
+  interceptions:{label:'Interceptions',val:s=>num(s.int)},
+  contres:{label:'Contres',val:s=>num(s.ctr)},
+  pertes:{label:'Balles perdues',val:s=>num(s.bp)},
+  fautes:{label:'Fautes',val:s=>num(s.fp)},
+  minutes:{label:'Minutes',val:s=>num(s.min)}
+});
+function donneesTendanceIndividuelle(id, matchs, indicateur, limite) {
+  const key=Object.prototype.hasOwnProperty.call(INDICATEURS_PERFORMANCE,indicateur)?indicateur:'points';
+  const metric=INDICATEURS_PERFORMANCE[key];
+  const value=s=>{const v=metric.val(s);return Number.isFinite(v)&&v>=0?v:0;};
+  const all=matchsUniques(matchs).filter(m=>performanceRenseignee(m.stats&&m.stats[id]))
+    .map(m=>({match:m,valeur:value(m.stats[id])}));
+  const n=limite==='all'?all.length:limite==='10'?10:5;
+  const visible=all.slice(-n);
+  const moyenne=rows=>rows.length?rows.reduce((s,r)=>s+r.valeur,0)/rows.length:null;
+  // Les zéros des indicateurs annexes ne prouvent pas que ces indicateurs ont été suivis.
+  const suivi=all.length>0&&(key==='points'||all.some(r=>r.valeur>0));
+  const comparaison=suivi&&all.length>=6?{recente:moyenne(all.slice(-3)),precedente:moyenne(all.slice(-6,-3))}:null;
+  return {key,label:metric.label,all,visible,suivi,comparaison,moyenne:moyenne(visible),maximum:visible.length?Math.max(...visible.map(r=>r.valeur)):null};
+}
+function adresseIndividuelle(id, matchs) {
+  const games=matchsUniques(matchs).filter(m=>performanceRenseignee(m.stats&&m.stats[id]));
+  return [['2 points','tirs2r','tirs2t'],['3 points','tirs3r','tirs3t'],['Lancers francs','lfr','lft']].map(([label,rk,tk])=>{
+    let reussis=0,tentes=0,fiches=0,invalides=0;
+    games.forEach(m=>{
+      const s=m.stats[id],r=num(s[rk]),t=num(s[tk]);
+      if(!Number.isInteger(r)||!Number.isInteger(t)||r<0||t<0||r>t){invalides++;return;}
+      if(t>0){reussis+=r;tentes+=t;fiches++;}
+    });
+    return {label,reussis,tentes,fiches,invalides,pourcentage:tentes?100*reussis/tentes:null};
+  });
+}
+function renderPlayerShooting(id, matchs) {
+  const el=document.getElementById('statsPlayerShooting');
+  if(!el)return;
+  if(!id){el.innerHTML='';return;}
+  const rows=adresseIndividuelle(id,matchs);
+  el.innerHTML='<h3 class="stats-individual-heading">Adresse aux tirs — périmètre sélectionné</h3><div class="stats-individual-cards">'+rows.map(r=>
+    '<div class="stats-individual-card"><span class="hint">'+r.label+'</span><strong>'+(r.pourcentage===null?'Non suivi':nb(r.pourcentage)+' %')+'</strong><small>'+(r.fiches?r.reussis+'/'+r.tentes+' · '+r.fiches+' fiche(s) avec tentatives':'Aucune tentative exploitable')+(r.invalides?' · '+r.invalides+' fiche(s) incohérente(s) exclue(s)':'')+'</small></div>'
+  ).join('')+'</div><p class="hint">Réussis / tentés cumulés sur les fiches valides uniquement. Pas de moyenne de pourcentages ni de tentative estimée.</p>';
+}
 function renderPlayerTrend(id, matchs, agg) {
-  const el = document.getElementById('statsPlayerTrend');
-  if (!el) return;
-  if (!id) { el.innerHTML = ''; return; }
-  const games = derniersMatchsPerformance(id, matchs);
-  if (!games.length) { el.innerHTML='<p class="hint">Aucune performance renseignée pour ce périmètre.</p>'; return; }
-  const values=games.map(m=>pts(m.stats[id]));
-  const mean=values.reduce((a,b)=>a+b,0)/values.length;
-  const team=moyenneEffectifPerformance(agg);
-  const max=Math.max(1,...values,team||0);
-  const bars=games.map((m,i)=>'<div style="flex:1;min-width:48px;text-align:center"><b>'+values[i]+'</b><div style="height:110px;display:flex;align-items:flex-end;justify-content:center"><div style="width:65%;min-height:2px;height:'+Math.max(0,values[i]/max*100)+'%;background:var(--orange2,#f59e0b);border-radius:5px 5px 0 0"></div></div><div class="hint" style="overflow-wrap:anywhere">'+esc(m.adv)+'</div><small>'+esc(fr(m.date))+'</small></div>').join('');
-  el.innerHTML='<h3>Progression — '+games.length+' dernier(s) match(s) renseigné(s)</h3><div style="display:flex;gap:8px;align-items:flex-start;margin:12px 0">'+bars+'</div><div class="chips"><span class="tag info">Moyenne récente : '+mean.toFixed(1)+' pts</span><span class="tag info">Moyenne par apparition de l’effectif (périmètre) : '+(team===null?'—':team.toFixed(1))+' pts</span></div><p class="hint">NPJ et données absentes exclus. Comparaison descriptive, sans évaluation automatique du niveau.</p>';
+  const el=document.getElementById('statsPlayerTrend'),tools=document.getElementById('statsPlayerTrendTools');
+  if(!el)return;
+  if(tools)tools.classList.toggle('hidden',!id);
+  if(!id){el.innerHTML='';return;}
+  const data=donneesTendanceIndividuelle(id,matchs,document.getElementById('statsTrendMetric')?.value,document.getElementById('statsTrendRange')?.value);
+  if(!data.all.length){el.innerHTML='<p class="hint">Aucune performance renseignée pour ce périmètre.</p>';return;}
+  if(!data.suivi){el.innerHTML='<p class="hint">'+data.label+' : aucun chiffre positif enregistré. Les zéros peuvent correspondre à des données non suivies.</p>';return;}
+  const team=data.key==='points'?moyenneEffectifPerformance(agg):null;
+  const max=Math.max(1,data.maximum||0);
+  const card=(label,val,sub='')=>'<div class="stats-individual-card"><span class="hint">'+label+'</span><strong>'+val+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+  const c=data.comparaison;
+  const delta=c?Math.round((c.recente-c.precedente)*10)/10:null;
+  const comp=c?'<h3 class="stats-individual-heading">Comparaison sur 6 matchs renseignés</h3><div class="stats-individual-cards">'+
+    card('3 derniers matchs',nb(c.recente),'Moyenne')+card('3 précédents',nb(c.precedente),'Moyenne')+
+    card('Écart de moyenne',(delta>0?'+':'')+nb(delta),'Derniers − précédents')+'</div>':
+    '<p class="hint">Comparaison récente disponible à partir de 6 matchs renseignés dans le périmètre.</p>';
+  const bars=data.visible.map(r=>'<div class="stats-trend-row"><div class="stats-trend-label">'+esc(r.match.adv)+'<small>'+esc(fr(r.match.date))+'</small></div><div class="stats-trend-track" aria-hidden="true"><div class="stats-trend-fill" style="width:'+Math.max(0,Math.min(100,r.valeur/max*100))+'%"></div></div><b class="stats-trend-value">'+nb(r.valeur)+'</b></div>').join('');
+  el.innerHTML='<h3 class="stats-individual-heading">'+data.label+' — '+data.visible.length+' match(s) renseigné(s)</h3>'+
+    '<div class="stats-individual-cards">'+card('Moyenne affichée',nb(data.moyenne))+card('Maximum affiché',nb(data.maximum))+
+    (team===null?'':card('Moyenne effectif',nb(team),'Par apparition · périmètre'))+'</div>'+bars+comp+
+    '<p class="hint">NPJ et participations non confirmées exclus. Les zéros des statistiques annexes peuvent refléter une donnée non suivie. L’écart est descriptif, jamais une note de niveau.</p>';
 }
 function renderStatsPlayer(agg, matchs) {
   const select = document.getElementById('statsPlayer');
@@ -2672,21 +2752,21 @@ function renderStatsPlayer(agg, matchs) {
   select.innerHTML = '<option value="">Sélectionner une fiche</option>' + players.map(j => '<option value="' + esc(j.id) + '">' + esc(j.nom) + '</option>').join('');
   select.value = players.some(j => j.id === prev) ? prev : '';
   renderPlayerTrend(select.value, matchs, agg);
+  renderPlayerShooting(select.value, matchs);
   const a = agg[select.value];
   document.getElementById('btnStatsPlayerPdf').disabled = !a || estJoueuse() || performancePdfPending;
   if (!a) { summary.innerHTML = ''; detail.textContent = players.length ? 'Sélectionne une joueuse ou un joueur pour consulter ses performances.' : 'Aucun joueur enregistré.'; history.innerHTML = ''; return; }
   const chip = (label,value) => '<span class="tag info">' + label + ' : <b>' + value + '</b></span>';
   const perGame = v => a.mj ? moy(v,a.mj) : '—';
-  summary.innerHTML = chip('Points / match',perGame(a.pts)) + chip('Rebonds / match',perGame(a.ro+a.rd)) + chip('Passes / match',perGame(a.pd)) + chip('Interceptions / match',perGame(a.int)) + chip('Balles perdues / match',perGame(a.bp)) + chip('Contres / match',perGame(a.ctr)) + chip('Lancers francs',pctTxt(a.lfr,a.lft));
+  summary.innerHTML = chip('Points / match',perGame(a.pts)) + chip('Rebonds / match',perGame(a.ro+a.rd)) + chip('Passes / match',perGame(a.pd)) + chip('Interceptions / match',perGame(a.int)) + chip('Balles perdues / match',perGame(a.bp)) + chip('Contres / match',perGame(a.ctr)) + chip('Fautes / match',perGame(a.fp)) + chip('Minutes / match',perGame(a.min)) + chip('Lancers francs',pctTxt(a.lfr,a.lft));
   detail.textContent = a.mj + ' rencontre(s) avec données positives saisies. Une absence de statistiques ne prouve pas une absence de participation ; les pourcentages sans tentatives restent non suivis.';
   const rows = matchs.slice().reverse().map(m => {
     const s = m.stats && m.stats[select.value];
-    if (!s || s.statut === 'NJ') return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="5">' + (s && s.statut === 'NJ' ? 'NPJ' : 'Non renseigné') + '</td></tr>';
-    const hasData = performanceRenseignee(s);
-    if (!hasData) return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="5">Participation non confirmée</td></tr>';
-    return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td class="num bold">' + pts(s) + '</td><td class="num">' + (num(s.rebO)+num(s.rebD)) + '</td><td class="num">' + num(s.pd) + '</td><td class="num">' + num(s.int) + '</td><td class="num">' + num(s.bp) + '</td></tr>';
+    if (!s || s.statut === 'NJ') return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="8">' + (s && s.statut === 'NJ' ? 'NPJ' : 'Non renseigné') + '</td></tr>';
+    if (!performanceRenseignee(s)) return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="8">Participation non confirmée</td></tr>';
+    return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td class="num bold">' + pts(s) + '</td>'+[num(s.rebO)+num(s.rebD),num(s.pd),num(s.int),num(s.ctr),num(s.bp),num(s.fp),num(s.min)].map(n=>'<td class="num">'+nb(n)+'</td>').join('')+'</tr>';
   });
-  history.innerHTML = '<thead><tr><th>Date</th><th>Adversaire</th><th>Pts</th><th>Reb.</th><th>PD</th><th>Int.</th><th>BP</th></tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="7">Aucun match dans ce périmètre.</td></tr>') + '</tbody>';
+  history.innerHTML = '<thead><tr><th>Date</th><th>Adversaire</th><th>Pts</th><th>Reb.</th><th>PD</th><th>Int.</th><th>Ctr</th><th>BP</th><th>F</th><th>Min</th></tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="10">Aucun match dans ce périmètre.</td></tr>') + '</tbody>';
 }
 
 /* Rapport individuel : même agrégation que l'écran, aperçu A4 et impression existante.
@@ -2782,6 +2862,7 @@ document.getElementById('btnStatsPlayerPdf').addEventListener('click',pdfPerform
 
 document.getElementById('statsMatch').addEventListener('change', e => { statsPerimetre = e.target.value; renderStats(); });
 document.getElementById('statsPlayer').addEventListener('change', () => renderStats());
+['statsTrendMetric','statsTrendRange'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderStats()));
 
 function renderStats() {
   const sel = document.getElementById('statsMatch');

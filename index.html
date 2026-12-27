@@ -837,6 +837,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="panel-tools"><label for="statsPlayer">Joueur / joueuse</label><select id="statsPlayer" class="w300"></select></div>
           <div class="chips" id="statsPlayerSummary" aria-live="polite"></div>
           <p class="hint" id="statsPlayerDetail"></p>
+          <div id="statsPlayerTrend" aria-live="polite"></div>
           <div class="table-wrap"><table class="data-table" id="statsPlayerHistory"></table></div>
         </div>
         <div class="panel">
@@ -2621,6 +2622,23 @@ function aggStatsPour(matchId) {
   return aggStats(matchId ? matchsUniques().filter(m => m.id === matchId) : undefined);
 }
 
+function renderPlayerTrend(id, matchs, agg) {
+  const el = document.getElementById('statsPlayerTrend');
+  if (!el) return;
+  if (!id) { el.innerHTML = ''; return; }
+  const games = matchs.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(m=>{
+    const s=m.stats && m.stats[id];
+    return s && s.statut !== 'NJ' && (num(s.ptsDirect)>0 || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k=>num(s[k])>0));
+  }).slice(-5);
+  if (!games.length) { el.innerHTML='<p class="hint">Aucune performance renseignée pour ce périmètre.</p>'; return; }
+  const values=games.map(m=>pts(m.stats[id]));
+  const mean=values.reduce((a,b)=>a+b,0)/values.length;
+  const totals=Object.values(agg).reduce((a,b)=>({pts:a.pts+b.pts,mj:a.mj+b.mj}),{pts:0,mj:0});
+  const team=totals.mj?totals.pts/totals.mj:null;
+  const max=Math.max(1,...values,team||0);
+  const bars=games.map((m,i)=>'<div style="flex:1;min-width:48px;text-align:center"><b>'+values[i]+'</b><div style="height:110px;display:flex;align-items:flex-end;justify-content:center"><div style="width:65%;min-height:2px;height:'+Math.max(0,values[i]/max*100)+'%;background:var(--orange2,#f59e0b);border-radius:5px 5px 0 0"></div></div><div class="hint" style="overflow-wrap:anywhere">'+esc(m.adv)+'</div><small>'+esc(fr(m.date))+'</small></div>').join('');
+  el.innerHTML='<h3>Progression — '+games.length+' dernier(s) match(s) renseigné(s)</h3><div style="display:flex;gap:8px;align-items:flex-start;margin:12px 0">'+bars+'</div><div class="chips"><span class="tag info">Moyenne récente : '+mean.toFixed(1)+' pts</span><span class="tag info">Moyenne par apparition de l’effectif (périmètre) : '+(team===null?'—':team.toFixed(1))+' pts</span></div><p class="hint">NPJ et données absentes exclus. Comparaison descriptive, sans évaluation automatique du niveau.</p>';
+}
 function renderStatsPlayer(agg, matchs) {
   const select = document.getElementById('statsPlayer');
   const summary = document.getElementById('statsPlayerSummary');
@@ -2631,6 +2649,7 @@ function renderStatsPlayer(agg, matchs) {
   const players = db.joueurs.slice().sort((a,b) => String(a.nom || '').localeCompare(String(b.nom || ''),'fr'));
   select.innerHTML = '<option value="">Sélectionner une fiche</option>' + players.map(j => '<option value="' + esc(j.id) + '">' + esc(j.nom) + '</option>').join('');
   select.value = players.some(j => j.id === prev) ? prev : '';
+  renderPlayerTrend(select.value, matchs, agg);
   const a = agg[select.value];
   if (!a) { summary.innerHTML = ''; detail.textContent = players.length ? 'Sélectionne une joueuse ou un joueur pour consulter ses performances.' : 'Aucun joueur enregistré.'; history.innerHTML = ''; return; }
   const chip = (label,value) => '<span class="tag info">' + label + ' : <b>' + value + '</b></span>';

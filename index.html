@@ -524,6 +524,12 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .stats-trend-fill{height:100%;background:var(--orange2,#f59e0b);border-radius:5px}
 .stats-trend-value{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
 .stats-individual-heading{font-size:14px;margin:17px 0 8px}
+.stats-monthly,.stats-goals{min-width:0;max-width:100%;border-top:1px solid var(--line);margin-top:17px;padding-top:4px}
+.stats-month-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px}
+.stats-month-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+.stats-month-row .stats-trend-track{grid-column:1/-1}
+.stats-goals .stats-individual-card strong{font-size:16px}
+.stats-goals .stats-individual-card p{margin:6px 0;overflow-wrap:anywhere}
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">
@@ -877,6 +883,8 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           </div>
           <div id="statsPlayerTrend" aria-live="polite"></div>
           <div id="statsPlayerShooting" aria-live="polite"></div>
+          <div id="statsPlayerMonthly" aria-live="polite"></div>
+          <div id="statsPlayerGoals" aria-live="polite"></div>
           <div class="table-wrap"><table class="data-table" id="statsPlayerHistory"></table></div>
         </div>
         <div class="panel">
@@ -2741,6 +2749,120 @@ function renderPlayerTrend(id, matchs, agg) {
     (team===null?'':card('Moyenne effectif',nb(team),'Par apparition · périmètre'))+'</div>'+bars+comp+
     '<p class="hint">NPJ et participations non confirmées exclus. Les zéros des statistiques annexes peuvent refléter une donnée non suivie. L’écart est descriptif, jamais une note de niveau.</p>';
 }
+/* Bilan mensuel : uniquement les rencontres dédupliquées et renseignées.
+   Une date absente ou invalide n'est jamais affectée arbitrairement à un mois. */
+function moisPerformance(date) {
+  const d=String(date||'').trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;
+  const t=new Date(d+'T00:00:00Z');
+  return Number.isFinite(t.getTime())&&t.toISOString().slice(0,10)===d?d.slice(0,7):null;
+}
+function bilanMensuelPerformance(id, matchs) {
+  const map=new Map();
+  let sansDate=0;
+  matchsUniques(matchs).forEach(m=>{
+    const s=m.stats&&m.stats[id];
+    if(!performanceRenseignee(s))return;
+    const key=moisPerformance(m.date);
+    if(!key){sansDate++;return;}
+    if(!map.has(key))map.set(key,{key,matchs:0,totaux:{},positifs:{}});
+    const r=map.get(key);r.matchs++;
+    Object.entries(INDICATEURS_PERFORMANCE).forEach(([k,metric])=>{
+      const raw=metric.val(s),v=Number.isFinite(raw)&&raw>=0?raw:0;
+      r.totaux[k]=(r.totaux[k]||0)+v;
+      r.positifs[k]=(r.positifs[k]||0)+(v>0?1:0);
+    });
+  });
+  const rows=Array.from(map.values()).sort((a,b)=>a.key.localeCompare(b.key)).map(r=>({
+    ...r,label:new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(r.key+'-01T00:00:00Z')),
+    moyennes:Object.fromEntries(Object.keys(INDICATEURS_PERFORMANCE).map(k=>[k,k==='points'||r.positifs[k]>0?r.totaux[k]/r.matchs:null]))
+  }));
+  return {rows,sansDate};
+}
+function comparaisonMensuelle(rows, key) {
+  if(rows.length<2)return null;
+  const recente=rows[rows.length-1],precedente=rows[rows.length-2];
+  const a=recente.moyennes[key],b=precedente.moyennes[key];
+  if(a==null||b==null)return null;
+  return {recente,precedente,delta:Math.round((a-b)*10)/10};
+}
+function renderPlayerMonthly(id, matchs) {
+  const el=document.getElementById('statsPlayerMonthly');
+  if(!el)return;
+  if(!id){el.innerHTML='';return;}
+  const data=bilanMensuelPerformance(id,matchs);
+  const raw=document.getElementById('statsTrendMetric')?.value;
+  const key=Object.prototype.hasOwnProperty.call(INDICATEURS_PERFORMANCE,raw)?raw:'points';
+  const label=INDICATEURS_PERFORMANCE[key].label;
+  const max=Math.max(1,...data.rows.map(r=>r.moyennes[key]||0));
+  const c=comparaisonMensuelle(data.rows,key);
+  const val=x=>x==null?'—':nb(x);
+  const note='Moyennes par rencontre renseignée. « — » : aucune donnée positive pour cet indicateur annexe ; le suivi n’est pas confirmé.';
+  el.innerHTML='<section class="stats-monthly"><h3 class="stats-individual-heading">Bilan mensuel — '+(statsPerimetre?'match sélectionné':'saison')+'</h3>'+
+    (data.rows.length?'<p class="hint">'+esc(label)+' / match · '+data.rows.length+' mois renseigné(s)</p><div class="stats-month-grid">'+data.rows.map(r=>{
+      const v=r.moyennes[key];
+      return '<article class="stats-individual-card stats-month-row"><div><b>'+esc(r.label)+'</b><small>'+r.matchs+' rencontre(s) renseignée(s)</small></div><strong>'+val(v)+'</strong>'+
+      (v==null?'':'<div class="stats-trend-track" aria-hidden="true"><div class="stats-trend-fill" style="width:'+Math.min(100,v/max*100)+'%"></div></div>')+
+      '<small style="grid-column:1/-1">Pts '+val(r.moyennes.points)+' · Reb. '+val(r.moyennes.rebonds)+' · PD '+val(r.moyennes.passes)+' / match</small></article>';
+    }).join('')+'</div>'+
+    (c?'<div class="stats-individual-card" style="margin:9px 0"><span class="hint">Derniers mois renseignés · '+esc(label)+' / match</span><strong>'+(c.delta>0?'+':'')+nb(c.delta)+'</strong><small>'+esc(c.precedente.label)+' ('+c.precedente.matchs+' match(s)) → '+esc(c.recente.label)+' ('+c.recente.matchs+' match(s)) · écart descriptif</small></div>':'<p class="hint">Comparaison disponible lorsque les deux derniers mois renseignés sont exploitables pour cet indicateur.</p>'):'<p class="hint">Aucun mois avec une performance datée pour ce périmètre.</p>')+
+    (data.sansDate?'<p class="hint">'+data.sansDate+' rencontre(s) avec date manquante ou invalide exclue(s) du bilan mensuel.</p>':'')+
+    '<p class="hint">'+note+'</p></section>';
+}
+function tableauMensuelPerformancePdf(id, matchs) {
+  const data=bilanMensuelPerformance(id,matchs);
+  const valeur=v=>v==null?'—':esc(nb(v));
+  return '<h2>4. Bilan mensuel</h2>'+
+    (data.rows.length?tabHTML(['Mois','Matchs','Pts/m','Reb/m','PD/m','Int/m','BP/m'],data.rows.map(r=>[
+      esc(r.label),esc(r.matchs),...['points','rebonds','passes','interceptions','pertes'].map(k=>valeur(r.moyennes[k]))])):'<p>Aucun mois avec une performance datée.</p>')+
+    '<p>Moyennes par rencontre renseignée. « — » : indicateur annexe sans donnée positive, suivi non confirmé. NPJ exclus.'+
+    (data.sansDate?' '+data.sansDate+' rencontre(s) à date manquante ou invalide exclue(s) du bilan mensuel.':'')+'</p>';
+}
+/* Le suivi partagé utilise le dernier événement de progression, pas une
+   observation du coach. Les valeurs absentes restent non calculables. */
+function valeursObjectifPerformance(g, notes) {
+  const nombre=v=>v==null||String(v).trim()===''||!Number.isFinite(Number(v))?null:Number(v);
+  const history=notes.filter(n=>n.goal_id===g.id&&n.event_type==='updated').slice().sort((a,b)=>String(b.recorded_at||'').localeCompare(String(a.recorded_at||'')));
+  const initial=nombre(g.baseline_value),cible=nombre(g.target_value);
+  const actuel=nombre(history.length?history[0].current_value:g.current_value);
+  const directionValide=g.direction==='increase'?cible>initial:g.direction==='decrease'?cible<initial:false;
+  const pct=initial!==null&&cible!==null&&actuel!==null&&directionValide?Math.max(0,Math.min(100,Math.round(100*(actuel-initial)/(cible-initial)))):null;
+  return {initial,cible,actuel,pct};
+}
+function statutObjectifPerformance(g) {
+  return ({achieved:'Atteint',paused:'En pause',cancelled:'Annulé',active:'En cours'})[g.status]||'Statut non renseigné';
+}
+function texteObjectifPerformance(g, notes) {
+  const v=valeursObjectifPerformance(g,notes),val=n=>n===null?'—':nb(n);
+  return 'Départ '+val(v.initial)+' · Actuel '+val(v.actuel)+' · Cible '+val(v.cible)+(g.unit?' '+g.unit:'')+' · '+(v.pct===null?'Progression non calculable':v.pct+' % de l’objectif');
+}
+let statsGoalsRequest=0;
+function renderPlayerGoals(id) {
+  const el=document.getElementById('statsPlayerGoals'),request=++statsGoalsRequest;
+  if(!el)return;
+  if(!id||estJoueuse()){el.innerHTML='';return;}
+  const j=db.joueurs.find(p=>p.id===id);
+  if(!j){el.innerHTML='';return;}
+  const local=(db.objectifs||[]).filter(o=>o.joueuseId===id);
+  const uidCompte=maSession?.user?.id,club=CLUB_ID,team=TEAM_ID,etat=db;
+  const encoreValide=()=>request===statsGoalsRequest&&db===etat&&maSession?.user?.id===uidCompte&&CLUB_ID===club&&TEAM_ID===team&&!estJoueuse()&&document.getElementById('statsPlayer')?.value===id;
+  el.innerHTML='<section class="stats-goals"><h3 class="stats-individual-heading">Objectifs individuels — saison</h3>'+
+    (local.length?'<div class="stats-month-grid">'+local.map(o=>'<article class="stats-individual-card"><span class="hint">Objectif de la fiche</span><strong>'+esc(o.titre||'Objectif')+'</strong><p>'+esc(nb(o.progression)+' % · '+(o.statut||'En cours'))+'</p></article>').join('')+'</div>':'<p class="hint">Aucun objectif local dans cette fiche.</p>')+
+    '<button type="button" class="ghost sm" id="statsLoadGoals" style="margin-top:9px">Consulter les objectifs validés</button><div id="statsSharedGoals" aria-live="polite"></div></section>';
+  const btn=document.getElementById('statsLoadGoals'),out=document.getElementById('statsSharedGoals');
+  if(!btn||!out)return;
+  btn.addEventListener('click',async()=>{
+    if(!encoreValide())return;
+    btn.disabled=true;out.textContent='Chargement du suivi partagé…';
+    try {
+      const remote=await chargerObservationsPerformance(j,club,team);
+      if(!encoreValide())return;
+      if(!remote){out.textContent='Suivi partagé indisponible pour le moment.';return;}
+      out.innerHTML=remote.goals.length?'<div class="stats-month-grid" style="margin-top:9px">'+remote.goals.map(g=>'<article class="stats-individual-card"><span class="hint">'+esc(statutObjectifPerformance(g))+'</span><strong>'+esc(g.title||'Objectif')+'</strong><p>'+esc(texteObjectifPerformance(g,remote.notes))+'</p>'+(g.due_date?'<small>Échéance : '+esc(fr(g.due_date))+'</small>':'')+'</article>').join('')+'</div>':'<p class="hint">Aucun objectif validé partagé pour ce joueur.</p>';
+    } catch(e){if(encoreValide())out.textContent='Suivi partagé indisponible pour le moment.';}
+    finally{if(encoreValide())btn.disabled=false;}
+  });
+}
 function renderStatsPlayer(agg, matchs) {
   const select = document.getElementById('statsPlayer');
   const summary = document.getElementById('statsPlayerSummary');
@@ -2753,6 +2875,8 @@ function renderStatsPlayer(agg, matchs) {
   select.value = players.some(j => j.id === prev) ? prev : '';
   renderPlayerTrend(select.value, matchs, agg);
   renderPlayerShooting(select.value, matchs);
+  renderPlayerMonthly(select.value, matchs);
+  renderPlayerGoals(select.value);
   const a = agg[select.value];
   document.getElementById('btnStatsPlayerPdf').disabled = !a || estJoueuse() || performancePdfPending;
   if (!a) { summary.innerHTML = ''; detail.textContent = players.length ? 'Sélectionne une joueuse ou un joueur pour consulter ses performances.' : 'Aucun joueur enregistré.'; history.innerHTML = ''; return; }
@@ -2803,17 +2927,17 @@ function contenuPerformancePdf(j, a, matchs, agg, perimetre) {
     '<h2>2. Statistiques individuelles</h2>'+tabHTML(['Indicateur','Cumul','Moyenne / match'],statRows)+
     tabHTML(['Adresse','Réussis','Tentés','%'],shots)+
     '<p>Les moyennes portent sur les rencontres avec données positives. Une valeur nulle peut aussi refléter une statistique non suivie.</p>'+
-    '<h2>3. Historique des rencontres</h2><table><thead><tr><th>Date</th><th>Adversaire</th><th>Pts</th><th>Reb.</th><th>PD</th><th>Int.</th><th>Ctr</th><th>BP</th></tr></thead><tbody>'+(histor||'<tr><td colspan="8">Aucun match dans ce périmètre.</td></tr>')+'</tbody></table>';
+    '<h2>3. Historique des rencontres</h2><table><thead><tr><th>Date</th><th>Adversaire</th><th>Pts</th><th>Reb.</th><th>PD</th><th>Int.</th><th>Ctr</th><th>BP</th></tr></thead><tbody>'+(histor||'<tr><td colspan="8">Aucun match dans ce périmètre.</td></tr>')+'</tbody></table>'+tableauMensuelPerformancePdf(j.id,matchs);
 }
 function observationsPerformancePdf(local, remote) {
   const text = v => esc(v).replace(/\r?\n/g,'<br>');
-  let h='<h2>4. Objectifs et observations du coach</h2><p>Suivi des objectifs individuels de la saison, indépendamment du filtre des matchs.</p>';
+  let h='<h2>5. Objectifs et observations du coach</h2><p>Suivi des objectifs individuels de la saison, indépendamment du filtre des matchs.</p>';
   if(local.length) h+='<h3>Objectifs enregistrés dans la fiche</h3>'+tabHTML(['Objectif','Progression / statut','Bilan du coach'],local.map(o=>[
     esc(o.titre||'Objectif'),esc(nb(o.progression)+' % · '+(o.statut||'En cours')),text(o.bilan||'Non renseigné')
   ]));
   if(remote&&remote.goals.length) h+='<h3>Objectifs validés et suivi partagé</h3>'+remote.goals.map(g=>{
     const notes=remote.notes.filter(n=>n.goal_id===g.id&&String(n.coach_note||'').trim());
-    return '<div class="box" style="overflow-wrap:anywhere;break-inside:avoid"><b>'+esc(g.title)+'</b> · '+esc(g.status==='achieved'?'Atteint':g.status==='paused'?'En pause':'En cours')+
+    return '<div class="box" style="overflow-wrap:anywhere;break-inside:avoid"><b>'+esc(g.title)+'</b> · '+esc(statutObjectifPerformance(g))+'<p>'+esc(texteObjectifPerformance(g,remote.notes))+(g.due_date?' · Échéance : '+esc(fr(g.due_date)):'')+'</p>'+
       (g.coach_note?'<p>'+text(g.coach_note)+'</p>':'')+
       notes.map(n=>'<p><b>'+esc(String(n.recorded_at||'').slice(0,10))+'</b> · '+text(n.coach_note)+'</p>').join('')+
       (!g.coach_note&&!notes.length?'<p>Aucune observation renseignée.</p>':'')+'</div>';
@@ -2827,8 +2951,8 @@ async function chargerObservationsPerformance(j, club, team) {
   const scope='club_id=eq.'+encodeURIComponent(club)+'&team_id=eq.'+encodeURIComponent(team)+'&player_id=eq.'+encodeURIComponent(j.id);
   const options={headers:authHeaders(),signal:AbortSignal.timeout(10000)};
   const [goals,notes]=await Promise.all([
-    sbAuth('/rest/v1/player_development_goals?'+scope+'&proposal_status=eq.approved&select=id,title,status,coach_note&order=created_at.desc',options),
-    sbAuth('/rest/v1/player_development_goal_updates?'+scope+'&event_type=in.(updated,coach_observation)&select=goal_id,coach_note,recorded_at&order=recorded_at.desc',options)
+    sbAuth('/rest/v1/player_development_goals?'+scope+'&proposal_status=eq.approved&select=id,title,status,coach_note,baseline_value,target_value,current_value,direction,unit,due_date&order=created_at.desc',options),
+    sbAuth('/rest/v1/player_development_goal_updates?'+scope+'&event_type=in.(updated,coach_observation)&select=goal_id,coach_note,recorded_at,event_type,current_value&order=recorded_at.desc',options)
   ]);
   if(!Array.isArray(goals)||!Array.isArray(notes)) return null;
   return {goals,notes};

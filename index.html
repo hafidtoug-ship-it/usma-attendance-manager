@@ -833,6 +833,13 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
           <div class="table-wrap"><table class="data-table" id="tableStats"></table></div>
         </div>
         <div class="panel">
+          <div class="panel-head"><h2>Analyse individuelle</h2></div>
+          <div class="panel-tools"><label for="statsPlayer">Joueur / joueuse</label><select id="statsPlayer" class="w300"></select></div>
+          <div class="chips" id="statsPlayerSummary" aria-live="polite"></div>
+          <p class="hint" id="statsPlayerDetail"></p>
+          <div class="table-wrap"><table class="data-table" id="statsPlayerHistory"></table></div>
+        </div>
+        <div class="panel">
           <div class="panel-head"><h2>Classement interne de l'équipe</h2></div>
           <div class="table-wrap"><table class="data-table" id="tableTeamStats"></table></div>
         </div>
@@ -2558,10 +2565,10 @@ $('#tableLive').addEventListener('input', e => {
 /* =========================================================
    STATISTIQUES
    ========================================================= */
-function aggStats() {
+function aggStats(source) {
   const agg = {};
   db.joueurs.forEach(j => agg[j.id] = { mj: 0, min: 0, t2r: 0, t2t: 0, t3r: 0, t3t: 0, lfr: 0, lft: 0, ro: 0, rd: 0, pd: 0, int: 0, ctr: 0, bp: 0, fp: 0, pts: 0 });
-  matchsUniques().forEach(m => {
+  matchsUniques(source).forEach(m => {
     db.joueurs.forEach(j => {
       const s = m.stats && m.stats[j.id]; if (!s || s.statut === 'NJ') return;
       const a = agg[j.id], v = k => num(s[k], 0);
@@ -2611,26 +2618,53 @@ const moy = (v, mj) => {
 let statsPerimetre = '';
 
 function aggStatsPour(matchId) {
-  const sauvegarde = db.matchs;
-  if (matchId) db.matchs = db.matchs.filter(m => m.id === matchId);
-  const a = aggStats();
-  db.matchs = sauvegarde;
-  return a;
+  return aggStats(matchId ? matchsUniques().filter(m => m.id === matchId) : undefined);
 }
+
+function renderStatsPlayer(agg, matchs) {
+  const select = document.getElementById('statsPlayer');
+  const summary = document.getElementById('statsPlayerSummary');
+  const detail = document.getElementById('statsPlayerDetail');
+  const history = document.getElementById('statsPlayerHistory');
+  if (!select || !summary || !detail || !history) return;
+  const prev = select.value;
+  const players = db.joueurs.slice().sort((a,b) => String(a.nom || '').localeCompare(String(b.nom || ''),'fr'));
+  select.innerHTML = '<option value="">Sélectionner une fiche</option>' + players.map(j => '<option value="' + esc(j.id) + '">' + esc(j.nom) + '</option>').join('');
+  select.value = players.some(j => j.id === prev) ? prev : '';
+  const a = agg[select.value];
+  if (!a) { summary.innerHTML = ''; detail.textContent = players.length ? 'Sélectionne une joueuse ou un joueur pour consulter ses performances.' : 'Aucun joueur enregistré.'; history.innerHTML = ''; return; }
+  const chip = (label,value) => '<span class="tag info">' + label + ' : <b>' + value + '</b></span>';
+  const perGame = v => a.mj ? moy(v,a.mj) : '—';
+  summary.innerHTML = chip('Points / match',perGame(a.pts)) + chip('Rebonds / match',perGame(a.ro+a.rd)) + chip('Passes / match',perGame(a.pd)) + chip('Interceptions / match',perGame(a.int)) + chip('Balles perdues / match',perGame(a.bp)) + chip('Contres / match',perGame(a.ctr)) + chip('Lancers francs',pctTxt(a.lfr,a.lft));
+  detail.textContent = a.mj + ' rencontre(s) avec données positives saisies. Une absence de statistiques ne prouve pas une absence de participation ; les pourcentages sans tentatives restent non suivis.';
+  const rows = matchs.slice().reverse().map(m => {
+    const s = m.stats && m.stats[select.value];
+    if (!s || s.statut === 'NJ') return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="5">' + (s && s.statut === 'NJ' ? 'NPJ' : 'Non renseigné') + '</td></tr>';
+    const hasData = num(s.ptsDirect) > 0 || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k => num(s[k]) > 0);
+    if (!hasData) return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="5">Participation non confirmée</td></tr>';
+    return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td class="num bold">' + pts(s) + '</td><td class="num">' + (num(s.rebO)+num(s.rebD)) + '</td><td class="num">' + num(s.pd) + '</td><td class="num">' + num(s.int) + '</td><td class="num">' + num(s.bp) + '</td></tr>';
+  });
+  history.innerHTML = '<thead><tr><th>Date</th><th>Adversaire</th><th>Pts</th><th>Reb.</th><th>PD</th><th>Int.</th><th>BP</th></tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="7">Aucun match dans ce périmètre.</td></tr>') + '</tbody>';
+}
+document.getElementById('statsMatch').addEventListener('change', e => { statsPerimetre = e.target.value; renderStats(); });
+document.getElementById('statsPlayer').addEventListener('change', () => renderStats());
 
 function renderStats() {
   const sel = document.getElementById('statsMatch');
   if (sel) {
     const liste = matchsUniques().slice().sort((a, b) => a.date < b.date ? 1 : -1);
-    const garde = sel.value || statsPerimetre;
+    const garde = statsPerimetre;
     sel.innerHTML = '<option value="">Toute la saison</option>' + liste.map(m =>
       '<option value="' + esc(m.id) + '">' + (m.journee ? 'J' + m.journee + ' · ' : '') + fr(m.date) + ' — ' + esc(m.adv) + ' (' + m.nous + '-' + m.eux + ')</option>').join('');
-    if (garde && liste.some(m => m.id === garde)) sel.value = garde;
+    sel.value = garde && liste.some(m => m.id === garde) ? garde : '';
     statsPerimetre = sel.value;
   }
   const agg = aggStatsPour(statsPerimetre);
-  const matchChoisi = statsPerimetre ? db.matchs.find(m => m.id === statsPerimetre) : null;
-  const joues = matchChoisi ? 1 : db.matchs.filter(m => m.nous || m.eux).length;
+  const listeStats = matchsUniques();
+  const matchChoisi = statsPerimetre ? listeStats.find(m => m.id === statsPerimetre) : null;
+  const matchsPerimetre = matchChoisi ? [matchChoisi] : listeStats;
+  const joues = matchsPerimetre.filter(m => num(m.nous) || num(m.eux)).length;
+  renderStatsPlayer(agg, matchsPerimetre);
   $('#statsInfo').textContent = matchChoisi
     ? (matchChoisi.journee ? 'J' + matchChoisi.journee + ' · ' : '') + 'Match du ' + fr(matchChoisi.date) + ' contre ' + matchChoisi.adv + ' — seules les statistiques saisies pour cette rencontre apparaissent.'
     : joues + ' match(s) avec score · ' + db.joueurs.length + ' joueuse(s) — cumul de la saison';
@@ -2665,17 +2699,16 @@ function renderStats() {
     t.pts += a.pts; t.t2r += a.t2r; t.t2t += a.t2t; t.t3r += a.t3r; t.t3t += a.t3t; t.lfr += a.lfr; t.lft += a.lft;
     t.ro += a.ro; t.rd += a.rd; t.pd += a.pd; t.int += a.int; t.ctr += a.ctr; t.bp += a.bp; t.fp += a.fp; t.mj = Math.max(t.mj, a.mj);
   });
-  const jouesM = statsPerimetre
-    ? db.matchs.filter(m => m.id === statsPerimetre)
-    : db.matchs.filter(m => m.nous || m.eux);
+  const jouesM = matchsPerimetre.filter(m => num(m.nous) || num(m.eux));
   t.enc = jouesM.reduce((s, m) => s + num(m.eux), 0);
   const tire = t.t2r + t.t3r, tent = t.t2t + t.t3t;
-  const V = db.matchs.filter(m => (m.nous || m.eux) && m.nous > m.eux).length, D = db.matchs.filter(m => (m.nous || m.eux) && m.nous < m.eux).length;
+  const V = jouesM.filter(m => num(m.nous) > num(m.eux)).length, D = jouesM.filter(m => num(m.nous) < num(m.eux)).length;
   let th = '<thead><tr><th>Indicateur</th><th>Valeur</th><th>Commentaire</th></tr></thead><tbody>';
   const line = (k, v, c) => `<tr><td class="bold">${k}</td><td class="num bold">${v}</td><td class="hint">${c}</td></tr>`;
   th += line('Bilan', V + ' V – ' + D + ' D', jouesM.length ? 'Sur ' + jouesM.length + ' match(s)' : 'Aucun match joué');
-  th += line('Points marqués / match', moy(t.pts, jouesM.length || 1), 'Moyenne sur les matchs joués');
-  th += line('Points encaissés / match', moy(t.enc, jouesM.length || 1), 'Différentiel : ' + (moy(t.pts - t.enc, jouesM.length || 1)));
+  const scoreEquipe = jouesM.reduce((s,m) => s + num(m.nous),0);
+  th += line('Points marqués / match', moy(scoreEquipe, jouesM.length), 'Score collectif officiel');
+  th += line('Points encaissés / match', moy(t.enc, jouesM.length), 'Différentiel : ' + moy(scoreEquipe - t.enc, jouesM.length));
   const pTir = pctSimple(tire, tent), p3 = pctSimple(t.t3r, t.t3t), pLF = pctSimple(t.lfr, t.lft);
   th += line('% de réussite aux tirs', pTir === null ? 'non suivi' : nb(pTir) + ' %',
     pTir === null ? 'les tentatives n\'ont pas été saisies pour ces matchs' : tire + ' réussis sur ' + tent + ' tentés');
@@ -2702,7 +2735,7 @@ function renderStats() {
         p += pts(s); tr += v('tirs2r') + v('tirs3r'); tt += v('tirs2t') + v('tirs3t');
         r3 += v('tirs3r'); t3t += v('tirs3t'); lr += v('lfr'); lt += v('lft'); pd += v('pd'); bp += v('bp'); fp += v('fp');
       });
-      acc.pts += p;
+      acc.pts += num(m.nous);
       const v1 = pctSimple(tr, tt); if (v1 !== null) { acc.tirs += v1; acc.nbTirs++; }
       const v2 = pctSimple(r3, t3t); if (v2 !== null) { acc.t3 += v2; acc.nbT3++; }
       const v3 = pctSimple(lr, lt); if (v3 !== null) { acc.lf += v3; acc.nbLF++; }
@@ -2711,10 +2744,10 @@ function renderStats() {
     const n = matchs.length;
     return [{ pts: Math.round(acc.pts / n), pd: Math.round(acc.pd / n), bp: Math.round(acc.bp / n), fp: Math.round(acc.fp / n), tirs: acc.nbTirs ? Math.round(acc.tirs / acc.nbTirs) : null, t3: acc.nbT3 ? Math.round(acc.t3 / acc.nbT3) : null, lf: acc.nbLF ? Math.round(acc.lf / acc.nbLF) : null }];
   };
-  const dom = moyenneEq(db.matchs.filter(m => m.lieu === 'Domicile' && (m.nous || m.eux)));
-  const ext = moyenneEq(db.matchs.filter(m => m.lieu === 'Extérieur' && (m.nous || m.eux)));
-  const vic = moyenneEq(db.matchs.filter(m => m.nous > m.eux));
-  const def = moyenneEq(db.matchs.filter(m => m.nous < m.eux));
+  const dom = moyenneEq(jouesM.filter(m => m.lieu === 'Domicile'));
+  const ext = moyenneEq(jouesM.filter(m => m.lieu === 'Extérieur'));
+  const vic = moyenneEq(jouesM.filter(m => num(m.nous) > num(m.eux)));
+  const def = moyenneEq(jouesM.filter(m => num(m.nous) < num(m.eux)));
   $('#statsTeams').innerHTML = (dom.length ? '<span class="tag info">' + chips(dom, 'À domicile') + '</span>' : '') + (ext.length ? '<span class="tag info">' + chips(ext, 'À l\'extérieur') + '</span>' : '');
   $('#statsTeamsAdv').innerHTML = (vic.length ? '<span class="tag win">' + chips(vic, 'Dans les victoires') + '</span>' : '') + (def.length ? '<span class="tag loss">' + chips(def, 'Dans les défaites') + '</span>' : '');
 }

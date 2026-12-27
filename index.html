@@ -834,7 +834,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
         </div>
         <div class="panel">
           <div class="panel-head"><h2>Analyse individuelle</h2></div>
-          <div class="panel-tools"><label for="statsPlayer">Joueur / joueuse</label><select id="statsPlayer" class="w300"></select></div>
+          <div class="panel-tools"><label for="statsPlayer">Joueur / joueuse</label><select id="statsPlayer" class="w300"></select><button type="button" class="primary" id="btnStatsPlayerPdf" disabled>📄 Bilan individuel PDF</button></div>
           <div class="chips" id="statsPlayerSummary" aria-live="polite"></div>
           <p class="hint" id="statsPlayerDetail"></p>
           <div id="statsPlayerTrend" aria-live="polite"></div>
@@ -2566,6 +2566,17 @@ $('#tableLive').addEventListener('input', e => {
 /* =========================================================
    STATISTIQUES
    ========================================================= */
+function performanceRenseignee(s) {
+  return !!s && s.statut !== 'NJ' && ((!s.boxscoreSaisi && num(s.ptsDirect)>0) || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k=>num(s[k])>0));
+}
+function derniersMatchsPerformance(id, matchs) {
+  return matchs.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(m=>performanceRenseignee(m.stats && m.stats[id])).slice(-5);
+}
+function moyenneEffectifPerformance(agg) {
+  const totals=Object.values(agg).reduce((a,b)=>({pts:a.pts+b.pts,mj:a.mj+b.mj}),{pts:0,mj:0});
+  return totals.mj?totals.pts/totals.mj:null;
+}
+
 function aggStats(source) {
   const agg = {};
   db.joueurs.forEach(j => agg[j.id] = { mj: 0, min: 0, t2r: 0, t2t: 0, t3r: 0, t3t: 0, lfr: 0, lft: 0, ro: 0, rd: 0, pd: 0, int: 0, ctr: 0, bp: 0, fp: 0, pts: 0 });
@@ -2573,7 +2584,7 @@ function aggStats(source) {
     db.joueurs.forEach(j => {
       const s = m.stats && m.stats[j.id]; if (!s || s.statut === 'NJ') return;
       const a = agg[j.id], v = k => num(s[k], 0);
-      const hasData = (!s.boxscoreSaisi && s.ptsDirect !== undefined && s.ptsDirect !== null && num(s.ptsDirect) > 0) || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k => v(k) > 0);
+      const hasData = performanceRenseignee(s);
       if (!hasData) return;
       a.mj++; a.min += v('min');
       a.t2r += v('tirs2r'); a.t2t += v('tirs2t');
@@ -2626,15 +2637,11 @@ function renderPlayerTrend(id, matchs, agg) {
   const el = document.getElementById('statsPlayerTrend');
   if (!el) return;
   if (!id) { el.innerHTML = ''; return; }
-  const games = matchs.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(m=>{
-    const s=m.stats && m.stats[id];
-    return s && s.statut !== 'NJ' && (num(s.ptsDirect)>0 || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k=>num(s[k])>0));
-  }).slice(-5);
+  const games = derniersMatchsPerformance(id, matchs);
   if (!games.length) { el.innerHTML='<p class="hint">Aucune performance renseignée pour ce périmètre.</p>'; return; }
   const values=games.map(m=>pts(m.stats[id]));
   const mean=values.reduce((a,b)=>a+b,0)/values.length;
-  const totals=Object.values(agg).reduce((a,b)=>({pts:a.pts+b.pts,mj:a.mj+b.mj}),{pts:0,mj:0});
-  const team=totals.mj?totals.pts/totals.mj:null;
+  const team=moyenneEffectifPerformance(agg);
   const max=Math.max(1,...values,team||0);
   const bars=games.map((m,i)=>'<div style="flex:1;min-width:48px;text-align:center"><b>'+values[i]+'</b><div style="height:110px;display:flex;align-items:flex-end;justify-content:center"><div style="width:65%;min-height:2px;height:'+Math.max(0,values[i]/max*100)+'%;background:var(--orange2,#f59e0b);border-radius:5px 5px 0 0"></div></div><div class="hint" style="overflow-wrap:anywhere">'+esc(m.adv)+'</div><small>'+esc(fr(m.date))+'</small></div>').join('');
   el.innerHTML='<h3>Progression — '+games.length+' dernier(s) match(s) renseigné(s)</h3><div style="display:flex;gap:8px;align-items:flex-start;margin:12px 0">'+bars+'</div><div class="chips"><span class="tag info">Moyenne récente : '+mean.toFixed(1)+' pts</span><span class="tag info">Moyenne par apparition de l’effectif (périmètre) : '+(team===null?'—':team.toFixed(1))+' pts</span></div><p class="hint">NPJ et données absentes exclus. Comparaison descriptive, sans évaluation automatique du niveau.</p>';
@@ -2651,6 +2658,7 @@ function renderStatsPlayer(agg, matchs) {
   select.value = players.some(j => j.id === prev) ? prev : '';
   renderPlayerTrend(select.value, matchs, agg);
   const a = agg[select.value];
+  document.getElementById('btnStatsPlayerPdf').disabled = !a || estJoueuse() || performancePdfPending;
   if (!a) { summary.innerHTML = ''; detail.textContent = players.length ? 'Sélectionne une joueuse ou un joueur pour consulter ses performances.' : 'Aucun joueur enregistré.'; history.innerHTML = ''; return; }
   const chip = (label,value) => '<span class="tag info">' + label + ' : <b>' + value + '</b></span>';
   const perGame = v => a.mj ? moy(v,a.mj) : '—';
@@ -2659,12 +2667,104 @@ function renderStatsPlayer(agg, matchs) {
   const rows = matchs.slice().reverse().map(m => {
     const s = m.stats && m.stats[select.value];
     if (!s || s.statut === 'NJ') return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="5">' + (s && s.statut === 'NJ' ? 'NPJ' : 'Non renseigné') + '</td></tr>';
-    const hasData = num(s.ptsDirect) > 0 || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k => num(s[k]) > 0);
+    const hasData = performanceRenseignee(s);
     if (!hasData) return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td colspan="5">Participation non confirmée</td></tr>';
     return '<tr><td>' + esc(fr(m.date)) + '</td><td>' + esc(m.adv) + '</td><td class="num bold">' + pts(s) + '</td><td class="num">' + (num(s.rebO)+num(s.rebD)) + '</td><td class="num">' + num(s.pd) + '</td><td class="num">' + num(s.int) + '</td><td class="num">' + num(s.bp) + '</td></tr>';
   });
   history.innerHTML = '<thead><tr><th>Date</th><th>Adversaire</th><th>Pts</th><th>Reb.</th><th>PD</th><th>Int.</th><th>BP</th></tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="7">Aucun match dans ce périmètre.</td></tr>') + '</tbody>';
 }
+
+/* Rapport individuel : même agrégation que l'écran, aperçu A4 et impression existante.
+   Les observations sont limitées au joueur et au club/équipe actifs. Aucun enregistrement. */
+let performancePdfPending = false;
+function contenuPerformancePdf(j, a, matchs, agg, perimetre) {
+  const avg = n => a.mj ? nb(moy(n,a.mj)) : '—';
+  const date = d => d ? esc(frLong(d)) : '—';
+  const percent = (r,t) => { const p=pctSimple(r,t); return p===null?'Non suivi':nb(p)+' %'; };
+  const games=derniersMatchsPerformance(j.id,matchs);
+  const values=games.map(m=>pts(m.stats[j.id]));
+  const team=moyenneEffectifPerformance(agg);
+  const max=Math.max(1,...values,team||0);
+  const statRows=[
+    ['Points',a.pts],['Minutes',a.min],['Rebonds offensifs',a.ro],['Rebonds défensifs',a.rd],
+    ['Passes décisives',a.pd],['Interceptions',a.int],['Contres',a.ctr],['Balles perdues',a.bp],['Fautes',a.fp]
+  ].map(([label,total])=>[label,a.mj?esc(nb(total)):'—',esc(avg(total))]);
+  const shots=[[ 'Tirs à 2 points',a.t2r,a.t2t],['Tirs à 3 points',a.t3r,a.t3t],['Lancers francs',a.lfr,a.lft]]
+    .map(([label,r,t])=>[label,a.mj?esc(nb(r)):'—',a.mj?esc(nb(t)):'—',esc(percent(r,t))]);
+  const chart=games.length?tabHTML(['Date / adversaire','Points'],games.map((m,i)=>[
+    date(m.date)+' — '+esc(m.adv),
+    '<div style="display:flex;align-items:center;gap:8px"><div style="width:75%;height:13px;border:1px solid #D6DAE0"><div style="height:13px;width:'+Math.max(0,Math.min(100,values[i]/max*100))+'%;background:#C25E14;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div></div><b>'+esc(nb(values[i]))+'</b></div>'
+  ]))+'<p><b>Moyenne récente :</b> '+esc(nb(values.reduce((x,y)=>x+y,0)/values.length))+' pts · <b>Moyenne par apparition de l’effectif :</b> '+(team===null?'—':esc(nb(team))+' pts')+'</p>':'<p>Aucune performance renseignée pour ce périmètre.</p>';
+  const histor=matchs.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))).map(m=>{
+    const s=m.stats&&m.stats[j.id], debut=date(m.date)+'</td><td>'+esc(m.adv);
+    if(!performanceRenseignee(s)) return '<tr><td>'+debut+'</td><td colspan="6">'+(s&&s.statut==='NJ'?'NPJ':s?'Participation non confirmée':'Non renseigné')+'</td></tr>';
+    return '<tr><td>'+debut+'</td>'+[pts(s),num(s.rebO)+num(s.rebD),num(s.pd),num(s.int),num(s.ctr),num(s.bp)].map(v=>'<td>'+esc(nb(v))+'</td>').join('')+'</tr>';
+  }).join('');
+  return '<style>.performance-pdf tr{break-inside:avoid}.performance-pdf h2{break-after:avoid}.performance-pdf thead{display:table-header-group}.performance-pdf td{overflow-wrap:anywhere}.performance-pdf .kpi{min-width:0}</style>'+
+    '<div class="performance-pdf"><h2>'+esc(j.nom)+'</h2><p>N° '+esc(j.num??'—')+' · Poste : '+esc(j.poste||'Non renseigné')+' · Périmètre : '+esc(perimetre)+'</p>'+
+    kpiHTML([[a.mj,'Matchs renseignés'],[avg(a.pts),'Points / match'],[avg(a.ro+a.rd),'Rebonds / match'],[avg(a.pd),'Passes / match']])+
+    '<h2>1. Progression des '+(games.length||5)+' derniers matchs renseignés</h2>'+chart+
+    '<p>Les NPJ et données manquantes sont exclus. Une absence de statistiques ne confirme pas une absence de participation. Comparaison descriptive.</p>'+
+    '<h2>2. Statistiques individuelles</h2>'+tabHTML(['Indicateur','Cumul','Moyenne / match'],statRows)+
+    tabHTML(['Adresse','Réussis','Tentés','%'],shots)+
+    '<p>Les moyennes portent sur les rencontres avec données positives. Une valeur nulle peut aussi refléter une statistique non suivie.</p>'+
+    '<h2>3. Historique des rencontres</h2><table><thead><tr><th>Date</th><th>Adversaire</th><th>Pts</th><th>Reb.</th><th>PD</th><th>Int.</th><th>Ctr</th><th>BP</th></tr></thead><tbody>'+(histor||'<tr><td colspan="8">Aucun match dans ce périmètre.</td></tr>')+'</tbody></table>';
+}
+function observationsPerformancePdf(local, remote) {
+  const text = v => esc(v).replace(/\r?\n/g,'<br>');
+  let h='<h2>4. Objectifs et observations du coach</h2><p>Suivi des objectifs individuels de la saison, indépendamment du filtre des matchs.</p>';
+  if(local.length) h+='<h3>Objectifs enregistrés dans la fiche</h3>'+tabHTML(['Objectif','Progression / statut','Bilan du coach'],local.map(o=>[
+    esc(o.titre||'Objectif'),esc(nb(o.progression)+' % · '+(o.statut||'En cours')),text(o.bilan||'Non renseigné')
+  ]));
+  if(remote&&remote.goals.length) h+='<h3>Objectifs validés et suivi partagé</h3>'+remote.goals.map(g=>{
+    const notes=remote.notes.filter(n=>n.goal_id===g.id&&String(n.coach_note||'').trim());
+    return '<div class="box" style="overflow-wrap:anywhere;break-inside:avoid"><b>'+esc(g.title)+'</b> · '+esc(g.status==='achieved'?'Atteint':g.status==='paused'?'En pause':'En cours')+
+      (g.coach_note?'<p>'+text(g.coach_note)+'</p>':'')+
+      notes.map(n=>'<p><b>'+esc(String(n.recorded_at||'').slice(0,10))+'</b> · '+text(n.coach_note)+'</p>').join('')+
+      (!g.coach_note&&!notes.length?'<p>Aucune observation renseignée.</p>':'')+'</div>';
+  }).join('');
+  if(!remote) h+='<p>Suivi partagé non disponible lors de cet export ; seules les observations déjà présentes dans la fiche peuvent être affichées.</p>';
+  else if(!local.length&&!remote.goals.length) h+='<p>Aucun objectif individuel enregistré dans les sources consultées.</p>';
+  return h+'<p style="font-size:9pt;color:#6B7280">Document individuel — à transmettre uniquement au joueur concerné et au staff autorisé.</p></div>';
+}
+async function chargerObservationsPerformance(j, club, team) {
+  if (!estConnecte() || estJoueuse() || !j.supabase || !club || !team) return null;
+  const scope='club_id=eq.'+encodeURIComponent(club)+'&team_id=eq.'+encodeURIComponent(team)+'&player_id=eq.'+encodeURIComponent(j.id);
+  const options={headers:authHeaders(),signal:AbortSignal.timeout(10000)};
+  const [goals,notes]=await Promise.all([
+    sbAuth('/rest/v1/player_development_goals?'+scope+'&proposal_status=eq.approved&select=id,title,status,coach_note&order=created_at.desc',options),
+    sbAuth('/rest/v1/player_development_goal_updates?'+scope+'&event_type=in.(updated,coach_observation)&select=goal_id,coach_note,recorded_at&order=recorded_at.desc',options)
+  ]);
+  if(!Array.isArray(goals)||!Array.isArray(notes)) return null;
+  return {goals,notes};
+}
+async function pdfPerformanceIndividuelle() {
+  if(performancePdfPending || estJoueuse()) return;
+  const select=document.getElementById('statsPlayer'), btn=document.getElementById('btnStatsPlayerPdf');
+  const j=db.joueurs.find(p=>p.id===select.value);
+  if(!j) return toast('Sélectionne une fiche avant de générer le PDF.',true);
+  const uidCompte=maSession?.user?.id, club=CLUB_ID, team=TEAM_ID, etat=db, filtre=statsPerimetre;
+  if(location.hostname==='hafidtougbasket.vercel.app' && (!estConnecte()||!club||!team)) return toast('Reconnecte-toi à ton équipe avant de générer le PDF.',true);
+  const matchs=matchsUniques().filter(m=>!filtre||m.id===filtre);
+  if(filtre&&!matchs.length) return toast('Le match sélectionné est introuvable.',true);
+  const agg=aggStatsPour(filtre), a=agg[j.id];
+  if(!a) return;
+  const perimetre=filtre?frLong(matchs[0].date)+' — '+matchs[0].adv:'Toute la saison';
+  performancePdfPending=true; btn.disabled=true;
+  try {
+    const contenu=contenuPerformancePdf(j,a,matchs,agg,perimetre);
+    const local=(db.objectifs||[]).filter(o=>o.joueuseId===j.id).map(o=>({...o}));
+    let remote=null;
+    try { remote=await chargerObservationsPerformance(j,club,team); } catch(e) { /* Le PDF statistique reste disponible. */ }
+    if(db!==etat || maSession?.user?.id!==uidCompte || CLUB_ID!==club || TEAM_ID!==team || estJoueuse() || select.value!==j.id || statsPerimetre!==filtre) return;
+    imprimer('Bilan individuel de performance',contenu+observationsPerformancePdf(local,remote),false);
+  } catch(e) { toast('Impossible de générer le bilan individuel. Réessaie.',true); }
+  finally {
+    performancePdfPending=false; btn.disabled=estJoueuse() || !db.joueurs.some(p=>p.id===select.value);
+  }
+}
+document.getElementById('btnStatsPlayerPdf').addEventListener('click',pdfPerformanceIndividuelle);
+
 document.getElementById('statsMatch').addEventListener('change', e => { statsPerimetre = e.target.value; renderStats(); });
 document.getElementById('statsPlayer').addEventListener('change', () => renderStats());
 

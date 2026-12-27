@@ -479,7 +479,8 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
 /* Logo du club en filigrane : uniquement sur le tableau de bord. */
 .main.dashboard-visible{position:relative;isolation:isolate}
-#clubHeroPhoto{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(90%,780px);height:clamp(360px,77vh,700px);max-width:100%;object-fit:contain;opacity:.25;pointer-events:none;user-select:none;z-index:-1}
+#clubHeroPhoto{display:none;position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;object-fit:cover;object-position:center;opacity:.32;filter:brightness(.65) saturate(.9);pointer-events:none;user-select:none;z-index:-2}
+.main.dashboard-visible::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(13,17,23,.48),rgba(13,17,23,.22) 48%,rgba(13,17,23,.68));pointer-events:none;z-index:-1}
 .main.dashboard-visible>#clubHeroPhoto{display:block}
 .main>.dashboard-club-hero{display:flex;align-items:center;gap:16px;min-height:0;padding:14px 20px;margin:12px 18px 0;border:1px solid var(--line);border-radius:14px;background:rgba(23,29,38,.76);color:var(--txt);box-shadow:none;overflow:hidden}
 .dashboard-club-hero .club-hero-copy{flex:1;min-width:0}
@@ -490,8 +491,8 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .main.dashboard-visible>.main-navigation,.main.dashboard-visible>.side-foot{background:rgba(26,34,44,.76)}
 .main.dashboard-visible>.topbar{background:rgba(13,17,23,.86)}
 #view-dashboard .panel,#view-dashboard .kpi{background:rgba(26,34,44,.80)}
-@media(max-width:820px){.main>.dashboard-club-hero{margin:10px 12px 0;padding:12px 14px;gap:8px;flex-wrap:wrap}.dashboard-club-hero .ghost{width:auto}#clubHeroPhoto{top:55px;width:95%;height:clamp(300px,64vh,520px)}}
-@media print{#clubHeroPhoto{display:none!important}}
+@media(max-width:820px){.main>.dashboard-club-hero{margin:10px 12px 0;padding:12px 14px;gap:8px;flex-wrap:wrap}.dashboard-club-hero .ghost{width:auto}#clubHeroPhoto{height:100vh;height:100dvh;object-position:center}}
+@media print{#clubHeroPhoto,.main.dashboard-visible::before{display:none!important}}
 
 </style>
 

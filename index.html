@@ -494,6 +494,21 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 @media(max-width:820px){.main>.dashboard-club-hero{margin:10px 12px 0;padding:12px 14px;gap:8px;flex-wrap:wrap}.dashboard-club-hero .ghost{width:auto}#clubHeroPhoto{height:100vh;height:100dvh;object-position:center}}
 @media print{#clubHeroPhoto,.main.dashboard-visible::before{display:none!important}}
 
+
+/* Mobile viewport containment: keep wide tables locally scrollable. */
+@media screen and (max-width:820px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .app,.main{width:100%;max-width:100%;min-width:0}
+  .main{flex:1 1 auto}
+  .main>.topbar,.main>.main-navigation,.main>.side-foot,.main>.content{width:100%;max-width:100%;min-width:0}
+  .content,.view,.panel,.grid2,.grid2>*{min-width:0;max-width:100%}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .table-wrap,#champCorps,.cal-graph,#statsPlayerTrend{min-width:0;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .panel-head,.panel-tools,.form-row{min-width:0;max-width:100%;flex-wrap:wrap}
+  .panel-tools>*,.form-row>*{max-width:100%}
+  .panel-head .hint{overflow-wrap:anywhere}
+  #calBilan{min-width:0;max-width:100%;overflow-x:auto}
+}
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">

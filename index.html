@@ -552,6 +552,14 @@ body{isolation:isolate}
 .planpro-fields label,.planpro-full{display:flex;flex-direction:column;gap:5px;min-width:0}
 .planpro-fields input,.planpro-fields select,.planpro-full input,.planpro-full textarea{min-width:0;width:100%;max-width:100%;margin:0}
 .planpro-full{margin:10px 0}.planpro-summary-list{display:grid;gap:7px}.planpro-summary-list>div{border:1px solid var(--line);border-radius:8px;padding:9px;overflow-wrap:anywhere}
+.planpro-links{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;min-width:0;background:rgba(21,29,40,.78)}
+.planpro-links h3{margin:0 0 6px;font-size:15px}.planpro-links h4{margin:14px 0 6px;font-size:13px}
+.planpro-link-picker{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;margin:8px 0}.planpro-link-picker label{flex:1 1 220px;min-width:0;display:grid;gap:4px}.planpro-link-picker select{width:100%;min-width:0;max-width:100%}
+.planpro-link-card{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;overflow-wrap:anywhere;background:var(--panel2)}
+.planpro-link-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.planpro-link-head>div:first-child{flex:1 1 140px;min-width:0}.planpro-link-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.planpro-link-details{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:9px;margin-top:8px}.planpro-link-details label{display:grid;gap:4px;min-width:0}.planpro-link-details input,.planpro-link-details textarea{width:100%;min-width:0;max-width:100%;margin:0}
+#planProTacticPreview{max-height:none;max-width:100%}#planProTacticPreview.court-half{max-width:min(100%,420px)}
+@media(max-width:480px){.planpro-link-details{grid-template-columns:1fr}.planpro-link-picker>button{width:100%}}
 @media(max-width:1100px){.planpro-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.planpro-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.planpro-week{grid-template-columns:minmax(0,1fr)}}
@@ -817,6 +825,17 @@ body{isolation:isolate}
             <form id="planProForm">
               <label class="hint planpro-full">Objectif principal <input id="planProGoal" maxlength="180" placeholder="Ex. Améliorer les rotations défensives"></label>
               <label class="hint planpro-full">Contenu / priorités <textarea id="planProContent" maxlength="600" rows="3" placeholder="Échauffement, ateliers, situations de jeu…"></textarea></label>
+              <section class="planpro-links" id="planProLinks" aria-label="Exercices et systèmes tactiques">
+                <h3>Préparation détaillée</h3>
+                <p class="hint">Ajoute des copies de la bibliothèque et du tableau tactique. Les originaux ne sont jamais modifiés.</p>
+                <h4>Exercices de la séance</h4>
+                <div class="planpro-link-picker"><label class="hint">Bibliothèque d’exercices <select id="planProExercisePick"></select></label><button class="ghost sm" type="button" id="planProAddExercise">Ajouter l’exercice</button></div>
+                <div id="planProExerciseList"></div>
+                <div class="planpro-link-actions"><span class="hint" id="planProLinkTime" aria-live="polite"></span><button class="ghost sm" type="button" id="planProApplyTime">Utiliser le total comme durée prévue</button></div>
+                <h4>Systèmes tactiques</h4>
+                <div class="planpro-link-picker"><label class="hint">Tableau tactique <select id="planProSystemPick"></select></label><button class="ghost sm" type="button" id="planProAddSystem">Ajouter le système</button></div>
+                <div id="planProSystemList"></div>
+              </section>
               <div class="planpro-fields">
                 <label class="hint">Durée prévue (min) <input type="number" id="planProDuration" min="1" max="300" step="1" placeholder="Non renseignée"></label>
                 <label class="hint">Intensité prévue (1–10) <input type="number" id="planProIntensity" min="1" max="10" step="1" placeholder="Non renseignée"></label>
@@ -2344,9 +2363,160 @@ function planProNumber(v,max,strict=false){
   return null;
 }
 function planProText(v,max){return String(v??'').trim().slice(0,max);}
+/* Copies autonomes : le planning ne modifie jamais db.exos, db.plays ni le plateau actif. */
+let planProExercises=[],planProSystems=[];
+function planProLinkString(v,max){
+  const s=String(v??'');if(s.length>max)throw new Error('Élément trop volumineux pour une fiche. La source est conservée.');return s;
+}
+function planProLinkList(v,max){
+  if(v===undefined)return [];
+  if(!Array.isArray(v)||v.length>max)throw new Error('Liste de préparation invalide ou trop volumineuse.');
+  return v;
+}
+function planProLinkId(v){
+  const s=planProLinkString(v,160);if(!s)throw new Error('Identifiant de préparation manquant.');return s;
+}
+function planProExerciseCopy(x){
+  if(!x||typeof x!=='object')throw new Error('Exercice invalide.');
+  return { id:planProLinkId(x.id),sourceId:planProLinkId(x.sourceId),nom:planProLinkString(x.nom,500),cat:planProLinkString(x.cat,300),duree:planProNumber(x.duree,300,true),desc:planProLinkString(x.desc,12000) };
+}
+function planProPiecesCopy(pieces){
+  return planProLinkList(pieces,150).map(p=>{
+    if(!p||typeof p!=='object'||typeof p.x!=='number'||typeof p.y!=='number'||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>100||p.y<0||p.y>100)throw new Error('Position tactique invalide. Le système original reste intact.');
+    return {id:planProLinkId(p.id),piece:planProLinkId(p.piece),x:p.x,y:p.y};
+  });
+}
+function planProSystemCopy(s){
+  if(!s||typeof s!=='object')throw new Error('Système tactique invalide.');
+  const out={id:planProLinkId(s.id),sourceId:planProLinkId(s.sourceId),nom:planProLinkString(s.nom,500),mode:planProLinkString(s.mode,100),courtType:['full','half'].includes(s.courtType)?s.courtType:null,pieces:planProPiecesCopy(s.pieces),frames:planProLinkList(s.frames,100).map(planProPiecesCopy)};
+  if(!out.pieces.length&&!out.frames.some(f=>f.length))throw new Error('Le système ne contient aucune position.');
+  return out;
+}
+function planProLinkCopies(exercises,systems){
+  const e=planProLinkList(exercises,60).map(planProExerciseCopy),s=planProLinkList(systems,20).map(planProSystemCopy);
+  if(new Set(e.map(x=>x.id)).size!==e.length||new Set(s.map(x=>x.id)).size!==s.length)throw new Error('Identifiants de préparation en double.');
+  const out={exercises:e,systems:s};
+  if(JSON.stringify(out).length>750000)throw new Error('Fiche trop volumineuse. Répartis les systèmes entre plusieurs séances.');
+  return out;
+}
+function planProExerciseFromSource(x){
+  return planProExerciseCopy({id:uid(),sourceId:x.id,nom:x.nom,cat:x.cat,duree:planProNumber(x.duree,300),desc:x.desc});
+}
+function planProSystemFromSource(s){
+  return planProSystemCopy({id:uid(),sourceId:s.id,nom:s.nom,mode:s.mode,courtType:s.courtType,pieces:s.pieces,frames:s.frames});
+}
+function planProExerciseTime(exercises){
+  let count=0,total=0;exercises.forEach(x=>{const n=planProNumber(x.duree,300);if(n!==null){count++;total+=n;}});
+  return {count,total,complete:exercises.length>0&&count===exercises.length};
+}
+function planProLinkSummary(m){
+  const e=m?.exercises?.length||0,s=m?.systems?.length||0;
+  return e||s?[e?e+' exercice'+(e>1?'s':''):'',s?s+' système'+(s>1?'s':''):''].filter(Boolean).join(' · '):'';
+}
+function planProLinkEditable(){
+  return planProLoaded&&!planProSaving&&planProValid(planProContext)&&!!planProFind(planProSelected)&&!$('#planProEditor').classList.contains('hidden');
+}
+function planProLinkDirty(){
+  planProDirty=true;$('#planProSaveState').textContent='Modifications non enregistrées';
+}
+function planProClosePreview(){
+  const preview=$('#planProTacticPreview');if(preview){closeModal();$('#modal').innerHTML='';}
+}
+function planProResetLinks(){
+  planProExercises=[];planProSystems=[];planProClosePreview();
+  ['planProExerciseList','planProSystemList','planProExercisePick','planProSystemPick','planProLinkTime'].forEach(id=>{const el=$('#'+id);if(el)el.innerHTML='';});
+}
+function planProRenderTime(){
+  const t=planProExerciseTime(planProExercises),planned=planProNumber($('#planProDuration').value,300);
+  $('#planProLinkTime').textContent=planProExercises.length?(t.complete?t.total+' min d’exercices':'Durées renseignées : '+t.count+'/'+planProExercises.length+' · '+t.total+' min')+(planned!==null?' · séance prévue : '+planned+' min':'')+(t.complete&&planned!==null&&t.total>planned?' · dépassement de '+(t.total-planned)+' min':''):'Aucun exercice ajouté.';
+  $('#planProApplyTime').disabled=!planProLinkEditable()||!t.complete||t.total<1||t.total>300;
+}
+function planProRenderLinks(){
+  if(!planProSelected||$('#planProEditor').classList.contains('hidden'))return;
+  const enabled=planProLinkEditable(),disabled=enabled?'':' disabled';
+  const picker=(id,arr,label,describe,add)=>{
+    const el=$('#'+id),old=el.value,items=(Array.isArray(arr)?arr:[]).filter(x=>x&&x.id&&x.nom);
+    el.innerHTML='<option value="">'+esc(items.length?label:'Aucun élément enregistré')+'</option>'+items.map(x=>'<option value="'+esc(x.id)+'">'+esc(describe(x))+'</option>').join('');
+    if(items.some(x=>String(x.id)===old))el.value=old;
+    el.disabled=!enabled||!items.length;$('#'+add).disabled=!enabled||!items.length;
+  };
+  picker('planProExercisePick',db.exos,'Choisir un exercice',x=>x.nom+(x.cat?' · '+x.cat:''),'planProAddExercise');
+  picker('planProSystemPick',db.plays,'Choisir un système enregistré',x=>x.nom+(x.mode?' · '+x.mode:''),'planProAddSystem');
+  const btn=(action,id,label,blocked=false)=>'<button type="button" class="ghost sm" data-planpro-link-action="'+action+'" data-link-id="'+esc(id)+'"'+(blocked||!enabled?' disabled':'')+'>'+esc(label)+'</button>';
+  $('#planProExerciseList').innerHTML=planProExercises.map((x,i)=>'<article class="planpro-link-card"><div class="planpro-link-head"><div><b>'+esc((i+1)+'. '+x.nom)+'</b><div class="hint">'+esc(x.cat||'Exercice')+'</div></div><div class="planpro-link-actions">'+btn('exo-up',x.id,'↑',i===0)+btn('exo-down',x.id,'↓',i===planProExercises.length-1)+btn('exo-remove',x.id,'Retirer')+'</div></div><div class="planpro-link-details"><label class="hint">Durée (min)<input type="number" min="1" max="300" step="1" data-planpro-exercise="duree" data-link-id="'+esc(x.id)+'" value="'+esc(x.duree??'')+'"'+disabled+'></label><label class="hint">Consignes de cette séance<textarea rows="3" maxlength="12000" data-planpro-exercise="desc" data-link-id="'+esc(x.id)+'"'+disabled+'>'+esc(x.desc)+'</textarea></label></div></article>').join('');
+  $('#planProSystemList').innerHTML=planProSystems.length?planProSystems.map(x=>'<article class="planpro-link-card"><div class="planpro-link-head"><div><b>'+esc(x.nom)+'</b><div class="hint">'+esc(x.mode||'Système')+' · '+(x.frames.length?x.frames.length+' étape(s) enregistrée(s)':'Position enregistrée')+'</div></div><div class="planpro-link-actions">'+btn('system-preview',x.id,'Voir le terrain')+btn('system-remove',x.id,'Retirer')+'</div></div></article>').join(''):'<p class="hint">Aucun système ajouté.</p>';
+  planProRenderTime();
+}
+function planProAddLink(kind){
+  if(!planProLinkEditable())return;
+  try{
+    const exercise=kind==='exercise',chosen=$(exercise?'#planProExercisePick':'#planProSystemPick').value,source=((exercise?db.exos:db.plays)||[]).find(x=>String(x.id)===chosen);
+    if(!source){toast('Choisis un élément enregistré.',true);return;}
+    const result=planProLinkCopies(exercise?[...planProExercises,planProExerciseFromSource(source)]:planProExercises,exercise?planProSystems:[...planProSystems,planProSystemFromSource(source)]);
+    planProExercises=result.exercises;planProSystems=result.systems;planProLinkDirty();planProRenderLinks();
+  }catch(err){toast(err.message,true);}
+}
+function planProEditLink(e){
+  const field=e.target.closest('[data-planpro-exercise]');
+  if(!field||!planProLinkEditable())return;
+  const x=planProExercises.find(x=>x.id===field.dataset.linkId);if(!x)return;
+  if(field.dataset.planproExercise==='duree')x.duree=field.value;
+  if(field.dataset.planproExercise==='desc')x.desc=field.value;
+  planProLinkDirty();planProRenderTime();
+}
+function planProApplyExerciseTime(){
+  if(!planProLinkEditable())return;
+  const t=planProExerciseTime(planProExercises);if(!t.complete||t.total<1||t.total>300)return;
+  $('#planProDuration').value=t.total;planProLinkDirty();planProRenderTime();
+}
+function planProLinkAction(e){
+  const b=e.target.closest('[data-planpro-link-action]');if(!b||!planProLinkEditable())return;
+  const action=b.dataset.planproLinkAction,arr=action.startsWith('exo-')?planProExercises:planProSystems,i=arr.findIndex(x=>x.id===b.dataset.linkId);
+  if(i<0)return;
+  if(action==='system-preview'){planProPreviewSystem(arr[i]);return;}
+  if(action==='exo-remove'||action==='system-remove')arr.splice(i,1);
+  else if(action==='exo-up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+  else if(action==='exo-down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+  else return;
+  planProLinkDirty();planProRenderLinks();
+}
+function planProPreviewSystem(x){
+  if(!planProLinkEditable())return;
+  const c=planProContext,key=planProSelected,s=planProSystemCopy(x),frames=[s.pieces,...s.frames];
+  let index=0;
+  openModal('<div class="panel-head"><h2>'+esc(s.nom)+'</h2><button type="button" class="ghost sm" data-close>Fermer</button></div><p class="hint">Copie de la séance · lecture seule'+(s.courtType?'':' · ancien système : terrain complet par défaut')+'</p><div id="planProTacticPreview" class="court-full'+(s.courtType==='half'?' court-half':'')+'"></div><div class="planpro-link-actions" style="margin-top:10px"><button type="button" class="ghost sm" id="planProFramePrev">Précédent</button><span class="hint" id="planProFrameLabel" aria-live="polite"></span><button type="button" class="ghost sm" id="planProFrameNext">Suivant</button></div>');
+  const court=$('#planProTacticPreview'),svg=$('#courtSvg').cloneNode(true);
+  svg.removeAttribute('id');svg.setAttribute('viewBox',s.courtType==='half'?'140 0 140 150':'0 0 280 150');court.appendChild(svg);
+  function showFrame(){
+    if(!planProValid(c)||planProSelected!==key){planProClosePreview();return;}
+    court.querySelectorAll('.piece').forEach(el=>el.remove());
+    frames[index].forEach(p=>{
+      const def=PIECES.find(k=>k.id===p.piece)||(/^d[45]$/.test(p.piece)?{type:'defense',label:'X'+p.piece.slice(1)}:{type:'attack',label:'?'});
+      const el=document.createElement('div');el.className='piece '+def.type;el.textContent=def.label;el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.pointerEvents='none';court.appendChild(el);
+    });
+    $('#planProFrameLabel').textContent=index===0?'Position enregistrée':('Étape '+index+' / '+s.frames.length);
+    $('#planProFramePrev').disabled=index===0;$('#planProFrameNext').disabled=index===frames.length-1;
+  }
+  $('#planProFramePrev').onclick=()=>{index=Math.max(0,index-1);showFrame();};
+  $('#planProFrameNext').onclick=()=>{index=Math.min(frames.length-1,index+1);showFrame();};showFrame();
+}
+function planProPdfLinks(items,rows){
+  let h='';
+  items.forEach(p=>{
+    const m=planProMeta(p,rows);if(!planProLinkSummary(m))return;
+    h+='<h3>'+esc(fr(p.date)+' '+(p.heure||'')+' · '+(p.note||p.type))+'</h3>';
+    if(m.exercises.length){
+      const t=planProExerciseTime(m.exercises);
+      h+='<p>Exercices · '+esc((t.complete?'Total : ':'Durées renseignées : ')+t.total+' min')+'</p>'+tabHTML(['Exercice','Durée','Consignes'],m.exercises.map((x,i)=>[esc((i+1)+'. '+x.nom)+(x.cat?'<br>'+esc(x.cat):''),x.duree==null?'—':esc(x.duree+' min'),esc(x.desc||'—').replace(/\r?\n/g,'<br>')]));
+    }
+    if(m.systems.length)h+=tabHTML(['Système tactique','Type','Étapes'],m.systems.map(x=>[esc(x.nom),esc(x.mode||'—'),esc(x.frames.length+' étape(s) + position enregistrée')]));
+  });
+  return h?'<h2>Contenu détaillé des séances</h2>'+h:'';
+}
+
 function planProClean(d){
-  if(!d||d.version!==1)return null;
-  return {version:1,planningId:planProText(d.planningId,80),date:String(d.date||''),heure:String(d.heure||''),type:String(d.type||''),goal:planProText(d.goal,180),content:planProText(d.content,600),duration:planProNumber(d.duration,300),intensity:planProNumber(d.intensity,10),status:['planned','completed','cancelled'].includes(d.status)?d.status:'planned',actualDuration:planProNumber(d.actualDuration,300),actualIntensity:planProNumber(d.actualIntensity,10),note:planProText(d.note,600)};
+  if(!d||![1,2].includes(d.version))return null;
+  return {...d,...planProLinkCopies(d.exercises,d.systems),version:d.version,planningId:planProText(d.planningId,80),date:String(d.date||''),heure:String(d.heure||''),type:String(d.type||''),goal:planProText(d.goal,180),content:planProText(d.content,600),duration:planProNumber(d.duration,300),intensity:planProNumber(d.intensity,10),status:['planned','completed','cancelled'].includes(d.status)?d.status:'planned',actualDuration:planProNumber(d.actualDuration,300),actualIntensity:planProNumber(d.actualIntensity,10),note:planProText(d.note,600)};
 }
 function planProMatchesEntry(p,d){return !!d&&String(p.id)===d.planningId&&p.date===d.date&&String(p.heure||'')===d.heure&&String(p.type||'')===d.type;}
 function planProMeta(p,rows){const row=rows.get(planProKey(p));return row&&planProMatchesEntry(p,row.workspace_data)?row.workspace_data:null;}
@@ -2392,6 +2562,7 @@ function planProScope(){
 function planProSame(a,b){return !!a&&!!b&&a.uid===b.uid&&a.club===b.club&&a.team===b.team;}
 function planProValid(c){return planProSame(c,planProScope());}
 function planProClear(){
+  planProResetLinks();
   planProRequest++;planProContext=null;planProRows=new Map();planProLoaded=false;planProLoading=false;planProError='';planProSelected='';planProDirty=false;planProSaving=false;planProLastWeek='';
   ['planProWeek','planProMetrics','planProBilan','planProMatch'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='';});
   const editor=$('#planProEditor');if(editor)editor.classList.add('hidden');
@@ -2439,7 +2610,7 @@ function renderPlanProBilan(){
   if(!planProLoaded){zone.innerHTML='<p class="hint">Les fiches doivent être chargées pour calculer les indicateurs.</p>';return;}
   const start=planProAddDays(m.date,-7),end=planProAddDays(m.date,-1),items=planProItems(db,start,end).filter(planProTraining),a=planProAggregate(items,planProRows);
   zone.innerHTML='<p class="hint">'+esc(frLong(start))+' → '+esc(frLong(end))+' · '+esc(m.adv)+'</p>'+planProKpis(a)+
-    (items.length?'<div class="planpro-summary-list">'+items.map(p=>{const meta=planProMeta(p,planProRows);return '<div><b>'+esc(fr(p.date))+' · '+esc(p.type)+(p.note?' · '+esc(p.note):'')+'</b><div class="hint">'+esc(planProStatusLabel(meta))+(meta?.goal?' · '+esc(meta.goal):'')+'</div></div>';}).join('')+'</div>':'<p class="hint">Aucune séance programmée pendant cette période.</p>')+
+    (items.length?'<div class="planpro-summary-list">'+items.map(p=>{const meta=planProMeta(p,planProRows);return '<div><b>'+esc(fr(p.date))+' · '+esc(p.type)+(p.note?' · '+esc(p.note):'')+'</b><div class="hint">'+esc(planProStatusLabel(meta))+(meta?.goal?' · '+esc(meta.goal):'')+(planProLinkSummary(meta)?' · '+esc(planProLinkSummary(meta)):'')+'</div></div>';}).join('')+'</div>':'<p class="hint">Aucune séance programmée pendant cette période.</p>')+
     '<p class="hint" style="margin-top:10px">Bilan descriptif, limité aux fiches du coach. Les données manquantes restent non renseignées ; aucune conclusion automatique sur la forme ou l’aptitude au match.</p>';
 }
 function renderPlanPro(){
@@ -2458,13 +2629,14 @@ function renderPlanPro(){
     const date=planProAddDays(start,i),dayItems=items.filter(p=>p.date===date);
     return '<article class="planpro-day"><h3>'+esc(fr(date))+'</h3>'+
       (dayItems.length?dayItems.map(p=>{const meta=planProLoaded?planProMeta(p,planProRows):null,key=planProKey(p),label=(p.heure?p.heure+' · ':'')+p.type;
-        return planProTraining(p)&&key?'<button type="button" class="planpro-session'+(key===planProSelected?' selected':'')+'" data-planpro-key="'+esc(key)+'" '+(!planProLoaded?'disabled':'')+'><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'Séance')+'</small><small>'+esc(planProStatusLabel(meta))+(meta?.duration?' · '+meta.duration+' min':'')+'</small></button>':'<div class="planpro-session"><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'')+'</small></div>';}).join(''):'<span class="hint">Aucun rendez-vous</span>')+'</article>';
+        return planProTraining(p)&&key?'<button type="button" class="planpro-session'+(key===planProSelected?' selected':'')+'" data-planpro-key="'+esc(key)+'" '+(!planProLoaded?'disabled':'')+'><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'Séance')+'</small><small>'+esc(planProStatusLabel(meta))+(meta?.duration?' · '+meta.duration+' min':'')+'</small>'+(planProLinkSummary(meta)?'<small>'+esc(planProLinkSummary(meta))+'</small>':'')+'</button>':'<div class="planpro-session"><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'')+'</small></div>';}).join(''):'<span class="hint">Aucun rendez-vous</span>')+'</article>';
   }).join('');
   const match=$('#planProMatch'),prev=match.value,matches=planProMatchOptions(db);
   match.innerHTML=matches.length?matches.map(m=>'<option value="'+esc(m.key)+'">'+esc(fr(m.date)+' · '+m.adv+(m.played?' (joué)':''))+'</option>').join(''):'<option value="">Aucune rencontre</option>';
   if(matches.some(m=>m.key===prev))match.value=prev;
   else if(matches.length)match.value=(matches.find(m=>m.date>=todayISO()&&!m.played)||matches[matches.length-1]).key;
   renderPlanProBilan();
+  if(planProSelected&&!planProSaving)planProRenderLinks();
   if(!planProLoading&&!planProLoaded&&!planProError)chargerPlanPro();
 }
 function planProFind(key){return (db.planning||[]).find(p=>planProTraining(p)&&planProKey(p)===key)||null;}
@@ -2472,17 +2644,21 @@ function planProOpen(key,force=false){
   if(!planProLoaded||!planProValid(planProContext)||planProSaving)return;
   if(!force&&planProDirty&&key===planProSelected)return;
   if(!force&&planProDirty&&key!==planProSelected&&!confirm('Quitter la fiche sans enregistrer les modifications ?'))return;
-  const p=planProFind(key);if(!p){planProSelected='';$('#planProEditor').classList.add('hidden');return;}
+  const p=planProFind(key);if(!p){planProResetLinks();planProSelected='';$('#planProEditor').classList.add('hidden');return;}
   const row=planProRows.get(key),m=planProMeta(p,planProRows);
   if(row&&!m){toast('La fiche enregistrée ne correspond plus à cette séance. Aucun écrasement autorisé.',true);return;}
-  planProSelected=key;planProDirty=false;
+  planProResetLinks();planProSelected=key;planProDirty=false;
+  const links=planProLinkCopies(m?.exercises,m?.systems);planProExercises=links.exercises;planProSystems=links.systems;
   $('#planProTitle').textContent='Fiche de séance · '+fr(p.date)+(p.heure?' '+p.heure:'')+' · '+(p.note||p.type);
   [['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>{$('#'+id).value=m?.[k]??(k==='status'?'planned':'');});
   $('#planProSaveState').textContent=m?'Fiche enregistrée':'Nouvelle fiche';
   $('#planProEditor').classList.remove('hidden');renderPlanPro();
 }
-function planProPayload(p,values){
-  return {version:1,planningId:String(p.id),date:p.date,heure:String(p.heure||''),type:String(p.type||''),
+function planProPayload(p,values,previous={}){
+  // Une fiche enrichie passe en v2 : une ancienne application ne pourra pas écraser ses copies.
+  // L'index unique club/équipe/propriétaire/clé interdit aussi une insertion concurrente.
+  const links=planProLinkCopies(values.exercises??previous.exercises,values.systems??previous.systems);
+  return {...previous,...links,version:previous.version===2||links.exercises.length||links.systems.length?2:1,planningId:String(p.id),date:p.date,heure:String(p.heure||''),type:String(p.type||''),
     goal:planProText(values.goal,180),content:planProText(values.content,600),duration:planProNumber(values.duration,300,true),intensity:planProNumber(values.intensity,10,true),
     status:['planned','completed','cancelled'].includes(values.status)?values.status:'planned',actualDuration:planProNumber(values.actualDuration,300,true),actualIntensity:planProNumber(values.actualIntensity,10,true),note:planProText(values.note,600)};
 }
@@ -2492,9 +2668,9 @@ async function sauvegarderPlanPro(e){
   if(!planProLoaded||planProSaving||!planProValid(c)||!p||!key)return;
   const old=planProRows.get(key);if(old&&!planProMeta(p,planProRows)){toast('Fiche différente : enregistrement refusé.',true);return;}
   let payload;
-  try{const v={};[['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>v[k]=$('#'+id).value);payload=planProPayload(p,v);}catch(err){toast(err.message,true);return;}
+  try{const v={};[['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>v[k]=$('#'+id).value);v.exercises=planProExercises;v.systems=planProSystems;payload=planProPayload(p,v,old?.workspace_data);}catch(err){toast(err.message,true);return;}
   planProSaving=true;$('#planProSave').disabled=true;$('#planProSaveState').textContent='Enregistrement…';
-  const fields=$('#planProForm').querySelectorAll('input,textarea,select');fields.forEach(x=>x.disabled=true);
+  const fields=$('#planProForm').querySelectorAll('input,textarea,select,button');fields.forEach(x=>x.disabled=true);
   const scope='club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team)+'&owner_id=eq.'+encodeURIComponent(c.uid)+'&workspace_key=eq.'+encodeURIComponent(key);
   const headers=Object.assign({},authHeaders(),{'Prefer':'return=representation'});
   try{
@@ -2518,12 +2694,13 @@ function planProPdf(type){
     kpiHTML([[a.scheduled,'Séances prévues non annulées'],[a.completed,'Réalisées'],[a.goals,'Objectifs renseignés'],[a.plannedLoadCount?nb(a.plannedLoad)+' UA':'—','Charge prévue'],[a.actualLoadCount?nb(a.actualLoad)+' UA':'—','Charge réalisée']])+
     '<p>Charge indicative : minutes × intensité estimée, uniquement terrain/physique. « — » : non renseigné. Les totaux ne concernent que les fiches renseignées ; aucune évaluation automatique de l’aptitude au match.</p>';
   h+=items.length?tabHTML(['Date / séance','Objectif et contenu','Statut','Prévu','Réalisé','Bilan coach'],items.map(p=>{const m=planProMeta(p,planProRows);return [esc(fr(p.date)+' '+(p.heure||''))+'<br>'+esc(p.type+' · '+(p.note||p.lieu||'')),esc(m?.goal||'—')+(m?.content?'<br>'+esc(m.content):''),esc(m?planProStatusLabel(m):planProTraining(p)?'Fiche à préparer':'Rendez-vous'),fmt(m?.duration,m?.intensity,planProCharge(p,m)),m?.status==='completed'?fmt(m.actualDuration,m.actualIntensity,planProCharge(p,m,true)):'—',esc(m?.note||'—')];})):'<p>Aucune séance dans cette période.</p>';
+  h+=planProPdfLinks(items,planProRows);
   imprimer(match?'Bilan de préparation avant match':'Planification hebdomadaire',h,true);
 }
 function planProChangeWeek(date){
   if(planProSaving){$('#planProDate').value=planProLastWeek||planProSunday(todayISO());return;}
   if(planProDirty&&!confirm('Quitter la fiche sans enregistrer les modifications ?')){$('#planProDate').value=planProLastWeek||planProSunday(todayISO());return;}
-  planProSelected='';planProDirty=false;$('#planProEditor').classList.add('hidden');$('#planProDate').value=planProSunday(date)||planProSunday(todayISO());renderPlanPro();
+  planProResetLinks();planProSelected='';planProDirty=false;$('#planProEditor').classList.add('hidden');$('#planProDate').value=planProSunday(date)||planProSunday(todayISO());renderPlanPro();
 }
 $('#planProPrev')?.addEventListener('click',()=>planProChangeWeek(planProAddDays(planProWeekStart(),-7)));
 $('#planProNext')?.addEventListener('click',()=>planProChangeWeek(planProAddDays(planProWeekStart(),7)));
@@ -2531,7 +2708,12 @@ $('#planProNow')?.addEventListener('click',()=>planProChangeWeek(todayISO()));
 $('#planProDate')?.addEventListener('change',e=>planProChangeWeek(e.target.value));
 $('#planProReload')?.addEventListener('click',()=>{if(!planProDirty||confirm('Actualiser sans enregistrer les modifications ?')){planProDirty=false;chargerPlanPro();}});
 $('#planProWeek')?.addEventListener('click',e=>{const b=e.target.closest('[data-planpro-key]');if(b)planProOpen(b.dataset.planproKey);});
-$('#planProForm')?.addEventListener('input',()=>{planProDirty=true;$('#planProSaveState').textContent='Modifications non enregistrées';});
+$('#planProForm')?.addEventListener('input',e=>{if(planProLinkEditable()&&!e.target.closest('#planProLinks')){planProLinkDirty();if(e.target.id==='planProDuration')planProRenderTime();}});
+$('#planProLinks')?.addEventListener('input',planProEditLink);
+$('#planProLinks')?.addEventListener('click',planProLinkAction);
+$('#planProAddExercise')?.addEventListener('click',()=>planProAddLink('exercise'));
+$('#planProAddSystem')?.addEventListener('click',()=>planProAddLink('system'));
+$('#planProApplyTime')?.addEventListener('click',planProApplyExerciseTime);
 $('#planProForm')?.addEventListener('submit',sauvegarderPlanPro);
 $('#planProMatch')?.addEventListener('change',renderPlanProBilan);
 $('#planProPdfWeek')?.addEventListener('click',()=>planProPdf('week'));
@@ -3546,7 +3728,7 @@ $('#btnPlaySave').addEventListener('click', () => {
   const nom = $('#playName').value.trim();
   if (!nom) return toast('Donne un nom au système (ex : Horns 1).', true);
   if (!plateau.length) return toast('Place au moins une pièce sur le terrain.', true);
-  db.plays.push({ id: uid(), nom, mode: $('#playMode').value, pieces: JSON.parse(JSON.stringify(plateau)), frames: JSON.parse(JSON.stringify(tacticFrames)), date: todayISO() });
+  db.plays.push({ id: uid(), nom, mode: $('#playMode').value, courtType:$('#courtType').value, pieces: JSON.parse(JSON.stringify(plateau)), frames: JSON.parse(JSON.stringify(tacticFrames)), date: todayISO() });
   save(); renderPlays();
   toast('Système enregistré.');
 });
@@ -3568,6 +3750,7 @@ $('#playList').addEventListener('click', e => {
     plateau = JSON.parse(JSON.stringify(p.pieces));
     tacticFrames = JSON.parse(JSON.stringify(p.frames && p.frames.length ? p.frames : [p.pieces])); tacticFrameIndex = 0;
     $('#playName').value = p.nom; $('#playMode').value = p.mode;
+    if(['full','half'].includes(p.courtType)){$('#courtType').value=p.courtType;setCourtType();}
     renderPlateau(); tacticShow(0); toast('Système « ' + p.nom + ' » chargé.');
     return;
   }

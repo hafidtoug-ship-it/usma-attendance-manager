@@ -600,7 +600,7 @@ body{isolation:isolate}
 .scout-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.scout-card-actions button{max-width:100%;white-space:normal}
 .scout-system-note{display:grid;gap:5px;margin:8px 0}.scout-system-note textarea{width:100%;max-width:100%;min-width:0;margin:0}
 @media(max-width:600px){.scout-history-row{gap:5px;grid-template-columns:minmax(0,1fr) minmax(56px,auto) minmax(0,1fr);padding:8px 2px}.scout-history-row b{font-size:14px}}
-.va-media-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin-top:15px;align-items:start}
+.va-create{display:grid;gap:8px;min-width:0}.va-create input{margin:0;width:100%;min-width:0;box-sizing:border-box}.va-create button{min-height:44px;width:100%;white-space:normal}.va-create p{margin:0}.va-pdf-result{display:grid;gap:8px;border:1px solid var(--line);padding:10px;border-radius:10px;margin-top:10px;min-width:0}.va-pdf-result a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px;min-height:44px;white-space:normal;text-align:center;cursor:pointer;color:var(--txt);border:1px solid var(--line);border-radius:8px}.va-media-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin-top:15px;align-items:start}
 .va-player-wrap{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}
 .va-player-wrap video{display:block;width:100%;max-width:100%;aspect-ratio:16/9;background:#080b12;border-radius:7px}
 .va-source{min-width:0;display:grid;gap:10px}.va-source label{display:grid;gap:5px;min-width:0}.va-source input{width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0}
@@ -1323,14 +1323,16 @@ body{isolation:isolate}
         <div class="panel">
           <div class="panel-head"><div><h2>Centre d’analyse vidéo</h2><span class="hint">Dossiers privés, séquences horodatées et actions pour le staff.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="vaRefresh">Actualiser</button><button type="button" class="ghost sm" id="vaPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="vaDownload" disabled>Télécharger PDF</button></div></div>
           <p class="hint" id="vaStatus" aria-live="polite"></p>
-          <div class="brief-grid"><label class="hint">Dossier vidéo<select id="vaDossier" disabled></select></label><label class="hint">Créer une analyse<div class="scout-inline"><input id="vaNewTitle" maxlength="180" placeholder="Ex. Analyse du match…" disabled><button type="button" class="primary sm" id="vaNew" disabled>Créer</button></div></label></div>
+          <div class="brief-grid"><label class="hint" for="vaDossier">Dossier enregistré<select id="vaDossier" disabled></select></label><div class="va-create"><label class="hint" for="vaNewTitle">Nom de la nouvelle analyse (facultatif)</label><input id="vaNewTitle" maxlength="180" placeholder="Ex. Analyse du match USMA – MCA" disabled><button type="button" class="primary" id="vaNew" disabled>+ Créer une analyse</button><p class="hint" id="vaCreateMsg" role="status" aria-live="polite">Tu peux créer directement un dossier, sans saisir de nom.</p></div></div>
           <p class="hint" id="vaContext"></p><div class="planpro-kpis" id="vaKpis"></div>
           <div class="planpro-link-actions"><button type="button" class="primary" id="vaSave" disabled>Enregistrer le dossier</button><button type="button" class="ghost sm" id="vaOpenScout" disabled>Ouvrir le scouting</button></div>
           <p class="hint" id="vaSaveState" aria-live="polite"></p>
+          <p class="hint" id="vaPdfHelp">Crée ou sélectionne une analyse pour activer les PDF.</p>
+          <div id="vaPdfResult" class="va-pdf-result hidden"><p id="vaPdfMessage" role="status" class="hint"></p><a id="vaPdfOpen" class="ghost" target="_blank" rel="noopener noreferrer">Ouvrir le PDF / partager</a></div>
         </div>
         <div id="vaBody" class="hidden">
           <div class="panel">
-            <div class="panel-head"><h2>1. Rencontre et source vidéo</h2></div>
+            <div class="panel-head" id="vaEditorHead"><h2>1. Rencontre et source vidéo</h2></div>
             <div class="brief-grid"><label class="hint">Titre de l’analyse<input id="vaTitle" maxlength="180"></label><label class="hint">Date de l’analyse<input id="vaDate" type="date"></label><label class="hint">Rencontre CoachPro (facultatif)<select id="vaMatch"></select></label><label class="hint">Adversaire<input id="vaOpponent" list="vaOpponentList" maxlength="180" placeholder="Adversaire étudié"><datalist id="vaOpponentList"></datalist></label></div>
             <label class="hint planpro-full">Objectif de l’analyse<textarea id="vaPurpose" rows="3" maxlength="2000" placeholder="Observer la transition, la défense du pick and roll, le rebond…"></textarea></label>
             <div class="va-media-grid">
@@ -4249,7 +4251,17 @@ const VA_FIELDS={title:'vaTitle',date:'vaDate',opponent:'vaOpponent',purpose:'va
 const VA_REF_FIELDS={scout:'vaScoutRef',system:'vaSystemRef',exercise:'vaExerciseRef',session:'vaSessionRef'};
 const VA_CLIP_FIELDS={start:'vaStart',end:'vaEnd',title:'vaClipTitle',category:'vaCategory',observation:'vaObservation',action:'vaAction'};
 const VA_LABELS={scout:'Scouting',system:'Système',exercise:'Exercice',session:'Séance'};
-let vaState=null,vaMedia=null;
+let vaState=null,vaMedia=null,vaPdfUrl=null;
+function vaToday(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function vaResetPdf(){
+  if(vaPdfUrl){URL.revokeObjectURL(vaPdfUrl);vaPdfUrl=null;}
+  const a=$('#vaPdfOpen');if(a)a.removeAttribute('href');$('#vaPdfResult')?.classList.add('hidden');
+  if($('#vaPdfMessage'))$('#vaPdfMessage').textContent='';
+}
+function vaCreateMessage(msg){$('#vaCreateMsg').textContent=msg;}
+function vaDefaultTitle(s){const day=s.data?.day&&planProDateOk(s.data.day)?s.data.day:vaToday(),opp=s.requested?.match?.adv||s.requested?.opponent||'';const base=('Analyse vidéo'+(opp?' · '+String(opp).slice(0,120):'')+' · '+day);let title=base,i=2;const titles=new Set(vaAll(s).map(o=>o.d.title));while(titles.has(title))title=base+' ('+(i++)+')';return title;}
+function vaPdfHelp(s){const e=$('#vaPdfHelp');if(!e)return;e.textContent=!s?.working?'Crée ou sélectionne une analyse pour activer les PDF.':s.saving?'Enregistrement en cours…':s.linkDirty?'Associe ou annule le lien en cours pour activer les PDF.':s.clipDirty?'Ajoute ou annule la séquence en cours pour activer les PDF.':'Aperçu et téléchargement disponibles, même sans vidéo. '+(s.dirty?'Le PDF inclut les modifications non enregistrées.':'');}
+
 function vaCurrent(){return vaState&&planProValid(vaState.ctx)?vaState:null;}
 function vaValid(s){return !!s&&vaCurrent()===s;}
 function vaEditable(s){return vaValid(s)&&s.ready&&!s.saving&&!!s.working;}
@@ -4322,7 +4334,7 @@ function vaResetMedia(message='Aucune vidéo chargée.'){
 }
 function vaClosePreview(){if($('#vaTacticPreview')){closeModal();$('#modal').innerHTML='';}}
 function vaClear(){
-  vaState=null;vaResetMedia();vaClosePreview();
+  vaState=null;vaResetPdf();vaResetMedia();vaClosePreview();vaCreateMessage("Tu peux créer directement un dossier, sans saisir de nom.");vaPdfHelp(null);
   ['vaDossier','vaMatch','vaOpponentList','vaKpis','vaClips','vaStatus','vaContext','vaSaveState','vaClipState','vaSourceInfo'].forEach(id=>{const n=$('#'+id);if(n){n.innerHTML='';n.value='';}});
   [...Object.values(VA_FIELDS),...Object.values(VA_CLIP_FIELDS),...Object.values(VA_REF_FIELDS),'vaNewTitle','vaLink','vaSearch','vaFilter'].forEach(id=>{const n=$('#'+id);if(n){n.value='';n.disabled=true;}});
   ['vaRefresh','vaDossier','vaNew','vaSave','vaSaveBottom','vaPdf','vaDownload','vaOpenScout','vaMatch','vaLocal','vaAssociate','vaRevertLink','vaLoadLink','vaExternal','vaPlayerClear','vaCaptureStart','vaCaptureEnd','vaClipAdd','vaClipCancel'].forEach(id=>{const n=$('#'+id);if(n)n.disabled=true;});
@@ -4376,10 +4388,10 @@ async function vaLoad(refresh=false,request=null){
     for(const r of scoutRows||[]){try{scouts.push(scoutRow(r,c));}catch{partial=true;}}
     for(const r of trainingRows||[]){try{const row=planProRow(r,c);if(row)training.push(row);else partial=true;}catch{partial=true;}}
     s.rows=records.map(r=>vaRow(r,c));if(new Set(s.rows.map(r=>r.workspace_key)).size!==s.rows.length)throw new Error('Dossiers en double.');
-    s.data={day:todayISO(),matches:matches.filter(m=>valid(m)&&m.is_archived===false&&planProDateOk(m.match_date)),calendar:Array.isArray(cal.calendrier)?cal.calendrier:Array.isArray(principal.calendrier)?principal.calendrier:[],planning:[...(Array.isArray(cal.planning)?cal.planning:[]),...(Array.isArray(principal.planning)?principal.planning:[])],scouts,training,plays:Array.isArray(principal.plays)?principal.plays:[],exos:Array.isArray(principal.exos)?principal.exos:[],partial:partial||calRows===null||principalRows===null||scoutRows===null||trainingRows===null};
+    s.data={day:vaToday(),matches:matches.filter(m=>valid(m)&&m.is_archived===false&&planProDateOk(m.match_date)),calendar:Array.isArray(cal.calendrier)?cal.calendrier:Array.isArray(principal.calendrier)?principal.calendrier:[],planning:[...(Array.isArray(cal.planning)?cal.planning:[]),...(Array.isArray(principal.planning)?principal.planning:[])],scouts,training,plays:Array.isArray(principal.plays)?principal.plays:[],exos:Array.isArray(principal.exos)?principal.exos:[],partial:partial||calRows===null||principalRows===null||scoutRows===null||trainingRows===null};
     s.data.fixtures=vaFixtures(s.data);s.data.refs=vaBuildRefs(s.data);s.ready=true;s.loading=false;
     if(s.requested)vaApplyRequest(s,s.requested,true);else{const row=s.rows.find(r=>r.workspace_key===last)||s.rows.slice().sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0];if(row)vaSelect(s,row.workspace_key,true);else vaRender(s);}
-  }catch(e){if(vaValid(s)){s.loading=false;s.ready=false;$('#vaStatus').textContent='Chargement non confirmé. Actualise avant toute modification.';$('#vaRefresh').disabled=false;}}
+  }catch(e){if(vaValid(s)){s.loading=false;s.ready=false;$('#vaStatus').textContent='Chargement non confirmé. Actualise avant toute modification.';vaCreateMessage('Impossible de charger les dossiers. Clique sur Actualiser pour réessayer.');$('#vaRefresh').disabled=false;}}
 }
 function vaAll(s){return [...s.rows.map(r=>({key:r.workspace_key,d:r.workspace_data,row:r})),...s.manual.map(d=>({key:vaKey(d),d,row:null}))].sort((a,b)=>b.d.date.localeCompare(a.d.date)||a.d.title.localeCompare(b.d.title,'fr'));}
 function vaOption(s){return vaAll(s).find(o=>o.key===s.key);}
@@ -4388,26 +4400,31 @@ function vaApplyRequest(s,request,initial=false){
   const match=byMatch||(!request.match&&byOpp);if(match){vaSelect(s,match.key,initial);if(s.key===match.key)s.requested=request;return;}
   // Ne pas présenter ni modifier un dossier d'un autre adversaire.
   if(!initial&&(s.dirty||s.clipDirty||s.linkDirty)&&!confirm('Quitter le dossier actuel sans enregistrer les modifications ?'))return;
-  s.requested=request;vaResetMedia();vaClosePreview();s.key='';s.working=null;s.dirty=false;s.linkDirty=false;vaResetClip(s);vaRender(s);
+  s.requested=request;vaResetPdf();vaResetMedia();vaClosePreview();s.key='';s.working=null;s.dirty=false;s.linkDirty=false;vaResetClip(s);vaRender(s);
 }
 function vaSelect(s,key,initial=false){
   if(!vaValid(s)||!s.ready||s.saving)return;
   if(key===s.key&&!initial){vaRender(s);return;}
   const o=vaAll(s).find(x=>x.key===key);if(!o){$('#vaDossier').value=s.key;return;}
   if(!initial&&(s.dirty||s.clipDirty||s.linkDirty)&&!confirm('Changer de dossier sans enregistrer les modifications ?')){$('#vaDossier').value=s.key;return;}
-  vaResetMedia();vaClosePreview();s.linkDirty=false;s.key=o.key;s.working=vaClean(JSON.parse(JSON.stringify(o.d)));s.dirty=!o.row;vaResetClip(s);$('#vaSearch').value='';$('#vaFilter').value='';vaRender(s,true);
+  vaResetPdf();vaResetMedia();vaClosePreview();vaCreateMessage('Tu peux créer directement un dossier, sans saisir de nom.');s.linkDirty=false;s.key=o.key;s.working=vaClean(JSON.parse(JSON.stringify(o.d)));s.dirty=!o.row;vaResetClip(s);$('#vaSearch').value='';$('#vaFilter').value='';vaRender(s,true);
 }
 function vaCreate(s,title){
-  if(!vaValid(s)||!s.ready||s.saving)return;
+  if(!vaValid(s)||!s.ready||s.saving){vaCreateMessage('Les dossiers ne sont pas prêts. Actualise puis réessaie.');return;}
   try{if((s.dirty||s.clipDirty||s.linkDirty)&&!confirm('Créer un dossier sans enregistrer les modifications actuelles ?'))return;
-    const d=vaEmpty(title,s.data.day,s.requested);s.manual.push(d);vaSelect(s,vaKey(d),true);s.requested=null;$('#vaNewTitle').value='';vaRender(s,true);
-  }catch(e){toast(e.message,true);}
+    const name=String(title??'').trim()||vaDefaultTitle(s);
+    const d=vaEmpty(name,planProDateOk(s.data.day)?s.data.day:vaToday(),s.requested);
+    s.manual.push(d);vaSelect(s,vaKey(d),true);s.requested=null;$('#vaNewTitle').value='';vaRender(s,true);
+    vaCreateMessage('Analyse créée. Complète le dossier puis clique sur Enregistrer. Les PDF sont déjà disponibles.');
+    $('#vaEditorHead')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){vaCreateMessage('Création impossible : '+(e.message||'réessaie après actualisation.'));toast(e.message||'Création impossible.',true);}
 }
-function vaMark(s){s.dirty=true;vaRenderSave(s);}
+function vaMark(s){vaResetPdf();s.dirty=true;vaRenderSave(s);}
 function vaRenderSave(s){
   if(!vaValid(s))return;const disabled=!vaEditable(s)||!s.dirty||s.clipDirty||s.linkDirty;
   $('#vaSave').disabled=disabled;$('#vaSaveBottom').disabled=disabled;
   if(s.working){$('#vaMatch').disabled=!vaEditable(s)||s.clipDirty;$('#vaOpponent').disabled=!vaEditable(s)||!!s.working.match||s.clipDirty;$('#vaRevertLink').disabled=!vaEditable(s)||!s.linkDirty;$('#vaLoadLink').disabled=s.saving||s.linkDirty||s.working.source.kind!=='link'||!vaDirectUrl(s.working.source.url);$('#vaExternal').disabled=s.saving||s.linkDirty||s.working.source.kind!=='link';$('#vaPdf').disabled=s.saving||s.clipDirty||s.linkDirty;$('#vaDownload').disabled=$('#vaPdf').disabled;}
+  vaPdfHelp(s);if(s.linkDirty||s.clipDirty||s.saving)vaResetPdf();
   $('#vaSaveState').textContent=s.saving?'Enregistrement…':!s.ready?'Écriture bloquée : actualise pour vérifier la version enregistrée.':s.linkDirty?'Associe ou annule le lien saisi avant d’enregistrer.':s.clipDirty?'Ajoute ou annule la séquence en cours avant d’enregistrer.':s.dirty?'Modifications non enregistrées':vaOption(s)?.row?'Dossier enregistré et privé':'Nouveau dossier privé';
 }
 function vaRender(s,fill=false){
@@ -4415,7 +4432,7 @@ function vaRender(s,fill=false){
   const ready=s.ready&&!s.saving,editable=vaEditable(s),list=vaAll(s);
   $('#vaRefresh').disabled=s.loading||s.saving;$('#vaDossier').disabled=!ready||!list.length;$('#vaNewTitle').disabled=!ready;$('#vaNew').disabled=!ready;$('#vaDossier').innerHTML=decisionOpt('','Choisir un dossier')+list.map(o=>decisionOpt(o.key,fr(o.d.date)+' · '+o.d.title+(o.row?'':' (nouveau)'))).join('');$('#vaDossier').value=s.key;
   $('#vaStatus').textContent=s.loading?'Chargement en cours…':s.ready?'Dossiers privés du club et de l’équipe sélectionnés'+(s.data.partial?' · certaines ressources sont indisponibles':''):'Lecture non confirmée : aucune écriture.';
-  if(!s.working){$('#vaBody').classList.add('hidden');$('#vaContext').textContent=s.requested?.opponent?'Adversaire ciblé : '+s.requested.opponent+' · crée un dossier ou choisis une analyse existante.':'Crée une analyse ou choisis un dossier enregistré.';$('#vaKpis').innerHTML='';['vaSave','vaSaveBottom','vaPdf','vaDownload','vaOpenScout'].forEach(id=>$('#'+id).disabled=true);return;}
+  if(!s.working){$('#vaBody').classList.add('hidden');$('#vaSaveState').textContent='';vaPdfHelp(null);$('#vaContext').textContent=s.requested?.opponent?'Adversaire ciblé : '+s.requested.opponent+' · crée un dossier ou choisis une analyse existante.':'Crée une analyse ou choisis un dossier enregistré.';$('#vaKpis').innerHTML='';['vaSave','vaSaveBottom','vaPdf','vaDownload','vaOpenScout'].forEach(id=>$('#'+id).disabled=true);return;}
   $('#vaBody').classList.remove('hidden');const d=s.working;
   $('#vaContext').textContent=d.title+' · '+frLong(d.date)+(d.opponent?' · '+d.opponent:'')+' · '+(d.match?'Rencontre liée':'Analyse libre');
   const n=d.clips.length,actions=d.clips.filter(x=>x.action.trim()).length,linked=d.clips.filter(x=>Object.values(x.refs).some(Boolean)).length,k=(label,v,detail)=>scoutKpi(label,v,detail);
@@ -4541,10 +4558,17 @@ function vaReport(s){
   section('Analyse',[d.title,frLong(d.date)+(d.opponent?' · '+d.opponent:''),d.match?'Rencontre liée : '+frLong(d.match.date)+' · '+d.match.adv:'Sans rencontre liée',d.source.kind==='link'?'Lien : '+d.source.url:d.source.kind==='local'?'Fichier local référencé : '+d.source.name:'Aucune source associée',s.dirty?'Modifications non enregistrées':'Dossier affiché','Objectif : '+t(d.purpose)]);
   section('Séquences et corrections',[d.clips.length+' repère(s) · timestamps relatifs à la vidéo',...d.clips.slice().sort((a,b)=>a.start-b.start).map(x=>vaFmt(x.start)+(x.end===null?'':' – '+vaFmt(x.end))+' · '+x.title+' · '+x.category+'\nObservation : '+t(x.observation)+'\nCorrection : '+t(x.action)+Object.entries(x.refs).filter(([,v])=>v).map(([k,r])=>'\n'+VA_LABELS[k]+' : '+r.label+(r.detail?' · '+r.detail:'')).join(''))]);
   section('Confidentialité',['Ce PDF contient les repères et observations, pas les images ou extraits vidéo. Les sources de scouting, les systèmes, les exercices et les séances restent inchangés.']);
-  return {club:db.club||'Mon club',season:db.saison||'',date:todayISO(),title:'Dossier d’analyse vidéo',sections};
+  return {club:db.club||'Mon club',season:db.saison||'',date:vaToday(),title:'Dossier d’analyse vidéo',sections};
 }
-function vaPrint(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty)return;const r=vaReport(s);imprimer(r.title,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l).replace(/\r?\n/g,'<br>')+'</p>').join('')).join(''),false);}
-function vaDownload(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty)return;try{const blob=briefPdfBlob(vaReport(s)),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='CoachPro-video-'+s.working.date+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('PDF préparé pour téléchargement.');}catch{toast('PDF indisponible sur cet appareil. Utilise Aperçu PDF.',true);}}
+function vaPrint(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty){vaPdfHelp(s);return;}try{const r=vaReport(s);imprimer(r.title,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l).replace(/\r?\n/g,'<br>')+'</p>').join('')).join(''),false);}catch(e){$('#vaPdfHelp').textContent='Aperçu indisponible. Essaie Télécharger PDF.';toast('Aperçu indisponible.',true);}}
+function vaDownload(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty){vaPdfHelp(s);return;}
+  vaResetPdf();
+  try{const blob=briefPdfBlob(vaReport(s));vaPdfUrl=URL.createObjectURL(blob);const a=$('#vaPdfOpen');a.href=vaPdfUrl;
+    $('#vaPdfMessage').textContent='PDF prêt. Si le téléchargement ne se lance pas, touche « Ouvrir le PDF / partager ». Sur iPhone, utilise Partager puis Enregistrer dans Fichiers.';
+    $('#vaPdfResult').classList.remove('hidden');const dl=document.createElement('a');dl.href=vaPdfUrl;dl.download='CoachPro-video-'+s.working.date+'.pdf';document.body.appendChild(dl);
+    try{dl.click();}finally{dl.remove();}toast('PDF préparé. Le lien reste disponible dans le dossier.');
+  }catch(e){vaResetPdf();$('#vaPdfHelp').textContent='Téléchargement indisponible. Utilise Aperçu PDF puis Imprimer / Enregistrer en PDF.';toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}
+}
 function vaOpenScout(){
   const s=vaCurrent();if(!s?.working?.opponent)return;const name=s.working.opponent,key=scoutKey(name);show('scouting');const sc=scoutCurrent();
   if(sc?.loading){sc.requestedKey=key;sc.requestedName=name;}else if(sc){if(sc.options.some(o=>o.key===key))scoutSelect(sc,key);else toast('Aucune fiche de scouting enregistrée pour '+name+'.');}
@@ -4572,7 +4596,7 @@ function vaOpenRef(s,id,k){
   else if(k==='exercise'){show('seances');const el=$('#filtreExo'),cat=$('#filtreCat');if(el&&cat){el.value=ref.label;cat.value='';renderExos();}toast('Exercice lié : '+ref.label);}
   else if(k==='session'){show('planning');const p=planProFind(ref.id);if(p&&planProLoaded&&planProValid(planProContext)&&!planProDirty&&!planProSaving){$('#planProDate').value=planProSunday(p.date);renderPlanPro();planProOpen(ref.id);}else toast('Séance liée : '+ref.label+' · ouvre la fiche correspondante après chargement.');}
 }
-$('#vaRefresh')?.addEventListener('click',()=>vaLoad(true));$('#vaDossier')?.addEventListener('change',e=>{const s=vaCurrent();if(s)vaSelect(s,e.target.value);});$('#vaNew')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaCreate(s,$('#vaNewTitle').value);});
+$('#vaRefresh')?.addEventListener('click',()=>vaLoad(true));$('#vaDossier')?.addEventListener('change',e=>{const s=vaCurrent();if(s)vaSelect(s,e.target.value);});$('#vaNew')?.addEventListener('click',()=>vaCreate(vaCurrent(),$('#vaNewTitle').value));$('#vaNewTitle')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();vaCreate(vaCurrent(),e.target.value);}});
 for(const [key,id] of Object.entries(VA_FIELDS))$('#'+id)?.addEventListener('input',e=>{
   const s=vaCurrent();if(!vaEditable(s)||key==='opponent'&&(s.working.match||s.clipDirty))return;
   try{const v=key==='date'?e.target.value:vaText(e.target.value,key==='title'?180:key==='opponent'?300:2000);if(key==='date'&&!planProDateOk(v)){e.target.value=s.working.date;return;}s.working[key]=v;vaMark(s);if(key==='opponent')vaRenderRefs(s);}catch(err){toast(err.message,true);}
@@ -4591,7 +4615,7 @@ function vaMarkClipInput(){const s=vaCurrent();if(!vaEditable(s))return;s.clipDi
 $('#vaClipAdd')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaFinishClip(s);});$('#vaClipCancel')?.addEventListener('click',()=>{const s=vaCurrent();if(vaEditable(s)&&(!s.clipDirty||confirm('Annuler la saisie de séquence ?'))){vaResetClip(s);vaRender(s);}});
 ['vaSearch','vaFilter'].forEach(id=>$('#'+id)?.addEventListener(id==='vaSearch'?'input':'change',()=>{const s=vaCurrent();if(s?.working)vaRenderClips(s);}));
 $('#vaClips')?.addEventListener('click',e=>{const s=vaCurrent();if(!s?.working)return;const p=e.target.closest('[data-va-play]'),edit=e.target.closest('[data-va-edit]'),remove=e.target.closest('[data-va-remove]');if(p){vaPlayClip(s,p.dataset.vaPlay);return;}if(edit){vaEditClip(s,edit.dataset.vaEdit);return;}if(remove&&vaEditable(s)&&confirm('Retirer cette séquence du dossier uniquement ? La vidéo et les ressources restent intactes.')){s.working.clips=s.working.clips.filter(x=>x.id!==remove.dataset.vaRemove);if(s.clipId===remove.dataset.vaRemove)vaResetClip(s);vaMark(s);vaRender(s);return;}for(const k of ['session','system','exercise']){const b=e.target.closest('[data-va-'+k+']');if(b){vaOpenRef(s,b.dataset['va'+k[0].toUpperCase()+k.slice(1)],k);return;}}});
-$('#vaSave')?.addEventListener('click',vaSave);$('#vaSaveBottom')?.addEventListener('click',vaSave);$('#vaPdf')?.addEventListener('click',vaPrint);$('#vaDownload')?.addEventListener('click',vaDownload);$('#vaOpenScout')?.addEventListener('click',vaOpenScout);
+$('#vaPdfOpen')?.addEventListener('click',e=>{const s=vaCurrent();if(!s?.working||!vaPdfUrl||s.saving||s.clipDirty||s.linkDirty){e.preventDefault();vaResetPdf();}});$('#vaSave')?.addEventListener('click',vaSave);$('#vaSaveBottom')?.addEventListener('click',vaSave);$('#vaPdf')?.addEventListener('click',vaPrint);$('#vaDownload')?.addEventListener('click',vaDownload);$('#vaOpenScout')?.addEventListener('click',vaOpenScout);
 $('#scoutVideo')?.addEventListener('click',vaFromScout);$('#briefVideo')?.addEventListener('click',vaFromBrief);
 
 function renderPlanning() {

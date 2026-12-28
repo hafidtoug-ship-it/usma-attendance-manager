@@ -602,6 +602,35 @@ body{isolation:isolate}
 @media(max-width:600px){.scout-history-row{gap:5px;grid-template-columns:minmax(0,1fr) minmax(56px,auto) minmax(0,1fr);padding:8px 2px}.scout-history-row b{font-size:14px}}
 .va-create{display:grid;gap:8px;min-width:0}.va-create input{margin:0;width:100%;min-width:0;box-sizing:border-box}.va-create button{min-height:44px;width:100%;white-space:normal}.va-create p{margin:0}.va-pdf-result{display:grid;gap:8px;border:1px solid var(--line);padding:10px;border-radius:10px;margin-top:10px;min-width:0}.va-pdf-result a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px;min-height:44px;white-space:normal;text-align:center;cursor:pointer;color:var(--txt);border:1px solid var(--line);border-radius:8px}.ld-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ld-actions button{min-height:42px;max-width:100%;white-space:normal}.ld-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:8px;margin:10px 0}.ld-fields label,.ld-two .panel>label{display:grid;gap:5px;min-width:0}.ld-fields select,.ld-fields input,.ld-two .panel>label input,.ld-two .panel>label select,.ld-two textarea{width:100%;min-width:0;margin:0;box-sizing:border-box;min-height:42px}.ld-week-actions{align-self:end}.ld-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:9px;margin:12px 0}.ld-kpi{min-width:0;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px;display:grid;gap:5px}.ld-kpi strong{font-size:23px;line-height:1.12;color:var(--orange2);font-variant-numeric:tabular-nums}.ld-kpi small{color:var(--muted);overflow-wrap:anywhere}.ld-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ld-two>.panel{min-width:0;margin-top:0}.ld-check{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.4;margin:10px 0}.ld-check input{flex:0 0 auto;min-width:20px;min-height:20px;margin:0}.ld-live{border:1px solid var(--line);border-radius:8px;padding:10px;font-weight:700;font-size:16px;color:var(--orange2);margin:9px 0}.ld-two textarea{margin:6px 0 10px}.ld-two .panel>.hint{display:block}.ld-graph{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;margin:12px 0 6px}.ld-day{min-width:0;text-align:center;display:grid;grid-template-rows:auto 90px auto;gap:5px;align-items:end;font-size:11px}.ld-day b{font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ld-bar{background:var(--panel2);border:1px solid var(--line);height:90px;border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.ld-bar i{background:#dd994e;display:block;width:100%;min-height:0;border-radius:4px 4px 0 0}.ld-bar.ld-missing{background:transparent;border-style:dashed}.ld-history-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,auto);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.ld-history-row b{overflow-wrap:anywhere}.ld-history-row small{display:block;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.ld-history-row button{justify-self:end;min-height:38px}.ld-pdf-result{display:grid;gap:8px;border:1px solid var(--line);padding:10px;border-radius:9px;margin:8px 0}.ld-pdf-result a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px;text-align:center}.ld-history-section{margin:12px 0}.ld-team-name{white-space:normal;min-width:110px;text-align:left}.ld-note{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:760px){.ld-two,.ld-fields{grid-template-columns:1fr}.ld-actions button{flex:1 1 122px}.ld-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-kpi strong{font-size:20px}.ld-day{grid-template-rows:auto 65px auto;gap:3px}.ld-bar{height:65px}}
 
+/* Rotations : contrôles compacts, pleine largeur y compris mobile. */
+#view-rotations{min-width:0;max-width:100%}
+#view-rotations .panel{min-width:0}
+.rt-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.rt-fields{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+.rt-fields label,.rt-five label{display:flex;flex-direction:column;gap:5px;flex:1 1 150px;min-width:0;font-size:12px;font-weight:600}
+.rt-fields label select,.rt-fields label input,.rt-five select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.rt-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+.rt-subhead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--border,#3d4860);padding-top:12px;margin-top:14px}
+.rt-subhead h3{margin:0;font-size:15px}
+.rt-tabs,.rt-lineup{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.rt-tabs button[aria-pressed=true]{border-color:#f4a34c;background:#a45c21;color:white}
+.rt-lineup span{display:inline-flex;align-items:center;padding:7px 9px;background:#274663;color:#eef5ff;border:1px solid #4b6683;border-radius:7px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.rt-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}
+.rt-kpi{background:rgba(18,30,49,.74);border:1px solid #465875;border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:5px;color:#f6f7fc;min-width:0}
+.rt-kpi strong{font-size:21px;color:#f6b66e;font-variant-numeric:tabular-nums}
+.rt-kpi small{font-size:11px;color:#c5d2e2;overflow-wrap:anywhere}
+.rt-table td,.rt-table th{white-space:normal}
+.rt-table td:first-child{min-width:120px;overflow-wrap:anywhere}
+.rt-table td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rt-timeline-item{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #526176;overflow-wrap:anywhere;font-size:13px}
+.rt-timeline-item b{font-variant-numeric:tabular-nums}
+.rt-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:12px}
+.rt-check input{flex:none;margin-top:2px}
+.rt-notice{padding:9px;border:1px solid #6d8ab0;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+#rtNotes{width:100%;box-sizing:border-box;resize:vertical}
+@media(max-width:650px){.rt-five{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-fields label{flex-basis:130px}.rt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-tabs button,.rt-actions button{min-height:38px}.rt-subhead{align-items:flex-start}.rt-table{min-width:520px}.rt-timeline-item{grid-template-columns:55px 1fr}}
+@media(max-width:350px){.rt-kpis,.rt-five{grid-template-columns:1fr}}
+
 .pa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pa-actions button{min-height:42px;max-width:100%;white-space:normal}.pa-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.pa-controls label{display:grid;gap:5px;min-width:0}.pa-controls select,.pa-controls input{width:100%;box-sizing:border-box;min-width:0;margin:0;min-height:42px}.pa-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:9px;margin:12px 0}.pa-kpi{min-width:0;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px;display:grid;gap:5px}.pa-kpi strong{font-size:24px;line-height:1.05;color:var(--orange2);font-variant-numeric:tabular-nums}.pa-kpi small{color:var(--muted);overflow-wrap:anywhere}.pa-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.pa-court-area{min-width:0}.pa-court-wrap{width:100%;max-width:520px;margin:0 auto;background:#0b1220;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:pan-y}.pa-court-wrap svg{display:block;width:100%;height:auto;aspect-ratio:15/14;user-select:none;-webkit-user-select:none}.pa-court-wrap.pa-editable{border-color:#efaa63}.pa-court-wrap.pa-editable svg{cursor:crosshair}.pa-key{display:flex;gap:15px;justify-content:center;font-size:12px;margin:8px 0}.pa-key span{display:flex;gap:5px;align-items:center}.pa-key i{width:11px;height:11px;display:inline-block;border-radius:50%;border:2px solid #fff}.pa-key i.pa-made{background:#3bcf93}.pa-key i.pa-miss{background:#e75a65}.pa-zone-table{margin-top:10px}.pa-zone-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 65px;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding:8px 2px;font-size:13px}.pa-zone-row b{text-align:right;font-variant-numeric:tabular-nums}.pa-zone-row small{text-align:right;color:var(--muted)}.pa-zone-row.total{font-weight:700;border-top:1px solid var(--line)}.pa-shot-list{margin:9px 0;max-width:100%;min-width:0}.pa-shot-list summary{cursor:pointer;color:var(--orange2);font-size:13px}.pa-shot-line{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}.pa-shot-line span{overflow-wrap:anywhere}.pa-shot-line button{white-space:normal;flex-shrink:0}.pa-shot-list>div{max-height:240px;overflow:auto}.pa-chart-wrap{min-width:0;width:100%;overflow-x:auto}.pa-chart-wrap svg{display:block;width:100%;height:auto;min-height:140px}.pa-pdf-result{display:grid;gap:8px;border:1px solid var(--line);padding:10px;border-radius:9px;margin:10px 0}.pa-pdf-result a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:7px;text-align:center}.pa-muted{color:var(--muted)}@media(max-width:760px){.pa-layout{grid-template-columns:1fr}.pa-actions button{flex:1 1 130px}.pa-controls{grid-template-columns:1fr}.pa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pa-kpi strong{font-size:21px}.pa-zone-row{grid-template-columns:minmax(0,1fr) 65px 60px}}
 
 .va-media-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin-top:15px;align-items:start}
@@ -667,7 +696,7 @@ body{isolation:isolate}
     <nav id="nav">
       <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
-      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
+      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
       <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="clubs" id="navGestionClubs" style="display:none">🏢 Gestion des clubs</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
       <button class="nav-item" data-view="help" id="navCoachProHelp">📘 Guide & assistance</button>
@@ -694,7 +723,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -756,7 +785,7 @@ body{isolation:isolate}
       <!-- ============ DOSSIER AVANT / APRÈS MATCH ============ -->
       <section class="view" id="view-matchbrief">
         <div class="panel">
-          <div class="panel-head"><div><h2>Avant / après-match</h2><span class="hint">Prépare la rencontre, conserve tes choix et compare-les aux résultats saisis.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="briefRefresh">Actualiser</button><button type="button" class="ghost sm" id="briefPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="briefDownload" disabled>Télécharger PDF</button><button type="button" class="ghost sm" id="briefVideo">Analyse vidéo</button></div></div>
+          <div class="panel-head"><div><h2>Avant / après-match</h2><span class="hint">Prépare la rencontre, conserve tes choix et compare-les aux résultats saisis.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="briefRefresh">Actualiser</button><button type="button" class="ghost sm" id="briefPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="briefDownload" disabled>Télécharger PDF</button><button type="button" class="ghost sm" id="briefVideo">Analyse vidéo</button><button type="button" class="ghost sm" id="rtFromBrief">Rotations &amp; temps de jeu</button></div></div>
           <p id="briefStatus" class="hint" aria-live="polite"></p>
           <div class="brief-grid"><label class="hint">Rencontre / dossier privé<select id="briefEvent" disabled></select></label><label class="hint">Fiche de match liée<select id="briefLink" disabled></select></label></div>
           <p class="hint" id="briefContext"></p>
@@ -1019,7 +1048,7 @@ body{isolation:isolate}
             <h2 id="liveTitle">Feuille de marque</h2>
             <div class="panel-tools">
               <select id="liveMatch" class="w300"></select>
-              <button class="primary sm" id="btnPdfMatch">📄 PDF de ce match</button>
+              <button class="primary sm" id="btnPdfMatch">📄 PDF de ce match</button><button type="button" class="ghost sm" id="rtFromMatch">Rotations &amp; temps de jeu</button>
               <button class="danger sm" id="btnResetLive">Réinitialiser ce match</button>
             </div>
           </div>
@@ -1206,6 +1235,56 @@ body{isolation:isolate}
           </div>
           <div class="panel"><div class="panel-head"><h2>Vue d’équipe · relevés enregistrés</h2></div><div class="table-wrap"><table id="ldTeam" class="data-table"></table></div><p class="hint">Aucun score de risque ni sélection automatique. Disponibilité inchangée ; le staff interprète les données avec les joueuses. Les relevés de ressenti de ce compte ne sont pas visibles aux autres joueurs.</p></div>
           <div class="panel"><div class="panel-head"><h2>Historique individuel · charges et récupération</h2></div><div id="ldHistory"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ ROTATIONS ============ -->
+      <section class="view" id="view-rotations">
+        <div class="panel">
+          <div class="panel-head"><h2>Rotations &amp; temps de jeu</h2><div class="panel-tools rt-actions"><button type="button" class="ghost sm" id="rtRefresh">Actualiser</button><button type="button" class="ghost sm" id="rtPreview" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="rtDownload" disabled>Télécharger PDF</button></div></div>
+          <p class="hint">Dossier privé du coach · rotations prévues et réellement observées. La feuille de marque et les minutes officielles restent inchangées.</p>
+          <div id="rtStatus" role="status" class="hint">Chargement à l'ouverture…</div>
+          <div class="rt-fields"><label>Rencontre<select id="rtMatch" disabled></select></label></div>
+          <p class="hint" id="rtContext"></p>
+          <div id="rtPdfResult" class="hidden rt-notice"><span id="rtPdfMessage"></span> <a id="rtPdfOpen" target="_blank" rel="noopener" class="ghost sm">Ouvrir / partager le PDF</a></div>
+        </div>
+        <div id="rtBody" class="hidden">
+          <div class="panel">
+            <div class="panel-head"><h2>Préparer ou relever les rotations</h2><div class="panel-tools"><button id="rtSave" type="button" class="primary" disabled>Enregistrer le dossier</button></div></div>
+            <div id="rtSaveState" role="status" class="hint"></div>
+            <div class="rt-fields"><label>Mode<select id="rtMode"><option value="plan">Prévisionnel</option><option value="actual">Réel observé</option></select></label><label>Période<select id="rtPeriod"></select></label><label>Nombre de périodes<select id="rtCount"><option value="4">4 quarts-temps</option><option value="5">4 + 1 prolongation</option><option value="6">4 + 2 prolongations</option><option value="7">4 + 3 prolongations</option><option value="8">4 + 4 prolongations</option><option value="9">4 + 5 prolongations</option><option value="10">4 + 6 prolongations</option></select></label></div>
+            <p class="hint" id="rtModeHint"></p>
+            <div id="rtPeriodTabs" class="rt-tabs"></div>
+            <div id="rtEditor">
+              <div class="rt-subhead"><h3>Cinq de départ de la période</h3><div class="rt-actions"><button id="rtImport" class="ghost sm" type="button">Reprendre le cinq avant-match</button><button id="rtCopy" class="ghost sm" type="button">Reprendre cinq prévu</button><button id="rtPrevious" class="ghost sm" type="button">Reprendre fin précédente</button></div></div>
+              <div id="rtRosterHint" class="hint"></div>
+              <div class="rt-five" id="rtFive"><label>1<select id="rtStart1"></select></label><label>2<select id="rtStart2"></select></label><label>3<select id="rtStart3"></select></label><label>4<select id="rtStart4"></select></label><label>5<select id="rtStart5"></select></label></div>
+              <button type="button" class="primary sm" id="rtSetStart">Valider le cinq</button>
+              <div class="rt-lineup" id="rtLineup"></div>
+              <div class="rt-subhead"><h3>Remplacement</h3><span id="rtClockHint" class="hint"></span></div>
+              <p class="hint">Ajouter un remplacement confirme que la chronologie est complète jusqu’à ce temps. Vérifie qu’aucun changement n’a été oublié.</p><div class="rt-fields"><label>Temps restant (MM:SS)<input id="rtClock" type="text" inputmode="text" maxlength="5" placeholder="07:30" autocomplete="off"></label><label>Sortant(e)<select id="rtOut"></select></label><label>Entrant(e)<select id="rtIn"></select></label><button type="button" class="primary" id="rtAdd">Ajouter</button></div>
+              <div class="rt-subhead"><h3>Chronologie</h3><button type="button" class="ghost sm" id="rtUndo">Corriger le dernier remplacement</button></div>
+              <div id="rtTimeline"></div>
+              <div class="rt-subhead"><h3>Couverture de la période</h3></div>
+              <p class="hint">Confirme jusqu'à quel temps restant tous les remplacements sont renseignés. Aucun temps après ce point n'est comptabilisé.</p>
+              <div class="rt-fields"><label>Temps restant couvert (MM:SS)<input id="rtCoverage" type="text" inputmode="text" maxlength="5" placeholder="00:00" autocomplete="off"></label><button type="button" class="ghost sm" id="rtCover">Valider la couverture</button><button type="button" class="primary sm" id="rtFinish">Confirmer la période entière</button></div>
+              <p class="hint" id="rtCoverageState"></p>
+              <label class="rt-check"><input type="checkbox" id="rtEnded"> Match terminé : toutes les périodes réelles sont renseignées, prolongations comprises.</label>
+              <p class="hint">Utilise le chronomètre de jeu, pas l'heure réelle. Pour une période partielle, ne confirme pas la fin.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Temps de jeu · prévu et réel</h2></div>
+            <div class="rt-kpis" id="rtKpis"></div>
+            <div class="table-wrap"><table class="data-table rt-table" id="rtMinutes"></table></div>
+            <p class="hint" id="rtMinutesHint"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Associations de cinq</h2></div>
+            <p class="hint">Durées cumulées sur la partie renseignée. Aucun indicateur de performance +/- n'est déduit sans scores horodatés.</p>
+            <div class="table-wrap"><table class="data-table rt-table" id="rtGroups"></table></div>
+          </div>
+          <div class="panel"><div class="panel-head"><h2>Observations du coach</h2></div><textarea id="rtNotes" rows="4" maxlength="1500" placeholder="Ajustements, équilibre des rotations, points à revoir…"></textarea><p class="hint">Le rapport PDF reprend uniquement les données enregistrées.</p><button type="button" class="primary" id="rtSaveBottom">Enregistrer le dossier</button></div>
         </div>
       </section>
 
@@ -2104,7 +2183,7 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu'
 };
 function show(view) {
   if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
@@ -2131,6 +2210,7 @@ function show(view) {
   if (view === 'videoanalysis') vaLoad();
   if (view === 'performanceadv') paLoad();
   if (view === 'physicalload') ldLoad();
+  if (view === 'rotations') rtLoad();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -5117,6 +5197,182 @@ $('#ldTeam')?.addEventListener('click',e=>{const s=ldCurrent(),b=e.target.closes
 $('#ldHistory')?.addEventListener('click',e=>{const s=ldCurrent(),a=e.target.closest('[data-ld-session]'),b=e.target.closest('[data-ld-day]');if(!s)return;if(a){ldChangeSession(s,a.dataset.ldSession);$('#ldSession').scrollIntoView({block:'center',behavior:'smooth'});}if(b){ldChangeRecoveryDate(s,b.dataset.ldDay);$('#ldRecoveryDate').scrollIntoView({block:'center',behavior:'smooth'});}});
 $('#ldPreview')?.addEventListener('click',ldPreview);$('#ldDownload')?.addEventListener('click',ldDownload);$('#ldPdfOpen')?.addEventListener('click',e=>{if(!ldCurrent()?.player||!ldCurrent()?.recordsReady||!ldPdfUrl){e.preventDefault();ldResetPdf();}});
 $('#ldFromPlan')?.addEventListener('click',()=>{const p=planProSelected?planProFind(planProSelected):null;show('physicalload');if(p&&planProPhysical(p))ldLoad(false,{date:p.date,heure:p.heure,type:p.type});});
+
+/* Rotations privées : chronomètre décroissant, calcul à la seconde, aucune écriture sur la feuille officielle. */
+const RT_PREFIX='rotations-v1-',RT_TITLE='Bilan des rotations et du temps de jeu',RT_START=['rtStart1','rtStart2','rtStart3','rtStart4','rtStart5'];
+let rtState=null,rtPdfUrl=null;
+function rtCurrent(){return rtState&&planProValid(rtState.ctx)?rtState:null;}
+function rtValid(s){return !!s&&rtCurrent()===s;}
+function rtKey(id){if(!ldUuid(id))throw Error('Rencontre invalide.');return RT_PREFIX+id;}
+function rtDuration(q){return q<=4?600:300;}
+function rtPeriodName(q){return q<=4?'Q'+q:'P'+(q-4);}
+function rtClock(n){if(!Number.isInteger(n)||n<0)return '—';return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+function rtReadClock(v,q){const m=String(v||'').trim().match(/^(\d{1,2}):([0-5]\d)$/);if(!m)throw Error('Utilise le format MM:SS, par exemple 07:30.');const remain=Number(m[1])*60+Number(m[2]);if(remain>rtDuration(q))throw Error('Temps restant supérieur à la durée de la période.');return rtDuration(q)-remain;}
+function rtText(v,max){if(typeof v!=='string'||v.length>max)throw Error('Texte non reconnu.');return v;}
+function rtClone(v){return JSON.parse(JSON.stringify(v));}
+function rtMatchSnap(m){return {matchId:m.id,date:m.match_date,opponent:String(m.match_name||'Rencontre').slice(0,500)};}
+function rtChanged(s){const m=s.data.matches.find(x=>x.id===s.match),d=s.working;return !!d&&(!m||d.date!==m.match_date||d.opponent!==rtMatchSnap(m).opponent);}
+function rtFive(v,roster){if(!Array.isArray(v)||v.length!==5||new Set(v).size!==5||v.some(id=>!ldUuid(id)||!roster.has(id)))throw Error('Choisis cinq joueuses ou joueurs distincts de cette équipe.');return [...v];}
+function rtPeriodClean(p,q,roster){
+  if(!p||p.q!==q||!Number.isInteger(q)||q<1||q>10||!Number.isInteger(p.until)||p.until<0||p.until>rtDuration(q)||!Array.isArray(p.events)||p.events.length>120)throw Error('Période non reconnue.');
+  const start=rtFive(p.start,roster),on=new Set(start),events=[];let last=0,atClock=new Set();
+  for(const e of p.events){if(!e||!Number.isInteger(e.at)||e.at<=0||e.at>=rtDuration(q)||e.at<last||e.at>p.until||!on.has(e.out)||!roster.has(e.in)||on.has(e.in))throw Error('Remplacement invalide ou hors chronologie.');
+    if(e.at!==last)atClock=new Set();if(atClock.has(e.out)||atClock.has(e.in))throw Error('Une même personne ne peut entrer et sortir au même temps.');atClock.add(e.out);atClock.add(e.in);on.delete(e.out);on.add(e.in);events.push({at:e.at,out:e.out,in:e.in});last=e.at;}
+  return {q,start,events,until:p.until};
+}
+function rtPhaseClean(p,roster,mode){
+  if(!p||!Number.isInteger(p.count)||p.count<4||p.count>10||!Array.isArray(p.periods)||p.periods.length>p.count||typeof p.ended!=='boolean'||(mode==='plan'&&p.ended))throw Error('Phase non reconnue.');
+  const periods=p.periods.map(x=>rtPeriodClean(x,x?.q,roster)).sort((a,b)=>a.q-b.q);
+  if(new Set(periods.map(x=>x.q)).size!==periods.length||periods.some(x=>x.q>p.count))throw Error('Périodes en double ou hors match.');
+  const used=new Set(periods.flatMap(x=>[...x.start,...x.events.flatMap(e=>[e.out,e.in])]));
+  if(used.size>12)throw Error('Maximum 12 personnes distinctes par phase.');
+  if(p.ended&&(periods.length!==p.count||periods.some(x=>x.until!==rtDuration(x.q))))throw Error('Confirme chaque période entière avant de déclarer le match terminé.');
+  return {count:p.count,periods,ended:p.ended};
+}
+function rtClean(d){
+  if(!d||d.version!==1||!ldUuid(d.matchId)||!planProDateOk(d.date)||typeof d.opponent!=='string'||!d.opponent.trim()||d.opponent.length>500||!Array.isArray(d.roster)||d.roster.length>24)throw Error('Dossier non reconnu : version existante conservée.');
+  const roster=d.roster.map(p=>{if(!p||!ldUuid(p.id))throw Error('Personne non reconnue.');return {id:p.id,name:rtText(p.name,250),number:rtText(p.number,30)};});
+  const ids=new Set(roster.map(x=>x.id));if(ids.size!==roster.length)throw Error('Personnes en double.');
+  return {version:1,matchId:d.matchId,date:d.date,opponent:d.opponent,roster,plan:rtPhaseClean(d.plan,ids,'plan'),actual:rtPhaseClean(d.actual,ids,'actual'),notes:rtText(d.notes,1500)};
+}
+function rtEmpty(m){const phase=()=>({count:4,periods:[],ended:false});return rtClean({version:1,...rtMatchSnap(m),roster:[],plan:phase(),actual:phase(),notes:''});}
+function rtRow(r,c){if(!r||!ldUuid(r.id)||r.club_id!==c.club||r.team_id!==c.team||r.owner_id!==c.uid||!Number.isFinite(Date.parse(r.updated_at)))throw Error('Dossier hors périmètre.');const d=rtClean(r.workspace_data);if(r.workspace_key!==rtKey(d.matchId))throw Error('Clé de dossier incohérente.');return {...r,workspace_data:d};}
+function rtResetPdf(){if(rtPdfUrl){URL.revokeObjectURL(rtPdfUrl);rtPdfUrl=null;}$('#rtPdfOpen')?.removeAttribute('href');$('#rtPdfResult')?.classList.add('hidden');if($('#apercuTitre')?.textContent===RT_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
+function rtClear(){rtState=null;rtResetPdf();for(const id of ['rtStatus','rtContext','rtSaveState','rtMatch','rtPeriod','rtPeriodTabs','rtLineup','rtTimeline','rtKpis','rtMinutes','rtGroups','rtCoverageState','rtRosterHint','rtModeHint','rtClockHint','rtMinutesHint','rtNotes','rtOut','rtIn',...RT_START]){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}
+  for(const id of ['rtRefresh','rtMatch','rtPreview','rtDownload','rtMode','rtPeriod','rtCount','rtSave','rtSaveBottom','rtSetStart','rtImport','rtCopy','rtPrevious','rtClock','rtOut','rtIn','rtAdd','rtUndo','rtCoverage','rtCover','rtFinish','rtEnded','rtNotes',...RT_START]){const e=$('#'+id);if(e){e.disabled=true;if(['rtClock','rtCoverage','rtNotes'].includes(id))e.value='';if(id==='rtEnded')e.checked=false;}}$('#rtBody')?.classList.add('hidden');
+}
+async function rtRead(s,path,max=10000){let all=[];for(let off=0;off<=max;off+=500){if(!rtValid(s))throw Error('Contexte modifié.');const opts={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit=500&offset='+off,opts);if(!rtValid(s)||!Array.isArray(rows)||rows.length>500)throw Error('Lecture non confirmée.');all.push(...rows);if(all.length>max)throw Error('Lecture incomplète.');if(rows.length<500)return all;}throw Error('Lecture incomplète.');}
+async function rtReadIds(s,ids,club){let out=[];for(let i=0;i<ids.length;i+=40)out.push(...await rtRead(s,'players?id=in.('+ids.slice(i,i+40).join(',')+')&'+club+'&select=id,club_id,full_name,player_number,is_active'));return out;}
+function rtScopeRow(c,r){return r&&r.club_id===c.club&&r.team_id===c.team;}
+function rtOptions(s){const counts=new Map();for(const m of s.data.matches){const k=paMatchLabel(m);counts.set(k,(counts.get(k)||0)+1);}const rows=s.data.matches.map(m=>({id:m.id,date:m.match_date,label:paMatchLabel(m)+(counts.get(paMatchLabel(m))>1?' · fiche '+m.id.slice(0,8):''),archived:false}));for(const r of s.rows.values()){const d=r.workspace_data;if(!rows.some(m=>m.id===d.matchId))rows.push({id:d.matchId,date:d.date,label:fr(d.date)+' · '+d.opponent+' · historique (source non retrouvée)',archived:true});}return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.label.localeCompare(b.label,'fr'));}
+function rtBrief(s){const m=s.data.matches.find(x=>x.id===s.match);if(!m||!s.data.briefs)return null;const rows=s.data.briefs.filter(d=>d.matchId===m.id);return rows.length===1?rows[0]:null;}
+function rtConvoc(s){const ids=s.data.extras?.[s.match]?.selection?.convoquees;if(!Array.isArray(ids))return null;return new Set(ids.filter(ldUuid));}
+function rtSnapshot(p){return {id:p.id,name:String(p.full_name||'Fiche').slice(0,250),number:String(p.player_number??'').slice(0,30)};}
+function rtName(d,id){const p=d?.roster.find(x=>x.id===id);return p?(p.number?'n°'+p.number+' · ':'')+p.name:'Fiche non retrouvée';}
+function rtRoster(s){const map=new Map(s.working?.roster.map(p=>[p.id,p])||[]);for(const p of s.data.players)if(p.is_active!==false||map.has(p.id)||s.working?.date<=ldToday()){if(!map.has(p.id))map.set(p.id,rtSnapshot(p));}return map;}
+function rtEligible(s,id){return rtRoster(s).has(id);}
+function rtCandidate(s,ids,d){const map=rtRoster(s);for(const id of ids){if(!map.has(id))throw Error('Personne hors effectif.');if(!d.roster.some(x=>x.id===id))d.roster.push(map.get(id));}const used=new Set([...(d.plan.periods||[]),...(d.actual.periods||[])].flatMap(p=>[...p.start,...p.events.flatMap(e=>[e.out,e.in])]));
+  // Les personnes encore utilisées sont conservées ; un nouveau choix sera ajouté à la mutation suivante.
+  d.roster=d.roster.filter(p=>used.has(p.id)||ids.includes(p.id));return d;}
+function rtDirty(s){return !!s?.dirty;}
+function rtDiscard(s){return !rtDirty(s)||confirm('Quitter les modifications non enregistrées ? Le dossier enregistré reste intact.');}
+async function rtLoad(refresh=false,wanted=''){
+  const c=planProScope();if(!c){rtClear();$('#rtStatus').textContent='Connecte-toi comme membre du staff.';return;}
+  const prev=rtCurrent();if(prev?.loading||prev?.saving){if(wanted&&prev.loading)prev.wanted=wanted;return;}if(prev?.data&&!refresh){if(wanted&&!rtOptions(prev).some(x=>x.id===wanted))return rtLoad(true,wanted);if(wanted&&wanted!==prev.match)rtSelect(prev,wanted);else rtRender(prev);return;}if(prev&&!rtDiscard(prev))return;
+  const old=wanted||prev?.match||'',mode=prev?.mode||'plan';rtClear();const s={ctx:c,loading:true,saving:false,ready:false,data:null,rows:new Map(),match:'',wanted:old,mode,q:1,working:null,dirty:false};rtState=s;$('#rtStatus').textContent='Chargement des rencontres, de l’effectif et des dossiers privés…';
+  const club='club_id=eq.'+encodeURIComponent(c.club),team='team_id=eq.'+encodeURIComponent(c.team),scope=club+'&'+team,own=scope+'&owner_id=eq.'+encodeURIComponent(c.uid),fields='&select=id,club_id,team_id,owner_id,workspace_key,workspace_data,updated_at',ws=q=>rtRead(s,'coachpro_workspace?'+q+fields,3000);
+  try{const [members,rawMatches,records,principal,briefs]=await Promise.all([rtRead(s,'team_members?'+team+'&member_role=eq.player&select=id,team_id,player_id,member_role'),rtRead(s,'matches?'+scope+'&is_archived=eq.false&select=id,club_id,team_id,match_name,match_date,round_number,quarter_scores,is_archived'),ws(own+'&workspace_key=like.'+RT_PREFIX+'*').catch(()=>null),ws(own+'&workspace_key=eq.principal').catch(()=>null),ws(own+'&workspace_key=like.'+BRIEF_PREFIX+'*').catch(()=>null)]);
+    if(!rtValid(s))return;const ids=[...new Set(members.filter(m=>m.team_id===c.team&&m.member_role==='player'&&ldUuid(m.player_id)).map(m=>m.player_id))],set=new Set(ids),allPlayers=await rtReadIds(s,ids,club);if(!rtValid(s))return;
+    const players=allPlayers.filter(p=>p.club_id===c.club&&set.has(p.id)).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'fr')),matches=rawMatches.filter(m=>rtScopeRow(c,m)&&m.is_archived===false&&ldUuid(m.id)&&planProDateOk(m.match_date));
+    if(new Set(players.map(p=>p.id)).size!==players.length||new Set(matches.map(m=>m.id)).size!==matches.length)throw Error('Fiches en double.');
+    let privateBriefs=null;try{if(briefs!==null)privateBriefs=briefs.map(r=>briefRow(r,c).workspace_data);}catch{}
+    const extraRows=principal?.filter(r=>rtScopeRow(c,r)&&r.owner_id===c.uid&&r.workspace_key==='principal');s.data={players,matches,extras:extraRows?.length===1?extraRows[0].workspace_data?.matchExtras||{}:null,briefs:privateBriefs};
+    try{if(records===null)throw Error('Dossiers indisponibles.');for(const r of records){const row=rtRow(r,c);if(s.rows.has(row.workspace_key))throw Error('Dossiers en double.');s.rows.set(row.workspace_key,row);}s.ready=true;}catch{s.rows=new Map();s.ready=false;}
+    s.loading=false;const opts=rtOptions(s),target=opts.find(x=>x.id===s.wanted)||opts.filter(x=>x.date>=ldToday()&&!x.archived).at(-1)||opts[0];if(target)rtSelect(s,target.id,true);else rtRender(s);
+  }catch(e){if(rtValid(s)){s.loading=false;s.ready=false;$('#rtStatus').textContent='Chargement non confirmé. Actualise pour réessayer.';$('#rtRefresh').disabled=false;}}
+}
+function rtSelect(s,id,initial=false){if(!rtValid(s)||!s.data||s.saving||!rtOptions(s).some(x=>x.id===id))return;if(!initial&&!rtDiscard(s)){$('#rtMatch').value=s.match;return;}s.match=id;s.q=1;s.dirty=false;const row=s.rows.get(rtKey(id)),m=s.data.matches.find(x=>x.id===id);s.working=s.ready?(row?rtClean(rtClone(row.workspace_data)):m?rtEmpty(m):null):null;if(s.working?.date>ldToday())s.mode='plan';rtResetPdf();rtRender(s);}
+function rtPhase(s){return s?.working?.[s.mode]||null;}
+function rtPeriod(s){return rtPhase(s)?.periods.find(x=>x.q===s.q)||null;}
+function rtCanEdit(s){return rtValid(s)&&s.ready&&!s.saving&&!!s.working&&!rtChanged(s);}
+function rtCanPhase(s){return rtCanEdit(s)&&(s.mode==='plan'||s.working.date<=ldToday());}
+function rtOn(p){if(!p)return [];const a=[...p.start];for(const e of p.events)a[a.indexOf(e.out)]=e.in;return a;}
+function rtAggregate(d,mode){const phase=d[mode],minutes=new Map(),groups=new Map(),cover=Array(phase.count).fill(0);let total=0;
+  const segment=(on,secs)=>{if(secs<=0)return;for(const id of on)minutes.set(id,(minutes.get(id)||0)+secs);const ids=[...on].sort(),key=ids.join('|');const g=groups.get(key)||{ids,seconds:0};g.seconds+=secs;groups.set(key,g);};
+  for(const p of phase.periods){cover[p.q-1]=p.until;total+=p.until;let at=0,on=[...p.start];for(const e of p.events){segment(on,e.at-at);on[on.indexOf(e.out)]=e.in;at=e.at;}segment(on,p.until-at);}
+  const full=cover.every((x,i)=>x===rtDuration(i+1)),complete=full&&(mode==='plan'||phase.ended);
+  return {minutes,groups,total,cover,full,complete,expected:cover.reduce((a,_,i)=>a+rtDuration(i+1),0),subs:phase.periods.reduce((a,p)=>a+p.events.length,0)};}
+function rtValue(a,id){return a.minutes.get(id)??(a.complete?0:null);}
+function rtDelta(a,b,id){if(!a.complete||!b.complete||a.expected!==b.expected)return null;return (rtValue(b,id)||0)-(rtValue(a,id)||0);}
+function rtDiff(v){return v===null?'—':(v>0?'+':v<0?'−':'')+rtClock(Math.abs(v));}
+function rtSet(s,d,ids=[]){if(!rtCanEdit(s))return;try{s.working=rtClean(rtCandidate(s,ids,d));s.dirty=true;rtResetPdf();rtRender(s);}catch(e){toast(e.message,true);}}
+function rtMutate(s,fn,ids=[]){if(!rtCanPhase(s))return;const d=rtClone(s.working);try{fn(d,d[s.mode]);d[s.mode].ended=false;rtSet(s,d,ids);}catch(e){toast(e.message,true);}}
+function rtReplacePeriod(phase,q,p){phase.periods=phase.periods.filter(x=>x.q!==q);phase.periods.push(p);}
+function rtSetStart(s){if(!rtCanPhase(s))return;try{const ids=RT_START.map(id=>$('#'+id).value);rtFive(ids,rtRoster(s));const old=rtPeriod(s);if(old&&old.start.every((x,i)=>x===ids[i]))return;if(old&&!confirm('Corriger le cinq de départ de cette période ? Les remplacements existants seront vérifiés.'))return;rtMutate(s,(d,phase)=>rtReplacePeriod(phase,s.q,old?{...old,start:ids}:{q:s.q,start:ids,events:[],until:0}),ids);}catch(e){toast(e.message,true);}}
+function rtAdd(s){if(!rtCanPhase(s))return;try{const p=rtPeriod(s);if(!p)throw Error('Valide le cinq de départ.');const at=rtReadClock($('#rtClock').value,s.q),out=$('#rtOut').value,enter=$('#rtIn').value;if(at<=0||at>=rtDuration(s.q)||at<p.until)throw Error('Le remplacement doit se situer après le début, avant la fin et au plus tôt au point couvert. Corrige la couverture si nécessaire.');if(!rtOn(p).includes(out)||!rtEligible(s,enter)||rtOn(p).includes(enter))throw Error('Choisis un sortant sur le terrain et un entrant sur le banc.');rtMutate(s,(d,phase)=>{const x=phase.periods.find(r=>r.q===s.q);x.events.push({at,out,in:enter});x.until=at;},[enter,out]);}catch(e){toast(e.message,true);}}
+function rtUndo(s){const p=rtPeriod(s);if(!rtCanPhase(s)||!p?.events.length||!confirm('Corriger le dernier remplacement ? La couverture sera ramenée au dernier événement restant, puis à reconfirmer.'))return;rtMutate(s,(d,phase)=>{const x=phase.periods.find(r=>r.q===s.q);x.events.pop();x.until=x.events.at(-1)?.at||0;});}
+function rtCover(s,full=false){if(!rtCanPhase(s))return;try{const p=rtPeriod(s);if(!p)throw Error('Valide le cinq de départ.');const at=full?rtDuration(s.q):rtReadClock($('#rtCoverage').value,s.q);if(at<(p.events.at(-1)?.at||0))throw Error('Couverture antérieure au dernier remplacement.');if(at>p.until&&!confirm(s.mode==='actual'?'Confirmer que tous les remplacements jusqu’à ce point ont été observés ?':'Confirmer le plan jusqu’à ce point ?'))return;rtMutate(s,(d,phase)=>{phase.periods.find(x=>x.q===s.q).until=at;});}catch(e){toast(e.message,true);}}
+function rtSetCount(s,n){if(!rtCanPhase(s))return;const p=rtPhase(s);if(!Number.isInteger(n)||n<4||n>10||p.periods.some(x=>x.q>n)){toast('Une période contenant des données ne peut pas être retirée.',true);rtRender(s);return;}s.q=Math.min(s.q,n);rtMutate(s,(d,phase)=>{phase.count=n;});}
+function rtEnd(s,checked){if(!rtCanPhase(s)||s.mode!=='actual')return;const d=rtClone(s.working);d.actual.ended=checked;if(checked&&(!rtAggregate(d,'actual').full||!confirm('Confirmer le match terminé, prolongations comprises, et tous les relevés complets ?'))){toast('Toutes les périodes doivent être couvertes intégralement.',true);rtRender(s);return;}rtSet(s,d);}
+function rtFill(s,ids){if(!rtCanPhase(s)||!Array.isArray(ids)||ids.length!==5||ids.some(id=>!rtEligible(s,id)))return;RT_START.forEach((id,i)=>{$('#'+id).value=ids[i];});toast('Cinq proposé dans le formulaire. Vérifie puis valide le cinq.');}
+function rtImportFive(s){const b=rtBrief(s);return b?.rotations.filter(x=>x.starter).map(x=>x.id)||[];}
+function rtKpi(label,value,detail){return '<div class="rt-kpi"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong><small>'+esc(detail)+'</small></div>';}
+function rtSummaryRows(d){const a=rtAggregate(d,'plan'),b=rtAggregate(d,'actual'),ids=new Set(d.roster.map(p=>p.id));return {a,b,rows:[...ids].map(id=>({id,plan:rtValue(a,id),actual:rtValue(b,id),delta:rtDelta(a,b,id)})).sort((x,y)=>(y.actual??-1)-(x.actual??-1)||(y.plan??-1)-(x.plan??-1)||rtName(d,x.id).localeCompare(rtName(d,y.id),'fr'))};}
+function rtGroupsRows(d){const a=rtAggregate(d,'plan'),b=rtAggregate(d,'actual'),keys=new Set([...a.groups.keys(),...b.groups.keys()]);return [...keys].map(k=>({ids:(a.groups.get(k)||b.groups.get(k)).ids,plan:a.groups.get(k)?.seconds??(a.complete?0:null),actual:b.groups.get(k)?.seconds??(b.complete?0:null)})).sort((x,y)=>(y.actual??-1)-(x.actual??-1)||(y.plan??-1)-(x.plan??-1));}
+function rtStatusPhase(a,mode){return a.complete?'Complet':a.full&&mode==='actual'?'Périodes couvertes · fin non confirmée':a.total?'Partiel':'Non renseigné';}
+function rtRenderSummary(s){const d=s.working,{a,b,rows}=rtSummaryRows(d),br=rtBrief(s),targets=new Map(br?.rotations.filter(p=>p.minutes!==null).map(p=>[p.id,p.minutes])||[]);
+  $('#rtKpis').innerHTML=rtKpi('Couverture prévue',rtClock(a.total)+' / '+rtClock(a.expected),rtStatusPhase(a,'plan'))+rtKpi('Couverture réelle',rtClock(b.total)+' / '+rtClock(b.expected),rtStatusPhase(b,'actual'))+rtKpi('Temps collectif réel',b.total?rtClock(b.total*5):'—','5 × temps couvert')+rtKpi('Remplacements réels',String(b.subs),b.total?rtStatusPhase(b,'actual'):'Aucun relevé');
+  $('#rtMinutes').innerHTML='<thead><tr><th>Joueur / joueuse</th><th>Objectif avant-match (min)</th><th>Prévu</th><th>Réel</th><th>Écart</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(rtName(d,r.id))+'</td><td class="num">'+esc(targets.get(r.id)??'—')+'</td><td class="num">'+esc(rtClock(r.plan))+'</td><td class="num">'+esc(rtClock(r.actual))+'</td><td class="num">'+esc(rtDiff(r.delta))+'</td></tr>').join('')+(rows.length?'':'<tr><td colspan="5">Aucun cinq renseigné.</td></tr>')+'</tbody>';
+  $('#rtMinutesHint').textContent='MM:SS · — = non renseigné. Les temps partiels sont des durées couvertes, pas des totaux de match. Écart seulement si le prévu et le réel sont complets et de même durée.'+(br?' Objectifs du dossier avant-match lié (lecture seule).':' Aucun dossier avant-match explicitement lié ou lecture indisponible.');
+  const groups=rtGroupsRows(d);$('#rtGroups').innerHTML='<thead><tr><th>Association de cinq</th><th>Prévu</th><th>Réel</th></tr></thead><tbody>'+groups.map(g=>'<tr><td>'+esc(g.ids.map(id=>rtName(d,id)).join(' / '))+'</td><td class="num">'+esc(rtClock(g.plan))+'</td><td class="num">'+esc(rtClock(g.actual))+'</td></tr>').join('')+(groups.length?'':'<tr><td colspan="3">Aucune durée couverte.</td></tr>')+'</tbody>';
+}
+function rtRender(s){
+  if(!rtValid(s)||!s.data||!$('#view-rotations')?.classList.contains('active'))return;
+  const opts=rtOptions(s),d=s.working,edit=rtCanEdit(s),enabled=rtCanPhase(s),p=rtPeriod(s),phase=rtPhase(s),m=s.data.matches.find(m=>m.id===s.match),saved=s.rows.get(s.match?rtKey(s.match):'');
+  $('#rtRefresh').disabled=s.saving;$('#rtMatch').innerHTML=opts.length?opts.map(x=>decisionOpt(x.id,x.label)).join(''):'<option value="">Aucune rencontre enregistrée</option>';$('#rtMatch').value=s.match;$('#rtMatch').disabled=s.saving||!opts.length;
+  $('#rtStatus').textContent=!s.ready?'Lecture des dossiers non confirmée. Actualise avant toute modification.':!opts.length?'Crée ou synchronise la rencontre dans Matchs & Marque, puis actualise.':s.saving?'Enregistrement en cours…':rtChanged(s)?'La fiche source a été modifiée ou n’est plus disponible. Dossier historique conservé en lecture seule.':'Dossiers privés de ce compte, de ce club et de cette équipe.';
+  $('#rtContext').textContent=d?(fr(d.date)+' · '+d.opponent+(d.date>ldToday()?' · Rencontre future':'')+(saved?' · Dossier enregistré':' · Nouveau dossier')):'';
+  $('#rtPreview').disabled=$('#rtDownload').disabled=!(s.ready&&saved&&!s.saving);$('#rtBody').classList.toggle('hidden',!d);
+  if(!d)return;
+  $('#rtMode').value=s.mode;$('#rtMode').disabled=s.saving;$('#rtCount').value=String(phase.count);$('#rtCount').disabled=!enabled;$('#rtPeriod').innerHTML=Array.from({length:phase.count},(_,i)=>decisionOpt(String(i+1),rtPeriodName(i+1)+' · '+rtClock(rtDuration(i+1)))).join('');$('#rtPeriod').value=String(s.q);$('#rtPeriod').disabled=s.saving;
+  $('#rtModeHint').textContent=s.mode==='actual'?(d.date>ldToday()?'Rencontre future : le réel est en lecture seule.':'Saisis les changements réellement observés, sans reprendre automatiquement le plan.'):'Construis le plan de rotation du coach, sans modifier le réel.';
+  $('#rtPeriodTabs').innerHTML=Array.from({length:phase.count},(_,i)=>{const q=i+1,v=phase.periods.find(x=>x.q===q);return '<button class="ghost sm" type="button" data-rt-q="'+q+'" aria-pressed="'+(q===s.q)+'"'+(s.saving?' disabled':'')+'>'+rtPeriodName(q)+' · '+(v?rtClock(v.until)+'/':'— / ')+rtClock(rtDuration(q))+'</button>';}).join('');
+  const roster=rtRoster(s),conv=rtConvoc(s),current=new Set(s.data.players.filter(x=>x.is_active!==false).map(x=>x.id)),name=id=>{const r=roster.get(id);return (r.number?'n°'+r.number+' · ':'')+r.name+(current.has(id)?'':' (historique)')+(conv&&conv.size&&!conv.has(id)?' · hors liste enregistrée':'');},sorted=[...roster.keys()].sort((a,b)=>Number(!!conv?.has(b))-Number(!!conv?.has(a))||name(a).localeCompare(name(b),'fr'));
+  const options=(ids,placeholder)=>decisionOpt('',placeholder)+ids.map(id=>decisionOpt(id,name(id))).join('');
+  $('#rtRosterHint').textContent=conv?conv.size+' personne(s) sur la convocation enregistrée (priorité de l’affichage, pas de modification de la feuille).':'Convocation non retrouvée : sélection manuelle dans l’effectif de cette équipe.';
+  for(let i=0;i<5;i++){const e=$('#'+RT_START[i]);e.innerHTML=options(sorted,'Choisir');e.value=p?.start[i]||'';e.disabled=!enabled;}
+  const on=rtOn(p),off=sorted.filter(id=>!on.includes(id)),other=d.plan.periods.find(x=>x.q===s.q),prior=phase.periods.find(x=>x.q===s.q-1),five=rtImportFive(s);
+  $('#rtSetStart').disabled=!enabled||sorted.length<5;
+  $('#rtImport').disabled=!enabled||s.mode!=='plan'||s.q!==1||five.length!==5||five.some(id=>!roster.has(id));
+  $('#rtCopy').disabled=!enabled||s.mode!=='actual'||!other;$('#rtPrevious').disabled=!enabled||!prior||prior.until!==rtDuration(prior.q);
+  $('#rtLineup').innerHTML=p?'<span>Dernier cinq connu · '+esc(rtClock(rtDuration(s.q)-p.until))+' restant</span>'+on.map(id=>'<span>'+esc(name(id))+'</span>').join(''):'<p class="hint">Valide le cinq de départ avant les remplacements.</p>';
+  $('#rtClockHint').textContent='Chronomètre : '+rtClock(rtDuration(s.q))+' → 0:00';
+  $('#rtOut').innerHTML=options(on,'Choisir le sortant');$('#rtIn').innerHTML=options(off,'Choisir l’entrant');$('#rtOut').value='';$('#rtIn').value='';$('#rtClock').value='';
+  for(const id of ['rtClock','rtOut','rtIn','rtAdd'])$('#'+id).disabled=!enabled||!p||p.until===rtDuration(s.q)||!off.length;
+  $('#rtUndo').disabled=!enabled||!p?.events.length;$('#rtTimeline').innerHTML=p?'<div class="rt-timeline-item"><b>'+rtClock(rtDuration(s.q))+'</b><span>Départ : '+esc(p.start.map(id=>name(id)).join(' / '))+'</span></div>'+p.events.map(e=>'<div class="rt-timeline-item"><b>'+rtClock(rtDuration(s.q)-e.at)+'</b><span>Sort : '+esc(name(e.out))+'<br>Entre : '+esc(name(e.in))+'</span></div>').join(''):'<p class="hint">Aucun remplacement renseigné.</p>';
+  $('#rtCoverage').value=p?rtClock(rtDuration(s.q)-p.until):'';for(const id of ['rtCoverage','rtCover','rtFinish'])$('#'+id).disabled=!enabled||!p;
+  $('#rtCoverageState').textContent=p?rtClock(p.until)+' couvertes sur '+rtClock(rtDuration(s.q))+(p.until===rtDuration(s.q)?' · Période entière confirmée':' · Couverture partielle'):'Aucune couverture.';
+  $('#rtEnded').checked=d.actual.ended;$('#rtEnded').disabled=!enabled||s.mode!=='actual';$('#rtEnded').parentElement?.classList.toggle('hidden',s.mode!=='actual');
+  $('#rtNotes').value=d.notes;$('#rtNotes').disabled=!edit;$('#rtSaveState').textContent=s.saving?'Enregistrement en cours…':s.dirty?'Modifications non enregistrées. Le PDF reprend uniquement le dossier enregistré.':saved?'Dossier enregistré.':'Aucun dossier enregistré. Valide un cinq ou ajoute une observation.';
+  $('#rtSave').disabled=$('#rtSaveBottom').disabled=!edit||!s.dirty;rtRenderSummary(s);
+}
+async function rtSave(){const s=rtCurrent();if(!rtCanEdit(s)||!s.dirty)return;let d,key,old;try{d=rtClean(s.working);key=rtKey(d.matchId);old=s.rows.get(key);}catch(e){toast(e.message,true);return;}
+  s.saving=true;rtResetPdf();rtRender(s);const c=s.ctx,scope='club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team)+'&owner_id=eq.'+encodeURIComponent(c.uid)+'&workspace_key=eq.'+encodeURIComponent(key);
+  try{const body={workspace_data:d,updated_at:new Date(Math.max(Date.now(),old?Date.parse(old.updated_at)+1:0)).toISOString()},opts={method:old?'PATCH':'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'}),body:JSON.stringify(old?body:[{...body,club_id:c.club,team_id:c.team,owner_id:c.uid,workspace_key:key}])};
+    if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/coachpro_workspace'+(old?'?'+scope+'&id=eq.'+encodeURIComponent(old.id)+'&updated_at=eq.'+encodeURIComponent(old.updated_at):''),opts);
+    if(!rtValid(s))return;if(!Array.isArray(rows)||rows.length!==1)throw Error('Écriture non confirmée.');const row=rtRow(rows[0],c);if(row.workspace_key!==key||decisionCanonical(row.workspace_data)!==decisionCanonical(d))throw Error('Version différente.');s.rows.set(key,row);s.working=rtClone(row.workspace_data);s.dirty=false;toast('Dossier de rotations enregistré. Feuille officielle inchangée.');
+  }catch(e){if(rtValid(s)){s.ready=false;toast('Enregistrement non confirmé. Actualise pour vérifier la version distante.',true);}}
+  finally{if(rtValid(s)){s.saving=false;rtRender(s);}}
+}
+function rtReport(s){const d=s.rows.get(rtKey(s.match))?.workspace_data;if(!d)throw Error('Enregistre le dossier avant le PDF.');const {a,b,rows}=rtSummaryRows(d),g=rtGroupsRows(d),phaseLines=(mode)=>{const p=d[mode],list=[];for(let q=1;q<=p.count;q++){const x=p.periods.find(y=>y.q===q);if(!x){list.push(rtPeriodName(q)+' : non renseigné');continue;}list.push(rtPeriodName(q)+' · couverture '+rtClock(x.until)+' / '+rtClock(rtDuration(q))+' · départ : '+x.start.map(id=>rtName(d,id)).join(' / '));for(const e of x.events)list.push(rtClock(rtDuration(q)-e.at)+' restant : '+rtName(d,e.out)+' sort / '+rtName(d,e.in)+' entre');}return list;};
+  return {club:db.club||'Mon club',season:db.saison||'',date:ldToday(),title:RT_TITLE,sections:[{title:'Rencontre et couverture',lines:[fr(d.date)+' · '+d.opponent,'Prévu : '+rtClock(a.total)+' / '+rtClock(a.expected)+' · '+rtStatusPhase(a,'plan'),'Réel : '+rtClock(b.total)+' / '+rtClock(b.expected)+' · '+rtStatusPhase(b,'actual'),'Temps collectif réel : '+(b.total?rtClock(b.total*5):'—')+' · remplacements : '+b.subs,'Document privé · dossier enregistré uniquement. Feuille officielle inchangée.']},{title:'Temps de jeu individuel (MM:SS)',lines:rows.length?rows.map(r=>rtName(d,r.id)+' · prévu '+rtClock(r.plan)+' · réel '+rtClock(r.actual)+' · écart '+rtDiff(r.delta)):['Aucun cinq renseigné.']},{title:'Associations de cinq',lines:g.length?g.map(x=>x.ids.map(id=>rtName(d,id)).join(' / ')+' · prévu '+rtClock(x.plan)+' · réel '+rtClock(x.actual)):['Aucune durée couverte.']},{title:'Chronologie prévue',lines:phaseLines('plan')},{title:'Chronologie réelle',lines:phaseLines('actual')},{title:'Observations du coach',lines:[d.notes||'—','Les durées partielles sont des durées couvertes. — = non renseigné. Écart uniquement pour deux phases complètes de même durée. Aucun +/- déduit.']}]};}
+function rtPreview(){const s=rtCurrent();if(!s?.ready||s.saving||!s.match||!s.rows.has(rtKey(s.match)))return;try{const r=rtReport(s);imprimer(RT_TITLE,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l)+'</p>').join('')).join(''),false);}catch(e){toast('Aperçu indisponible. Essaie Télécharger PDF.',true);}}
+function rtPdfBlob(report){
+  const W=595.28,H=841.89,M=42,scale=1.6,images=[];let canvas,ctx,y=0;
+  function font(size,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';}
+  function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · Dossier privé du coach · Page '+(images.length+1),M,H-25);const base=canvas.toDataURL('image/jpeg',.9).split(',')[1];if(!base)throw Error('Rendu PDF impossible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
+  function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('Rendu PDF indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,68);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',M,29);font(12);ctx.fillText(report.title,M,51);ctx.fillStyle='#d27429';ctx.fillRect(0,68,W,4);y=100;}
+  function wrap(v,size,bold){font(size,bold);const lines=[];String(v??'').split(/\r?\n/).forEach(para=>{let line='';for(const word of para.split(/\s+/)){if(ctx.measureText((line?line+' ':'')+word).width<=W-2*M){line+=(line?' ':'')+word;continue;}if(line){lines.push(line);line='';}for(const ch of word){if(ctx.measureText(line+ch).width>W-2*M&&line){lines.push(line);line='';}line+=ch;}}lines.push(line);});return lines;}
+  function draw(lines,size,bold,color){for(const line of lines){font(size,bold);ctx.fillStyle=color;ctx.fillText(line,M,y);y+=size*1.38;}}
+  const bottom=H-54,body=11,step=body*1.38;
+  function head(title){y+=6;draw(wrap(title,14,true),14,true,'#a95519');y+=2;}
+  function next(title){finish();start();head(title+' (suite)');}
+  start();draw(wrap(report.club+(report.season?' · Saison '+report.season:'')+' · '+frLong(report.date),10,true),10,true,'#24354a');y+=5;
+  for(const sec of report.sections){const first=wrap(sec.lines[0]||'—',body,false);if(y+28+Math.min(first.length,4)*step>bottom){finish();start();}head(sec.title);for(const line of sec.lines){const lines=wrap(line,body,false);if(y+lines.length*step>bottom&&lines.length*step<bottom-140)next(sec.title);for(const single of lines){if(y+step>bottom)next(sec.title);draw([single],body,false,'#24354a');}y+=2;}}
+  finish();return planPerfPdfBlob(images);
+}
+function rtDownload(){const s=rtCurrent();if(!s?.ready||s.saving||!s.match||!s.rows.has(rtKey(s.match)))return;rtResetPdf();try{const blob=rtPdfBlob(rtReport(s));rtPdfUrl=URL.createObjectURL(blob);$('#rtPdfOpen').href=rtPdfUrl;$('#rtPdfMessage').textContent='PDF prêt. Sur iPhone : ouvre le fichier puis Partager → Enregistrer dans Fichiers.';$('#rtPdfResult').classList.remove('hidden');const a=document.createElement('a');a.href=rtPdfUrl;a.download='CoachPro-rotations-'+s.working.date+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}toast('Rapport préparé, lien disponible.');}catch(e){rtResetPdf();toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}}
+$('#rtRefresh')?.addEventListener('click',()=>rtLoad(true));$('#rtMatch')?.addEventListener('change',e=>{const s=rtCurrent();if(s)rtSelect(s,e.target.value);});
+$('#rtMode')?.addEventListener('change',e=>{const s=rtCurrent();if(s?.working&&!s.saving&&['plan','actual'].includes(e.target.value)){s.mode=e.target.value;s.q=Math.min(s.q,rtPhase(s).count);rtRender(s);}});
+function rtSwitch(q){const s=rtCurrent();if(s?.working&&!s.saving&&Number.isInteger(q)&&q>0&&q<=rtPhase(s).count){s.q=q;rtRender(s);}}
+$('#rtPeriod')?.addEventListener('change',e=>rtSwitch(Number(e.target.value)));$('#rtPeriodTabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-rt-q]');if(b)rtSwitch(Number(b.dataset.rtQ));});
+$('#rtCount')?.addEventListener('change',e=>{const s=rtCurrent();if(s)rtSetCount(s,Number(e.target.value));});
+$('#rtSetStart')?.addEventListener('click',()=>rtSetStart(rtCurrent()));$('#rtAdd')?.addEventListener('click',()=>rtAdd(rtCurrent()));$('#rtUndo')?.addEventListener('click',()=>rtUndo(rtCurrent()));$('#rtCover')?.addEventListener('click',()=>rtCover(rtCurrent()));$('#rtFinish')?.addEventListener('click',()=>rtCover(rtCurrent(),true));$('#rtEnded')?.addEventListener('change',e=>rtEnd(rtCurrent(),e.target.checked));
+$('#rtImport')?.addEventListener('click',()=>{const s=rtCurrent();if(s)rtFill(s,rtImportFive(s));});$('#rtCopy')?.addEventListener('click',()=>{const s=rtCurrent();if(s)rtFill(s,s.working.plan.periods.find(x=>x.q===s.q)?.start);});$('#rtPrevious')?.addEventListener('click',()=>{const s=rtCurrent();if(s)rtFill(s,rtOn(rtPhase(s).periods.find(x=>x.q===s.q-1)));});
+$('#rtNotes')?.addEventListener('input',e=>{const s=rtCurrent();if(!rtCanEdit(s))return;s.working.notes=e.target.value.slice(0,1500);s.dirty=true;rtResetPdf();$('#rtSave').disabled=$('#rtSaveBottom').disabled=false;$('#rtSaveState').textContent='Modifications non enregistrées. Le PDF reprend uniquement le dossier enregistré.';});
+$('#rtSave')?.addEventListener('click',rtSave);$('#rtSaveBottom')?.addEventListener('click',rtSave);$('#rtPreview')?.addEventListener('click',rtPreview);$('#rtDownload')?.addEventListener('click',rtDownload);$('#rtPdfOpen')?.addEventListener('click',e=>{if(!rtCurrent()||!rtPdfUrl){e.preventDefault();rtClear();}});
+$('#rtFromMatch')?.addEventListener('click',()=>{const m=matchActif();show('rotations');const id=m?.supabaseId||m?.id;if(ldUuid(id))rtLoad(false,id);else toast('Rencontre non synchronisée : choisis une fiche dans le centre de rotations.',true);});
+$('#rtFromBrief')?.addEventListener('click',()=>{const s=briefCurrent(),m=s?briefLinked(s):null;show('rotations');if(m&&ldUuid(m.id))rtLoad(false,m.id);});
 
 function renderPlanning() {
   renderPlanPro();
@@ -8370,6 +8626,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  rtClear();
   ldClear();
   paClear();
   revisionIdentiteClub++;
@@ -8657,12 +8914,13 @@ function appliquerDroits() {
   const dbVideo=$('#dashboardVideo');if(dbVideo)dbVideo.style.display=joueuse||attente?'none':'';
   const dbPa=$('#dashboardPerformanceAdv');if(dbPa)dbPa.style.display=joueuse||attente?'none':'';
   const dbLd=$('#dashboardPhysicalLoad');if(dbLd)dbLd.style.display=joueuse||attente?'none':'';
-  if(joueuse||attente){ldClear();paClear();vaClear();scoutClear();briefClear();}
+  const dbRt=$('#dashboardRotations');if(dbRt)dbRt.style.display=joueuse||attente?'none':'';
+  if(joueuse||attente){rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
   if (attente) { afficherEcranCompteAttente(); return; }
   const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
   const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
+  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
   const interditsResponsable = ['admin', 'donnees', 'medical'];
@@ -9279,7 +9537,7 @@ function masquerCollectifPourJoueuse() {
    on la ramène à sa propre vue. */
 function garderPerimetreJoueuse() {
   if (typeof estJoueuse !== 'function' || !estJoueuse()) return;
-  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
+  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
                    'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
   const vues = document.querySelectorAll('.view');
   let accueil = null;

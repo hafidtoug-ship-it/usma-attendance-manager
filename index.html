@@ -631,6 +631,30 @@ body{isolation:isolate}
 @media(max-width:650px){.rt-five{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-fields label{flex-basis:130px}.rt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-tabs button,.rt-actions button{min-height:38px}.rt-subhead{align-items:flex-start}.rt-table{min-width:520px}.rt-timeline-item{grid-template-columns:55px 1fr}}
 @media(max-width:350px){.rt-kpis,.rt-five{grid-template-columns:1fr}}
 
+/* Efficacité collective : tables défilantes à l'intérieur, pas sur la page. */
+#view-collective,#view-collective .panel{min-width:0;max-width:100%;box-sizing:border-box}
+.ec-actions,.ec-lineup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ec-fields{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+.ec-fields label,.ec-score label,.ec-note{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;min-width:0}
+.ec-fields label{flex:1 1 160px}
+.ec-fields select,.ec-fields input,.ec-score input,.ec-note textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.ec-note{margin:10px 0}.ec-note textarea{resize:vertical}
+.ec-lineup span{padding:7px 9px;background:#274663;color:#f3f7fb;border:1px solid #506c86;border-radius:7px;font-size:12px;overflow-wrap:anywhere;max-width:100%}
+.ec-score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.ec-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;background:rgba(17,30,47,.64);border:1px solid #465875;border-radius:9px;padding:10px}
+.ec-score b{grid-column:1/-1;font-size:13px;color:#f3d5b6}
+.ec-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:9px;margin:10px 0}
+.ec-kpi{background:rgba(18,30,49,.77);border:1px solid #465875;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:5px;color:#f6f7fc;min-width:0}
+.ec-kpi strong{font-size:21px;color:#f6b66e;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ec-kpi small{font-size:11px;color:#c5d2e2;overflow-wrap:anywhere}
+.ec-notice{padding:9px;border:1px solid #58708d;border-radius:8px;margin:8px 0;overflow-wrap:anywhere;font-size:13px}
+.ec-notice:empty{display:none}.ec-warning{border-color:#c78b39;background:rgba(134,85,23,.2)}
+.ec-table td,.ec-table th{white-space:normal}.ec-table td:first-child{min-width:110px;overflow-wrap:anywhere}.ec-table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ec-chip{display:inline-block;width:72px;height:8px;background:#485569;border-radius:3px;vertical-align:middle;position:relative;overflow:hidden}.ec-chip i{position:absolute;top:0;height:100%;border-radius:3px}.ec-pos{background:#37ad7e;left:50%}.ec-neg{background:#e36d6a;right:50%}
+.ec-positive{color:#78e1b0}.ec-negative{color:#ffa6a6}
+@media(max-width:650px){.ec-fields label{flex-basis:135px}.ec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ec-score-grid{grid-template-columns:1fr}.ec-table{min-width:560px}.ec-actions button{min-height:38px}.ec-kpi strong{font-size:18px}}
+@media(max-width:350px){.ec-kpis{grid-template-columns:1fr}}
+
 .pa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pa-actions button{min-height:42px;max-width:100%;white-space:normal}.pa-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.pa-controls label{display:grid;gap:5px;min-width:0}.pa-controls select,.pa-controls input{width:100%;box-sizing:border-box;min-width:0;margin:0;min-height:42px}.pa-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:9px;margin:12px 0}.pa-kpi{min-width:0;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px;display:grid;gap:5px}.pa-kpi strong{font-size:24px;line-height:1.05;color:var(--orange2);font-variant-numeric:tabular-nums}.pa-kpi small{color:var(--muted);overflow-wrap:anywhere}.pa-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.pa-court-area{min-width:0}.pa-court-wrap{width:100%;max-width:520px;margin:0 auto;background:#0b1220;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:pan-y}.pa-court-wrap svg{display:block;width:100%;height:auto;aspect-ratio:15/14;user-select:none;-webkit-user-select:none}.pa-court-wrap.pa-editable{border-color:#efaa63}.pa-court-wrap.pa-editable svg{cursor:crosshair}.pa-key{display:flex;gap:15px;justify-content:center;font-size:12px;margin:8px 0}.pa-key span{display:flex;gap:5px;align-items:center}.pa-key i{width:11px;height:11px;display:inline-block;border-radius:50%;border:2px solid #fff}.pa-key i.pa-made{background:#3bcf93}.pa-key i.pa-miss{background:#e75a65}.pa-zone-table{margin-top:10px}.pa-zone-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 65px;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding:8px 2px;font-size:13px}.pa-zone-row b{text-align:right;font-variant-numeric:tabular-nums}.pa-zone-row small{text-align:right;color:var(--muted)}.pa-zone-row.total{font-weight:700;border-top:1px solid var(--line)}.pa-shot-list{margin:9px 0;max-width:100%;min-width:0}.pa-shot-list summary{cursor:pointer;color:var(--orange2);font-size:13px}.pa-shot-line{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}.pa-shot-line span{overflow-wrap:anywhere}.pa-shot-line button{white-space:normal;flex-shrink:0}.pa-shot-list>div{max-height:240px;overflow:auto}.pa-chart-wrap{min-width:0;width:100%;overflow-x:auto}.pa-chart-wrap svg{display:block;width:100%;height:auto;min-height:140px}.pa-pdf-result{display:grid;gap:8px;border:1px solid var(--line);padding:10px;border-radius:9px;margin:10px 0}.pa-pdf-result a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:7px;text-align:center}.pa-muted{color:var(--muted)}@media(max-width:760px){.pa-layout{grid-template-columns:1fr}.pa-actions button{flex:1 1 130px}.pa-controls{grid-template-columns:1fr}.pa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pa-kpi strong{font-size:21px}.pa-zone-row{grid-template-columns:minmax(0,1fr) 65px 60px}}
 
 .va-media-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin-top:15px;align-items:start}
@@ -696,7 +720,7 @@ body{isolation:isolate}
     <nav id="nav">
       <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
-      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
+      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="collective">📊 Efficacité collective</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
       <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="clubs" id="navGestionClubs" style="display:none">🏢 Gestion des clubs</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
       <button class="nav-item" data-view="help" id="navCoachProHelp">📘 Guide & assistance</button>
@@ -723,7 +747,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -1048,7 +1072,7 @@ body{isolation:isolate}
             <h2 id="liveTitle">Feuille de marque</h2>
             <div class="panel-tools">
               <select id="liveMatch" class="w300"></select>
-              <button class="primary sm" id="btnPdfMatch">📄 PDF de ce match</button><button type="button" class="ghost sm" id="rtFromMatch">Rotations &amp; temps de jeu</button>
+              <button class="primary sm" id="btnPdfMatch">📄 PDF de ce match</button><button type="button" class="ghost sm" id="rtFromMatch">Rotations &amp; temps de jeu</button><button type="button" class="ghost sm" id="ecFromMatch">Efficacité collective</button>
               <button class="danger sm" id="btnResetLive">Réinitialiser ce match</button>
             </div>
           </div>
@@ -1241,7 +1265,7 @@ body{isolation:isolate}
       <!-- ============ ROTATIONS ============ -->
       <section class="view" id="view-rotations">
         <div class="panel">
-          <div class="panel-head"><h2>Rotations &amp; temps de jeu</h2><div class="panel-tools rt-actions"><button type="button" class="ghost sm" id="rtRefresh">Actualiser</button><button type="button" class="ghost sm" id="rtPreview" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="rtDownload" disabled>Télécharger PDF</button></div></div>
+          <div class="panel-head"><h2>Rotations &amp; temps de jeu</h2><div class="panel-tools rt-actions"><button type="button" class="ghost sm" id="rtRefresh">Actualiser</button><button type="button" class="ghost sm" id="ecFromRot">Efficacité collective</button><button type="button" class="ghost sm" id="rtPreview" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="rtDownload" disabled>Télécharger PDF</button></div></div>
           <p class="hint">Dossier privé du coach · rotations prévues et réellement observées. La feuille de marque et les minutes officielles restent inchangées.</p>
           <div id="rtStatus" role="status" class="hint">Chargement à l'ouverture…</div>
           <div class="rt-fields"><label>Rencontre<select id="rtMatch" disabled></select></label></div>
@@ -1285,6 +1309,63 @@ body{isolation:isolate}
             <div class="table-wrap"><table class="data-table rt-table" id="rtGroups"></table></div>
           </div>
           <div class="panel"><div class="panel-head"><h2>Observations du coach</h2></div><textarea id="rtNotes" rows="4" maxlength="1500" placeholder="Ajustements, équilibre des rotations, points à revoir…"></textarea><p class="hint">Le rapport PDF reprend uniquement les données enregistrées.</p><button type="button" class="primary" id="rtSaveBottom">Enregistrer le dossier</button></div>
+        </div>
+      </section>
+
+      <!-- ============ EFFICACITE COLLECTIVE ============ -->
+      <section class="view" id="view-collective">
+        <div class="panel">
+          <div class="panel-head"><h2>Efficacité collective</h2><div class="panel-tools ec-actions"><button type="button" class="ghost sm" id="ecRefresh">Actualiser</button><button type="button" class="ghost sm" id="ecRotations">Ouvrir les rotations</button><button type="button" class="ghost sm" id="ecPreview" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="ecDownload" disabled>Télécharger PDF</button></div></div>
+          <p class="hint">Analyse privée du coach · cinq réellement observés, scores aux changements, possessions déclarées. La feuille de marque reste inchangée.</p>
+          <div id="ecStatus" role="status" class="hint"></div>
+          <div class="ec-fields"><label>Rencontre<select id="ecMatch" disabled></select></label></div>
+          <div id="ecSource" class="ec-notice"></div>
+          <button type="button" class="ghost sm hidden" id="ecRebase">Reprendre les rotations mises à jour</button>
+          <div id="ecPdfResult" class="ec-notice hidden"><span id="ecPdfMessage"></span> <a id="ecPdfOpen" target="_blank" rel="noopener" class="ghost sm">Ouvrir / partager le PDF</a></div>
+        </div>
+        <div id="ecBody" class="hidden">
+          <div class="panel">
+            <div class="panel-head"><h2>Bilan collectif</h2></div>
+            <div id="ecKpis" class="ec-kpis"></div>
+            <div id="ecOfficial" class="ec-notice"></div>
+            <p class="hint">Les indicateurs portent uniquement sur les intervalles avec deux scores connus. ORtg = points marqués pour 100 possessions de notre équipe ; DRtg = points encaissés pour 100 possessions adverses. Aucun ratio sans dénominateur complet et positif.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Saisir le score d'un intervalle</h2></div>
+            <div class="ec-fields"><label>Quart-temps / prolongation<select id="ecPeriod"></select></label><label>Intervalle de rotation<select id="ecSegment"></select></label></div>
+            <div id="ecLineup" class="ec-lineup"></div><div class="hint" id="ecClock"></div>
+            <p class="hint">Saisis le score <b>depuis le début de cette période</b> (0–0 au départ), juste avant les remplacements à la borne ; à la fin d'une période, attends que toutes ses actions soient terminées. Les points du match entier ne sont pas à saisir ici.</p>
+            <div class="ec-score-grid">
+              <div class="ec-score"><b>Début de l'intervalle</b><label>Nous<input type="number" inputmode="numeric" min="0" max="300" step="1" id="ecStartFor" placeholder="—"></label><label>Adversaire<input type="number" inputmode="numeric" min="0" max="300" step="1" id="ecStartAgainst" placeholder="—"></label></div>
+              <div class="ec-score"><b>Fin de l'intervalle</b><label>Nous<input type="number" inputmode="numeric" min="0" max="300" step="1" id="ecEndFor" placeholder="—"></label><label>Adversaire<input type="number" inputmode="numeric" min="0" max="300" step="1" id="ecEndAgainst" placeholder="—"></label></div>
+            </div>
+            <div class="ec-fields"><label>Possessions de notre équipe (facultatif)<input type="number" inputmode="numeric" id="ecPossFor" min="0" max="200" step="1" placeholder="Non renseigné"></label><label>Possessions adverses (facultatif)<input type="number" inputmode="numeric" id="ecPossAgainst" min="0" max="200" step="1" placeholder="Non renseigné"></label></div>
+            <p class="hint">Compte les possessions terminées dans l'intervalle selon ta convention de relevé. Laisse vide si inconnu ; 0 signifie aucune possession terminée. Les ratios par cinq restent dépendants de cette attribution.</p>
+            <label class="ec-note">Observation<textarea id="ecNote" rows="2" maxlength="400" placeholder="Transition, défense, pertes de balle…"></textarea></label>
+            <div class="ec-actions"><button type="button" class="primary" id="ecSave">Enregistrer ce relevé</button><button type="button" class="ghost sm" id="ecExclude">Exclure du bilan</button></div>
+            <p id="ecSaveState" class="hint" role="status"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Chronologie des écarts</h2></div>
+            <div id="ecHighlights" class="ec-kpis"></div>
+            <div class="table-wrap"><table class="data-table ec-table" id="ecTimeline"></table></div>
+            <p class="hint">Écart par intervalle, et non une série de points supposée entre deux bornes.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Associations de cinq</h2><label class="hint">Trier par <select id="ecSort"><option value="time">Durée analysée</option><option value="delta">Plus/minus (décroissant)</option><option value="off">ORtg (décroissant)</option><option value="def">DRtg (croissant)</option></select></label></div>
+            <div class="table-wrap"><table class="data-table ec-table" id="ecGroups"></table></div>
+            <p class="hint">Le plus/minus est un écart collectif observé, pas une note individuelle ni une preuve de causalité. Comparer aussi la durée et le contexte.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Plus/minus individuel</h2></div>
+            <div class="table-wrap"><table class="data-table ec-table" id="ecPlayers"></table></div>
+          </div>
+          <div class="panel hidden" id="ecArchivePanel">
+            <div class="panel-head"><h2>Versions de rotations précédentes</h2></div>
+            <p class="hint">Les anciennes observations sont conservées et ne sont pas ajoutées au bilan actuel.</p>
+            <div class="ec-fields"><label>Version conservée<select id="ecArchive"></select></label></div>
+            <div class="table-wrap"><table class="data-table ec-table" id="ecArchiveTable"></table></div>
+          </div>
         </div>
       </section>
 
@@ -2183,7 +2264,7 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective'
 };
 function show(view) {
   if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
@@ -2211,6 +2292,7 @@ function show(view) {
   if (view === 'performanceadv') paLoad();
   if (view === 'physicalload') ldLoad();
   if (view === 'rotations') rtLoad();
+  if (view === 'collective') ecLoad();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -5373,6 +5455,144 @@ $('#rtNotes')?.addEventListener('input',e=>{const s=rtCurrent();if(!rtCanEdit(s)
 $('#rtSave')?.addEventListener('click',rtSave);$('#rtSaveBottom')?.addEventListener('click',rtSave);$('#rtPreview')?.addEventListener('click',rtPreview);$('#rtDownload')?.addEventListener('click',rtDownload);$('#rtPdfOpen')?.addEventListener('click',e=>{if(!rtCurrent()||!rtPdfUrl){e.preventDefault();rtClear();}});
 $('#rtFromMatch')?.addEventListener('click',()=>{const m=matchActif();show('rotations');const id=m?.supabaseId||m?.id;if(ldUuid(id))rtLoad(false,id);else toast('Rencontre non synchronisée : choisis une fiche dans le centre de rotations.',true);});
 $('#rtFromBrief')?.addEventListener('click',()=>{const s=briefCurrent(),m=s?briefLinked(s):null;show('rotations');if(m&&ldUuid(m.id))rtLoad(false,m.id);});
+
+/* Efficacité collective : données privées, scores aux bornes réelles du cinq,
+   possessions déclarées ; aucune écriture sur rotations/feuille de marque. */
+const EC_PREFIX='collective-efficiency-v1-',EC_TITLE='Bilan d’efficacité collective',EC_FIELDS=['ecStartFor','ecStartAgainst','ecEndFor','ecEndAgainst','ecPossFor','ecPossAgainst','ecNote'];
+let ecState=null,ecPdfUrl=null;
+function ecCurrent(){return ecState&&planProValid(ecState.ctx)?ecState:null;}
+function ecValid(s){return !!s&&ecCurrent()===s;}
+function ecKey(id){if(!ldUuid(id))throw Error('Rencontre non reconnue.');return EC_PREFIX+id;}
+function ecInt(v,max,required=false){if(v==null||String(v).trim()===''){if(required)throw Error('Renseigne les quatre scores (0 si aucun point).');return null;}if(!/^\d+$/.test(String(v))||!Number.isInteger(Number(v))||Number(v)>max)throw Error('Nombre entier attendu, entre 0 et '+max+'.');return Number(v);}
+function ecSourceClean(x){if(!x||!ldUuid(x.id)||!Number.isFinite(Date.parse(x.updatedAt))||!Array.isArray(x.roster)||x.roster.length>24)throw Error('Source de rotations non reconnue.');const roster=x.roster.map(p=>{if(!p||!ldUuid(p.id))throw Error('Personne non reconnue.');return {id:p.id,name:rtText(p.name,250),number:rtText(p.number,30)};});const ids=new Set(roster.map(x=>x.id));if(ids.size!==roster.length)throw Error('Fiches en double.');return {id:x.id,updatedAt:x.updatedAt,roster,actual:rtPhaseClean(x.actual,ids,'actual')};}
+function ecSourceOf(row){const d=row.workspace_data;return ecSourceClean({id:row.id,updatedAt:row.updated_at,roster:d.roster,actual:d.actual});}
+function ecShape(x){return decisionCanonical({id:x.id,actual:x.actual});}
+function ecSegKey(q,a,b,on){return q+':'+a+':'+b+':'+[...on].sort().join(',');}
+function ecSegments(source){const out=[];for(const p of source.actual.periods){let on=[...p.start],at=0;const add=end=>{if(end>at){const ids=[...on].sort();out.push({q:p.q,start:at,end,ids,key:ecSegKey(p.q,at,end,ids)});}at=end;};for(const e of p.events){add(e.at);on[on.indexOf(e.out)]=e.in;}add(p.until);}return out;}
+function ecPoint(q,at){return q+':'+at;}
+function ecBoundarySet(source){const set=new Set();for(const x of ecSegments(source)){if(x.start>0)set.add(ecPoint(x.q,x.start));set.add(ecPoint(x.q,x.end));}return set;}
+function ecDataClean(x){const source=ecSourceClean(x.source),segments=ecSegments(source),keys=new Set(segments.map(a=>a.key)),bounds=ecBoundarySet(source);if(!Array.isArray(x.scores)||x.scores.length>1220||!Array.isArray(x.relevés)||x.relevés.length>1210)throw Error('Relevés non reconnus.');
+  const scores=x.scores.map(p=>{if(!p||!Number.isInteger(p.q)||!Number.isInteger(p.at)||!bounds.has(ecPoint(p.q,p.at)))throw Error('Score hors des bornes de rotation.');return {q:p.q,at:p.at,f:ecInt(p.f,300,true),a:ecInt(p.a,300,true)};}).sort((a,b)=>a.q-b.q||a.at-b.at);
+  if(new Set(scores.map(p=>ecPoint(p.q,p.at))).size!==scores.length)throw Error('Borne de score en double.');
+  let last=null;for(const p of scores){if(last&&last.q===p.q&&(p.f<last.f||p.a<last.a))throw Error('Le score ne peut pas diminuer dans une période. Corrige les bornes.');last=p;}
+  const relevés=x.relevés.map(r=>{if(!r||!keys.has(r.key)||typeof r.excluded!=='boolean')throw Error('Relevé hors de la rotation.');return {key:r.key,pf:ecInt(r.pf,200),pa:ecInt(r.pa,200),note:rtText(r.note,400),excluded:r.excluded};});
+  if(new Set(relevés.map(r=>r.key)).size!==relevés.length)throw Error('Relevés en double.');
+  return {source,scores,relevés};
+}
+function ecClean(d){if(!d||d.version!==1||!ldUuid(d.matchId)||!planProDateOk(d.date)||typeof d.opponent!=='string'||!d.opponent.trim()||d.opponent.length>500||!Array.isArray(d.history)||d.history.length>20)throw Error('Dossier collectif non reconnu. Version existante conservée.');
+  const now=ecDataClean(d),history=d.history.map(x=>{if(!x||!Number.isFinite(Date.parse(x.archivedAt)))throw Error('Version archivée non reconnue.');return {archivedAt:x.archivedAt,...ecDataClean(x)};});return {version:1,matchId:d.matchId,date:d.date,opponent:d.opponent,...now,history};
+}
+function ecEmpty(m,r){return ecClean({version:1,...rtMatchSnap(m),source:ecSourceOf(r),scores:[],relevés:[],history:[]});}
+function ecRow(r,c){if(!r||!ldUuid(r.id)||r.club_id!==c.club||r.team_id!==c.team||r.owner_id!==c.uid||!Number.isFinite(Date.parse(r.updated_at)))throw Error('Dossier hors périmètre.');const d=ecClean(r.workspace_data);if(r.workspace_key!==ecKey(d.matchId))throw Error('Dossier mal associé.');return {...r,workspace_data:d};}
+function ecName(source,id){const p=source.roster.find(p=>p.id===id);return p?(p.number?'n°'+p.number+' · ':'')+p.name:'Fiche historique';}
+function ecFmt(n){return n==null||!Number.isFinite(n)?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n);}
+function ecDiff(n){return n==null?'—':(n>0?'+':n<0?'−':'')+Math.abs(n);}
+function ecLabel(x){return rtPeriodName(x.q)+' · '+rtClock(rtDuration(x.q)-x.start)+' → '+rtClock(rtDuration(x.q)-x.end);}
+function ecGetScore(d,q,at){return at===0?{q,at,f:0,a:0}:d.scores.find(p=>p.q===q&&p.at===at)||null;}
+function ecFind(d,key){return d.relevés.find(r=>r.key===key)||null;}
+function ecIntervals(d){return ecSegments(d.source).map(x=>{const start=ecGetScore(d,x.q,x.start),end=ecGetScore(d,x.q,x.end),rec=ecFind(d,x.key),excluded=rec?.excluded===true,known=!!start&&!!end&&!excluded;return {...x,startScore:start,endScore:end,rec,known,excluded,seconds:x.end-x.start,f:known?end.f-start.f:null,a:known?end.a-start.a:null,pf:known?rec?.pf??null:null,pa:known?rec?.pa??null:null};});}
+function ecAggregate(rows){const known=rows.filter(x=>x.known),sum=k=>known.reduce((n,x)=>n+x[k],0),time=known.reduce((n,x)=>n+x.seconds,0),total=rows.reduce((n,x)=>n+x.seconds,0),f=known.length?sum('f'):null,a=known.length?sum('a'):null,pf=known.length&&known.every(x=>x.pf!==null)?sum('pf'):null,pa=known.length&&known.every(x=>x.pa!==null)?sum('pa'):null,off=pf>0?100*f/pf:null,def=pa>0?100*a/pa:null;return {time,total,f,a,delta:f===null?null:f-a,pf,pa,off,def,net:off===null||def===null?null:off-def,known:known.length,count:rows.length,pfN:known.filter(x=>x.pf!==null).length,paN:known.filter(x=>x.pa!==null).length};}
+function ecStats(d){const rows=ecIntervals(d),team=ecAggregate(rows),gmap=new Map(),pmap=new Map();for(const row of rows){const k=row.ids.join('|');if(!gmap.has(k))gmap.set(k,{ids:row.ids,rows:[]});gmap.get(k).rows.push(row);for(const id of row.ids){if(!pmap.has(id))pmap.set(id,[]);pmap.get(id).push(row);}}
+  const groups=[...gmap.values()].map(x=>({ids:x.ids,...ecAggregate(x.rows)})).sort((x,y)=>y.time-x.time||y.total-x.total),players=[...pmap].map(([id,r])=>({id,...ecAggregate(r)})).sort((x,y)=>y.time-x.time||ecName(d.source,x.id).localeCompare(ecName(d.source,y.id),'fr'));
+  const known=rows.filter(x=>x.known),positive=known.filter(x=>x.f>x.a).sort((x,y)=>(y.f-y.a)-(x.f-x.a)||x.q-y.q||x.start-y.start)[0]||null,negative=known.filter(x=>x.f<x.a).sort((x,y)=>(x.f-x.a)-(y.f-y.a)||x.q-y.q||x.start-y.start)[0]||null;
+  const expected=Array.from({length:d.source.actual.count},(_,i)=>rtDuration(i+1)).reduce((a,b)=>a+b,0),complete=d.source.actual.ended&&team.total===expected&&team.known===team.count&&team.time===expected;
+  return {rows,team,groups,players,positive,negative,expected,complete};}
+function ecOfficial(s,d){const stat=ecStats(d),m=s.data.matches.find(m=>m.id===d.matchId),official=m&&briefMatchScore(m);if(!m)return 'Fiche officielle non retrouvée ; bilan historique.';if(d.date!==m.match_date||d.opponent!==rtMatchSnap(m).opponent)return 'Fiche officielle modifiée ; le bilan historique ne peut pas être rapproché.';if(!official)return 'Score officiel non renseigné. Aucun rapprochement possible.';const ref='Score officiel : '+official.nous+' – '+official.eux+'. ';if(!stat.complete)return ref+'Bilan partiel : comparaison finale non effectuée.';return ref+(stat.team.f===official.nous&&stat.team.a===official.eux?'Concordance du relevé complet.':'ÉCART : relevé complet '+stat.team.f+' – '+stat.team.a+'. Vérifie les bornes et la feuille officielle, sans modification automatique.');}
+function ecResetPdf(){if(ecPdfUrl){URL.revokeObjectURL(ecPdfUrl);ecPdfUrl=null;}$('#ecPdfOpen')?.removeAttribute('href');$('#ecPdfResult')?.classList.add('hidden');if($('#apercuTitre')?.textContent===EC_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
+function ecClear(){ecState=null;ecResetPdf();for(const id of ['ecStatus','ecSource','ecMatch','ecPeriod','ecSegment','ecLineup','ecClock','ecSaveState','ecKpis','ecOfficial','ecHighlights','ecTimeline','ecGroups','ecPlayers','ecArchive','ecArchiveTable']){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}for(const id of ['ecRefresh','ecRotations','ecPreview','ecDownload','ecMatch','ecPeriod','ecSegment','ecSave','ecExclude','ecRebase','ecArchive',...EC_FIELDS]){const e=$('#'+id);if(e){e.disabled=true;if(EC_FIELDS.includes(id))e.value='';}}$('#ecBody')?.classList.add('hidden');$('#ecRebase')?.classList.add('hidden');$('#ecArchivePanel')?.classList.add('hidden');}
+async function ecRead(s,path,max=3000){const out=[];for(let off=0;off<=max;off+=500){if(!ecValid(s))throw Error('Contexte modifié.');const opts={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit=500&offset='+off,opts);if(!ecValid(s)||!Array.isArray(rows)||rows.length>500)throw Error('Lecture non confirmée.');out.push(...rows);if(out.length>max)throw Error('Lecture incomplète.');if(rows.length<500)return out;}throw Error('Lecture incomplète.');}
+function ecScope(c){return 'club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team);}
+function ecOwn(c){return ecScope(c)+'&owner_id=eq.'+encodeURIComponent(c.uid);}
+const EC_WS_FIELDS='&select=id,club_id,team_id,owner_id,workspace_key,workspace_data,updated_at';
+function ecMatch(s){return s.data?.matches.find(m=>m.id===s.match)||null;}
+function ecRot(s){return s.match?s.rotations.get(rtKey(s.match))||null:null;}
+function ecSourceStatus(s,d=s.working){const m=ecMatch(s),r=ecRot(s);if(!s.rotReady)return 'unavailable';if(!m||!r)return 'missing';const rd=r.workspace_data;if(m.match_date!==rd.date||rtMatchSnap(m).opponent!==rd.opponent||d&&(d.date!==rd.date||d.opponent!==rd.opponent))return 'changed-match';if(d&&ecShape(d.source)!==ecShape(ecSourceOf(r)))return 'changed-rot';return 'current';}
+function ecOptions(s){const a=s.data.matches.filter(m=>m.match_date<=ldToday()).map(m=>({id:m.id,date:m.match_date,label:paMatchLabel(m)+(s.rotations.has(rtKey(m.id))?' · rotations enregistrées':' · sans rotations')}));for(const r of s.records.values()){const d=r.workspace_data;if(!a.some(x=>x.id===d.matchId))a.push({id:d.matchId,date:d.date,label:fr(d.date)+' · '+d.opponent+' · historique'});}const counts=new Map();for(const x of a)counts.set(x.label,(counts.get(x.label)||0)+1);return a.map(x=>({...x,label:x.label+(counts.get(x.label)>1?' · '+x.id.slice(0,8):'')})).sort((x,y)=>y.date.localeCompare(x.date)||x.label.localeCompare(y.label,'fr'));}
+function ecDiscard(s){return !s?.dirty||confirm('Quitter les champs non enregistrés ? Le dossier enregistré reste intact.');}
+async function ecLoad(refresh=false,wanted=''){
+  const c=planProScope();if(!c){ecClear();$('#ecStatus').textContent='Connecte-toi avec un compte staff.';return;}
+  const prev=ecCurrent();if(prev?.loading||prev?.saving){if(wanted&&prev.loading)prev.wanted=wanted;return;}if(prev?.data&&!refresh&&!wanted&&prev.dirty){ecRender(prev,false);return;}if(prev&&!ecDiscard(prev))return;
+  const last=wanted||prev?.match||'',q=prev?.q||1,key=prev?.segment||'';ecClear();const s={ctx:c,loading:true,saving:false,data:null,ready:false,rotReady:false,rotations:new Map(),records:new Map(),match:'',wanted:last,working:null,q,segment:key,dirty:false,archive:0};ecState=s;$('#ecStatus').textContent='Chargement des matchs, rotations et analyses privées…';
+  const ws=q=>ecRead(s,'coachpro_workspace?'+ecOwn(c)+'&workspace_key=like.'+q+'*'+EC_WS_FIELDS);
+  try{const [matches,rotations,docs]=await Promise.all([ecRead(s,'matches?'+ecScope(c)+'&is_archived=eq.false&select=id,club_id,team_id,match_name,match_date,round_number,quarter_scores,is_archived'),ws(RT_PREFIX).catch(()=>null),ws(EC_PREFIX).catch(()=>null)]);
+    if(!ecValid(s))return;const rows=matches.filter(m=>rtScopeRow(c,m)&&m.is_archived===false&&ldUuid(m.id)&&planProDateOk(m.match_date));if(new Set(rows.map(x=>x.id)).size!==rows.length)throw Error('Rencontres en double.');s.data={matches:rows};
+    try{if(rotations===null)throw Error('Rotations indisponibles.');for(const r of rotations){const row=rtRow(r,c);if(s.rotations.has(row.workspace_key))throw Error('Dossier rotation en double.');s.rotations.set(row.workspace_key,row);}s.rotReady=true;}catch{s.rotations=new Map();s.rotReady=false;}
+    try{if(docs===null)throw Error('Analyses indisponibles.');for(const r of docs){const row=ecRow(r,c);if(s.records.has(row.workspace_key))throw Error('Dossier en double.');s.records.set(row.workspace_key,row);}s.ready=true;}catch{s.records=new Map();s.ready=false;}
+    s.loading=false;const opts=ecOptions(s),wanted=opts.find(x=>x.id===s.wanted)||opts.find(x=>s.rotations.has(rtKey(x.id)))||opts[0];if(wanted)ecSelect(s,wanted.id,true);else ecRender(s);
+  }catch(e){if(ecValid(s)){s.loading=false;s.ready=false;$('#ecStatus').textContent='Lecture non confirmée. Clique sur Actualiser.';$('#ecRefresh').disabled=false;}}
+}
+function ecSelect(s,id,initial=false){if(!ecValid(s)||!s.data||s.saving||!ecOptions(s).some(x=>x.id===id))return;if(!initial&&!ecDiscard(s)){$('#ecMatch').value=s.match;return;}const previous=s.match||s.wanted;s.match=id;s.dirty=false;s.archive=0;s.sort='time';const saved=s.records.get(ecKey(id)),m=ecMatch(s),r=ecRot(s);
+  s.working=s.ready?(saved?ecClean(rtClone(saved.workspace_data)):m&&r&&ecSourceStatus(s,null)==='current'?ecEmpty(m,r):null):null;if(id!==previous){s.q=1;s.segment='';}ecSelectSegmentDefault(s);ecResetPdf();ecRender(s);}
+function ecSelectSegmentDefault(s){const rows=s.working?ecSegments(s.working.source):[],qs=[...new Set(rows.map(x=>x.q))];if(!qs.includes(s.q))s.q=qs[0]||1;const a=rows.filter(x=>x.q===s.q);if(!a.some(x=>x.key===s.segment))s.segment=(a.find(x=>!ecGetScore(s.working,x.q,x.end))||a[0])?.key||'';}
+function ecSegment(s){return s?.working?ecSegments(s.working.source).find(x=>x.key===s.segment)||null:null;}
+function ecCanEdit(s){return ecValid(s)&&s.ready&&!s.saving&&!!s.working&&s.working.date<=ldToday()&&ecSourceStatus(s)==='current';}
+function ecCanSave(s){return ecCanEdit(s)&&!!ecSegment(s);}
+function ecChg(s,q,key=''){if(!ecValid(s)||!s.working||s.saving)return;if(!ecDiscard(s)){$('#ecPeriod').value=String(s.q);$('#ecSegment').value=s.segment;return;}const rows=ecSegments(s.working.source);if(!rows.some(x=>x.q===q))return;s.q=q;s.segment=key;s.dirty=false;ecSelectSegmentDefault(s);ecRender(s);}
+function ecSetScore(d,q,at,f,a){if(at===0){if(f!==0||a!==0)throw Error('Le score de la période commence à 0 – 0.');return;}const old=d.scores.find(p=>p.q===q&&p.at===at);if(old){old.f=f;old.a=a;}else d.scores.push({q,at,f,a});}
+function ecCandidate(s){if(!ecCanSave(s))throw Error('Lecture ou rotations non confirmées.');const x=ecSegment(s),d=rtClone(s.working),[f0,a0,f1,a1]=EC_FIELDS.slice(0,4).map(id=>ecInt($('#'+id).value,300,true));
+  if(f1<f0||a1<a0)throw Error('Le score doit être croissant.');const oldA=ecGetScore(d,x.q,x.start),oldB=ecGetScore(d,x.q,x.end),changed=(old,f,a)=>old&&(old.f!==f||old.a!==a);if((changed(oldA,f0,a0)||changed(oldB,f1,a1))&&!confirm('Corriger le score d’une borne partagée ? Les écarts des intervalles voisins seront recalculés.'))return null;
+  ecSetScore(d,x.q,x.start,f0,a0);ecSetScore(d,x.q,x.end,f1,a1);const r={key:x.key,pf:ecInt($('#ecPossFor').value,200),pa:ecInt($('#ecPossAgainst').value,200),note:$('#ecNote').value,excluded:false};d.relevés=d.relevés.filter(y=>y.key!==x.key);d.relevés.push(r);return ecClean(d);
+}
+function ecRebaseCandidate(s){const r=ecRot(s),d=rtClone(s.working);if(!r||ecSourceStatus(s)!=='changed-rot')throw Error('Source non disponible.');if(d.history.length>=20)throw Error('Limite d’historique atteinte : aucun ancien relevé n’a été supprimé.');d.history.push({archivedAt:new Date().toISOString(),source:d.source,scores:d.scores,relevés:d.relevés});d.source=ecSourceOf(r);const keys=new Set(ecSegments(d.source).map(x=>x.key)),bounds=ecBoundarySet(d.source);d.scores=d.scores.filter(p=>bounds.has(ecPoint(p.q,p.at)));d.relevés=d.relevés.filter(r=>keys.has(r.key));return ecClean(d);}
+function ecKpi(label,value,detail){return '<div class="ec-kpi"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong><small>'+esc(detail)+'</small></div>';}
+function ecTone(n){return n>0?' ec-positive':n<0?' ec-negative':'';}
+function ecTimelineHTML(d,editable=true){const stat=ecStats(d),max=Math.max(1,...stat.rows.filter(x=>x.known).map(x=>Math.abs(x.f-x.a)));return '<thead><tr><th>Intervalle</th><th>Cinq observé</th><th>Score période début → fin</th><th>Écart</th><th>Poss. nous / adv.</th><th>État</th></tr></thead><tbody>'+stat.rows.map(x=>{const delta=x.known?x.f-x.a:null,score=p=>p?p.f+'–'+p.a:'—',label=esc(ecLabel(x)),btn=editable?'<button type="button" class="ghost sm" data-ec-segment="'+esc(x.key)+'">'+label+'</button>':label,bar=delta===null?'':'<span class="ec-chip" aria-hidden="true"><i class="'+(delta>=0?'ec-pos':'ec-neg')+'" style="width:'+Math.abs(delta)/max*50+'%"></i></span> ';return '<tr><td>'+btn+'</td><td>'+esc(x.ids.map(id=>ecName(d.source,id)).join(' / '))+'</td><td class="num">'+esc(score(x.startScore)+' → '+score(x.endScore))+'</td><td class="num'+ecTone(delta)+'">'+bar+esc(ecDiff(delta))+'</td><td class="num">'+esc(ecFmt(x.rec?.pf)+' / '+ecFmt(x.rec?.pa))+'</td><td>'+esc((x.excluded?'Exclu · conservé':x.known?'Score renseigné':'Score manquant')+(x.rec?.note?' · '+x.rec.note:''))+'</td></tr>';}).join('')+(stat.rows.length?'':'<tr><td colspan="6">Aucune durée réelle couverte.</td></tr>')+'</tbody>';}
+function ecRenderStats(s){const d=s.working,stat=ecStats(d),t=stat.team,caption=stat.complete?'Match couvert intégralement':'Bilan partiel · uniquement scores renseignés';
+  $('#ecKpis').innerHTML=ecKpi('Temps analysé',rtClock(t.time)+' / '+rtClock(t.total),'Temps de rotations couvert · match '+rtClock(stat.expected))+ecKpi('Points observés',t.f===null?'—':t.f+' – '+t.a,caption)+ecKpi('Plus/minus collectif',ecDiff(t.delta),t.known+'/'+t.count+' intervalles avec scores')+ecKpi('ORtg',ecFmt(t.off),t.pfN+'/'+t.known+' intervalles avec possessions nous')+ecKpi('DRtg',ecFmt(t.def),t.paN+'/'+t.known+' intervalles avec possessions adv.')+ecKpi('Net rating',t.net===null?'—':(t.net>0?'+':'')+ecFmt(t.net),'ORtg − DRtg');
+  const official=ecOfficial(s,d);$('#ecOfficial').textContent=official;$('#ecOfficial').classList.toggle('ec-warning',official.includes('ÉCART')||official.includes('modifiée'));
+  const highlight=(x)=>x?ecLabel(x)+' · '+x.f+'–'+x.a+' · '+rtClock(x.seconds):'Aucun intervalle correspondant';$('#ecHighlights').innerHTML=ecKpi('Écart positif le plus marqué',ecDiff(stat.positive?stat.positive.f-stat.positive.a:null),highlight(stat.positive))+ecKpi('Écart négatif le plus marqué',ecDiff(stat.negative?stat.negative.f-stat.negative.a:null),highlight(stat.negative));
+  $('#ecTimeline').innerHTML=ecTimelineHTML(d);
+  const sort=['time','delta','off','def'].includes(s.sort)?s.sort:'time';$('#ecSort').value=sort;const groups=stat.groups.slice().sort((a,b)=>{const av=a[sort],bv=b[sort];return (av===null)-(bv===null)||(sort==='def'?(av??0)-(bv??0):(bv??0)-(av??0))||b.time-a.time;});
+  const body=(rows,name)=>rows.map(r=>'<tr><td>'+esc(name(r))+'</td><td class="num">'+esc(rtClock(r.time)+' / '+rtClock(r.total))+'</td><td class="num">'+esc(r.f===null?'—':r.f+' – '+r.a)+'</td><td class="num'+ecTone(r.delta)+'">'+esc(ecDiff(r.delta))+'</td><td class="num">'+esc(ecFmt(r.off))+'</td><td class="num">'+esc(ecFmt(r.def))+'</td><td class="num">'+esc(ecFmt(r.net))+'</td></tr>').join('');
+  $('#ecGroups').innerHTML='<thead><tr><th>Association</th><th>Analysé / couvert</th><th>Points</th><th>+/−</th><th>ORtg</th><th>DRtg</th><th>Net</th></tr></thead><tbody>'+body(groups,r=>r.ids.map(id=>ecName(d.source,id)).join(' / '))+(stat.groups.length?'':'<tr><td colspan="7">Aucun cinq couvert.</td></tr>')+'</tbody>';
+  $('#ecPlayers').innerHTML='<thead><tr><th>Joueur / joueuse</th><th>Analysé / couvert</th><th>Points équipe</th><th>+/−</th></tr></thead><tbody>'+stat.players.map(r=>'<tr><td>'+esc(ecName(d.source,r.id))+'</td><td class="num">'+esc(rtClock(r.time)+' / '+rtClock(r.total))+'</td><td class="num">'+esc(r.f===null?'—':r.f+' – '+r.a)+'</td><td class="num'+ecTone(r.delta)+'">'+esc(ecDiff(r.delta))+'</td></tr>').join('')+(stat.players.length?'':'<tr><td colspan="4">Aucun temps couvert.</td></tr>')+'</tbody>';
+}
+function ecRenderArchive(s){const history=s.working?.history||[];$('#ecArchivePanel').classList.toggle('hidden',!history.length);if(!history.length){$('#ecArchiveTable').innerHTML='';return;}if(!Number.isInteger(s.archive)||s.archive<0||s.archive>=history.length)s.archive=history.length-1;$('#ecArchive').innerHTML=history.map((x,i)=>decisionOpt(String(i),'Version '+(i+1)+' · '+String(x.archivedAt).slice(0,16).replace('T',' '))).join('');$('#ecArchive').value=String(s.archive);$('#ecArchive').disabled=false;$('#ecArchiveTable').innerHTML=ecTimelineHTML(history[s.archive],false);}
+function ecRender(s,fill=true){if(!ecValid(s)||!s.data||!$('#view-collective')?.classList.contains('active'))return;const opts=ecOptions(s),d=s.working,has=s.match&&s.records.has(ecKey(s.match)),x=ecSegment(s),state=s.match?ecSourceStatus(s):'missing',edit=ecCanSave(s),sourceMsg={current:'Rotations réelles enregistrées · source en lecture seule.',unavailable:'Lecture des rotations non confirmée. Aucun relevé ne peut être modifié.',missing:'Aucun dossier de rotations réel enregistré pour cette rencontre (ou source non retrouvée). Ouvre Rotations & temps de jeu, enregistre les périodes puis actualise.', 'changed-match':'La fiche match ou l’identité des rotations a changé. Analyse historique conservée en lecture seule.', 'changed-rot':'Les rotations réelles ont changé. Le bilan affiché correspond à l’ancienne version ; reprends explicitement la nouvelle source pour continuer.'};
+  $('#ecStatus').textContent=s.saving?'Enregistrement en cours…':!s.ready?'Lecture ou sauvegarde non confirmée. Actualise avant toute modification.':opts.length?'Dossiers privés de ce compte, de ce club et de cette équipe.':'Aucune rencontre passée enregistrée.';
+  $('#ecRefresh').disabled=s.saving;$('#ecRotations').disabled=s.saving||!s.match;$('#ecMatch').innerHTML=opts.length?opts.map(m=>decisionOpt(m.id,m.label)).join(''):'<option value="">Aucune rencontre</option>';$('#ecMatch').value=s.match;$('#ecMatch').disabled=s.saving||!opts.length;
+  $('#ecSource').textContent=(d?fr(d.date)+' · '+d.opponent+' · ':'')+(sourceMsg[state]||'')+(d&&state==='current'&&!ecSegments(d.source).length?' Aucun intervalle couvert : renseigne au moins une période dans les rotations.':'');$('#ecSource').classList.toggle('ec-warning',state!=='current');$('#ecRebase').classList.toggle('hidden',!(d&&state==='changed-rot'&&s.ready));$('#ecRebase').disabled=s.saving||!s.ready||state!=='changed-rot';
+  $('#ecPreview').disabled=$('#ecDownload').disabled=!(has&&s.ready&&!s.saving);$('#ecBody').classList.toggle('hidden',!d);if(!d)return;
+  const rows=ecSegments(d.source),qs=[...new Set(rows.map(y=>y.q))],parts=rows.filter(y=>y.q===s.q);$('#ecPeriod').innerHTML=qs.length?qs.map(q=>decisionOpt(String(q),rtPeriodName(q))).join(''):'<option value="">Aucune période couverte</option>';$('#ecPeriod').value=String(s.q);$('#ecPeriod').disabled=s.saving||!qs.length;
+  $('#ecSegment').innerHTML=parts.length?parts.map(y=>decisionOpt(y.key,ecLabel(y)+' · '+rtClock(y.end-y.start)+(ecFind(d,y.key)?.excluded?' · exclu':ecGetScore(d,y.q,y.start)&&ecGetScore(d,y.q,y.end)?' · renseigné':''))).join(''):'<option value="">Aucun intervalle</option>';$('#ecSegment').value=s.segment;$('#ecSegment').disabled=s.saving||!parts.length;
+  $('#ecLineup').innerHTML=x?x.ids.map(id=>'<span>'+esc(ecName(d.source,id))+'</span>').join(''):'';$('#ecClock').textContent=x?ecLabel(x)+' · durée '+rtClock(x.end-x.start):'Aucun intervalle réel disponible.';
+  const rec=x?ecFind(d,x.key):null,start=x?ecGetScore(d,x.q,x.start):null,end=x?ecGetScore(d,x.q,x.end):null;
+  if(fill){const values=[start?.f,start?.a,end?.f,end?.a,rec?.pf,rec?.pa,rec?.note];EC_FIELDS.forEach((id,i)=>{$('#'+id).value=values[i]??'';});}
+  for(const id of EC_FIELDS)$('#'+id).disabled=!edit||((id==='ecStartFor'||id==='ecStartAgainst')&&x?.start===0);
+  $('#ecSave').disabled=!edit;$('#ecExclude').disabled=!edit||!start||!end;$('#ecExclude').textContent=rec?.excluded?'Réintégrer au bilan':'Exclure du bilan';
+  $('#ecSaveState').textContent=s.saving?'Enregistrement en cours…':!s.ready?'Actualise pour vérifier la version distante.':s.dirty?'Champs non enregistrés.':rec?.excluded?'Relevé exclu et conservé.':start&&end?'Scores disponibles · enregistre pour modifier.':'Scores manquants · aucun écart calculé.';
+  ecRenderStats(s);ecRenderArchive(s);
+}
+async function ecPersist(s,d,rebase=false){if(!ecValid(s)||!s.ready||s.saving||!s.working)return;const old=s.records.get(ecKey(s.match)),c=s.ctx,key=ecKey(s.match);s.saving=true;ecResetPdf();ecRender(s,false);
+  try{if(JSON.stringify(d).length>800000)throw Error('Le dossier atteint sa limite de taille. Ancienne version conservée.');
+    // Avant chaque écriture : relire la source dans le périmètre exact, et vérifier sa structure actuelle.
+    const rr=await ecRead(s,'coachpro_workspace?'+ecOwn(c)+'&workspace_key=eq.'+encodeURIComponent(rtKey(s.match))+EC_WS_FIELDS);if(rr.length!==1)throw Error('Source non confirmée.');const r=rtRow(rr[0],c);if(ecShape(ecSourceOf(r))!==ecShape(d.source)||r.workspace_data.date!==d.date||r.workspace_data.opponent!==d.opponent)throw Error('Rotations modifiées depuis le chargement.');
+    // Vérifier aussi la fiche officielle (identité, pas le score qui peut évoluer).
+    const mm=await ecRead(s,'matches?'+ecScope(c)+'&id=eq.'+encodeURIComponent(s.match)+'&is_archived=eq.false&select=id,club_id,team_id,match_name,match_date,round_number,quarter_scores,is_archived',3);if(mm.length!==1||!rtScopeRow(c,mm[0])||mm[0].id!==d.matchId||mm[0].is_archived!==false||mm[0].match_date!==d.date||rtMatchSnap(mm[0]).opponent!==d.opponent)throw Error('Fiche de match modifiée.');
+    if(!ecValid(s))return;const scope=ecOwn(c)+'&workspace_key=eq.'+encodeURIComponent(key),body={workspace_data:d,updated_at:new Date(Math.max(Date.now(),old?Date.parse(old.updated_at)+1:0)).toISOString()},opts={method:old?'PATCH':'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'}),body:JSON.stringify(old?body:[{...body,club_id:c.club,team_id:c.team,owner_id:c.uid,workspace_key:key}])};
+    if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/coachpro_workspace'+(old?'?'+scope+'&id=eq.'+encodeURIComponent(old.id)+'&updated_at=eq.'+encodeURIComponent(old.updated_at):''),opts);
+    if(!ecValid(s))return;if(!Array.isArray(rows)||rows.length!==1)throw Error('Écriture non confirmée.');const row=ecRow(rows[0],c);if(row.workspace_key!==key||decisionCanonical(row.workspace_data)!==decisionCanonical(d))throw Error('Version différente.');
+    s.rotations.set(r.workspace_key,r);s.data.matches=s.data.matches.map(m=>m.id===d.matchId?mm[0]:m);s.records.set(key,row);s.working=rtClone(row.workspace_data);s.dirty=false;if(rebase)s.archive=s.working.history.length-1;ecSelectSegmentDefault(s);toast(rebase?'Nouvelle source enregistrée ; ancienne version conservée.':'Relevé enregistré. La feuille officielle reste inchangée.');
+  }catch(e){if(ecValid(s)){s.ready=false;toast((e?.message==='Rotations modifiées depuis le chargement.'||e?.message==='Fiche de match modifiée.')?e.message+' Actualise.':'Enregistrement non confirmé. Actualise pour vérifier la version distante.',true);}}
+  finally{if(ecValid(s)){s.saving=false;ecRender(s,!s.dirty);}}
+}
+function ecSave(){const s=ecCurrent();if(!ecCanSave(s))return;try{const d=ecCandidate(s);if(d)ecPersist(s,d);}catch(e){toast(e.message,true);$('#ecSaveState').textContent=e.message;}}
+function ecExclude(){const s=ecCurrent(),x=ecSegment(s);if(!ecCanSave(s)||!x)return;if(s.dirty&&!ecDiscard(s))return;const d=rtClone(s.working),r=ecFind(d,x.key)||{key:x.key,pf:null,pa:null,note:'',excluded:false};if(!ecGetScore(d,x.q,x.start)||!ecGetScore(d,x.q,x.end))return;if(!confirm(r.excluded?'Réintégrer cet intervalle avec ses scores enregistrés ?':'Exclure cet intervalle du bilan sans supprimer ses scores et possessions ?'))return;r.excluded=!r.excluded;d.relevés=d.relevés.filter(z=>z.key!==x.key);d.relevés.push(r);try{ecPersist(s,ecClean(d));}catch(e){toast(e.message,true);}}
+function ecRebase(){const s=ecCurrent();if(!s?.ready||s.saving||!s.working||ecSourceStatus(s)!=='changed-rot'||!ecDiscard(s))return;if(!confirm('Reprendre la nouvelle chronologie ? Les scores aux mêmes bornes et possessions des intervalles identiques sont repris. Une copie complète de l’ancienne version est conservée.'))return;try{ecPersist(s,ecRebaseCandidate(s),true);}catch(e){toast(e.message,true);}}
+function ecReport(s){const d=s.records.get(ecKey(s.match))?.workspace_data;if(!d)throw Error('Aucun dossier enregistré.');const stat=ecStats(d),t=stat.team,state=ecSourceStatus(s,d),score=p=>p?p.f+'–'+p.a:'—',line=(r,name)=>name+' · '+rtClock(r.time)+' / '+rtClock(r.total)+' · points '+(r.f===null?'—':r.f+'–'+r.a)+' · +/- '+ecDiff(r.delta)+' · ORtg '+ecFmt(r.off)+' · DRtg '+ecFmt(r.def)+' · Net '+ecFmt(r.net);
+  return {club:db.club||'Mon club',season:db.saison||'',date:ldToday(),title:EC_TITLE,sections:[{title:'Rencontre et périmètre',lines:[fr(d.date)+' · '+d.opponent,'Source rotations : '+(state==='current'?'version actuelle':'version historique ou non confirmée')+' · '+String(d.source.updatedAt).slice(0,16).replace('T',' '),'Temps analysé : '+rtClock(t.time)+' / '+rtClock(t.total)+' couvert · durée attendue '+rtClock(stat.expected),stat.complete?'Match intégralement couvert':'Bilan partiel : seuls les intervalles renseignés sont inclus.',ecOfficial(s,d),'Document privé · scores relatifs aux périodes, relevés avant les changements · feuille de marque inchangée.']},{title:'Indicateurs collectifs',lines:['Points observés : '+(t.f===null?'—':t.f+' – '+t.a)+' · +/- '+ecDiff(t.delta),'ORtg '+ecFmt(t.off)+' · DRtg '+ecFmt(t.def)+' · Net '+ecFmt(t.net),'Possessions déclarées : nous '+ecFmt(t.pf)+' ; adversaire '+ecFmt(t.pa)+' · couverture '+t.pfN+'/'+t.known+' et '+t.paN+'/'+t.known,'ORtg/DRtg : points pour 100 possessions connues. Le +/- est collectif. '+d.history.length+' version(s) précédente(s) exclue(s) du bilan.']},{title:'Intervalles marquants',lines:['Positif : '+(stat.positive?ecLabel(stat.positive)+' · '+ecDiff(stat.positive.f-stat.positive.a):'—'),'Négatif : '+(stat.negative?ecLabel(stat.negative)+' · '+ecDiff(stat.negative.f-stat.negative.a):'—')]},{title:'Associations de cinq',lines:stat.groups.length?stat.groups.map(r=>line(r,r.ids.map(id=>ecName(d.source,id)).join(' / '))):['Aucune association couverte.']},{title:'Plus/minus individuel',lines:stat.players.length?stat.players.map(r=>ecName(d.source,r.id)+' · '+rtClock(r.time)+' / '+rtClock(r.total)+' · +/- '+ecDiff(r.delta)):['Aucun joueur couvert.']},{title:'Chronologie et observations',lines:stat.rows.length?stat.rows.map(x=>ecLabel(x)+' · '+score(x.startScore)+' → '+score(x.endScore)+' · '+(x.excluded?'Exclu, conservé':x.known?'écart '+ecDiff(x.f-x.a):'Score manquant')+' · poss. '+ecFmt(x.rec?.pf)+' / '+ecFmt(x.rec?.pa)+(x.rec?.note?' · '+x.rec.note:'')):['Aucun intervalle.']}]};}
+function ecPreview(){const s=ecCurrent();if(!s?.ready||s.saving||!s.match||!s.records.has(ecKey(s.match)))return;try{const r=ecReport(s);imprimer(EC_TITLE,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l)+'</p>').join('')).join(''),false);}catch(e){toast('Aperçu indisponible. Essaie Télécharger PDF.',true);}}
+function ecDownload(){const s=ecCurrent();if(!s?.ready||s.saving||!s.match||!s.records.has(ecKey(s.match)))return;ecResetPdf();try{const blob=rtPdfBlob(ecReport(s));ecPdfUrl=URL.createObjectURL(blob);$('#ecPdfOpen').href=ecPdfUrl;$('#ecPdfMessage').textContent='PDF prêt. Sur iPhone : ouvre le fichier puis Partager → Enregistrer dans Fichiers.';$('#ecPdfResult').classList.remove('hidden');const a=document.createElement('a');a.href=ecPdfUrl;a.download='CoachPro-efficacite-'+s.working.date+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}toast('Rapport préparé, lien disponible.');}catch(e){ecResetPdf();toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}}
+$('#ecRefresh')?.addEventListener('click',()=>ecLoad(true));$('#ecMatch')?.addEventListener('change',e=>{const s=ecCurrent();if(s)ecSelect(s,e.target.value);});$('#ecPeriod')?.addEventListener('change',e=>{const s=ecCurrent();if(s)ecChg(s,Number(e.target.value));});$('#ecSegment')?.addEventListener('change',e=>{const s=ecCurrent();if(s)ecChg(s,s.q,e.target.value);});
+$('#ecTimeline')?.addEventListener('click',e=>{const b=e.target.closest('[data-ec-segment]'),s=ecCurrent(),x=s?.working&&b?ecSegments(s.working.source).find(y=>y.key===b.dataset.ecSegment):null;if(x){ecChg(s,x.q,x.key);$('#ecSegment').scrollIntoView({block:'center',behavior:'smooth'});}});
+for(const id of EC_FIELDS)$('#'+id)?.addEventListener('input',()=>{const s=ecCurrent();if(ecCanSave(s)){s.dirty=true;$('#ecSaveState').textContent='Champs non enregistrés.';}});
+$('#ecSave')?.addEventListener('click',ecSave);$('#ecExclude')?.addEventListener('click',ecExclude);$('#ecRebase')?.addEventListener('click',ecRebase);$('#ecPreview')?.addEventListener('click',ecPreview);$('#ecDownload')?.addEventListener('click',ecDownload);
+$('#ecSort')?.addEventListener('change',e=>{const s=ecCurrent();if(s?.working){s.sort=e.target.value;ecRenderStats(s);}});
+$('#ecArchive')?.addEventListener('change',e=>{const s=ecCurrent();if(s?.working){s.archive=Number(e.target.value);ecRenderArchive(s);}});
+$('#ecPdfOpen')?.addEventListener('click',e=>{if(!ecCurrent()||!ecPdfUrl){e.preventDefault();ecClear();}});
+$('#ecRotations')?.addEventListener('click',()=>{const s=ecCurrent();if(!s||!ecDiscard(s))return;const id=s.match;s.dirty=false;show('rotations');if(ldUuid(id))rtLoad(true,id);});
+$('#ecFromRot')?.addEventListener('click',()=>{const s=rtCurrent();if(s?.dirty){toast('Enregistre d’abord les rotations avant l’analyse collective.',true);return;}const id=s?.match;show('collective');if(ldUuid(id))ecLoad(false,id);});
+$('#ecFromMatch')?.addEventListener('click',()=>{const m=matchActif(),id=m?.supabaseId||m?.id;show('collective');if(ldUuid(id))ecLoad(false,id);else toast('Rencontre non synchronisée : sélectionne un match dans le centre.',true);});
 
 function renderPlanning() {
   renderPlanPro();
@@ -8626,6 +8846,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  ecClear();
   rtClear();
   ldClear();
   paClear();
@@ -8915,12 +9136,13 @@ function appliquerDroits() {
   const dbPa=$('#dashboardPerformanceAdv');if(dbPa)dbPa.style.display=joueuse||attente?'none':'';
   const dbLd=$('#dashboardPhysicalLoad');if(dbLd)dbLd.style.display=joueuse||attente?'none':'';
   const dbRt=$('#dashboardRotations');if(dbRt)dbRt.style.display=joueuse||attente?'none':'';
-  if(joueuse||attente){rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
+  const dbEc=$('#dashboardCollective');if(dbEc)dbEc.style.display=joueuse||attente?'none':'';
+  if(joueuse||attente){ecClear();rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
   if (attente) { afficherEcranCompteAttente(); return; }
   const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
   const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
+  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
   const interditsResponsable = ['admin', 'donnees', 'medical'];
@@ -9537,7 +9759,7 @@ function masquerCollectifPourJoueuse() {
    on la ramène à sa propre vue. */
 function garderPerimetreJoueuse() {
   if (typeof estJoueuse !== 'function' || !estJoueuse()) return;
-  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
+  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
                    'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
   const vues = document.querySelectorAll('.view');
   let accueil = null;

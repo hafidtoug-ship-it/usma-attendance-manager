@@ -457,7 +457,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 @media(max-width:820px){nav#nav{display:flex;flex-wrap:wrap;gap:5px;overflow:visible;align-content:flex-start;padding:8px 10px;flex:0 0 auto;width:100%;box-sizing:border-box}.nav-item{white-space:normal;overflow-wrap:anywhere;flex:0 0 calc(50% - 5px);width:calc(50% - 5px);min-width:0;text-align:left;box-sizing:border-box;line-height:1.25;padding:10px 9px;font-size:12px;border:1px solid var(--line);border-radius:9px}.nav-item.active{border-color:var(--orange)}.nav-group-title{flex:0 0 100%;width:100%;box-sizing:border-box}.nav-group{display:contents}.brand{flex:0 0 auto}.side-foot{flex:0 0 auto;width:100%;box-sizing:border-box;padding:9px 12px;justify-content:flex-start}}
 
 .dashboard-nav-home{font-weight:800!important;background:linear-gradient(120deg,var(--orange),#ff9a43)!important;color:#21130a!important;border:1px solid #ffb36f!important;box-shadow:0 4px 14px #f579241f}
-.dashboard-pilotage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dashboard-pilotage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .dashboard-pilotage-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:12px;background:var(--panel2);color:var(--text);font-size:22px;cursor:pointer;text-align:left;min-width:0}
 .dashboard-pilotage-grid button span{font-size:14px;font-weight:750}.dashboard-pilotage-grid button small{font-size:11px;color:var(--muted)}
 @media(min-width:521px) and (max-width:1100px){.dashboard-pilotage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -591,6 +591,15 @@ body{isolation:isolate}
 .brief-compare-grid>div{border:1px solid var(--line);background:var(--panel2);padding:11px;border-radius:9px;overflow-wrap:anywhere}
 .brief-compare-grid b{display:block;font-size:20px;margin:4px 0}
 @media(max-width:600px){.brief-grid{grid-template-columns:1fr}.brief-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brief-roster-tools .planpro-link-actions{flex-wrap:wrap}.brief-roster-tools button{max-width:100%;white-space:normal}}
+.scout-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;margin:0 0 10px}
+.scout-inline input,.scout-inline select{flex:1 1 150px;min-width:0;max-width:100%;width:auto;margin:0}
+.scout-wide{grid-column:1/-1}.scout-history-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,auto) minmax(0,1fr);align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.scout-history-row b{font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
+.scout-history-row small{display:block}.scout-history-row>div:last-child{text-align:right}
+.scout-copy-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--text);margin:8px 0;max-height:180px;overflow:auto}
+.scout-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.scout-card-actions button{max-width:100%;white-space:normal}
+.scout-system-note{display:grid;gap:5px;margin:8px 0}.scout-system-note textarea{width:100%;max-width:100%;min-width:0;margin:0}
+@media(max-width:600px){.scout-history-row{gap:5px;grid-template-columns:minmax(0,1fr) minmax(56px,auto) minmax(0,1fr);padding:8px 2px}.scout-history-row b{font-size:14px}}
 @media(max-width:1100px){.planpro-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.planpro-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.planpro-week{grid-template-columns:minmax(0,1fr)}}
@@ -646,7 +655,7 @@ body{isolation:isolate}
     <nav id="nav">
       <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
-      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button></div>
+      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
       <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="clubs" id="navGestionClubs" style="display:none">🏢 Gestion des clubs</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
       <button class="nav-item" data-view="help" id="navCoachProHelp">📘 Guide & assistance</button>
@@ -673,7 +682,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -745,7 +754,7 @@ body{isolation:isolate}
         </div>
         <div id="briefBody" class="hidden">
           <div class="panel">
-            <div class="panel-head"><div><h2>1. Analyse de l’adversaire</h2><span class="hint">Tes observations de scouting, pas une analyse automatisée.</span></div></div>
+            <div class="panel-head"><div><h2>1. Analyse de l’adversaire</h2><span class="hint">Tes observations de scouting, pas une analyse automatisée.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="briefScoutOpen" disabled>Ouvrir le scouting</button><button type="button" class="primary sm" id="briefScoutImport" disabled>Importer le scouting enregistré</button></div></div><div id="briefScoutRefs" class="hint"></div>
             <div class="brief-grid"><label class="hint">Points forts<textarea id="briefStrengths" rows="3" maxlength="2000" placeholder="Transition, adresse, jeu intérieur…"></textarea></label><label class="hint">Points faibles / opportunités<textarea id="briefWeaknesses" rows="3" maxlength="2000" placeholder="Repli, pression, rebond…"></textarea></label><label class="hint">Tendances offensives<textarea id="briefOppOffense" rows="3" maxlength="2000" placeholder="Systèmes, joueuses clés, pick-and-roll…"></textarea></label><label class="hint">Tendances défensives<textarea id="briefOppDefense" rows="3" maxlength="2000" placeholder="Individuelle, zone, pression tout terrain…"></textarea></label></div>
           </div>
           <div class="panel">
@@ -1238,8 +1247,65 @@ body{isolation:isolate}
             <div class="hint">Astuce : enregistre plusieurs notes séparées pour garder un suivi propre.</div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h2>Mes notes</h2><input id="filtreNote" placeholder="Rechercher…" class="w200"></div>
+            <div class="panel-head"><h2>Mes notes</h2><div class="planpro-link-actions"><input id="filtreNote" placeholder="Rechercher…" class="w200"><button type="button" class="ghost sm" data-goto="scouting">Centre de scouting</button></div></div>
             <div id="noteList" class="notes-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CENTRE DE SCOUTING ============ -->
+      <section class="view" id="view-scouting">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Centre de scouting des adversaires</h2><span class="hint">Historique, observations sourcées et plan tactique privé du coach.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="scoutRefresh">Actualiser</button><button type="button" class="ghost sm" id="scoutPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="scoutDownload" disabled>Télécharger PDF</button></div></div>
+          <p id="scoutStatus" class="hint" aria-live="polite"></p>
+          <div class="brief-grid"><label class="hint">Adversaire<select id="scoutOpponent" disabled></select></label><label class="hint">Ajouter un adversaire non programmé<div class="scout-inline"><input id="scoutNewName" maxlength="180" placeholder="Nom du club" disabled><button type="button" class="ghost sm" id="scoutNew" disabled>Créer</button></div></label></div>
+          <p id="scoutContext" class="hint"></p>
+          <div class="planpro-kpis" id="scoutKpis"></div>
+          <div class="planpro-link-actions"><button type="button" class="primary" id="scoutSave" disabled>Enregistrer le scouting</button><button type="button" class="ghost" id="scoutBrief" disabled>Ouvrir le dossier avant-match</button></div>
+          <p id="scoutSaveState" class="hint" aria-live="polite"></p>
+        </div>
+        <div id="scoutBody" class="hidden">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Confrontations avec notre équipe</h2><span class="hint">Scores de CoachPro, du point de vue de notre club. Les incohérences sont signalées et exclues du bilan.</span></div></div>
+            <div id="scoutHistory"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Profil tactique de l’adversaire</h2></div>
+            <div class="brief-grid">
+              <label class="hint">Points forts<textarea id="scoutStrengths" maxlength="2000" rows="3" placeholder="Adresse, vitesse, jeu intérieur…"></textarea></label>
+              <label class="hint">Points faibles / opportunités<textarea id="scoutWeaknesses" maxlength="2000" rows="3" placeholder="Repli, rebond, gestion de la pression…"></textarea></label>
+              <label class="hint">Tendances offensives<textarea id="scoutAttack" maxlength="2000" rows="3" placeholder="Systèmes, pick-and-roll, transition, zones préférées…"></textarea></label>
+              <label class="hint">Tendances défensives<textarea id="scoutDefense" maxlength="2000" rows="3" placeholder="Individuelle, zone, presses, couvertures…"></textarea></label>
+              <label class="hint">Joueurs / joueuses clés<textarea id="scoutKeyPlayers" maxlength="2000" rows="3" placeholder="Numéros, rôles et habitudes observées…"></textarea></label>
+              <label class="hint">Transition et rebond adverses<textarea id="scoutTransition" maxlength="2000" rows="3"></textarea></label>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Matchs adverses observés</h2><span class="hint">Saisie manuelle à partir de tes observations, vidéos ou feuilles disponibles. Aucun chiffre n’est estimé.</span></div></div>
+            <div class="planpro-kpis" id="scoutObservedKpis"></div>
+            <div class="brief-grid">
+              <label class="hint">Date de la rencontre<input id="scoutObsDate" type="date"></label><label class="hint">Adversaire rencontré par ce club<input id="scoutObsOther" maxlength="180" placeholder="Nom de l’autre équipe"></label>
+              <label class="hint">Source de l’observation<input id="scoutObsSource" maxlength="300" placeholder="Feuille, vidéo, observation sur place…"></label><label class="hint">Points marqués par le club étudié<input id="scoutObsFor" type="number" inputmode="numeric" min="0" max="250" step="1" placeholder="Non renseigné"></label>
+              <label class="hint">Points encaissés<input id="scoutObsAgainst" type="number" inputmode="numeric" min="0" max="250" step="1" placeholder="Non renseigné"></label><label class="hint">Pertes de balle<input id="scoutObsTurnovers" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="Non renseigné"></label>
+              <label class="hint">Rebonds offensifs<input id="scoutObsRebounds" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="Non renseigné"></label><label class="hint">Passes décisives<input id="scoutObsAssists" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="Non renseigné"></label>
+              <label class="hint">3 points réussis<input id="scoutObs3Made" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="Non renseigné"></label><label class="hint">3 points tentés<input id="scoutObs3Attempts" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="Non renseigné"></label>
+              <label class="hint scout-wide">Observation tactique<textarea id="scoutObsNote" rows="3" maxlength="2000" placeholder="Systèmes identifiés, habitudes et adaptations…"></textarea></label>
+            </div>
+            <div class="planpro-link-actions"><button type="button" class="primary sm" id="scoutObsAdd">Ajouter l’observation</button><button type="button" class="ghost sm" id="scoutObsCancel">Annuler la saisie</button></div>
+            <p id="scoutObsState" class="hint" aria-live="polite"></p><div id="scoutObsList" class="decision-grid"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Notes de scouting déjà enregistrées</h2><span class="hint">Copie une note existante dans cette fiche. L’original reste dans Notes &amp; Scouting.</span></div></div>
+            <div class="scout-inline"><select id="scoutNotePick"></select><button type="button" class="ghost sm" id="scoutNoteAdd">Copier la note</button></div>
+            <div id="scoutNoteList" class="decision-grid"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Notre plan de jeu adapté</h2></div>
+            <div class="brief-grid"><label class="hint">Réponses offensives<textarea id="scoutResponseAttack" maxlength="2000" rows="3" placeholder="Systèmes et espaces à exploiter…"></textarea></label><label class="hint">Réponses défensives<textarea id="scoutResponseDefense" maxlength="2000" rows="3" placeholder="Orientation, aides, pression et couvertures…"></textarea></label><label class="hint">Transition et protection du rebond<textarea id="scoutResponseTransition" maxlength="2000" rows="3"></textarea></label><label class="hint">Priorités collectives / points à travailler<textarea id="scoutPriorities" maxlength="2000" rows="3"></textarea></label></div>
+            <div class="panel-head"><div><h3>Systèmes tactiques retenus</h3><span class="hint">Copie autonome du tableau tactique ; aperçu en lecture seule.</span></div></div>
+            <div class="scout-inline"><select id="scoutSystemPick"></select><button type="button" class="ghost sm" id="scoutSystemAdd">Ajouter un système</button><button type="button" class="ghost sm" data-goto="tactique">Tableau tactique</button></div>
+            <div id="scoutSystemList" class="decision-grid"></div>
+            <div class="planpro-link-actions"><button type="button" class="primary" id="scoutSaveBottom">Enregistrer le scouting</button></div>
           </div>
         </div>
       </section>
@@ -1882,7 +1948,7 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires'
 };
 function show(view) {
   if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
@@ -1904,6 +1970,7 @@ function show(view) {
   if (view === 'alertes') renderAlerts();
   if (view === 'decision') decisionLoad();
   if (view === 'matchbrief') briefLoad();
+  if (view === 'scouting') scoutLoad();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -3479,9 +3546,9 @@ function briefCurrent(){return briefState&&planProValid(briefState.ctx)?briefSta
 function briefValid(s){return !!s&&briefCurrent()===s;}
 function briefClear(){
   briefState=null;
-  ['briefEvent','briefLink','briefPlayer','briefRotations','briefKpis','briefComparison','briefContext','briefRotationInfo','briefSaveState','briefStatus'].forEach(id=>{const e=$('#'+id);if(e){e.innerHTML='';e.value='';}});
+  ['briefEvent','briefLink','briefPlayer','briefRotations','briefKpis','briefComparison','briefContext','briefRotationInfo','briefSaveState','briefStatus','briefScoutRefs'].forEach(id=>{const e=$('#'+id);if(e){e.innerHTML='';e.value='';}});
   [...Object.values(BRIEF_PRE),...Object.values(BRIEF_POST)].forEach(id=>{const e=$('#'+id);if(e){e.value='';e.disabled=true;}});
-  ['briefSave','briefSaveBottom','briefLock','briefPdf','briefDownload','briefRefresh','briefEvent','briefLink','briefPlayer','briefAddPlayer','briefImportDecision','briefImportOfficial','briefDecision'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=true;});
+  ['briefSave','briefSaveBottom','briefLock','briefPdf','briefDownload','briefRefresh','briefEvent','briefLink','briefPlayer','briefAddPlayer','briefImportDecision','briefImportOfficial','briefDecision','briefScoutOpen','briefScoutImport'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=true;});
   $('#briefBody')?.classList.add('hidden');
   if($('#apercuTitre')?.textContent==='Dossier avant / après-match'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
 }
@@ -3498,6 +3565,7 @@ function briefClean(d){
   if((d.lockedAt&&(!Number.isFinite(Date.parse(d.lockedAt))||!['before','retrospective'].includes(d.lockTiming)))||(!d.lockedAt&&d.lockTiming))throw new Error('Validation de préparation invalide.');
   const pre={...d.pre},post={...d.post};
   for(const k of Object.keys(BRIEF_PRE))pre[k]=k.startsWith('target')?briefInt(d.pre[k]):briefText(d.pre[k]);
+  if(d.pre.scoutRefs!==undefined){if(!Array.isArray(d.pre.scoutRefs)||d.pre.scoutRefs.length>10)throw new Error('Références scouting non reconnues.');pre.scoutRefs=d.pre.scoutRefs.map(scoutBriefRefClean);if(new Set(pre.scoutRefs.map(r=>r.key+'|'+r.updatedAt)).size!==pre.scoutRefs.length)throw new Error('Références scouting en double.');}
   for(const k of Object.keys(BRIEF_POST))post[k]=k==='collectiveResult'?briefResult(d.post[k]||''):briefText(d.post[k]);
   const rotations=d.rotations.map(p=>{
     if(!p||typeof p.id!=='string'||!p.id||p.id.length>100||typeof p.starter!=='boolean'||typeof p.metric!=='string'||(p.metric&&!Object.prototype.hasOwnProperty.call(BRIEF_METRICS,p.metric)))throw new Error('Rotation non reconnue.');
@@ -3682,7 +3750,9 @@ function briefRender(s,fill=false){
   for(const [k,id] of Object.entries(BRIEF_PRE)){const n=$('#'+id);if(fill)n.value=d.pre[k]??'';n.disabled=!preEdit;}
   for(const [k,id] of Object.entries(BRIEF_POST)){const n=$('#'+id);if(fill)n.value=d.post[k]??'';n.disabled=!editable;}
   $('#briefLock').disabled=!preEdit;$('#briefLock').textContent=d.lockedAt?'Préparation figée':'Figer la préparation';
-  $('#briefDecision').disabled=!e;$('#briefPdf').disabled=s.saving;$('#briefDownload').disabled=s.saving;
+  $('#briefDecision').disabled=!e;$('#briefScoutOpen').disabled=!e||s.saving;$('#briefScoutImport').disabled=!preEdit||!!s.importingScout;
+  $('#briefScoutRefs').innerHTML=(d.pre.scoutRefs||[]).map(r=>'<div class="brief-actual"><b>'+esc(r.opponent)+'</b> · référence du '+esc(new Date(r.updatedAt).toLocaleString('fr-FR'))+' · '+r.systems.length+' système(s)'+(r.systems.length?'<ul>'+r.systems.map(x=>'<li>'+esc(x.name)+(x.adaptation?' · '+esc(x.adaptation):'')+'</li>').join('')+'</ul>':'')+'</div>').join('');
+  $('#briefPdf').disabled=s.saving;$('#briefDownload').disabled=s.saving;
   $('#briefSave').disabled=!editable||!s.dirty;$('#briefSaveBottom').disabled=$('#briefSave').disabled;
   $('#briefSaveState').textContent=s.saving?'Enregistrement…':!s.ready?'Écriture bloquée, actualise pour vérifier la version enregistrée.':s.dirty?'Modifications non enregistrées':briefOption(s)?.row?'Dossier enregistré et privé':'Nouveau dossier privé';
   briefRenderActual(s);briefRenderRotations(s);
@@ -3754,6 +3824,7 @@ function briefReport(s){
   const section=(title,lines)=>sections.push({title,lines});
   section('Rencontre',[frLong(m?.match_date||e.date)+' · '+String(m?.match_name||e.adv).split('—')[0],d.lockedAt?'Préparation figée le '+new Date(d.lockedAt).toLocaleString('fr-FR')+' · '+(d.lockTiming==='before'?'avant résultat saisi':'rétrospective'):'Préparation non figée',s.dirty?'Modifications non enregistrées':'Version du dossier affichée',a.source+(a.warning?' · '+a.warning:'')]);
   section('Analyse de l’adversaire',[['Points forts',d.pre.strengths],['Points faibles',d.pre.weaknesses],['Tendances offensives',d.pre.oppOffense],['Tendances défensives',d.pre.oppDefense]].map(([k,v])=>k+' : '+text(v)));
+  if(d.pre.scoutRefs?.length)section('Références de scouting copiées',d.pre.scoutRefs.flatMap(r=>[r.opponent+' · '+new Date(r.updatedAt).toLocaleString('fr-FR'),...r.systems.map(x=>x.name+' · '+(x.mode||'Système')+' · '+(x.adaptation||'Adaptation non renseignée'))]));
   section('Plan de jeu et objectifs collectifs',[['Offensive',d.pre.offense],['Défensive',d.pre.defense],['Transition et rebond',d.pre.transition],['Objectifs',d.pre.teamGoals]].map(([k,v])=>k+' : '+text(v)).concat(['Points marqués : cible '+value(d.pre.targetFor)+' (min.) · réel '+value(a.nous)+' · '+briefCompare(d.pre.targetFor,a.nous).text,'Points encaissés : cible '+value(d.pre.targetAgainst)+' (max.) · réel '+value(a.eux)+' · '+briefCompare(d.pre.targetAgainst,a.eux,true).text]));
   section('Rotations prévisionnelles',[d.rotations.length+'/12 · '+d.rotations.filter(p=>p.starter).length+'/5 titulaires · '+(d.rotations.some(p=>p.minutes!==null)?d.rotations.reduce((n,p)=>n+(p.minutes||0),0)+' minutes prévues renseignées':'minutes prévues non renseignées')+' (repère 200)',...d.rotations.map(p=>(p.starter?'Titulaire · ':'Rotation · ')+p.name+' · '+(p.position||'—')+' · prévu '+value(p.minutes)+' min · réel '+value(briefValue(s,p,'minutes_played'))+' min · '+value(briefValue(s,p,'points'))+' pts\nRôle : '+text(p.role)+'\nObjectif : '+text(p.goal)+(p.metric?' · '+BRIEF_METRICS[p.metric]+' cible '+value(p.target)+' · réel '+value(briefValue(s,p,p.metric))+' · '+briefCompare(p.target,briefValue(s,p,p.metric),p.metric==='turnovers').text:'')+'\nÉvaluation : '+BRIEF_RESULTS[p.result]+' · '+text(p.observation))]);
   section('Bilan après-match',[a.nous==null?'Aucun score enregistré':a.nous+' – '+a.eux+' · écart '+(a.nous-a.eux),...(a.quarters||[]).map(q=>q.label+' : '+q.nous+' – '+q.eux),'Objectifs collectifs : '+BRIEF_RESULTS[d.post.collectiveResult],'Synthèse : '+text(d.post.review),'Points positifs : '+text(d.post.positives),'À corriger : '+text(d.post.improvements),'Les indicateurs non documentés sont représentés par —. Le dossier n’est pas une convocation officielle.']);
@@ -3809,6 +3880,306 @@ $('#briefSave')?.addEventListener('click',briefSave);$('#briefSaveBottom')?.addE
 $('#briefPdf')?.addEventListener('click',briefPrint);$('#briefDownload')?.addEventListener('click',briefDownload);
 $('#briefDecision')?.addEventListener('click',()=>show('decision'));
 $('#decisionBrief')?.addEventListener('click',briefGotoFromDecision);
+
+/* Centre de scouting : fiches privées et copies locales, sources en lecture seule. */
+const SCOUT_PREFIX='adversary-scout-v1-';
+const SCOUT_FIELDS={strengths:'scoutStrengths',weaknesses:'scoutWeaknesses',attack:'scoutAttack',defense:'scoutDefense',keyPlayers:'scoutKeyPlayers',transition:'scoutTransition',responseAttack:'scoutResponseAttack',responseDefense:'scoutResponseDefense',responseTransition:'scoutResponseTransition',priorities:'scoutPriorities'};
+const SCOUT_LABELS={strengths:'Points forts',weaknesses:'Points faibles',attack:'Tendances offensives',defense:'Tendances défensives',keyPlayers:'Joueurs / joueuses clés',transition:'Transition et rebond adverses',responseAttack:'Réponses offensives',responseDefense:'Réponses défensives',responseTransition:'Transition et protection du rebond',priorities:'Priorités collectives'};
+const SCOUT_OBS={date:'scoutObsDate',other:'scoutObsOther',source:'scoutObsSource',pointsFor:'scoutObsFor',pointsAgainst:'scoutObsAgainst',turnovers:'scoutObsTurnovers',offRebounds:'scoutObsRebounds',assists:'scoutObsAssists',threeMade:'scoutObs3Made',threeAttempts:'scoutObs3Attempts',note:'scoutObsNote'};
+const SCOUT_NUM=['pointsFor','pointsAgainst','turnovers','offRebounds','assists','threeMade','threeAttempts'];
+let scoutState=null;
+function scoutCurrent(){return scoutState&&planProValid(scoutState.ctx)?scoutState:null;}
+function scoutValid(s){return !!s&&scoutCurrent()===s;}
+function scoutEditable(s){return scoutValid(s)&&s.ready&&!s.saving&&!!s.working;}
+function scoutClosePreview(){if($('#scoutTacticPreview')){closeModal();$('#modal').innerHTML='';}}
+function scoutClear(){
+  scoutState=null;scoutClosePreview();
+  ['scoutOpponent','scoutHistory','scoutKpis','scoutObservedKpis','scoutObsList','scoutNotePick','scoutNoteList','scoutSystemPick','scoutSystemList','scoutStatus','scoutContext','scoutSaveState','scoutObsState'].forEach(id=>{const e=$('#'+id);if(e){e.innerHTML='';e.value='';}});
+  [...Object.values(SCOUT_FIELDS),...Object.values(SCOUT_OBS),'scoutNewName'].forEach(id=>{const e=$('#'+id);if(e){e.value='';e.disabled=true;}});
+  ['scoutOpponent','scoutRefresh','scoutSave','scoutSaveBottom','scoutPdf','scoutDownload','scoutNew','scoutBrief','scoutObsAdd','scoutObsCancel','scoutNotePick','scoutNoteAdd','scoutSystemPick','scoutSystemAdd'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=true;});
+  $('#scoutBody')?.classList.add('hidden');
+  if($('#apercuTitre')?.textContent==='Dossier de scouting adversaire'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
+}
+function scoutNorm(name){return adversaireNormalise(String(name||'').trim());}
+function scoutKey(name){return SCOUT_PREFIX+scoutNorm(name);}
+function scoutName(name){const n=briefText(name,180).trim();if(!n||!scoutNorm(n)||scoutNorm(n).length>250)throw new Error('Nom d’adversaire invalide.');return n;}
+function scoutId(id){if(typeof id!=='string'||!id||id.length>160)throw new Error('Identifiant de copie invalide.');return id;}
+function scoutEmpty(opponent){return {version:1,opponent:scoutName(opponent),fields:Object.fromEntries(Object.keys(SCOUT_FIELDS).map(k=>[k,''])),observations:[],notes:[],systems:[]};}
+function scoutObservationClean(x,opponent){
+  if(!x||!planProDateOk(x.date))throw new Error('Date d’observation invalide.');
+  const other=scoutName(x.other);if(scoutNorm(other)===scoutNorm(opponent))throw new Error('Les deux équipes doivent être différentes.');
+  const source=briefText(x.source,300).trim();if(!source)throw new Error('Indique la source de ton observation.');
+  const out={...x,id:scoutId(x.id),date:x.date,other,source,note:briefText(x.note)};
+  SCOUT_NUM.forEach(k=>out[k]=briefInt(x[k],k.startsWith('points')?250:100));
+  if((out.pointsFor==null)!==(out.pointsAgainst==null))throw new Error('Renseigne les deux scores, ou laisse les deux vides.');
+  if((out.threeMade==null)!==(out.threeAttempts==null)||out.threeMade!=null&&out.threeMade>out.threeAttempts)throw new Error('Renseigne les deux valeurs à 3 points ; réussis ≤ tentés.');
+  if(!out.note.trim()&&SCOUT_NUM.every(k=>out[k]==null))throw new Error('Renseigne au moins une observation ou une statistique.');
+  return out;
+}
+function scoutNoteClean(n){if(!n||!planProDateOk(n.date))throw new Error('Note source non reconnue.');return {...n,id:scoutId(n.id),sourceId:scoutId(n.sourceId),title:briefText(n.title,500),date:n.date,text:briefText(n.text,12000)};}
+function scoutSystemClean(x){return {...planProSystemCopy(x),adaptation:briefText(x.adaptation,1500)};}
+function scoutClean(d){
+  if(!d||d.version!==1||!d.fields||!Array.isArray(d.observations)||d.observations.length>100||!Array.isArray(d.notes)||d.notes.length>30||!Array.isArray(d.systems)||d.systems.length>12)throw new Error('Fiche non reconnue : version existante conservée.');
+  const opponent=scoutName(d.opponent),fields={...d.fields};Object.keys(SCOUT_FIELDS).forEach(k=>fields[k]=briefText(fields[k]));
+  const observations=d.observations.map(x=>scoutObservationClean(x,opponent)),notes=d.notes.map(scoutNoteClean),systems=d.systems.map(scoutSystemClean);
+  for(const list of [observations,notes,systems])if(new Set(list.map(x=>x.id)).size!==list.length)throw new Error('Identifiants en double.');
+  if(new Set(observations.map(x=>x.date+'|'+scoutNorm(x.other))).size!==observations.length)throw new Error('Une observation existe déjà pour cette date et cette équipe.');
+  if(new Set(notes.map(x=>x.sourceId)).size!==notes.length||new Set(systems.map(x=>x.sourceId)).size!==systems.length)throw new Error('Copie source en double.');
+  const clean={...d,version:1,opponent,fields,observations,notes,systems};
+  if(JSON.stringify(clean).length>900000)throw new Error('Fiche trop volumineuse. Réduis les copies tactiques, sans modifier les originaux.');
+  return clean;
+}
+function scoutRow(r,c){
+  if(!r||!r.id||!r.updated_at||!Number.isFinite(Date.parse(r.updated_at))||r.club_id!==c.club||r.team_id!==c.team||r.owner_id!==c.uid||typeof r.workspace_key!=='string'||!r.workspace_key.startsWith(SCOUT_PREFIX))throw new Error('Fiche hors périmètre.');
+  const d=scoutClean(r.workspace_data);if(r.workspace_key!==scoutKey(d.opponent))throw new Error('Identifiant de fiche incohérent.');
+  return {...r,workspace_data:d};
+}
+async function scoutRead(s,path,max=10000){
+  const out=[],size=500;for(let offset=0;offset<=max;offset+=size){
+    if(!scoutValid(s))throw new Error('Contexte modifié.');
+    const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit='+size+'&offset='+offset,{headers:authHeaders(),signal:AbortSignal.timeout(15000)});
+    if(!scoutValid(s)||!Array.isArray(rows)||rows.length>size)throw new Error('Lecture non confirmée.');
+    out.push(...rows);if(out.length>max)throw new Error('Lecture trop volumineuse.');if(rows.length<size)return out;
+  }throw new Error('Lecture incomplète.');
+}
+function scoutFixtureScore(e,day){
+  const ms=e.matches.map(briefMatchScore).filter(Boolean),cs=e.calendars.map(briefCalendarScore).filter(Boolean),all=[...ms,...cs];
+  const forfeit=e.calendars.some(c=>/forfait/i.test(String(c.statut||'')));
+  if(forfeit)return {score:null,reason:'Forfait — exclu des moyennes'};
+  if(e.date>day)return {score:null,reason:'Rencontre à venir'};
+  if(!all.length)return {score:null,reason:'Score non renseigné'};
+  if(e.matches.length>1&&ms.length!==e.matches.length||!all.every(x=>x.nous===all[0].nous&&x.eux===all[0].eux))return {score:null,reason:'Fiches ou scores contradictoires — à vérifier'};
+  return {score:{nous:all[0].nous,eux:all[0].eux},reason:ms.length?'Feuille de match':'Calendrier'};
+}
+function scoutRoundKey(e,data){
+  // Même journée / compétition / saison : une rencontre reprogrammée ne doit pas compter deux fois.
+  const season=Number(e.date.slice(0,4))-(Number(e.date.slice(5,7))<8?1:0),keys=[];
+  for(const m of e.matches){const j=Number(m.round_number);if(j>0){const raw=String(data.extras?.[m.id]?.comp||String(m.match_name||'').split('—')[1]||'Championnat').trim().toLowerCase(),comp=/championnat/.test(raw)?'championnat':raw;keys.push(season+'|'+comp+'|'+j);}}
+  for(const c of e.calendars){const j=Number(c.j);if(j>0)keys.push(season+'|championnat|'+j);}
+  return keys.length&&keys.every(k=>k===keys[0])?keys[0]:'';
+}
+function scoutHistory(data,name){
+  const items=briefFixtures(data).filter(e=>scoutNorm(e.adv)===scoutNorm(name)).map(e=>({...e,...scoutFixtureScore(e,data.day)})),groups=new Map();
+  for(const e of items){const k=scoutRoundKey(e,data);if(k){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e);}}
+  for(const list of groups.values()){
+    if(list.length<2)continue;
+    const known=list.filter(e=>e.score);
+    if(known.length>1&&!known.every(e=>e.score.nous===known[0].score.nous&&e.score.eux===known[0].score.eux)){
+      list.forEach(e=>{e.score=null;e.reason='Même journée, scores contradictoires — à vérifier';});continue;
+    }
+    const keep=(known.length?known:list).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+    list.filter(e=>e!==keep).forEach(e=>{e.score=null;e.reason='Autre date de la même journée — non comptée';});
+  }
+  return items.sort((a,b)=>b.date.localeCompare(a.date));
+}
+function scoutOwnMetrics(h){
+  const known=h.filter(e=>e.score),avg=(v,n)=>n?Math.round(v/n*10)/10:null;
+  return {n:known.length,wins:known.filter(e=>e.score.nous>e.score.eux).length,losses:known.filter(e=>e.score.nous<e.score.eux).length,draws:known.filter(e=>e.score.nous===e.score.eux).length,ourAvg:avg(known.reduce((n,e)=>n+e.score.nous,0),known.length),oppAvg:avg(known.reduce((n,e)=>n+e.score.eux,0),known.length)};
+}
+function scoutObservedMetrics(list){
+  const avg=key=>{const values=list.map(x=>x[key]).filter(x=>x!==null);return {n:values.length,avg:values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length*10)/10:null};};
+  const shots=list.filter(x=>x.threeMade!==null&&x.threeAttempts!==null),made=shots.reduce((a,b)=>a+b.threeMade,0),attempts=shots.reduce((a,b)=>a+b.threeAttempts,0);
+  return {n:list.length,pointsFor:avg('pointsFor'),pointsAgainst:avg('pointsAgainst'),turnovers:avg('turnovers'),offRebounds:avg('offRebounds'),assists:avg('assists'),three:{n:shots.length,made,attempts,pct:attempts?Math.round(made/attempts*1000)/10:null}};
+}
+function scoutOptions(s){
+  const map=new Map();briefFixtures(s.data).forEach(e=>{try{const name=scoutName(e.adv),key=scoutKey(name);if(scoutNorm(name)==='MATCH PROGRAMME')return;if(!map.has(key))map.set(key,{key,name,row:null});}catch{}});
+  s.rows.forEach(row=>map.set(row.workspace_key,{key:row.workspace_key,name:row.workspace_data.opponent,row}));
+  s.manual.forEach(name=>{const key=scoutKey(name);if(!map.has(key))map.set(key,{key,name,row:null});});
+  return Array.from(map.values()).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+}
+function scoutOption(s){return s.options.find(o=>o.key===s.key);}
+function scoutNext(s){return scoutHistory(s.data,s.working.opponent).filter(x=>x.date>=s.data.day&&!x.score&&['Rencontre à venir','Score non renseigné'].includes(x.reason)).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;}
+async function scoutLoad(refresh=false,wanted=''){
+  const c=planProScope();if(!c){scoutClear();$('#scoutStatus').textContent='Connecte-toi comme membre du staff.';return;}
+  const prev=scoutCurrent();if(prev?.loading||prev?.saving)return;
+  if(prev&&!refresh){if(wanted&&wanted!==prev.key)scoutSelect(prev,wanted);else scoutRender(prev);return;}
+  if((prev?.dirty||prev?.obsDirty)&&!confirm('Actualiser sans enregistrer les modifications du scouting ?'))return;
+  const last=wanted||prev?.key;scoutClear();
+  const s={ctx:c,loading:true,saving:false,ready:false,dirty:false,obsDirty:false,obsId:'',data:null,rows:[],manual:[],options:[],key:'',working:null};scoutState=s;
+  $('#scoutStatus').textContent='Chargement des confrontations et fiches privées…';
+  const scope=briefScopeQuery(c),own=briefOwnQuery(c),fields='&select=id,club_id,team_id,owner_id,workspace_key,workspace_data,updated_at';
+  const ws=q=>scoutRead(s,'coachpro_workspace?'+q+fields,2000);
+  try{
+    const [matches,calendarRows,principalRows,records]=await Promise.all([
+      scoutRead(s,'matches?'+scope+'&is_archived=eq.false&select=id,club_id,team_id,match_name,match_date,quarter_scores,round_number,is_archived'),
+      ws(scope+'&workspace_key=eq.calendrier').catch(()=>null),ws(own+'&workspace_key=eq.principal').catch(()=>null),ws(own+'&workspace_key=like.'+SCOUT_PREFIX+'*')
+    ]);
+    if(!scoutValid(s))return;
+    const valid=r=>r.club_id===c.club&&r.team_id===c.team,cal=calendarRows?.filter(r=>valid(r)&&r.workspace_key==='calendrier'&&(r.workspace_data?.calendrier?.length||r.workspace_data?.planning?.length)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0]?.workspace_data||{};
+    const principal=principalRows?.find(r=>valid(r)&&r.owner_id===c.uid&&r.workspace_key==='principal')?.workspace_data||{};
+    s.rows=records.map(r=>scoutRow(r,c));if(new Set(s.rows.map(r=>r.workspace_key)).size!==s.rows.length)throw new Error('Fiches en double.');
+    s.data={day:todayISO(),matches:matches.filter(m=>valid(m)&&m.is_archived===false&&planProDateOk(m.match_date)),calendar:Array.isArray(cal.calendrier)?cal.calendrier:Array.isArray(principal.calendrier)?principal.calendrier:[],planning:[...(Array.isArray(cal.planning)?cal.planning:[]),...(Array.isArray(principal.planning)?principal.planning:[])],extras:principal.matchExtras&&typeof principal.matchExtras==='object'?principal.matchExtras:{},notes:Array.isArray(principal.notes)?principal.notes.filter(n=>n&&n.type==='Scouting adversaire'&&typeof n.id==='string'&&planProDateOk(n.date)):[],plays:Array.isArray(principal.plays)?principal.plays.filter(p=>p&&typeof p.id==='string'):[],calendarReady:calendarRows!==null,principalReady:principalRows!==null};
+    s.options=scoutOptions(s);s.ready=true;s.loading=false;
+    const target=s.requestedKey||last,manualName=s.requestedName;if(manualName&&!s.options.some(o=>o.key===target)){try{s.manual.push(scoutName(manualName));s.options=scoutOptions(s);}catch{}}
+    const next=briefFixtures(s.data).filter(e=>e.date>=s.data.day&&!scoutFixtureScore(e,s.data.day).score&&!e.calendars.some(c=>/forfait/i.test(String(c.statut||'')))).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    const opt=s.options.find(o=>o.key===target)||s.options.find(o=>next&&o.key===scoutKey(next.adv))||s.options[0];
+    if(opt)scoutSelect(s,opt.key,true);else scoutRender(s);
+  }catch(e){if(scoutValid(s)){s.loading=false;s.ready=false;$('#scoutStatus').textContent='Chargement non confirmé. Aucune écriture autorisée. Actualise pour réessayer.';$('#scoutRefresh').disabled=false;}}
+}
+function scoutSelect(s,key,initial=false){
+  if(!scoutValid(s)||!s.ready||s.saving)return;
+  const o=s.options.find(x=>x.key===key);if(!o){scoutRender(s);return;}
+  if(!initial&&o.key===s.key){scoutRender(s);return;}
+  if(!initial&&(s.dirty||s.obsDirty)&&!confirm('Changer d’adversaire sans enregistrer les modifications en cours ?')){$('#scoutOpponent').value=s.key;return;}
+  scoutClosePreview();s.key=key;s.working=o.row?scoutClean(JSON.parse(JSON.stringify(o.row.workspace_data))):scoutEmpty(o.name);s.dirty=false;scoutResetObs(s);scoutRender(s,true);
+}
+function scoutCreate(s,name){
+  if(!scoutValid(s)||!s.ready||s.saving)return;
+  try{const n=scoutName(name),key=scoutKey(n),created=!s.options.some(o=>o.key===key);if(created){s.manual.push(n);s.options=scoutOptions(s);}scoutSelect(s,key);if(created&&s.key===key){s.dirty=true;scoutRenderSave(s);}$('#scoutNewName').value='';}catch(e){toast(e.message,true);}
+}
+function scoutKpi(label,val,detail){return '<div class="planpro-kpi"><span>'+esc(label)+'</span><b>'+esc(val)+'</b><small>'+esc(detail)+'</small></div>';}
+function scoutMark(s){s.dirty=true;scoutRenderSave(s);}
+function scoutRenderSave(s){
+  if(!scoutValid(s))return;const disabled=!scoutEditable(s)||!s.dirty||s.obsDirty;
+  $('#scoutSave').disabled=disabled;$('#scoutSaveBottom').disabled=disabled;
+  $('#scoutSaveState').textContent=s.saving?'Enregistrement en cours…':!s.ready?'Écriture bloquée : actualise pour vérifier la version enregistrée.':s.obsDirty?'Ajoute ou annule l’observation en cours avant d’enregistrer.':s.dirty?'Modifications non enregistrées':scoutOption(s)?.row?'Fiche enregistrée et privée':'Nouvelle fiche privée';
+}
+function scoutRender(s,fill=false){
+  if(!scoutValid(s)||!$('#view-scouting')?.classList.contains('active'))return;
+  const ready=s.ready&&!s.saving,editable=scoutEditable(s);
+  $('#scoutRefresh').disabled=s.loading||s.saving;$('#scoutOpponent').disabled=!ready||!s.options.length;$('#scoutNewName').disabled=!ready;$('#scoutNew').disabled=!ready;$('#scoutOpponent').innerHTML=decisionOpt('','Choisir un adversaire')+s.options.map(o=>decisionOpt(o.key,o.name+(o.row?' · fiche enregistrée':''))).join('');$('#scoutOpponent').value=s.key;
+  $('#scoutStatus').textContent=s.loading?'Chargement en cours…':s.ready?'Sources Supabase du club et de l’équipe sélectionnés'+(!s.data.calendarReady?' · calendrier partagé indisponible':'')+(!s.data.principalReady?' · notes et systèmes enregistrés indisponibles':''):'Lecture non confirmée : aucune écriture.';
+  if(!s.working){$('#scoutBody').classList.add('hidden');$('#scoutContext').textContent=s.ready?'Choisis un adversaire du calendrier ou crée une fiche.':'';return;}
+  $('#scoutBody').classList.remove('hidden');const d=s.working,history=scoutHistory(s.data,d.opponent),m=scoutOwnMetrics(history),next=scoutNext(s);
+  $('#scoutContext').textContent=d.opponent+' · '+(next?'Prochaine rencontre : '+frLong(next.date):'Aucune prochaine rencontre confirmée')+' · fiche privée, aucune écriture dans les sources.';
+  $('#scoutKpis').innerHTML=scoutKpi('Confrontations renseignées',m.n,m.wins+' V · '+m.losses+' D · '+m.draws+' N')+scoutKpi('Nos points / match',decisionValue(m.ourAvg),m.n+' score(s) cohérent(s)')+scoutKpi('Points adverses / match',decisionValue(m.oppAvg),'Face à notre équipe uniquement')+scoutKpi('Observations manuelles',d.observations.length,d.systems.length+' système(s) retenu(s)');
+  const sorted=history.filter(x=>x.date<=s.data.day).slice(0,30);
+  $('#scoutHistory').innerHTML=sorted.length?sorted.map(e=>'<div class="scout-history-row"><div><strong>'+esc(frLong(e.date))+'</strong><small class="hint">'+esc(e.reason)+'</small></div><b>'+esc(e.score?e.score.nous+' – '+e.score.eux:'—')+'</b><div><small class="hint">'+esc(e.score?(e.score.nous>e.score.eux?'Victoire':e.score.nous<e.score.eux?'Défaite':'Égalité'):'Non comparable')+'</small></div></div>').join('')+(history.filter(x=>x.date<=s.data.day).length>30?'<p class="hint">30 dernières rencontres affichées ; les moyennes couvrent tous les scores cohérents.</p>':''):'<p class="hint">Aucune confrontation passée enregistrée avec cet adversaire.</p>';
+  for(const [k,id] of Object.entries(SCOUT_FIELDS)){const n=$('#'+id);if(fill)n.value=d.fields[k]||'';n.disabled=!editable;}
+  for(const id of Object.values(SCOUT_OBS))$('#'+id).disabled=!editable;
+  $('#scoutObsDate').max=s.data.day;$('#scoutObsAdd').disabled=!editable;$('#scoutObsCancel').disabled=!editable;$('#scoutObsAdd').textContent=s.obsId?'Mettre à jour l’observation':'Ajouter l’observation';
+  $('#scoutBrief').disabled=!next||s.saving;$('#scoutPdf').disabled=s.saving||s.obsDirty;$('#scoutDownload').disabled=$('#scoutPdf').disabled;
+  scoutRenderObs(s);scoutRenderCopies(s);scoutRenderSave(s);
+}
+function scoutRenderObs(s){
+  if(!scoutValid(s)||!s.working)return;const d=s.working,m=scoutObservedMetrics(d.observations),k=(label,o)=>scoutKpi(label,decisionValue(o.avg),o.n+' ligne(s) renseignée(s)');
+  $('#scoutObservedKpis').innerHTML=k('Pts marqués',m.pointsFor)+k('Pts encaissés',m.pointsAgainst)+k('Pertes de balle',m.turnovers)+k('Rebonds offensifs',m.offRebounds)+k('Passes décisives',m.assists)+scoutKpi('Réussite 3 pts',decisionValue(m.three.pct,'%'),m.three.n?m.three.made+'/'+m.three.attempts+' · '+m.three.n+' match(s)':'Non renseignée');
+  const attr=scoutEditable(s)?'':' disabled';
+  $('#scoutObsList').innerHTML=d.observations.length?d.observations.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<article class="decision-card"><h3>'+esc(fr(x.date)+' · contre '+x.other)+'</h3><p class="hint">Source : '+esc(x.source)+'</p><div class="brief-actual"><b>Score du club étudié :</b> '+esc(x.pointsFor==null?'—':x.pointsFor+' – '+x.pointsAgainst)+' · PB '+esc(x.turnovers??'—')+' · RO '+esc(x.offRebounds??'—')+' · PD '+esc(x.assists??'—')+' · 3 pts '+esc(x.threeMade==null?'—':x.threeMade+'/'+x.threeAttempts)+'</div>'+(x.note?'<p class="scout-copy-text">'+esc(x.note)+'</p>':'')+'<div class="scout-card-actions"><button type="button" class="ghost sm" data-scout-edit="'+esc(x.id)+'"'+attr+'>Modifier</button><button type="button" class="ghost sm" data-scout-remove-obs="'+esc(x.id)+'"'+attr+'>Retirer</button></div></article>').join(''):'<p class="hint">Aucun match adverse observé. Les statistiques manuelles restent vides.</p>';
+}
+function scoutResetObs(s){s.obsId='';s.obsDirty=false;Object.values(SCOUT_OBS).forEach(id=>$('#'+id).value='');$('#scoutObsState').textContent='';}
+function scoutFinishObs(s){
+  if(!scoutEditable(s))return;
+  try{
+    const raw={id:s.obsId||uid()};for(const [k,id] of Object.entries(SCOUT_OBS))raw[k]=$('#'+id).value;
+    const obs=scoutObservationClean(raw,s.working.opponent);if(obs.date>s.data.day)throw new Error('Une observation ne peut pas dater d’une rencontre future.');
+    if(!s.obsId&&s.working.observations.length>=100)throw new Error('Limite de 100 observations dans cette fiche.');
+    if(s.working.observations.some(x=>x.id!==obs.id&&x.date===obs.date&&scoutNorm(x.other)===scoutNorm(obs.other)))throw new Error('Cette rencontre a déjà une observation. Modifie la fiche existante.');
+    const list=s.working.observations.filter(x=>x.id!==obs.id).concat(obs);s.working=scoutClean({...s.working,observations:list});scoutResetObs(s);scoutMark(s);scoutRender(s);$('#scoutObsState').textContent='Observation ajoutée au brouillon. Enregistre le scouting pour la conserver.';
+  }catch(e){$('#scoutObsState').textContent=e.message;toast(e.message,true);}
+}
+function scoutEditObs(s,id){
+  if(!scoutEditable(s))return;const o=s.working.observations.find(x=>x.id===id);if(!o)return;
+  if(s.obsDirty&&!confirm('Abandonner la saisie d’observation actuelle ?'))return;
+  scoutResetObs(s);s.obsId=id;for(const [k,f] of Object.entries(SCOUT_OBS))$('#'+f).value=o[k]??'';$('#scoutObsState').textContent='Modification de l’observation : '+fr(o.date)+' · '+o.other;$('#scoutObsAdd').textContent='Mettre à jour l’observation';$('#scoutObsDate').focus();
+}
+function scoutRenderCopies(s){
+  if(!scoutValid(s)||!s.working)return;const d=s.working,editable=scoutEditable(s),attr=editable?'':' disabled';
+  const np=$('#scoutNotePick'),sp=$('#scoutSystemPick');np.innerHTML=decisionOpt('','Choisir une note enregistrée')+s.data.notes.filter(n=>!d.notes.some(x=>x.sourceId===n.id)).map(n=>decisionOpt(n.id,fr(n.date)+' · '+n.titre)).join('');sp.innerHTML=decisionOpt('','Choisir un système enregistré')+s.data.plays.filter(p=>!d.systems.some(x=>x.sourceId===p.id)).map(p=>decisionOpt(p.id,p.nom+' · '+(p.mode||'Système'))).join('');
+  np.disabled=!editable;sp.disabled=!editable;$('#scoutNoteAdd').disabled=!editable||d.notes.length>=30;$('#scoutSystemAdd').disabled=!editable||d.systems.length>=12;
+  $('#scoutNoteList').innerHTML=d.notes.length?d.notes.map(n=>'<article class="decision-card"><h3>'+esc(n.title)+'</h3><p class="hint">Copie du '+esc(fr(n.date))+'</p><p class="scout-copy-text">'+esc(n.text)+'</p><button type="button" class="ghost sm" data-scout-remove-note="'+esc(n.id)+'"'+attr+'>Retirer la copie</button></article>').join(''):'<p class="hint">Aucune note copiée dans ce dossier.</p>';
+  $('#scoutSystemList').innerHTML=d.systems.length?d.systems.map(x=>'<article class="decision-card"><h3>'+esc(x.nom)+'</h3><p class="hint">'+esc((x.mode||'Système')+' · '+x.frames.length+' étape(s) enregistrée(s)')+'</p><div class="scout-card-actions"><button type="button" class="ghost sm" data-scout-preview="'+esc(x.id)+'">Voir le système</button><button type="button" class="ghost sm" data-scout-remove-system="'+esc(x.id)+'"'+attr+'>Retirer la copie</button></div><label class="hint scout-system-note">Adaptation face à cet adversaire<textarea rows="3" maxlength="1500" data-scout-adaptation="'+esc(x.id)+'"'+attr+'>'+esc(x.adaptation)+'</textarea></label></article>').join(''):'<p class="hint">Aucun système retenu. Choisis un système enregistré dans le tableau tactique.</p>';
+}
+function scoutAddCopy(s,kind){
+  if(!scoutEditable(s))return;
+  try{
+    const note=kind==='note',id=$(note?'#scoutNotePick':'#scoutSystemPick').value,source=(note?s.data.notes:s.data.plays).find(n=>n.id===id),list=note?s.working.notes:s.working.systems;
+    if(!source){toast('Choisis une source enregistrée.',true);return;}
+    if(list.some(x=>x.sourceId===id))throw new Error('Cette source est déjà copiée.');
+    const copy=note?scoutNoteClean({id:uid(),sourceId:id,title:source.titre,date:source.date,text:source.texte}):scoutSystemClean({...planProSystemFromSource(source),adaptation:''});
+    const k=note?'notes':'systems';s.working=scoutClean({...s.working,[k]:[...list,copy]});scoutMark(s);scoutRenderCopies(s);
+  }catch(e){toast(e.message,true);}
+}
+function scoutPreview(s,id){
+  if(!scoutValid(s)||!s.working)return;const source=s.working.systems.find(x=>x.id===id);if(!source)return;
+  const x=scoutSystemClean(source),key=s.key,frames=[x.pieces,...x.frames];let i=0;
+  openModal('<div class="panel-head"><h2>'+esc(x.nom)+'</h2><button type="button" class="ghost sm" data-close>Fermer</button></div><p class="hint">Copie du scouting · lecture seule</p><div id="scoutTacticPreview" class="court-full'+(x.courtType==='half'?' court-half':'')+'"></div><div class="planpro-link-actions" style="margin-top:10px"><button type="button" class="ghost sm" id="scoutFramePrev">Précédent</button><span id="scoutFrameLabel" class="hint"></span><button type="button" class="ghost sm" id="scoutFrameNext">Suivant</button></div><p class="scout-copy-text">'+esc(x.adaptation)+'</p>');
+  const court=$('#scoutTacticPreview'),svg=$('#courtSvg').cloneNode(true);svg.removeAttribute('id');svg.setAttribute('viewBox',x.courtType==='half'?'140 0 140 150':'0 0 280 150');court.style.aspectRatio=x.courtType==='half'?'14/15':'28/15';court.appendChild(svg);
+  const draw=()=>{if(!scoutValid(s)||s.key!==key){scoutClosePreview();return;}court.querySelectorAll('.piece').forEach(el=>el.remove());frames[i].forEach(p=>{const def=PIECES.find(k=>k.id===p.piece)||(/^d[45]$/.test(p.piece)?{type:'defense',label:'X'+p.piece.slice(1)}:{type:'attack',label:'?'}),el=document.createElement('div');el.className='piece '+def.type;el.textContent=def.label;el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.pointerEvents='none';court.appendChild(el);});$('#scoutFrameLabel').textContent=i===0?'Position enregistrée':'Étape '+i+' / '+x.frames.length;$('#scoutFramePrev').disabled=i===0;$('#scoutFrameNext').disabled=i===frames.length-1;};
+  $('#scoutFramePrev').onclick=()=>{i=Math.max(0,i-1);draw();};$('#scoutFrameNext').onclick=()=>{i=Math.min(frames.length-1,i+1);draw();};draw();
+}
+async function scoutSave(){
+  const s=scoutCurrent();if(!scoutEditable(s)||!s.dirty||s.obsDirty)return;
+  let payload;try{payload=scoutClean(s.working);}catch(e){toast(e.message,true);return;}
+  const o=scoutOption(s),old=o.row,c=s.ctx,key=o.key;if(scoutKey(payload.opponent)!==key){toast('Identifiant de fiche incohérent.',true);return;}
+  s.saving=true;scoutRender(s);
+  try{
+    const body={workspace_data:payload,updated_at:new Date(Math.max(Date.now(),old?Date.parse(old.updated_at)+1:0)).toISOString()},scope=briefOwnQuery(c)+'&workspace_key=eq.'+encodeURIComponent(key);
+    const rows=await sbAuth('/rest/v1/coachpro_workspace'+(old?'?'+scope+'&id=eq.'+encodeURIComponent(old.id)+'&updated_at=eq.'+encodeURIComponent(old.updated_at):''),{method:old?'PATCH':'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'}),body:JSON.stringify(old?body:[{...body,club_id:c.club,team_id:c.team,owner_id:c.uid,workspace_key:key}]),signal:AbortSignal.timeout(15000)});
+    if(!scoutValid(s))return;if(!Array.isArray(rows)||rows.length!==1)throw new Error('Enregistrement non confirmé.');
+    const row=scoutRow(rows[0],c);if(row.workspace_key!==key||decisionCanonical(row.workspace_data)!==decisionCanonical(payload))throw new Error('Version différente.');
+    s.rows=s.rows.filter(r=>r.workspace_key!==key).concat(row);o.row=row;s.working=scoutClean(JSON.parse(JSON.stringify(row.workspace_data)));s.dirty=false;toast('Scouting privé enregistré. Les données source restent inchangées.');
+  }catch(e){if(scoutValid(s)){s.ready=false;toast('Écriture non confirmée. Actualise pour vérifier la version enregistrée avant de réessayer.',true);}}
+  finally{if(scoutValid(s)){s.saving=false;scoutRender(s,true);}}
+}
+function scoutReport(s){
+  const d=s.working,h=scoutHistory(s.data,d.opponent),m=scoutOwnMetrics(h),om=scoutObservedMetrics(d.observations),next=scoutNext(s),text=v=>v||'Non renseigné',v=x=>x==null?'—':String(x),sections=[],section=(title,lines)=>sections.push({title,lines});
+  section('Adversaire',[d.opponent,next?'Prochaine rencontre : '+frLong(next.date):'Aucune prochaine rencontre confirmée',s.dirty?'Modifications non enregistrées':'Fiche affichée']);
+  section('Confrontations avec notre équipe',[m.n+' score(s) cohérent(s) · '+m.wins+' V / '+m.losses+' D / '+m.draws+' N','Nos points / match : '+v(m.ourAvg)+' · points adverses / match : '+v(m.oppAvg),...h.filter(x=>x.date<=s.data.day).map(e=>frLong(e.date)+' : '+(e.score?e.score.nous+' – '+e.score.eux:'—')+' · '+e.reason)]);
+  section('Profil tactique',Object.keys(SCOUT_FIELDS).slice(0,6).map(k=>SCOUT_LABELS[k]+' : '+text(d.fields[k])));
+  section('Observations manuelles',[om.n+' match(s) observé(s) · données non estimées',...['pointsFor','pointsAgainst','turnovers','offRebounds','assists'].map((k,i)=>['Points marqués','Points encaissés','Pertes de balle','Rebonds offensifs','Passes décisives'][i]+' : '+v(om[k].avg)+' ('+om[k].n+' renseigné(s))'),'Réussite 3 pts : '+(om.three.pct==null?'—':om.three.pct+' %')+' · '+(om.three.n?om.three.made+'/'+om.three.attempts+' ('+om.three.n+' match(s) renseigné(s))':'aucun tir renseigné'),...d.observations.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>frLong(x.date)+' · contre '+x.other+' · source : '+x.source+'\nScore : '+(x.pointsFor==null?'—':x.pointsFor+' – '+x.pointsAgainst)+' · PB '+v(x.turnovers)+' · RO '+v(x.offRebounds)+' · PD '+v(x.assists)+' · 3 pts '+(x.threeMade==null?'—':x.threeMade+'/'+x.threeAttempts)+'\n'+text(x.note))]);
+  if(d.notes.length)section('Notes copiées',d.notes.map(n=>n.title+' · '+frLong(n.date)+'\n'+n.text));
+  section('Plan de jeu adapté',Object.keys(SCOUT_FIELDS).slice(6).map(k=>SCOUT_LABELS[k]+' : '+text(d.fields[k])));
+  section('Systèmes tactiques retenus',d.systems.length?d.systems.map(x=>x.nom+' · '+(x.mode||'Système')+' · '+x.frames.length+' étape(s)\nAdaptation : '+text(x.adaptation)):['Aucun système retenu.']);
+  return {club:db.club||'Mon club',season:db.saison||'',date:todayISO(),title:'Dossier de scouting adversaire',sections};
+}
+function scoutPrint(){const s=scoutCurrent();if(!s?.working||s.saving||s.obsDirty)return;const r=scoutReport(s);imprimer(r.title,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l).replace(/\r?\n/g,'<br>')+'</p>').join('')).join(''),false);}
+function scoutDownload(){const s=scoutCurrent();if(!s?.working||s.saving||s.obsDirty)return;try{const blob=briefPdfBlob(scoutReport(s)),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CoachPro-scouting-'+s.working.opponent.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,60)+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF préparé pour téléchargement.');}catch{toast('PDF indisponible sur cet appareil. Utilise Aperçu PDF.',true);}}
+function scoutGotoBrief(){
+  const s=scoutCurrent(),e=s?.working&&scoutNext(s);if(!e)return;
+  show('matchbrief');const b=briefCurrent();if(b?.loading)b.requestedKey=e.key;else if(b)briefLoad(true,e.key);
+}
+function scoutGotoFromBrief(){
+  const b=briefCurrent();if(!b?.working)return;
+  const name=String(briefLinked(b)?.match_name||briefOption(b).event.adv).split('—')[0].trim(),key=scoutKey(name);show('scouting');const s=scoutCurrent();
+  if(s?.loading){s.requestedKey=key;s.requestedName=name;}else if(s){if(s.options.some(o=>o.key===key))scoutSelect(s,key);else scoutCreate(s,name);}
+}
+/* Import dans le dossier de match : seulement les champs vides, instantané explicite,
+   pas d'enregistrement automatique et jamais de modification d'une préparation figée. */
+function scoutBriefRefClean(ref){
+  if(!ref||typeof ref.opponent!=='string'||!Number.isFinite(Date.parse(ref.updatedAt))||!Array.isArray(ref.systems)||ref.systems.length>12)throw new Error('Référence scouting invalide.');
+  const opponent=scoutName(ref.opponent);if(ref.key!==scoutKey(opponent))throw new Error('Référence scouting incohérente.');
+  return {...ref,opponent,systems:ref.systems.map(x=>({name:briefText(x.name,500),mode:briefText(x.mode,100),adaptation:briefText(x.adaptation,1500)}))};
+}
+function scoutApplyToBrief(s,row){
+  if(!briefCanEdit(s)||s.working.lockedAt)return 0;
+  const d=row.workspace_data,pre=s.working.pre,fields={strengths:'strengths',weaknesses:'weaknesses',oppOffense:'attack',oppDefense:'defense',offense:'responseAttack',defense:'responseDefense',transition:'responseTransition',teamGoals:'priorities'};
+  let count=0;for(const [target,source] of Object.entries(fields))if(!String(pre[target]||'').trim()&&String(d.fields[source]||'').trim()){pre[target]=d.fields[source];count++;}
+  const ref=scoutBriefRefClean({opponent:d.opponent,key:row.workspace_key,updatedAt:row.updated_at,systems:d.systems.map(x=>({name:x.nom,mode:x.mode,adaptation:x.adaptation}))});
+  const refs=Array.isArray(pre.scoutRefs)?pre.scoutRefs:[];
+  const duplicate=refs.some(r=>r.key===ref.key&&r.updatedAt===ref.updatedAt),room=refs.length<10;
+  if(!duplicate&&room)pre.scoutRefs=[...refs,ref];
+  if(count||(!duplicate&&room)){briefMark(s);briefRender(s,true);}
+  return {count,refAdded:!duplicate&&room,limit:!duplicate&&!room};
+}
+async function scoutImportBrief(){
+  const s=briefCurrent();if(!briefCanEdit(s)||s.working.lockedAt||s.importingScout)return;
+  const name=String(briefLinked(s)?.match_name||briefOption(s).event.adv).split('—')[0].trim(),key=scoutKey(name),selected=s.key,linked=briefLinked(s)?.id||'';
+  s.importingScout=true;briefRender(s);
+  try{
+    const r=await sbAuth('/rest/v1/coachpro_workspace?'+briefOwnQuery(s.ctx)+'&workspace_key=eq.'+encodeURIComponent(key)+'&select=id,club_id,team_id,owner_id,workspace_key,workspace_data,updated_at&limit=2',{headers:authHeaders(),signal:AbortSignal.timeout(15000)});
+    if(!briefValid(s)||s.key!==selected||!briefCanEdit(s)||s.working.lockedAt||(briefLinked(s)?.id||'')!==linked)return;
+    if(!Array.isArray(r)||r.length>1)throw new Error('Lecture non confirmée.');if(!r.length){toast('Aucune fiche de scouting enregistrée pour cet adversaire. Ouvre le centre et enregistre une fiche.',true);return;}
+    const row=scoutRow(r[0],s.ctx);if(row.workspace_key!==key)throw new Error('Adversaire différent.');
+    if(!confirm('Importer les champs encore vides du scouting « '+row.workspace_data.opponent+' » et mémoriser une copie des systèmes retenus ? Les consignes et références déjà saisies sont conservées. Le dossier ne sera pas enregistré automatiquement.'))return;
+    const result=scoutApplyToBrief(s,row);toast(result.count+' champ(s) complété(s). '+(result.refAdded?row.workspace_data.systems.length+' système(s) référencé(s). ':result.limit?'Limite de références atteinte : références précédentes conservées. ':'Référence déjà mémorisée. ')+'Enregistre les modifications du dossier pour les conserver.');
+  }catch(e){if(briefValid(s)&&s.key===selected)toast('Scouting non importé : '+e.message,true);}
+  finally{if(briefValid(s)){s.importingScout=false;briefRender(s);}}
+}
+$('#scoutRefresh')?.addEventListener('click',()=>scoutLoad(true));$('#scoutOpponent')?.addEventListener('change',e=>{const s=scoutCurrent();if(s)scoutSelect(s,e.target.value);});
+$('#scoutNew')?.addEventListener('click',()=>{const s=scoutCurrent();if(s)scoutCreate(s,$('#scoutNewName').value);});
+for(const [k,id] of Object.entries(SCOUT_FIELDS))$('#'+id)?.addEventListener('input',e=>{const s=scoutCurrent();if(!scoutEditable(s))return;s.working.fields[k]=briefText(e.target.value);scoutMark(s);});
+for(const id of Object.values(SCOUT_OBS))$('#'+id)?.addEventListener('input',()=>{const s=scoutCurrent();if(!scoutEditable(s))return;s.obsDirty=true;$('#scoutObsState').textContent='Observation non ajoutée au dossier.';$('#scoutPdf').disabled=true;$('#scoutDownload').disabled=true;scoutRenderSave(s);});
+$('#scoutObsAdd')?.addEventListener('click',()=>{const s=scoutCurrent();if(s)scoutFinishObs(s);});
+$('#scoutObsCancel')?.addEventListener('click',()=>{const s=scoutCurrent();if(scoutEditable(s)&&(!s.obsDirty||confirm('Annuler la saisie de cette observation ?'))){scoutResetObs(s);scoutRender(s);}});
+$('#scoutObsList')?.addEventListener('click',e=>{const s=scoutCurrent(),edit=e.target.closest('[data-scout-edit]'),remove=e.target.closest('[data-scout-remove-obs]');if(!scoutEditable(s))return;if(edit){scoutEditObs(s,edit.dataset.scoutEdit);return;}if(remove&&confirm('Retirer uniquement cette observation manuelle du dossier de scouting ?')){s.working.observations=s.working.observations.filter(x=>x.id!==remove.dataset.scoutRemoveObs);if(s.obsId===remove.dataset.scoutRemoveObs)scoutResetObs(s);scoutMark(s);scoutRender(s);}});
+$('#scoutNoteAdd')?.addEventListener('click',()=>{const s=scoutCurrent();if(s)scoutAddCopy(s,'note');});
+$('#scoutSystemAdd')?.addEventListener('click',()=>{const s=scoutCurrent();if(s)scoutAddCopy(s,'system');});
+$('#scoutNoteList')?.addEventListener('click',e=>{const s=scoutCurrent(),b=e.target.closest('[data-scout-remove-note]');if(b&&scoutEditable(s)&&confirm('Retirer cette copie ? La note originale reste intacte.')){s.working.notes=s.working.notes.filter(x=>x.id!==b.dataset.scoutRemoveNote);scoutMark(s);scoutRenderCopies(s);}});
+$('#scoutSystemList')?.addEventListener('click',e=>{const s=scoutCurrent(),preview=e.target.closest('[data-scout-preview]'),b=e.target.closest('[data-scout-remove-system]');if(preview&&scoutValid(s)){scoutPreview(s,preview.dataset.scoutPreview);return;}if(b&&scoutEditable(s)&&confirm('Retirer cette copie du système ? Le tableau tactique original reste intact.')){s.working.systems=s.working.systems.filter(x=>x.id!==b.dataset.scoutRemoveSystem);scoutMark(s);scoutRenderCopies(s);}});
+$('#scoutSystemList')?.addEventListener('input',e=>{const s=scoutCurrent(),x=s?.working?.systems.find(z=>z.id===e.target.dataset.scoutAdaptation);if(x&&scoutEditable(s)){x.adaptation=briefText(e.target.value,1500);scoutMark(s);}});
+$('#scoutSave')?.addEventListener('click',scoutSave);$('#scoutSaveBottom')?.addEventListener('click',scoutSave);$('#scoutPdf')?.addEventListener('click',scoutPrint);$('#scoutDownload')?.addEventListener('click',scoutDownload);$('#scoutBrief')?.addEventListener('click',scoutGotoBrief);
+$('#briefScoutImport')?.addEventListener('click',scoutImportBrief);$('#briefScoutOpen')?.addEventListener('click',scoutGotoFromBrief);
 
 function renderPlanning() {
   renderPlanPro();
@@ -6818,6 +7189,7 @@ async function chargerProfil() {
 
 /* --- isolation multi-clubs : le compte détermine son club et son équipe --- */
 async function chargerContexteOrganisation() {
+  scoutClear();
   briefClear();
   decisionClear();
   planProClear();
@@ -7230,6 +7602,7 @@ function authDeconnexion() {
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
   maSession = null; profil = null; plateformeAdmin = false; modeJoueuse = false;
   reinitialiserIdentiteClub();
+  scoutClear();
   briefClear();
   decisionClear();
   planProClear();
@@ -7339,12 +7712,13 @@ function appliquerDroits() {
   const attente = !!(profil && profil.role === 'pending');
   const dbDecision=$('#dashboardDecision');if(dbDecision)dbDecision.style.display=joueuse||attente?'none':'';
   const dbBrief=$('#dashboardBrief');if(dbBrief)dbBrief.style.display=joueuse||attente?'none':'';
-  if(joueuse||attente)briefClear();
+  const dbScout=$('#dashboardScout');if(dbScout)dbScout.style.display=joueuse||attente?'none':'';
+  if(joueuse||attente){scoutClear();briefClear();}
   if (attente) { afficherEcranCompteAttente(); return; }
   const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
   const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
+  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
   const interditsResponsable = ['admin', 'donnees', 'medical'];
@@ -7961,7 +8335,7 @@ function masquerCollectifPourJoueuse() {
    on la ramène à sa propre vue. */
 function garderPerimetreJoueuse() {
   if (typeof estJoueuse !== 'function' || !estJoueuse()) return;
-  const gestion = ['decision', 'matchbrief', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
+  const gestion = ['decision', 'matchbrief', 'scouting', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
                    'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
   const vues = document.querySelectorAll('.view');
   let accueil = null;

@@ -560,6 +560,12 @@ body{isolation:isolate}
 .planpro-link-details{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:9px;margin-top:8px}.planpro-link-details label{display:grid;gap:4px;min-width:0}.planpro-link-details input,.planpro-link-details textarea{width:100%;min-width:0;max-width:100%;margin:0}
 #planProTacticPreview{max-height:none;max-width:100%}#planProTacticPreview.court-half{max-width:min(100%,420px)}
 @media(max-width:480px){.planpro-link-details{grid-template-columns:1fr}.planpro-link-picker>button{width:100%}}
+.planperf-counter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:end;gap:10px;margin-top:8px}
+.planperf-counter label{display:grid;gap:5px;min-width:0}.planperf-counter input{min-width:0;width:100%;max-width:100%;margin:0}.planperf-counter>span{overflow-wrap:anywhere;padding-bottom:9px}
+.planperf-history-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.planperf-history-grid>div{background:rgba(21,29,40,.7);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;overflow-wrap:anywhere}
+.planperf-history-grid b{display:block;margin-top:4px}.planperf-note{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:480px){.planperf-counter{grid-template-columns:repeat(2,minmax(0,1fr))}.planperf-counter>span{grid-column:1/-1;padding-bottom:0}}
 @media(max-width:1100px){.planpro-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.planpro-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.planpro-week{grid-template-columns:minmax(0,1fr)}}
@@ -844,9 +850,21 @@ body{isolation:isolate}
                 <label class="hint">Intensité constatée (1–10) <input type="number" id="planProActualIntensity" min="1" max="10" step="1" placeholder="Non renseignée"></label>
               </div>
               <label class="hint planpro-full">Bilan et observations du coach <textarea id="planProNote" maxlength="600" rows="3" placeholder="Points acquis, difficultés, axes de travail"></textarea></label>
+              <section class="planpro-links" id="planPerfEditor" aria-label="Suivi individuel de la séance">
+                <h3>Évaluation individuelle à l’entraînement</h3>
+                <p class="hint">Notes de 1 à 5, objectifs observés et résultats des exercices. Les notes ne modifient ni les présences ni les objectifs existants.</p>
+                <div class="planpro-link-picker"><label class="hint">Joueur / joueuse <select id="planPerfPlayer"></select></label><span id="planPerfCount" class="hint" aria-live="polite"></span></div>
+                <div id="planPerfFields"></div>
+              </section>
               <div class="panel-tools"><button type="submit" class="primary" id="planProSave">Enregistrer la fiche</button><span class="hint" id="planProSaveState" aria-live="polite"></span></div>
             </form>
           </div>
+        </div>
+        <div class="panel" id="planPerfHistoryPanel">
+          <div class="panel-head"><div><h2>Progression individuelle aux entraînements</h2><span class="hint">Historique enregistré dans les fiches privées du coach.</span></div><button type="button" class="primary sm" id="planPerfHistoryPdf" disabled>PDF individuel</button></div>
+          <div class="planpro-tools"><label class="hint" style="flex:1">Joueur / joueuse <select id="planPerfHistoryPlayer"></select></label></div>
+          <div id="planPerfHistorySummary" class="planpro-kpis"></div>
+          <div id="planPerfHistoryList"></div>
         </div>
         <div class="panel" id="planProMatchPanel">
           <div class="panel-head"><div><h2>Bilan de préparation avant match</h2><span class="hint">Les 7 jours précédant la rencontre sélectionnée, hors jour de match.</span></div><button class="primary sm" type="button" id="planProPdfMatch">PDF préparation</button></div>
@@ -2423,7 +2441,7 @@ function planProClosePreview(){
   const preview=$('#planProTacticPreview');if(preview){closeModal();$('#modal').innerHTML='';}
 }
 function planProResetLinks(){
-  planProExercises=[];planProSystems=[];planProClosePreview();
+  planProExercises=[];planProSystems=[];planPerfResetDraft();planProClosePreview();
   ['planProExerciseList','planProSystemList','planProExercisePick','planProSystemPick','planProLinkTime'].forEach(id=>{const el=$('#'+id);if(el)el.innerHTML='';});
 }
 function planProRenderTime(){
@@ -2445,7 +2463,7 @@ function planProRenderLinks(){
   const btn=(action,id,label,blocked=false)=>'<button type="button" class="ghost sm" data-planpro-link-action="'+action+'" data-link-id="'+esc(id)+'"'+(blocked||!enabled?' disabled':'')+'>'+esc(label)+'</button>';
   $('#planProExerciseList').innerHTML=planProExercises.map((x,i)=>'<article class="planpro-link-card"><div class="planpro-link-head"><div><b>'+esc((i+1)+'. '+x.nom)+'</b><div class="hint">'+esc(x.cat||'Exercice')+'</div></div><div class="planpro-link-actions">'+btn('exo-up',x.id,'↑',i===0)+btn('exo-down',x.id,'↓',i===planProExercises.length-1)+btn('exo-remove',x.id,'Retirer')+'</div></div><div class="planpro-link-details"><label class="hint">Durée (min)<input type="number" min="1" max="300" step="1" data-planpro-exercise="duree" data-link-id="'+esc(x.id)+'" value="'+esc(x.duree??'')+'"'+disabled+'></label><label class="hint">Consignes de cette séance<textarea rows="3" maxlength="12000" data-planpro-exercise="desc" data-link-id="'+esc(x.id)+'"'+disabled+'>'+esc(x.desc)+'</textarea></label></div></article>').join('');
   $('#planProSystemList').innerHTML=planProSystems.length?planProSystems.map(x=>'<article class="planpro-link-card"><div class="planpro-link-head"><div><b>'+esc(x.nom)+'</b><div class="hint">'+esc(x.mode||'Système')+' · '+(x.frames.length?x.frames.length+' étape(s) enregistrée(s)':'Position enregistrée')+'</div></div><div class="planpro-link-actions">'+btn('system-preview',x.id,'Voir le terrain')+btn('system-remove',x.id,'Retirer')+'</div></div></article>').join(''):'<p class="hint">Aucun système ajouté.</p>';
-  planProRenderTime();
+  planProRenderTime();planPerfRenderEditor();
 }
 function planProAddLink(kind){
   if(!planProLinkEditable())return;
@@ -2514,9 +2532,195 @@ function planProPdfLinks(items,rows){
   return h?'<h2>Contenu détaillé des séances</h2>'+h:'';
 }
 
+/* Évaluations d'entraînement : copies autonomes par séance et par joueur.
+   Aucune écriture dans les présences, les objectifs ou les statistiques de match. */
+let planPerfDraft=[],planPerfPlayer='';
+const PLAN_PERF_RESULTS={none:'Non évalué',progress:'En progression',achieved:'Atteint pendant la séance',review:'À retravailler'};
+function planPerfCounter(v){
+  if(v===null||v===undefined||typeof v==='string'&&v.trim()==='')return null;
+  if(typeof v!=='number'&&typeof v!=='string')throw new Error('Valeur de répétitions invalide.');
+  const n=Number(v);if(!Number.isInteger(n)||n<0||n>9999)throw new Error('Les répétitions doivent être des entiers de 0 à 9 999.');return n;
+}
+function planPerfMetricCopy(x){
+  if(!x||typeof x!=='object')throw new Error('Mesure d’exercice invalide.');
+  const attempts=planPerfCounter(x.attempts),success=planPerfCounter(x.success);
+  if((attempts===null)!==(success===null)||attempts!==null&&success>attempts)throw new Error('Renseigne les tentatives et les réussites : les réussites ne peuvent pas dépasser les tentatives.');
+  return {exerciseId:planProLinkId(x.exerciseId),sourceId:planProLinkId(x.sourceId),name:planProLinkString(x.name,500),attempts,success};
+}
+function planPerfEvalCopy(x){
+  if(!x||typeof x!=='object')throw new Error('Évaluation individuelle invalide.');
+  const metrics=planProLinkList(x.metrics,60).map(planPerfMetricCopy).filter(m=>m.attempts!==null);
+  if(new Set(metrics.map(m=>m.exerciseId)).size!==metrics.length)throw new Error('Mesures d’exercice en double.');
+  const goalId=x.goalId?planProLinkId(x.goalId):'',goal=planProLinkString(x.goal,500);
+  const result=Object.hasOwn(PLAN_PERF_RESULTS,x.result)?x.result:'none';
+  if(result!=='none'&&!goal.trim())throw new Error('Indique un objectif avant d’évaluer son résultat.');
+  return {playerId:planProLinkId(x.playerId),playerName:planProLinkString(x.playerName,500),technique:planProNumber(x.technique,5,true),tactique:planProNumber(x.tactique,5,true),engagement:planProNumber(x.engagement,5,true),goalId,goal,result,note:planProLinkString(x.note,1500),metrics};
+}
+function planPerfHasData(x){return x.technique!==null||x.tactique!==null||x.engagement!==null||!!x.goal.trim()||!!x.note.trim()||x.metrics.length>0;}
+function planPerfClean(rows){
+  const out=planProLinkList(rows,100).map(planPerfEvalCopy).filter(planPerfHasData);
+  if(new Set(out.map(x=>x.playerId)).size!==out.length)throw new Error('Évaluations en double pour la même personne.');
+  if(JSON.stringify(out).length>600000)throw new Error('Trop de mesures dans cette fiche. Répartis les observations entre les séances.');
+  return out;
+}
+function planPerfResetDraft(){
+  planPerfDraft=[];planPerfPlayer='';
+  ['planPerfPlayer','planPerfFields','planPerfCount'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML='';});
+}
+function planPerfResetHistory(){
+  ['planPerfHistoryPlayer','planPerfHistorySummary','planPerfHistoryList'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML='';});
+  const pdf=$('#planPerfHistoryPdf');if(pdf)pdf.disabled=true;
+}
+function planPerfEditable(){return planProLinkEditable()&&$('#planProStatus').value==='completed';}
+function planPerfRoster(history=false){
+  const map=new Map();
+  (db.joueurs||[]).filter(j=>j&&j.id&&(history||j.actif!==false)).forEach(j=>map.set(String(j.id),{id:String(j.id),name:String(j.nom||'Joueur / joueuse'),active:j.actif!==false}));
+  const add=x=>{if(!map.has(x.playerId))map.set(x.playerId,{id:x.playerId,name:x.playerName,active:false});};
+  if(history)planProRows.forEach(r=>(r.workspace_data.evaluations||[]).forEach(add));else planPerfDraft.forEach(add);
+  return Array.from(map.values()).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+}
+function planPerfPresence(p,id){
+  // Rapprochement exact uniquement, sans inférer une absence si la feuille manque.
+  if(!p||!p.date||!p.heure)return '';
+  const time=String(p.heure).slice(0,5);
+  const rows=(db.presences||[]).filter(r=>r.date===p.date&&String(r.sessionTime||r.heure||'').slice(0,5)===time);
+  if(rows.length!==1)return '';
+  const r=rows[0],s=r.statuts?.[id];
+  if(s)return ({present:'Présence confirmée',retard:'Retard enregistré',blessee:'Statut : blessure',injustifiee:'Absence injustifiée',excusee:'Absence excusée',examinee:'Absence examinée'})[s]||'';
+  return Array.isArray(r.presents)&&r.presents.includes(id)?'Présence confirmée':'';
+}
+function planPerfNew(player){
+  return {playerId:player.id,playerName:player.name,technique:null,tactique:null,engagement:null,goalId:'',goal:'',result:'none',note:'',metrics:[]};
+}
+function planPerfCurrent(create=false){
+  if(!planPerfPlayer)return null;
+  let x=planPerfDraft.find(r=>r.playerId===planPerfPlayer);
+  if(!x&&create){const person=planPerfRoster().find(r=>r.id===planPerfPlayer);if(!person)return null;x=planPerfNew(person);planPerfDraft.push(x);}
+  return x||null;
+}
+function planPerfExercises(x){
+  const map=new Map((planProExercises||[]).map(e=>[e.id,{exerciseId:e.id,sourceId:e.sourceId,name:e.nom,retired:false}]));
+  (x.metrics||[]).forEach(m=>{if(!map.has(m.exerciseId))map.set(m.exerciseId,{...m,retired:true});});
+  return Array.from(map.values()).map(e=>({...e,...(x.metrics||[]).find(m=>m.exerciseId===e.exerciseId)}));
+}
+function planPerfGoals(id){
+  return (db.objectifs||[]).filter(g=>g&&g.id&&String(g.joueuseId)===id&&String(g.titre||'').trim()).map(g=>({id:String(g.id),title:String(g.titre)}));
+}
+function planPerfSelectOptions(options,selected){
+  return options.map(([value,label])=>'<option value="'+esc(value)+'"'+(String(value)===String(selected??'')?' selected':'')+'>'+esc(label)+'</option>').join('');
+}
+function planPerfRenderCount(){
+  const count=planPerfDraft.filter(x=>x.technique!==null&&x.technique!==''||x.tactique!==null&&x.tactique!==''||x.engagement!==null&&x.engagement!==''||x.goal.trim()||x.note.trim()||x.metrics.some(m=>String(m.attempts??'')!==''||String(m.success??'')!=='')).length;
+  $('#planPerfCount').textContent=count+' fiche(s) individuelle(s) dans cette séance';
+  const b=$('#planPerfRemove');if(b)b.disabled=!planPerfEditable()||!planPerfCurrent();
+}
+function planPerfRenderEditor(){
+  if(!planProSelected||$('#planProEditor').classList.contains('hidden'))return;
+  const sel=$('#planPerfPlayer'),zone=$('#planPerfFields'),enabled=planPerfEditable(),known=planPerfRoster();
+  if(!known.some(p=>p.id===planPerfPlayer))planPerfPlayer='';
+  sel.innerHTML=planPerfSelectOptions([['','Choisir un joueur / une joueuse'],...known.map(p=>[p.id,p.name+(p.active?'':' (historique)')])],planPerfPlayer);
+  sel.value=planPerfPlayer;sel.disabled=!planProLinkEditable()||!known.length;
+  planPerfRenderCount();
+  if(!planPerfPlayer){zone.innerHTML='<p class="hint">'+(enabled?'Sélectionne une personne pour renseigner son évaluation.':'Passe la séance à « Réalisée » pour saisir des évaluations.')+'</p>';return;}
+  const person=known.find(p=>p.id===planPerfPlayer),x=planPerfCurrent()||planPerfNew(person),disabled=enabled?'':' disabled';
+  const select=(field,label,options,value)=>'<label class="hint">'+esc(label)+'<select data-perf-field="'+field+'"'+disabled+'>'+planPerfSelectOptions(options,value)+'</select></label>';
+  const gradeOptions=[['','Non évalué'],[1,'1 — À travailler'],[2,'2 — Fragile'],[3,'3 — Satisfaisant'],[4,'4 — Très bien'],[5,'5 — Excellent']];
+  const pres=planPerfPresence(planProFind(planProSelected),x.playerId);
+  const goals=planPerfGoals(x.playerId),goalList=[['','Choisir un objectif ou saisir ci-dessous'],...goals.map(g=>[g.id,g.title])];
+  if(x.goalId&&!goals.some(g=>g.id===x.goalId))goalList.push([x.goalId,x.goal+' (copie historique)']);
+  const exercises=planPerfExercises(x);
+  zone.innerHTML=(enabled?'':'<p class="hint">Lecture seule : seules les séances réalisées peuvent être évaluées.</p>')+
+    (pres?'<p class="hint">'+esc(pres)+' · feuille de présence inchangée</p>':'<p class="hint">Pas de pointage individuel correspondant exactement à ce créneau. Aucune absence déduite.</p>')+
+    '<div class="planpro-fields">'+select('technique','Technique',gradeOptions,x.technique)+select('tactique','Tactique',gradeOptions,x.tactique)+select('engagement','Engagement',gradeOptions,x.engagement)+'</div>'+
+    '<h4>Objectif individuel observé</h4><div class="planpro-fields">'+select('goalId','Objectifs existants',goalList,x.goalId)+select('result','Résultat pendant cette séance',Object.entries(PLAN_PERF_RESULTS),x.result)+'</div>'+
+    '<label class="hint planpro-full">Objectif / critère observé<input data-perf-field="goal" maxlength="500" value="'+esc(x.goal)+'"'+disabled+' placeholder="Ex. Réussir la rotation côté faible"></label>'+
+    '<h4>Réussite des exercices</h4>'+(exercises.length?exercises.map(m=>'<article class="planpro-link-card"><b>'+esc(m.name)+'</b>'+(m.retired?' <span class="hint">· copie historique</span>':'')+'<div class="planperf-counter"><label class="hint">Tentatives<input data-perf-metric="attempts" data-perf-exercise="'+esc(m.exerciseId)+'" type="number" min="0" max="9999" step="1" value="'+esc(m.attempts??'')+'"'+disabled+'></label><label class="hint">Réussites<input data-perf-metric="success" data-perf-exercise="'+esc(m.exerciseId)+'" type="number" min="0" max="9999" step="1" value="'+esc(m.success??'')+'"'+disabled+'></label><span class="hint" data-perf-ratio="'+esc(m.exerciseId)+'">'+esc(planPerfRatio(m))+'</span></div></article>').join(''):'<p class="hint">Ajoute des exercices à la préparation pour saisir leurs résultats.</p>')+
+    '<label class="hint planpro-full">Observation et axe de progression<textarea data-perf-field="note" rows="3" maxlength="1500"'+disabled+'>'+esc(x.note)+'</textarea></label>'+
+    (enabled?'<button type="button" class="ghost sm" id="planPerfRemove"'+(planPerfCurrent()?'':' disabled')+'>Retirer cette évaluation de la séance</button>':'');
+}
+function planPerfRatio(m){
+  try{const a=planPerfCounter(m.attempts),s=planPerfCounter(m.success);
+    if(a===null&&s===null)return 'Non mesuré';
+    if(a===null||s===null||s>a)return 'Mesure à compléter / corriger';
+    if(a===0)return '0 tentative · aucun taux';
+    return Math.round(s/a*1000)/10+' %';
+  }catch{return 'Mesure à corriger';}
+}
+function planPerfEdit(e){
+  if(!planPerfEditable())return;
+  const el=e.target,field=el.dataset.perfField,metric=el.dataset.perfMetric;
+  if(!field&&!metric)return;
+  const x=planPerfCurrent(true);if(!x)return;
+  if(['technique','tactique','engagement','result','note'].includes(field))x[field]=el.value===''&&['technique','tactique','engagement'].includes(field)?null:el.value;
+  else if(field==='goalId'){
+    const g=planPerfGoals(x.playerId).find(g=>g.id===el.value);
+    if(g){x.goalId=g.id;x.goal=g.title;x.result='none';}
+    else if(!el.value){x.goalId='';}
+    else return;
+    planPerfRenderEditor();
+  }else if(field==='goal'){
+    if(x.goal!==el.value){x.goal=el.value;x.goalId='';x.result='none';const s=$('#planPerfFields')?.querySelector('[data-perf-field="goalId"]'),r=$('#planPerfFields')?.querySelector('[data-perf-field="result"]');if(s)s.value='';if(r)r.value='none';}
+  }else if(['attempts','success'].includes(metric)){
+    const id=el.dataset.perfExercise,source=planPerfExercises(x).find(m=>m.exerciseId===id);if(!source)return;
+    let m=x.metrics.find(z=>z.exerciseId===id);
+    if(!m){m={exerciseId:id,sourceId:source.sourceId,name:source.name,attempts:null,success:null};x.metrics.push(m);}
+    m[metric]=el.value;
+    const ratio=Array.from($('#planPerfFields').querySelectorAll('[data-perf-ratio]')).find(n=>n.dataset.perfRatio===id);if(ratio)ratio.textContent=planPerfRatio(m);
+  }else return;
+  planProLinkDirty();planPerfRenderCount();
+}
+function planPerfRemove(){
+  if(!planPerfEditable()||!planPerfCurrent()||!confirm('Retirer uniquement cette évaluation de la fiche ? Les présences, les objectifs et les autres séances sont conservés.'))return;
+  planPerfDraft=planPerfDraft.filter(x=>x.playerId!==planPerfPlayer);planProLinkDirty();planPerfRenderEditor();
+}
+function planPerfHistory(id,rows){
+  if(!id)return [];
+  const out=[];
+  rows.forEach(r=>{const m=r.workspace_data,x=(m.evaluations||[]).find(v=>v.playerId===id);if(x)out.push({m,x,key:r.workspace_key});});
+  return out.sort((a,b)=>(b.m.date+' '+b.m.heure).localeCompare(a.m.date+' '+a.m.heure)||a.key.localeCompare(b.key));
+}
+function planPerfHistoryMetrics(rows){
+  const complete=rows.filter(r=>r.m.status==='completed'),out={total:rows.length,completed:complete.length};
+  ['technique','tactique','engagement'].forEach(field=>{
+    const v=complete.map(r=>r.x[field]).filter(n=>Number.isInteger(n)&&n>=1&&n<=5);
+    out[field]={n:v.length,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
+  });
+  return out;
+}
+function planPerfGrade(n){return n==null?'—':n+'/5';}
+function planPerfHistoryResult(x){
+  return x.goal?esc(x.goal)+' · '+esc(PLAN_PERF_RESULTS[x.result]||PLAN_PERF_RESULTS.none):'—';
+}
+function planPerfHistoryMeasurements(x){
+  return x.metrics.length?x.metrics.map(m=>esc(m.name)+' : '+esc(m.success+'/'+m.attempts+' · '+planPerfRatio(m))).join('<br>'):'—';
+}
+function planPerfRenderHistory(){
+  const sel=$('#planPerfHistoryPlayer'),summary=$('#planPerfHistorySummary'),zone=$('#planPerfHistoryList'),pdf=$('#planPerfHistoryPdf');
+  if(!sel||!summary||!zone||!pdf)return;
+  if(!planProLoaded||!planProValid(planProContext)){planPerfResetHistory();zone.textContent='Charge les fiches du coach pour consulter l’historique.';return;}
+  const list=planPerfRoster(true),id=sel.value;
+  sel.innerHTML=planPerfSelectOptions([['','Choisir une personne'],...list.map(p=>[p.id,p.name+(p.active?'':' (historique)')])],id);
+  sel.value=list.some(p=>p.id===id)?id:'';sel.disabled=!list.length;
+  const rows=planPerfHistory(sel.value,planProRows),a=planPerfHistoryMetrics(rows);pdf.disabled=!rows.length;
+  if(!sel.value){summary.innerHTML='';zone.innerHTML='<p class="hint">Sélectionne une personne pour retrouver ses observations enregistrées.</p>';return;}
+  const card=(label,value,sub)=>'<div class="planpro-kpi"><span>'+esc(label)+'</span><b>'+esc(value)+'</b><small>'+esc(sub)+'</small></div>';
+  summary.innerHTML=card('Séances réalisées évaluées',a.completed,a.total+' fiche(s) au total')+['technique','tactique','engagement'].map(k=>card(k[0].toUpperCase()+k.slice(1),a[k].avg==null?'—':a[k].avg+'/5',a[k].n+' note(s) renseignée(s)')).join('');
+  zone.innerHTML=rows.length?'<p class="hint">Moyennes descriptives des séances réalisées, uniquement sur les notes saisies. Les exercices restent des mesures distinctes.</p>'+rows.map(({m,x,key})=>{
+    const p=planProFind(key),matched=p&&planProMatchesEntry(p,m);
+    return '<article class="planpro-link-card"><b>'+esc(frLong(m.date)+' '+m.heure+' · '+m.type)+'</b><p class="hint">'+esc(planProStatusLabel(m))+(matched?'':' · ancienne séance hors planning actuel')+'</p><div class="planperf-history-grid"><div><span class="hint">Technique</span><b>'+esc(planPerfGrade(x.technique))+'</b></div><div><span class="hint">Tactique</span><b>'+esc(planPerfGrade(x.tactique))+'</b></div><div><span class="hint">Engagement</span><b>'+esc(planPerfGrade(x.engagement))+'</b></div></div>'+(x.goal?'<p><b>Objectif :</b> '+planPerfHistoryResult(x)+'</p>':'')+(x.metrics.length?'<p><b>Exercices :</b><br>'+planPerfHistoryMeasurements(x)+'</p>':'')+(x.note?'<p class="planperf-note"><b>Observation :</b> '+esc(x.note)+'</p>':'')+'</article>';
+  }).join(''):'<p class="hint">Aucune évaluation enregistrée pour cette personne.</p>';
+}
+function planPerfPrint(){
+  if(!planProLoaded||!planProValid(planProContext))return;
+  const id=$('#planPerfHistoryPlayer').value,rows=planPerfHistory(id,planProRows);if(!rows.length)return;
+  const name=planPerfRoster(true).find(p=>p.id===id)?.name||rows[0].x.playerName,a=planPerfHistoryMetrics(rows);
+  const h='<h2>'+esc(name)+'</h2><p>Suivi individuel des entraînements · Document privé du coach</p>'+kpiHTML([[a.completed,'Séances réalisées évaluées'],...['technique','tactique','engagement'].map(k=>[a[k].avg==null?'—':a[k].avg+'/5',k+' ('+a[k].n+' notes)'])])+'<p>Les moyennes portent sur les séances réalisées et les notes renseignées. — : non évalué. Les objectifs et les statistiques de match ne sont pas modifiés.</p>'+tabHTML(['Séance','Technique / tactique / engagement','Objectif observé','Exercices','Observation'],rows.map(({m,x})=>[esc(fr(m.date)+' '+m.heure)+'<br>'+esc(planProStatusLabel(m)),esc([x.technique,x.tactique,x.engagement].map(planPerfGrade).join(' · ')),planPerfHistoryResult(x),planPerfHistoryMeasurements(x),esc(x.note||'—').replace(/\r?\n/g,'<br>')]));
+  imprimer('Suivi individuel des entraînements',h,true);
+}
+
 function planProClean(d){
-  if(!d||![1,2].includes(d.version))return null;
-  return {...d,...planProLinkCopies(d.exercises,d.systems),version:d.version,planningId:planProText(d.planningId,80),date:String(d.date||''),heure:String(d.heure||''),type:String(d.type||''),goal:planProText(d.goal,180),content:planProText(d.content,600),duration:planProNumber(d.duration,300),intensity:planProNumber(d.intensity,10),status:['planned','completed','cancelled'].includes(d.status)?d.status:'planned',actualDuration:planProNumber(d.actualDuration,300),actualIntensity:planProNumber(d.actualIntensity,10),note:planProText(d.note,600)};
+  if(!d||![1,2,3].includes(d.version))return null;
+  return {...d,...planProLinkCopies(d.exercises,d.systems),evaluations:planPerfClean(d.evaluations),version:d.version,planningId:planProText(d.planningId,80),date:String(d.date||''),heure:String(d.heure||''),type:String(d.type||''),goal:planProText(d.goal,180),content:planProText(d.content,600),duration:planProNumber(d.duration,300),intensity:planProNumber(d.intensity,10),status:['planned','completed','cancelled'].includes(d.status)?d.status:'planned',actualDuration:planProNumber(d.actualDuration,300),actualIntensity:planProNumber(d.actualIntensity,10),note:planProText(d.note,600)};
 }
 function planProMatchesEntry(p,d){return !!d&&String(p.id)===d.planningId&&p.date===d.date&&String(p.heure||'')===d.heure&&String(p.type||'')===d.type;}
 function planProMeta(p,rows){const row=rows.get(planProKey(p));return row&&planProMatchesEntry(p,row.workspace_data)?row.workspace_data:null;}
@@ -2562,7 +2766,7 @@ function planProScope(){
 function planProSame(a,b){return !!a&&!!b&&a.uid===b.uid&&a.club===b.club&&a.team===b.team;}
 function planProValid(c){return planProSame(c,planProScope());}
 function planProClear(){
-  planProResetLinks();
+  planProResetLinks();planPerfResetHistory();
   planProRequest++;planProContext=null;planProRows=new Map();planProLoaded=false;planProLoading=false;planProError='';planProSelected='';planProDirty=false;planProSaving=false;planProLastWeek='';
   ['planProWeek','planProMetrics','planProBilan','planProMatch'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='';});
   const editor=$('#planProEditor');if(editor)editor.classList.add('hidden');
@@ -2610,7 +2814,7 @@ function renderPlanProBilan(){
   if(!planProLoaded){zone.innerHTML='<p class="hint">Les fiches doivent être chargées pour calculer les indicateurs.</p>';return;}
   const start=planProAddDays(m.date,-7),end=planProAddDays(m.date,-1),items=planProItems(db,start,end).filter(planProTraining),a=planProAggregate(items,planProRows);
   zone.innerHTML='<p class="hint">'+esc(frLong(start))+' → '+esc(frLong(end))+' · '+esc(m.adv)+'</p>'+planProKpis(a)+
-    (items.length?'<div class="planpro-summary-list">'+items.map(p=>{const meta=planProMeta(p,planProRows);return '<div><b>'+esc(fr(p.date))+' · '+esc(p.type)+(p.note?' · '+esc(p.note):'')+'</b><div class="hint">'+esc(planProStatusLabel(meta))+(meta?.goal?' · '+esc(meta.goal):'')+(planProLinkSummary(meta)?' · '+esc(planProLinkSummary(meta)):'')+'</div></div>';}).join('')+'</div>':'<p class="hint">Aucune séance programmée pendant cette période.</p>')+
+    (items.length?'<div class="planpro-summary-list">'+items.map(p=>{const meta=planProMeta(p,planProRows);return '<div><b>'+esc(fr(p.date))+' · '+esc(p.type)+(p.note?' · '+esc(p.note):'')+'</b><div class="hint">'+esc(planProStatusLabel(meta))+(meta?.goal?' · '+esc(meta.goal):'')+(planProLinkSummary(meta)?' · '+esc(planProLinkSummary(meta)):'')+(meta?.evaluations?.length?' · '+meta.evaluations.length+' évaluation(s)':'')+'</div></div>';}).join('')+'</div>':'<p class="hint">Aucune séance programmée pendant cette période.</p>')+
     '<p class="hint" style="margin-top:10px">Bilan descriptif, limité aux fiches du coach. Les données manquantes restent non renseignées ; aucune conclusion automatique sur la forme ou l’aptitude au match.</p>';
 }
 function renderPlanPro(){
@@ -2629,13 +2833,13 @@ function renderPlanPro(){
     const date=planProAddDays(start,i),dayItems=items.filter(p=>p.date===date);
     return '<article class="planpro-day"><h3>'+esc(fr(date))+'</h3>'+
       (dayItems.length?dayItems.map(p=>{const meta=planProLoaded?planProMeta(p,planProRows):null,key=planProKey(p),label=(p.heure?p.heure+' · ':'')+p.type;
-        return planProTraining(p)&&key?'<button type="button" class="planpro-session'+(key===planProSelected?' selected':'')+'" data-planpro-key="'+esc(key)+'" '+(!planProLoaded?'disabled':'')+'><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'Séance')+'</small><small>'+esc(planProStatusLabel(meta))+(meta?.duration?' · '+meta.duration+' min':'')+'</small>'+(planProLinkSummary(meta)?'<small>'+esc(planProLinkSummary(meta))+'</small>':'')+'</button>':'<div class="planpro-session"><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'')+'</small></div>';}).join(''):'<span class="hint">Aucun rendez-vous</span>')+'</article>';
+        return planProTraining(p)&&key?'<button type="button" class="planpro-session'+(key===planProSelected?' selected':'')+'" data-planpro-key="'+esc(key)+'" '+(!planProLoaded?'disabled':'')+'><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'Séance')+'</small><small>'+esc(planProStatusLabel(meta))+(meta?.duration?' · '+meta.duration+' min':'')+'</small>'+(planProLinkSummary(meta)?'<small>'+esc(planProLinkSummary(meta))+'</small>':'')+(meta?.evaluations?.length?'<small>'+meta.evaluations.length+' évaluation(s)</small>':'')+'</button>':'<div class="planpro-session"><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'')+'</small></div>';}).join(''):'<span class="hint">Aucun rendez-vous</span>')+'</article>';
   }).join('');
   const match=$('#planProMatch'),prev=match.value,matches=planProMatchOptions(db);
   match.innerHTML=matches.length?matches.map(m=>'<option value="'+esc(m.key)+'">'+esc(fr(m.date)+' · '+m.adv+(m.played?' (joué)':''))+'</option>').join(''):'<option value="">Aucune rencontre</option>';
   if(matches.some(m=>m.key===prev))match.value=prev;
   else if(matches.length)match.value=(matches.find(m=>m.date>=todayISO()&&!m.played)||matches[matches.length-1]).key;
-  renderPlanProBilan();
+  renderPlanProBilan();planPerfRenderHistory();
   if(planProSelected&&!planProSaving)planProRenderLinks();
   if(!planProLoading&&!planProLoaded&&!planProError)chargerPlanPro();
 }
@@ -2648,7 +2852,7 @@ function planProOpen(key,force=false){
   const row=planProRows.get(key),m=planProMeta(p,planProRows);
   if(row&&!m){toast('La fiche enregistrée ne correspond plus à cette séance. Aucun écrasement autorisé.',true);return;}
   planProResetLinks();planProSelected=key;planProDirty=false;
-  const links=planProLinkCopies(m?.exercises,m?.systems);planProExercises=links.exercises;planProSystems=links.systems;
+  const links=planProLinkCopies(m?.exercises,m?.systems);planProExercises=links.exercises;planProSystems=links.systems;planPerfDraft=planPerfClean(m?.evaluations);
   $('#planProTitle').textContent='Fiche de séance · '+fr(p.date)+(p.heure?' '+p.heure:'')+' · '+(p.note||p.type);
   [['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>{$('#'+id).value=m?.[k]??(k==='status'?'planned':'');});
   $('#planProSaveState').textContent=m?'Fiche enregistrée':'Nouvelle fiche';
@@ -2658,7 +2862,10 @@ function planProPayload(p,values,previous={}){
   // Une fiche enrichie passe en v2 : une ancienne application ne pourra pas écraser ses copies.
   // L'index unique club/équipe/propriétaire/clé interdit aussi une insertion concurrente.
   const links=planProLinkCopies(values.exercises??previous.exercises,values.systems??previous.systems);
-  return {...previous,...links,version:previous.version===2||links.exercises.length||links.systems.length?2:1,planningId:String(p.id),date:p.date,heure:String(p.heure||''),type:String(p.type||''),
+  const evaluations=planPerfClean(values.evaluations??previous.evaluations);
+  if(values.status!=='completed'&&JSON.stringify(evaluations)!==JSON.stringify(planPerfClean(previous.evaluations)))throw new Error('Les nouvelles évaluations doivent concerner une séance réalisée.');
+  // v3 protège les évaluations d'une application v1/v2 encore ouverte sur un autre appareil.
+  return {...previous,...links,evaluations,version:previous.version===3||evaluations.length?3:(previous.version===2||links.exercises.length||links.systems.length?2:1),planningId:String(p.id),date:p.date,heure:String(p.heure||''),type:String(p.type||''),
     goal:planProText(values.goal,180),content:planProText(values.content,600),duration:planProNumber(values.duration,300,true),intensity:planProNumber(values.intensity,10,true),
     status:['planned','completed','cancelled'].includes(values.status)?values.status:'planned',actualDuration:planProNumber(values.actualDuration,300,true),actualIntensity:planProNumber(values.actualIntensity,10,true),note:planProText(values.note,600)};
 }
@@ -2668,7 +2875,7 @@ async function sauvegarderPlanPro(e){
   if(!planProLoaded||planProSaving||!planProValid(c)||!p||!key)return;
   const old=planProRows.get(key);if(old&&!planProMeta(p,planProRows)){toast('Fiche différente : enregistrement refusé.',true);return;}
   let payload;
-  try{const v={};[['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>v[k]=$('#'+id).value);v.exercises=planProExercises;v.systems=planProSystems;payload=planProPayload(p,v,old?.workspace_data);}catch(err){toast(err.message,true);return;}
+  try{const v={};[['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>v[k]=$('#'+id).value);v.exercises=planProExercises;v.systems=planProSystems;v.evaluations=planPerfDraft;payload=planProPayload(p,v,old?.workspace_data);}catch(err){toast(err.message,true);return;}
   planProSaving=true;$('#planProSave').disabled=true;$('#planProSaveState').textContent='Enregistrement…';
   const fields=$('#planProForm').querySelectorAll('input,textarea,select,button');fields.forEach(x=>x.disabled=true);
   const scope='club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team)+'&owner_id=eq.'+encodeURIComponent(c.uid)+'&workspace_key=eq.'+encodeURIComponent(key);
@@ -2680,7 +2887,7 @@ async function sauvegarderPlanPro(e){
     if(request!==planProRequest||!planProValid(c)||!planProSame(c,planProContext))return;
     const row=Array.isArray(rows)&&rows.length===1?planProRow(rows[0],c):null;
     if(!row||row.workspace_key!==key||!planProMatchesEntry(p,row.workspace_data))throw new Error('Enregistrement non confirmé ou fiche modifiée sur un autre appareil. Actualise avant de réessayer.');
-    planProRows.set(key,row);planProDirty=false;$('#planProSaveState').textContent='Enregistrée dans le club';toast('Fiche de préparation enregistrée.');
+    planProRows.set(key,row);planPerfDraft=planPerfClean(row.workspace_data.evaluations);planProDirty=false;$('#planProSaveState').textContent='Enregistrée dans le club';toast('Fiche de préparation enregistrée.');
   }catch(err){if(request===planProRequest&&planProValid(c)&&planProSame(c,planProContext)){planProLoaded=false;planProError='Enregistrement non confirmé : actualise les fiches avant de réessayer.';$('#planProSaveState').textContent='Non confirmé : '+err.message;toast('Fiche non confirmée. Actualise avant une nouvelle tentative.',true);}}
   finally{if(request===planProRequest&&planProValid(c)&&planProSame(c,planProContext)){planProSaving=false;fields.forEach(x=>x.disabled=false);renderPlanPro();}}
 }
@@ -2695,6 +2902,7 @@ function planProPdf(type){
     '<p>Charge indicative : minutes × intensité estimée, uniquement terrain/physique. « — » : non renseigné. Les totaux ne concernent que les fiches renseignées ; aucune évaluation automatique de l’aptitude au match.</p>';
   h+=items.length?tabHTML(['Date / séance','Objectif et contenu','Statut','Prévu','Réalisé','Bilan coach'],items.map(p=>{const m=planProMeta(p,planProRows);return [esc(fr(p.date)+' '+(p.heure||''))+'<br>'+esc(p.type+' · '+(p.note||p.lieu||'')),esc(m?.goal||'—')+(m?.content?'<br>'+esc(m.content):''),esc(m?planProStatusLabel(m):planProTraining(p)?'Fiche à préparer':'Rendez-vous'),fmt(m?.duration,m?.intensity,planProCharge(p,m)),m?.status==='completed'?fmt(m.actualDuration,m.actualIntensity,planProCharge(p,m,true)):'—',esc(m?.note||'—')];})):'<p>Aucune séance dans cette période.</p>';
   h+=planProPdfLinks(items,planProRows);
+  const evaluationCount=items.reduce((n,p)=>n+(planProMeta(p,planProRows)?.evaluations?.length||0),0);if(evaluationCount)h+='<p>'+evaluationCount+' évaluation(s) individuelle(s) enregistrée(s). Détail disponible dans le PDF individuel privé.</p>';
   imprimer(match?'Bilan de préparation avant match':'Planification hebdomadaire',h,true);
 }
 function planProChangeWeek(date){
@@ -2708,12 +2916,19 @@ $('#planProNow')?.addEventListener('click',()=>planProChangeWeek(todayISO()));
 $('#planProDate')?.addEventListener('change',e=>planProChangeWeek(e.target.value));
 $('#planProReload')?.addEventListener('click',()=>{if(!planProDirty||confirm('Actualiser sans enregistrer les modifications ?')){planProDirty=false;chargerPlanPro();}});
 $('#planProWeek')?.addEventListener('click',e=>{const b=e.target.closest('[data-planpro-key]');if(b)planProOpen(b.dataset.planproKey);});
-$('#planProForm')?.addEventListener('input',e=>{if(planProLinkEditable()&&!e.target.closest('#planProLinks')){planProLinkDirty();if(e.target.id==='planProDuration')planProRenderTime();}});
+$('#planProForm')?.addEventListener('input',e=>{if(planProLinkEditable()&&!e.target.closest('#planProLinks')&&!e.target.closest('#planPerfEditor')){planProLinkDirty();if(e.target.id==='planProDuration')planProRenderTime();}});
 $('#planProLinks')?.addEventListener('input',planProEditLink);
 $('#planProLinks')?.addEventListener('click',planProLinkAction);
 $('#planProAddExercise')?.addEventListener('click',()=>planProAddLink('exercise'));
 $('#planProAddSystem')?.addEventListener('click',()=>planProAddLink('system'));
 $('#planProApplyTime')?.addEventListener('click',planProApplyExerciseTime);
+$('#planPerfPlayer')?.addEventListener('change',e=>{if(planProLinkEditable()){planPerfPlayer=e.target.value;planPerfRenderEditor();}});
+$('#planPerfFields')?.addEventListener('input',planPerfEdit);
+$('#planPerfFields')?.addEventListener('change',e=>{if(e.target.tagName==='SELECT')planPerfEdit(e);});
+$('#planPerfFields')?.addEventListener('click',e=>{if(e.target.closest('#planPerfRemove'))planPerfRemove();});
+$('#planProStatus')?.addEventListener('change',planPerfRenderEditor);
+$('#planPerfHistoryPlayer')?.addEventListener('change',planPerfRenderHistory);
+$('#planPerfHistoryPdf')?.addEventListener('click',planPerfPrint);
 $('#planProForm')?.addEventListener('submit',sauvegarderPlanPro);
 $('#planProMatch')?.addEventListener('change',renderPlanProBilan);
 $('#planProPdfWeek')?.addEventListener('click',()=>planProPdf('week'));

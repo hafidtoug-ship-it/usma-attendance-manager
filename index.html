@@ -600,6 +600,14 @@ body{isolation:isolate}
 .scout-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.scout-card-actions button{max-width:100%;white-space:normal}
 .scout-system-note{display:grid;gap:5px;margin:8px 0}.scout-system-note textarea{width:100%;max-width:100%;min-width:0;margin:0}
 @media(max-width:600px){.scout-history-row{gap:5px;grid-template-columns:minmax(0,1fr) minmax(56px,auto) minmax(0,1fr);padding:8px 2px}.scout-history-row b{font-size:14px}}
+.va-media-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin-top:15px;align-items:start}
+.va-player-wrap{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.va-player-wrap video{display:block;width:100%;max-width:100%;aspect-ratio:16/9;background:#080b12;border-radius:7px}
+.va-source{min-width:0;display:grid;gap:10px}.va-source label{display:grid;gap:5px;min-width:0}.va-source input{width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0}
+.va-time{font-variant-numeric:tabular-nums;font-weight:750;color:var(--orange2);font-size:16px}
+.va-ref{padding:8px;border:1px solid var(--line);border-radius:7px;margin:6px 0;overflow-wrap:anywhere}.va-ref small{display:block}
+.va-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:7px 0}.va-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.va-card-actions button{max-width:100%;white-space:normal}
+@media(max-width:760px){.va-media-grid{grid-template-columns:1fr}.va-source .planpro-link-actions{flex-wrap:wrap}.va-source button{max-width:100%;white-space:normal}}
 @media(max-width:1100px){.planpro-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.planpro-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.planpro-week{grid-template-columns:minmax(0,1fr)}}
@@ -655,7 +663,7 @@ body{isolation:isolate}
     <nav id="nav">
       <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
-      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button></div>
+      <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
       <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="clubs" id="navGestionClubs" style="display:none">🏢 Gestion des clubs</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
       <button class="nav-item" data-view="help" id="navCoachProHelp">📘 Guide & assistance</button>
@@ -682,7 +690,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -744,7 +752,7 @@ body{isolation:isolate}
       <!-- ============ DOSSIER AVANT / APRÈS MATCH ============ -->
       <section class="view" id="view-matchbrief">
         <div class="panel">
-          <div class="panel-head"><div><h2>Avant / après-match</h2><span class="hint">Prépare la rencontre, conserve tes choix et compare-les aux résultats saisis.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="briefRefresh">Actualiser</button><button type="button" class="ghost sm" id="briefPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="briefDownload" disabled>Télécharger PDF</button></div></div>
+          <div class="panel-head"><div><h2>Avant / après-match</h2><span class="hint">Prépare la rencontre, conserve tes choix et compare-les aux résultats saisis.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="briefRefresh">Actualiser</button><button type="button" class="ghost sm" id="briefPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="briefDownload" disabled>Télécharger PDF</button><button type="button" class="ghost sm" id="briefVideo">Analyse vidéo</button></div></div>
           <p id="briefStatus" class="hint" aria-live="polite"></p>
           <div class="brief-grid"><label class="hint">Rencontre / dossier privé<select id="briefEvent" disabled></select></label><label class="hint">Fiche de match liée<select id="briefLink" disabled></select></label></div>
           <p class="hint" id="briefContext"></p>
@@ -908,7 +916,7 @@ body{isolation:isolate}
           </div>
         </div>
         <div class="panel" id="planProPanel">
-          <div class="panel-head"><div><h2>Planification professionnelle</h2><span class="hint">Préparation du coach · fiches privées liées à ton compte et à l’équipe.</span></div><button class="ghost sm" type="button" id="planProReload">Actualiser les fiches</button></div>
+          <div class="panel-head"><div><h2>Planification professionnelle</h2><span class="hint">Préparation du coach · fiches privées liées à ton compte et à l’équipe.</span></div><div class="planpro-link-actions"><button class="ghost sm" type="button" id="planProReload">Actualiser les fiches</button><button class="ghost sm" type="button" data-goto="videoanalysis">Analyses vidéo</button></div></div>
           <div class="planpro-tools">
             <button class="ghost sm" type="button" id="planProPrev" aria-label="Semaine précédente">‹</button>
             <label class="hint">Semaine du dimanche <input type="date" id="planProDate"></label>
@@ -1256,7 +1264,7 @@ body{isolation:isolate}
       <!-- ============ CENTRE DE SCOUTING ============ -->
       <section class="view" id="view-scouting">
         <div class="panel">
-          <div class="panel-head"><div><h2>Centre de scouting des adversaires</h2><span class="hint">Historique, observations sourcées et plan tactique privé du coach.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="scoutRefresh">Actualiser</button><button type="button" class="ghost sm" id="scoutPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="scoutDownload" disabled>Télécharger PDF</button></div></div>
+          <div class="panel-head"><div><h2>Centre de scouting des adversaires</h2><span class="hint">Historique, observations sourcées et plan tactique privé du coach.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="scoutRefresh">Actualiser</button><button type="button" class="ghost sm" id="scoutPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="scoutDownload" disabled>Télécharger PDF</button><button type="button" class="ghost sm" id="scoutVideo">Analyses vidéo</button></div></div>
           <p id="scoutStatus" class="hint" aria-live="polite"></p>
           <div class="brief-grid"><label class="hint">Adversaire<select id="scoutOpponent" disabled></select></label><label class="hint">Ajouter un adversaire non programmé<div class="scout-inline"><input id="scoutNewName" maxlength="180" placeholder="Nom du club" disabled><button type="button" class="ghost sm" id="scoutNew" disabled>Créer</button></div></label></div>
           <p id="scoutContext" class="hint"></p>
@@ -1306,6 +1314,56 @@ body{isolation:isolate}
             <div class="scout-inline"><select id="scoutSystemPick"></select><button type="button" class="ghost sm" id="scoutSystemAdd">Ajouter un système</button><button type="button" class="ghost sm" data-goto="tactique">Tableau tactique</button></div>
             <div id="scoutSystemList" class="decision-grid"></div>
             <div class="planpro-link-actions"><button type="button" class="primary" id="scoutSaveBottom">Enregistrer le scouting</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CENTRE D’ANALYSE VIDÉO ============ -->
+      <section class="view" id="view-videoanalysis">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Centre d’analyse vidéo</h2><span class="hint">Dossiers privés, séquences horodatées et actions pour le staff.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="vaRefresh">Actualiser</button><button type="button" class="ghost sm" id="vaPdf" disabled>Aperçu PDF</button><button type="button" class="primary sm" id="vaDownload" disabled>Télécharger PDF</button></div></div>
+          <p class="hint" id="vaStatus" aria-live="polite"></p>
+          <div class="brief-grid"><label class="hint">Dossier vidéo<select id="vaDossier" disabled></select></label><label class="hint">Créer une analyse<div class="scout-inline"><input id="vaNewTitle" maxlength="180" placeholder="Ex. Analyse du match…" disabled><button type="button" class="primary sm" id="vaNew" disabled>Créer</button></div></label></div>
+          <p class="hint" id="vaContext"></p><div class="planpro-kpis" id="vaKpis"></div>
+          <div class="planpro-link-actions"><button type="button" class="primary" id="vaSave" disabled>Enregistrer le dossier</button><button type="button" class="ghost sm" id="vaOpenScout" disabled>Ouvrir le scouting</button></div>
+          <p class="hint" id="vaSaveState" aria-live="polite"></p>
+        </div>
+        <div id="vaBody" class="hidden">
+          <div class="panel">
+            <div class="panel-head"><h2>1. Rencontre et source vidéo</h2></div>
+            <div class="brief-grid"><label class="hint">Titre de l’analyse<input id="vaTitle" maxlength="180"></label><label class="hint">Date de l’analyse<input id="vaDate" type="date"></label><label class="hint">Rencontre CoachPro (facultatif)<select id="vaMatch"></select></label><label class="hint">Adversaire<input id="vaOpponent" list="vaOpponentList" maxlength="180" placeholder="Adversaire étudié"><datalist id="vaOpponentList"></datalist></label></div>
+            <label class="hint planpro-full">Objectif de l’analyse<textarea id="vaPurpose" rows="3" maxlength="2000" placeholder="Observer la transition, la défense du pick and roll, le rebond…"></textarea></label>
+            <div class="va-media-grid">
+              <div class="va-player-wrap"><video id="vaPlayer" controls playsinline preload="metadata" aria-label="Lecteur vidéo de l’analyse"></video><p class="hint" id="vaMediaStatus" aria-live="polite">Aucune vidéo chargée.</p><div class="planpro-link-actions"><button type="button" class="ghost sm" id="vaPlayerClear">Fermer la vidéo</button></div></div>
+              <div class="va-source">
+                <label class="hint">Fichier vidéo sur cet appareil<input type="file" id="vaLocal" accept="video/*,.mp4,.mov,.m4v,.webm,.ogv"></label>
+                <label class="hint">Ou lien vidéo autorisé (HTTPS)<input id="vaLink" type="url" maxlength="1800" placeholder="https://…"></label>
+                <div class="planpro-link-actions"><button type="button" class="ghost sm" id="vaAssociate">Associer le lien</button><button type="button" class="ghost sm" id="vaRevertLink" disabled>Annuler le lien saisi</button><button type="button" class="ghost sm" id="vaLoadLink">Lire un fichier vidéo direct</button><button type="button" class="ghost sm" id="vaExternal">Ouvrir à la source</button></div>
+                <p class="hint" id="vaSourceInfo"></p><p class="hint">Fichier local : la vidéo n’est jamais téléversée. Les repères et notes sont enregistrés ; resélectionne le fichier sur chaque appareil. Les liens externes sont ouverts uniquement à ta demande. N’enregistre pas de lien contenant un mot de passe ou un jeton d’accès.</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>2. Repérer une séquence</h2><span class="hint">Repères sur la chronologie de la vidéo, en secondes ou au format MM:SS / HH:MM:SS.</span></div></div>
+            <div class="brief-grid">
+              <label class="hint">Début<div class="scout-inline"><input id="vaStart" inputmode="text" placeholder="02:15"><button type="button" class="ghost sm" id="vaCaptureStart">Temps actuel</button></div></label>
+              <label class="hint">Fin (facultative)<div class="scout-inline"><input id="vaEnd" inputmode="text" placeholder="02:35"><button type="button" class="ghost sm" id="vaCaptureEnd">Temps actuel</button></div></label>
+              <label class="hint">Titre de séquence<input id="vaClipTitle" maxlength="180" placeholder="Ex. Retard dans la rotation"></label>
+              <label class="hint">Phase de jeu<select id="vaCategory"><option>Attaque</option><option>Défense</option><option>Transition</option><option>Rebond</option><option>Situation spéciale</option><option>Individuel</option><option>Autre</option></select></label>
+              <label class="hint">Observation<textarea id="vaObservation" rows="3" maxlength="2000" placeholder="Ce qui s’est passé…"></textarea></label>
+              <label class="hint">Correction / consigne<textarea id="vaAction" rows="3" maxlength="2000" placeholder="Ce que nous devons travailler…"></textarea></label>
+              <label class="hint">Observation de scouting associée<select id="vaScoutRef"></select></label>
+              <label class="hint">Système tactique enregistré<select id="vaSystemRef"></select></label>
+              <label class="hint">Exercice de la bibliothèque<select id="vaExerciseRef"></select></label>
+              <label class="hint">Séance du planning<select id="vaSessionRef"></select></label>
+            </div>
+            <div class="planpro-link-actions"><button type="button" class="primary sm" id="vaClipAdd">Ajouter la séquence</button><button type="button" class="ghost sm" id="vaClipCancel">Annuler la saisie</button></div><p class="hint" id="vaClipState" aria-live="polite"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>3. Séquences et corrections</h2><span class="hint">Relis les séquences, puis ouvre la ressource ou la séance associée. Les originaux ne sont pas modifiés.</span></div></div>
+            <div class="brief-grid"><label class="hint">Rechercher une séquence<input type="search" id="vaSearch" placeholder="Titre, observation, consigne…"></label><label class="hint">Phase<select id="vaFilter"><option value="">Toutes</option><option>Attaque</option><option>Défense</option><option>Transition</option><option>Rebond</option><option>Situation spéciale</option><option>Individuel</option><option>Autre</option></select></label></div>
+            <div id="vaClips" class="decision-grid"></div>
+            <div class="planpro-link-actions"><button type="button" class="primary" id="vaSaveBottom">Enregistrer le dossier</button></div>
           </div>
         </div>
       </section>
@@ -1948,7 +2006,7 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo'
 };
 function show(view) {
   if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
@@ -1958,6 +2016,7 @@ function show(view) {
       !['moi', 'equipe', 'help'].includes(view)) {
     view = 'moi';
   }
+  if(view!=='videoanalysis'&&document.getElementById('view-videoanalysis')?.classList.contains('active')&&typeof vaPause==='function')vaPause();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
   $('#viewTitle').textContent = TITRES[view] || view;
@@ -1971,6 +2030,7 @@ function show(view) {
   if (view === 'decision') decisionLoad();
   if (view === 'matchbrief') briefLoad();
   if (view === 'scouting') scoutLoad();
+  if (view === 'videoanalysis') vaLoad();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -4180,6 +4240,359 @@ $('#scoutSystemList')?.addEventListener('click',e=>{const s=scoutCurrent(),previ
 $('#scoutSystemList')?.addEventListener('input',e=>{const s=scoutCurrent(),x=s?.working?.systems.find(z=>z.id===e.target.dataset.scoutAdaptation);if(x&&scoutEditable(s)){x.adaptation=briefText(e.target.value,1500);scoutMark(s);}});
 $('#scoutSave')?.addEventListener('click',scoutSave);$('#scoutSaveBottom')?.addEventListener('click',scoutSave);$('#scoutPdf')?.addEventListener('click',scoutPrint);$('#scoutDownload')?.addEventListener('click',scoutDownload);$('#scoutBrief')?.addEventListener('click',scoutGotoBrief);
 $('#briefScoutImport')?.addEventListener('click',scoutImportBrief);$('#briefScoutOpen')?.addEventListener('click',scoutGotoFromBrief);
+
+/* Analyse vidéo privée : seuls les repères/notes/liens sont enregistrés.
+   La vidéo locale n'est jamais envoyée à Supabase. */
+const VA_PREFIX='video-analysis-v1-';
+const VA_CATEGORIES=['Attaque','Défense','Transition','Rebond','Situation spéciale','Individuel','Autre'];
+const VA_FIELDS={title:'vaTitle',date:'vaDate',opponent:'vaOpponent',purpose:'vaPurpose'};
+const VA_REF_FIELDS={scout:'vaScoutRef',system:'vaSystemRef',exercise:'vaExerciseRef',session:'vaSessionRef'};
+const VA_CLIP_FIELDS={start:'vaStart',end:'vaEnd',title:'vaClipTitle',category:'vaCategory',observation:'vaObservation',action:'vaAction'};
+const VA_LABELS={scout:'Scouting',system:'Système',exercise:'Exercice',session:'Séance'};
+let vaState=null,vaMedia=null;
+function vaCurrent(){return vaState&&planProValid(vaState.ctx)?vaState:null;}
+function vaValid(s){return !!s&&vaCurrent()===s;}
+function vaEditable(s){return vaValid(s)&&s.ready&&!s.saving&&!!s.working;}
+function vaText(v,max=2000){return planProLinkString(v,max);}
+function vaId(v){if(typeof v!=='string'||!v||v.length>350)throw new Error('Identifiant non reconnu.');return v;}
+function vaTitle(v){const s=vaText(v,180).trim();if(!s)throw new Error('Donne un titre au dossier ou à la séquence.');return s;}
+function vaNorm(v){return adversaireNormalise(String(v||''));}
+function vaUrl(v){
+  const raw=vaText(v,1800).trim();if(!raw)throw new Error('Indique un lien vidéo HTTPS.');
+  if(/[\u0000-\u001f\u007f]/.test(raw))throw new Error('Lien vidéo invalide.');let u;try{u=new URL(raw);}catch{throw new Error('Lien vidéo invalide.');}
+  if(u.protocol!=='https:'||u.username||u.password||!u.hostname)throw new Error('Utilise un lien HTTPS sans identifiants.');
+  if([...u.searchParams.keys()].some(k=>/^(token|access_token|refresh_token|auth|authorization|signature|sig|x-amz-.+|x-goog-.+|password|secret|credential|key|api_key)$/i.test(k)))throw new Error('Lien avec accès privé ou signature : utilise un fichier local ou un lien stable sans jeton.');
+  return raw;
+}
+function vaDirectUrl(v){try{return /\.(mp4|webm|ogv|ogg|mov|m4v)$/i.test(new URL(vaUrl(v)).pathname);}catch{return false;}}
+function vaTime(v,optional=false){
+  if(v===null||v===undefined||String(v).trim()===''){if(optional)return null;throw new Error('Indique le début de la séquence.');}
+  const raw=String(v).trim();let t;if(/^\d+$/.test(raw))t=Number(raw);else{
+    const p=raw.split(':');if(p.length<2||p.length>3||p.some(x=>!/^\d{1,3}$/.test(x))||p.slice(1).some(x=>Number(x)>59))throw new Error('Repère invalide : secondes, MM:SS ou HH:MM:SS.');
+    t=p.reduce((a,x)=>60*a+Number(x),0);
+  }
+  if(!Number.isInteger(t)||t<0||t>86400)throw new Error('Repère compris entre 0 et 24 heures.');return t;
+}
+function vaFmt(t){if(t==null)return '—';const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=x=>String(x).padStart(2,'0');return h?p(h)+':'+p(m)+':'+p(s):p(m)+':'+p(s);}
+function vaSourceClean(src){
+  if(!src||!['none','local','link'].includes(src.kind))throw new Error('Source vidéo non reconnue.');
+  if(src.kind==='none')return {kind:'none'};
+  if(src.kind==='link')return {kind:'link',url:vaUrl(src.url)};
+  if(typeof src.name!=='string'||!src.name||src.name.length>300||!Number.isSafeInteger(src.size)||src.size<0||!Number.isSafeInteger(src.modified)||src.modified<0)throw new Error('Référence de fichier local invalide.');
+  return {kind:'local',name:src.name,size:src.size,modified:src.modified};
+}
+function vaMatchClean(m){
+  if(m==null)return null;
+  if(!planProDateOk(m.date)||typeof m.adv!=='string'||!m.adv.trim()||m.adv.length>300||m.key!==decisionMatchKey(m.date,m.adv)||typeof m.matchId!=='string'||m.matchId&&!/^[0-9a-f-]{36}$/i.test(m.matchId))throw new Error('Référence de rencontre invalide.');
+  return {key:m.key,date:m.date,adv:m.adv,matchId:m.matchId};
+}
+function vaRefClean(r){if(r==null)return null;if(!r||typeof r.label!=='string'||!r.label.trim())throw new Error('Référence invalide.');return {id:vaId(r.id),label:vaText(r.label,500),detail:vaText(r.detail,500)};}
+function vaClipClean(x){
+  if(!x||!VA_CATEGORIES.includes(x.category)||!x.refs)throw new Error('Séquence non reconnue.');
+  const start=vaTime(x.start),end=vaTime(x.end,true);if(end!==null&&end<=start)throw new Error('La fin doit être après le début.');
+  const refs={};for(const k of Object.keys(VA_REF_FIELDS))refs[k]=vaRefClean(x.refs[k]);
+  return {...x,id:vaId(x.id),start,end,title:vaTitle(x.title),category:x.category,observation:vaText(x.observation),action:vaText(x.action),refs};
+}
+function vaClean(d){
+  if(!d||d.version!==1||typeof d.id!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(d.id)||!planProDateOk(d.date)||!Array.isArray(d.clips)||d.clips.length>200)throw new Error('Dossier vidéo non reconnu : version existante conservée.');
+  const title=vaTitle(d.title),opponent=vaText(d.opponent,300).trim(),match=vaMatchClean(d.match),source=vaSourceClean(d.source),clips=d.clips.map(vaClipClean);
+  if(match&&vaNorm(opponent)!==vaNorm(match.adv))throw new Error('Adversaire incohérent avec la rencontre liée.');
+  if(new Set(clips.map(x=>x.id)).size!==clips.length)throw new Error('Séquences en double.');
+  const out={...d,version:1,id:d.id,title,date:d.date,opponent,purpose:vaText(d.purpose),match,source,clips};
+  if(JSON.stringify(out).length>900000)throw new Error('Dossier trop volumineux. Répartis les observations entre plusieurs analyses.');
+  return out;
+}
+function vaKey(d){return VA_PREFIX+d.id;}
+function vaRow(r,c){
+  if(!r||!r.id||!r.updated_at||!Number.isFinite(Date.parse(r.updated_at))||r.club_id!==c.club||r.team_id!==c.team||r.owner_id!==c.uid||typeof r.workspace_key!=='string'||!r.workspace_key.startsWith(VA_PREFIX))throw new Error('Dossier hors périmètre.');
+  const d=vaClean(r.workspace_data);if(r.workspace_key!==vaKey(d))throw new Error('Identifiant de dossier incohérent.');return {...r,workspace_data:d};
+}
+function vaEmpty(title,day,request){
+  const match=request?.match||null,opponent=match?.adv||request?.opponent||'';
+  return vaClean({version:1,id:typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():uid(),title,date:match?.date||day,opponent,purpose:'',match,source:{kind:'none'},clips:[]});
+}
+function vaPause(){
+  const p=$('#vaPlayer');if(p)try{p.pause();}catch{};if(vaMedia)vaMedia.end=null;
+}
+function vaResetMedia(message='Aucune vidéo chargée.'){
+  const p=$('#vaPlayer');vaPause();const old=vaMedia;vaMedia=null;
+  if(p){try{p.removeAttribute('src');p.load();}catch{}}
+  if(old?.objectUrl)URL.revokeObjectURL(old.objectUrl);
+  if($('#vaLocal'))$('#vaLocal').value='';if($('#vaMediaStatus'))$('#vaMediaStatus').textContent=message;
+}
+function vaClosePreview(){if($('#vaTacticPreview')){closeModal();$('#modal').innerHTML='';}}
+function vaClear(){
+  vaState=null;vaResetMedia();vaClosePreview();
+  ['vaDossier','vaMatch','vaOpponentList','vaKpis','vaClips','vaStatus','vaContext','vaSaveState','vaClipState','vaSourceInfo'].forEach(id=>{const n=$('#'+id);if(n){n.innerHTML='';n.value='';}});
+  [...Object.values(VA_FIELDS),...Object.values(VA_CLIP_FIELDS),...Object.values(VA_REF_FIELDS),'vaNewTitle','vaLink','vaSearch','vaFilter'].forEach(id=>{const n=$('#'+id);if(n){n.value='';n.disabled=true;}});
+  ['vaRefresh','vaDossier','vaNew','vaSave','vaSaveBottom','vaPdf','vaDownload','vaOpenScout','vaMatch','vaLocal','vaAssociate','vaRevertLink','vaLoadLink','vaExternal','vaPlayerClear','vaCaptureStart','vaCaptureEnd','vaClipAdd','vaClipCancel'].forEach(id=>{const n=$('#'+id);if(n)n.disabled=true;});
+  $('#vaBody')?.classList.add('hidden');
+  if($('#apercuTitre')?.textContent==='Dossier d’analyse vidéo'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
+}
+async function vaRead(s,path,max=10000){
+  const out=[],size=500;for(let offset=0;offset<=max;offset+=size){
+    if(!vaValid(s))throw new Error('Contexte modifié.');
+    const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit='+size+'&offset='+offset,{headers:authHeaders(),signal:AbortSignal.timeout(15000)});
+    if(!vaValid(s)||!Array.isArray(rows)||rows.length>size)throw new Error('Lecture non confirmée.');
+    out.push(...rows);if(out.length>max)throw new Error('Lecture trop volumineuse.');if(rows.length<size)return out;
+  }throw new Error('Lecture incomplète.');
+}
+function vaFixtures(data){return briefFixtures(data).filter(e=>vaNorm(e.adv)!=='MATCH PROGRAMME').map(e=>({key:e.key,date:e.date,adv:e.adv,matchId:e.matches.length===1?e.matches[0].id:''})).sort((a,b)=>b.date.localeCompare(a.date)||a.adv.localeCompare(b.adv,'fr'));}
+function vaBuildRefs(data){
+  const out={system:[],exercise:[],session:[]};
+  for(const p of data.plays||[]){try{out.system.push(vaRefClean({id:p.id,label:p.nom,detail:p.mode||'Tableau tactique'}));}catch{}}
+  for(const p of data.exos||[]){try{out.exercise.push(vaRefClean({id:p.id,label:p.nom,detail:p.cat||'Bibliothèque'}));}catch{}}
+  const sessions=new Map();for(const p of data.planning||[]){if(p&&planProDateOk(p.date)&&planProTraining(p)&&planProKey(p)){try{const id=planProKey(p);sessions.set(id,vaRefClean({id,label:(p.note||p.type)+' · '+frLong(p.date),detail:String(p.heure||'')}));}catch{}}}
+  for(const r of data.training||[]){const p=r.workspace_data;try{if(!sessions.has(r.workspace_key))sessions.set(r.workspace_key,vaRefClean({id:r.workspace_key,label:(p.goal||p.type||'Séance')+' · '+frLong(p.date),detail:p.heure||'Fiche enregistrée'}));}catch{}}
+  out.session=[...sessions.values()];
+  for(const k of Object.keys(out)){const seen=new Set();out[k]=out[k].filter(x=>x&&!seen.has(x.id)&&seen.add(x.id));}
+  return out;
+}
+function vaRefsFor(s,k){
+  if(k!=='scout')return s.data.refs[k]||[];
+  const row=s.data.scouts.find(r=>vaNorm(r.workspace_data.opponent)===vaNorm(s.working?.opponent));if(!row)return [];
+  const d=row.workspace_data;
+  return d.observations.map(x=>({id:x.id,label:frLong(x.date)+' · '+x.other,detail:('Scouting '+d.opponent+' · '+x.source).slice(0,500)}));
+}
+async function vaLoad(refresh=false,request=null){
+  const c=planProScope();if(!c){vaClear();$('#vaStatus').textContent='Connecte-toi comme membre du staff.';return;}
+  const prev=vaCurrent();if(prev?.loading||prev?.saving){if(prev&&request)prev.requested=request;return;}
+  if(prev&&!refresh){if(request)vaApplyRequest(prev,request);else vaRender(prev);return;}
+  if((prev?.dirty||prev?.clipDirty||prev?.linkDirty)&&!confirm('Actualiser sans enregistrer les modifications du dossier vidéo ?'))return;
+  const last=prev?.key;vaClear();
+  const s={ctx:c,loading:true,saving:false,ready:false,dirty:false,clipDirty:false,linkDirty:false,clipId:'',clipRefs:{},data:null,rows:[],manual:[],key:'',working:null,requested:request};vaState=s;
+  $('#vaStatus').textContent='Chargement des dossiers et ressources de cette équipe…';
+  const scope=briefScopeQuery(c),own=briefOwnQuery(c),fields='&select=id,club_id,team_id,owner_id,workspace_key,workspace_data,updated_at',ws=q=>vaRead(s,'coachpro_workspace?'+q+fields,2000);
+  try{
+    const [matches,calRows,principalRows,scoutRows,trainingRows,records]=await Promise.all([
+      vaRead(s,'matches?'+scope+'&is_archived=eq.false&select=id,club_id,team_id,match_name,match_date,quarter_scores,round_number,is_archived'),
+      ws(scope+'&workspace_key=eq.calendrier').catch(()=>null),ws(own+'&workspace_key=eq.principal').catch(()=>null),ws(own+'&workspace_key=like.'+SCOUT_PREFIX+'*').catch(()=>null),
+      ws(own+'&workspace_key=like.'+PLAN_PRO_PREFIX+'*').catch(()=>null),ws(own+'&workspace_key=like.'+VA_PREFIX+'*')
+    ]);
+    if(!vaValid(s))return;
+    const valid=r=>r.club_id===c.club&&r.team_id===c.team,cal=calRows?.filter(r=>valid(r)&&r.workspace_key==='calendrier'&&(r.workspace_data?.calendrier?.length||r.workspace_data?.planning?.length)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0]?.workspace_data||{};
+    const principal=principalRows?.find(r=>valid(r)&&r.owner_id===c.uid&&r.workspace_key==='principal')?.workspace_data||{};
+    const scouts=[],training=[];let partial=false;
+    for(const r of scoutRows||[]){try{scouts.push(scoutRow(r,c));}catch{partial=true;}}
+    for(const r of trainingRows||[]){try{const row=planProRow(r,c);if(row)training.push(row);else partial=true;}catch{partial=true;}}
+    s.rows=records.map(r=>vaRow(r,c));if(new Set(s.rows.map(r=>r.workspace_key)).size!==s.rows.length)throw new Error('Dossiers en double.');
+    s.data={day:todayISO(),matches:matches.filter(m=>valid(m)&&m.is_archived===false&&planProDateOk(m.match_date)),calendar:Array.isArray(cal.calendrier)?cal.calendrier:Array.isArray(principal.calendrier)?principal.calendrier:[],planning:[...(Array.isArray(cal.planning)?cal.planning:[]),...(Array.isArray(principal.planning)?principal.planning:[])],scouts,training,plays:Array.isArray(principal.plays)?principal.plays:[],exos:Array.isArray(principal.exos)?principal.exos:[],partial:partial||calRows===null||principalRows===null||scoutRows===null||trainingRows===null};
+    s.data.fixtures=vaFixtures(s.data);s.data.refs=vaBuildRefs(s.data);s.ready=true;s.loading=false;
+    if(s.requested)vaApplyRequest(s,s.requested,true);else{const row=s.rows.find(r=>r.workspace_key===last)||s.rows.slice().sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0];if(row)vaSelect(s,row.workspace_key,true);else vaRender(s);}
+  }catch(e){if(vaValid(s)){s.loading=false;s.ready=false;$('#vaStatus').textContent='Chargement non confirmé. Actualise avant toute modification.';$('#vaRefresh').disabled=false;}}
+}
+function vaAll(s){return [...s.rows.map(r=>({key:r.workspace_key,d:r.workspace_data,row:r})),...s.manual.map(d=>({key:vaKey(d),d,row:null}))].sort((a,b)=>b.d.date.localeCompare(a.d.date)||a.d.title.localeCompare(b.d.title,'fr'));}
+function vaOption(s){return vaAll(s).find(o=>o.key===s.key);}
+function vaApplyRequest(s,request,initial=false){
+  if(!vaValid(s)||!s.ready)return;const list=vaAll(s),byMatch=request.match&&list.find(o=>o.d.match&&(o.d.match.key===request.match.key||request.match.matchId&&o.d.match.matchId===request.match.matchId)),byOpp=request.opponent&&list.find(o=>vaNorm(o.d.opponent)===vaNorm(request.opponent));
+  const match=byMatch||(!request.match&&byOpp);if(match){vaSelect(s,match.key,initial);if(s.key===match.key)s.requested=request;return;}
+  // Ne pas présenter ni modifier un dossier d'un autre adversaire.
+  if(!initial&&(s.dirty||s.clipDirty||s.linkDirty)&&!confirm('Quitter le dossier actuel sans enregistrer les modifications ?'))return;
+  s.requested=request;vaResetMedia();vaClosePreview();s.key='';s.working=null;s.dirty=false;s.linkDirty=false;vaResetClip(s);vaRender(s);
+}
+function vaSelect(s,key,initial=false){
+  if(!vaValid(s)||!s.ready||s.saving)return;
+  if(key===s.key&&!initial){vaRender(s);return;}
+  const o=vaAll(s).find(x=>x.key===key);if(!o){$('#vaDossier').value=s.key;return;}
+  if(!initial&&(s.dirty||s.clipDirty||s.linkDirty)&&!confirm('Changer de dossier sans enregistrer les modifications ?')){$('#vaDossier').value=s.key;return;}
+  vaResetMedia();vaClosePreview();s.linkDirty=false;s.key=o.key;s.working=vaClean(JSON.parse(JSON.stringify(o.d)));s.dirty=!o.row;vaResetClip(s);$('#vaSearch').value='';$('#vaFilter').value='';vaRender(s,true);
+}
+function vaCreate(s,title){
+  if(!vaValid(s)||!s.ready||s.saving)return;
+  try{if((s.dirty||s.clipDirty||s.linkDirty)&&!confirm('Créer un dossier sans enregistrer les modifications actuelles ?'))return;
+    const d=vaEmpty(title,s.data.day,s.requested);s.manual.push(d);vaSelect(s,vaKey(d),true);s.requested=null;$('#vaNewTitle').value='';vaRender(s,true);
+  }catch(e){toast(e.message,true);}
+}
+function vaMark(s){s.dirty=true;vaRenderSave(s);}
+function vaRenderSave(s){
+  if(!vaValid(s))return;const disabled=!vaEditable(s)||!s.dirty||s.clipDirty||s.linkDirty;
+  $('#vaSave').disabled=disabled;$('#vaSaveBottom').disabled=disabled;
+  if(s.working){$('#vaMatch').disabled=!vaEditable(s)||s.clipDirty;$('#vaOpponent').disabled=!vaEditable(s)||!!s.working.match||s.clipDirty;$('#vaRevertLink').disabled=!vaEditable(s)||!s.linkDirty;$('#vaLoadLink').disabled=s.saving||s.linkDirty||s.working.source.kind!=='link'||!vaDirectUrl(s.working.source.url);$('#vaExternal').disabled=s.saving||s.linkDirty||s.working.source.kind!=='link';$('#vaPdf').disabled=s.saving||s.clipDirty||s.linkDirty;$('#vaDownload').disabled=$('#vaPdf').disabled;}
+  $('#vaSaveState').textContent=s.saving?'Enregistrement…':!s.ready?'Écriture bloquée : actualise pour vérifier la version enregistrée.':s.linkDirty?'Associe ou annule le lien saisi avant d’enregistrer.':s.clipDirty?'Ajoute ou annule la séquence en cours avant d’enregistrer.':s.dirty?'Modifications non enregistrées':vaOption(s)?.row?'Dossier enregistré et privé':'Nouveau dossier privé';
+}
+function vaRender(s,fill=false){
+  if(!vaValid(s)||!$('#view-videoanalysis')?.classList.contains('active'))return;
+  const ready=s.ready&&!s.saving,editable=vaEditable(s),list=vaAll(s);
+  $('#vaRefresh').disabled=s.loading||s.saving;$('#vaDossier').disabled=!ready||!list.length;$('#vaNewTitle').disabled=!ready;$('#vaNew').disabled=!ready;$('#vaDossier').innerHTML=decisionOpt('','Choisir un dossier')+list.map(o=>decisionOpt(o.key,fr(o.d.date)+' · '+o.d.title+(o.row?'':' (nouveau)'))).join('');$('#vaDossier').value=s.key;
+  $('#vaStatus').textContent=s.loading?'Chargement en cours…':s.ready?'Dossiers privés du club et de l’équipe sélectionnés'+(s.data.partial?' · certaines ressources sont indisponibles':''):'Lecture non confirmée : aucune écriture.';
+  if(!s.working){$('#vaBody').classList.add('hidden');$('#vaContext').textContent=s.requested?.opponent?'Adversaire ciblé : '+s.requested.opponent+' · crée un dossier ou choisis une analyse existante.':'Crée une analyse ou choisis un dossier enregistré.';$('#vaKpis').innerHTML='';['vaSave','vaSaveBottom','vaPdf','vaDownload','vaOpenScout'].forEach(id=>$('#'+id).disabled=true);return;}
+  $('#vaBody').classList.remove('hidden');const d=s.working;
+  $('#vaContext').textContent=d.title+' · '+frLong(d.date)+(d.opponent?' · '+d.opponent:'')+' · '+(d.match?'Rencontre liée':'Analyse libre');
+  const n=d.clips.length,actions=d.clips.filter(x=>x.action.trim()).length,linked=d.clips.filter(x=>Object.values(x.refs).some(Boolean)).length,k=(label,v,detail)=>scoutKpi(label,v,detail);
+  $('#vaKpis').innerHTML=k('Séquences',n,'Repères enregistrés dans ce dossier')+k('Corrections',actions,'Consignes renseignées')+k('Séquences liées',linked,'Scouting, tactique ou entraînement');
+  for(const [key,id] of Object.entries(VA_FIELDS)){const el=$('#'+id);if(fill)el.value=d[key]??'';el.disabled=!editable||(key==='opponent'&&!!d.match);}
+  const fixtures=s.data.fixtures,selected=d.match?.key||'';
+  $('#vaMatch').innerHTML=decisionOpt('','Sans rencontre associée')+fixtures.map(x=>decisionOpt(x.key,fr(x.date)+' · '+x.adv)).join('');
+  if(selected&&!fixtures.some(x=>x.key===selected))$('#vaMatch').innerHTML+=decisionOpt(selected,fr(d.match.date)+' · '+d.match.adv+' (référence conservée)');
+  $('#vaMatch').value=selected;$('#vaMatch').disabled=!editable;
+  $('#vaOpponentList').innerHTML=Array.from(new Set([...fixtures.map(e=>e.adv),...s.data.scouts.map(r=>r.workspace_data.opponent)])).map(a=>'<option value="'+esc(a)+'"></option>').join('');
+  if(fill&&!s.linkDirty)$('#vaLink').value=d.source.kind==='link'?d.source.url:'';
+  $('#vaSourceInfo').textContent=s.linkDirty?'Lien saisi non associé. Clique sur Associer le lien ou Annuler.':d.source.kind==='local'?'Fichier référencé : '+d.source.name+' · à resélectionner si nécessaire.':d.source.kind==='link'?'Lien référencé : '+d.source.url:'Aucune source associée. Tu peux déjà noter des repères manuellement.';
+  $('#vaLocal').disabled=!editable;$('#vaLink').disabled=!editable;$('#vaAssociate').disabled=!editable;$('#vaLoadLink').disabled=s.linkDirty||d.source.kind!=='link'||!vaDirectUrl(d.source.url)||s.saving;$('#vaExternal').disabled=s.linkDirty||d.source.kind!=='link'||s.saving;$('#vaPlayerClear').disabled=!vaMedia;
+  $('#vaOpenScout').disabled=!d.opponent||s.saving;$('#vaPdf').disabled=s.saving||s.clipDirty;$('#vaDownload').disabled=$('#vaPdf').disabled;
+  for(const id of Object.values(VA_CLIP_FIELDS))$('#'+id).disabled=!editable;
+  for(const id of Object.values(VA_REF_FIELDS))$('#'+id).disabled=!editable;
+  $('#vaSearch').disabled=false;$('#vaFilter').disabled=false;$('#vaClipAdd').disabled=!editable;$('#vaClipCancel').disabled=!editable;$('#vaClipAdd').textContent=s.clipId?'Mettre à jour la séquence':'Ajouter la séquence';
+  $('#vaCaptureStart').disabled=!editable||!vaMedia;$('#vaCaptureEnd').disabled=$('#vaCaptureStart').disabled;
+  vaRenderRefs(s);vaRenderClips(s);vaRenderSave(s);
+}
+function vaRenderRefs(s){
+  if(!vaValid(s)||!s.working)return;
+  for(const [k,id] of Object.entries(VA_REF_FIELDS)){
+    const sel=$('#'+id),prev=sel.value||'',list=vaRefsFor(s,k),known=s.clipRefs[k];
+    sel.innerHTML=decisionOpt('','Aucun lien')+list.map(r=>decisionOpt(r.id,r.label+(r.detail?' · '+r.detail:''))).join('');
+    if(known&&!list.some(r=>r.id===known.id))sel.innerHTML+=decisionOpt(known.id,known.label+' (référence conservée)');
+    sel.value=list.some(r=>r.id===prev)||known?.id===prev?prev:'';
+  }
+}
+function vaResetClip(s){
+  s.clipId='';s.clipDirty=false;s.clipRefs={};for(const [k,id] of Object.entries(VA_CLIP_FIELDS))$('#'+id).value=k==='category'?'Attaque':'';for(const id of Object.values(VA_REF_FIELDS))$('#'+id).value='';$('#vaClipState').textContent='';
+}
+function vaClipList(s){
+  const f=$('#vaSearch').value.trim().toLowerCase(),cat=$('#vaFilter').value;return s.working.clips.filter(x=>(!cat||x.category===cat)&&(!f||[x.title,x.observation,x.action,...Object.values(x.refs).filter(Boolean).map(r=>r.label)].join(' ').toLowerCase().includes(f))).slice().sort((a,b)=>a.start-b.start||(a.end??a.start)-(b.end??b.start));
+}
+function vaRenderClips(s){
+  if(!vaValid(s)||!s.working)return;const clips=vaClipList(s),attr=vaEditable(s)?'':' disabled';
+  $('#vaClips').innerHTML=clips.length?clips.map(x=>{
+    const ref=Object.entries(x.refs).filter(([,v])=>v).map(([k,r])=>'<div class="va-ref"><b>'+esc(VA_LABELS[k])+': '+esc(r.label)+'</b><small class="hint">'+esc(r.detail)+'</small></div>').join('');
+    return '<article class="decision-card"><div class="decision-card-head"><div><div class="va-time">'+esc(vaFmt(x.start)+(x.end===null?'':' – '+vaFmt(x.end)))+'</div><h3>'+esc(x.title)+'</h3><p class="hint">'+esc(x.category)+'</p></div></div>'+(x.observation?'<p class="va-text"><b>Observation :</b> '+esc(x.observation)+'</p>':'')+(x.action?'<p class="va-text"><b>Correction :</b> '+esc(x.action)+'</p>':'')+ref+'<div class="va-card-actions"><button type="button" class="primary sm" data-va-play="'+esc(x.id)+'">Lire / ouvrir</button><button type="button" class="ghost sm" data-va-edit="'+esc(x.id)+'"'+attr+'>Modifier</button><button type="button" class="ghost sm" data-va-remove="'+esc(x.id)+'"'+attr+'>Retirer</button>'+(x.refs.session?'<button type="button" class="ghost sm" data-va-session="'+esc(x.id)+'">Ouvrir séance</button>':'')+(x.refs.system?'<button type="button" class="ghost sm" data-va-system="'+esc(x.id)+'">Voir le système</button>':'')+(x.refs.exercise?'<button type="button" class="ghost sm" data-va-exercise="'+esc(x.id)+'">Ouvrir exercice</button>':'')+'</div></article>';
+  }).join(''):'<p class="hint">Aucune séquence correspondant aux filtres. Ajoute un repère et une observation.</p>';
+}
+function vaFinishClip(s){
+  if(!vaEditable(s))return;
+  try{
+    const raw={id:s.clipId||uid(),refs:{}};for(const [k,id] of Object.entries(VA_CLIP_FIELDS))raw[k]=$('#'+id).value;
+    for(const [k,id] of Object.entries(VA_REF_FIELDS)){const selected=$('#'+id).value;if(selected){const r=vaRefsFor(s,k).find(x=>x.id===selected)||s.clipRefs[k];if(!r||r.id!==selected)throw new Error('Référence non reconnue.');raw.refs[k]=r;}else raw.refs[k]=null;}
+    const clip=vaClipClean(raw),p=$('#vaPlayer');
+    if(vaMedia&&vaMedia.key===s.key&&Number.isFinite(p.duration)&&p.duration>0&&(clip.start>=p.duration||clip.end!==null&&clip.end>Math.ceil(p.duration)))throw new Error('Repère en dehors de la durée de la vidéo chargée.');
+    if(!s.clipId&&s.working.clips.length>=200)throw new Error('Limite de 200 séquences dans ce dossier.');
+    const next=s.working.clips.filter(x=>x.id!==clip.id).concat(clip);s.working=vaClean({...s.working,clips:next});vaResetClip(s);vaMark(s);vaRender(s);$('#vaClipState').textContent='Séquence ajoutée au dossier. Enregistre le dossier pour la conserver.';
+  }catch(e){$('#vaClipState').textContent=e.message;toast(e.message,true);}
+}
+function vaEditClip(s,id){
+  if(!vaEditable(s))return;const x=s.working.clips.find(v=>v.id===id);if(!x)return;
+  if(s.clipDirty&&!confirm('Abandonner la saisie actuelle ?'))return;vaResetClip(s);s.clipId=id;s.clipRefs={...x.refs};
+  for(const [k,field] of Object.entries(VA_CLIP_FIELDS))$('#'+field).value=k==='start'||k==='end'?(x[k]==null?'':vaFmt(x[k])):x[k];
+  vaRenderRefs(s);for(const [k,id] of Object.entries(VA_REF_FIELDS))$('#'+id).value=x.refs[k]?.id||'';
+  $('#vaClipAdd').textContent='Mettre à jour la séquence';$('#vaClipState').textContent='Modification de '+x.title;$('#vaStart').focus();
+}
+function vaSourceChangeOK(s,next){
+  if(decisionCanonical(s.working.source)===decisionCanonical(next))return true;
+  return !s.working.clips.length||confirm('Changer la source vidéo ? Les séquences et leurs repères resteront enregistrés. Vérifie qu’il s’agit de la même chronologie.');
+}
+function vaLoadLocal(s,file){
+  if(!vaEditable(s)||!file)return;
+  if(!/^video\//i.test(file.type||'')&&!/\.(mp4|webm|ogv|ogg|mov|m4v)$/i.test(file.name||'')){toast('Choisis un fichier vidéo compatible.',true);$('#vaLocal').value='';return;}
+  try{
+    const src=vaSourceClean({kind:'local',name:String(file.name||'Vidéo').slice(0,300),size:file.size,modified:file.lastModified||0});if(!vaSourceChangeOK(s,src)){$('#vaLocal').value='';return;}
+    const changed=decisionCanonical(s.working.source)!==decisionCanonical(src);vaResetMedia();const objectUrl=URL.createObjectURL(file);vaMedia={key:s.key,objectUrl,end:null,kind:'local'};
+    const p=$('#vaPlayer');p.src=objectUrl;p.load();$('#vaMediaStatus').textContent='Chargement du fichier local…';
+    s.linkDirty=false;if(changed){s.working.source=src;vaMark(s);}$('#vaLink').value='';vaRender(s);
+  }catch(e){vaResetMedia('Vidéo locale indisponible.');toast(e.message,true);}
+}
+function vaAssociate(s){
+  if(!vaEditable(s))return;
+  try{const src=vaSourceClean({kind:'link',url:$('#vaLink').value});if(!vaSourceChangeOK(s,src)){s.linkDirty=false;vaRender(s,true);return;}
+    s.linkDirty=false;if(decisionCanonical(s.working.source)!==decisionCanonical(src)){vaResetMedia();s.working.source=src;vaMark(s);}vaRender(s,true);
+  }catch(e){toast(e.message,true);}
+}
+function vaLoadLink(s){
+  if(!vaValid(s)||!s.working||s.saving||s.linkDirty||s.working.source.kind!=='link'||!vaDirectUrl(s.working.source.url))return;
+  try{const url=vaUrl(s.working.source.url);vaResetMedia();vaMedia={key:s.key,kind:'link',end:null};const p=$('#vaPlayer');p.src=url;p.load();$('#vaMediaStatus').textContent='Chargement depuis la source autorisée…';vaRender(s);}catch(e){vaResetMedia('Source vidéo indisponible.');toast(e.message,true);}
+}
+function vaExternalUrl(source,start=null){
+  const raw=vaUrl(source.url);if(start==null)return raw;
+  const u=new URL(raw),host=u.hostname.toLowerCase();if(['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(host)){u.searchParams.set('t',start+'s');return u.toString();}return raw;
+}
+function vaOpenExternal(s,start=null){
+  if(!vaValid(s)||!s.working||s.saving||s.working.source.kind!=='link')return;if(s.linkDirty){toast('Associe ou annule le lien saisi.',true);return;}
+  try{const url=vaExternalUrl(s.working.source,start);window.open(url,'_blank','noopener,noreferrer');if(start!==null)toast('Repère de la séquence : '+vaFmt(start)+'. Selon la source, rejoins ce temps manuellement.');}catch(e){toast(e.message,true);}
+}
+function vaCapture(s,key){
+  if(!vaEditable(s)||!vaMedia||vaMedia.key!==s.key)return;const p=$('#vaPlayer');if(p.readyState<1||!Number.isFinite(p.currentTime)){toast('La vidéo n’est pas prête.',true);return;}
+  $('#'+VA_CLIP_FIELDS[key]).value=vaFmt(Math.floor(p.currentTime));s.clipDirty=true;$('#vaClipState').textContent='Repère saisi. Ajoute ou mets à jour la séquence.';$('#vaPdf').disabled=true;$('#vaDownload').disabled=true;vaRenderSave(s);
+}
+async function vaPlayClip(s,id){
+  if(!vaValid(s)||!s.working)return;const x=s.working.clips.find(c=>c.id===id);if(!x)return;
+  if(!vaMedia||vaMedia.key!==s.key){if(s.working.source.kind==='link')vaOpenExternal(s,x.start);else toast('Resélectionne le fichier vidéo local, puis relis '+vaFmt(x.start)+'.',true);return;}
+  const p=$('#vaPlayer');if(p.readyState<1||Number.isFinite(p.duration)&&x.start>=p.duration){toast('Vidéo non prête ou repère hors durée.',true);return;}
+  try{const media=vaMedia;media.end=x.end;p.currentTime=x.start;await p.play();if(vaValid(s)&&vaMedia===media){$('#vaMediaStatus').textContent='Lecture : '+x.title+' · '+vaFmt(x.start)+(x.end===null?'':' à '+vaFmt(x.end));p.scrollIntoView({block:'nearest',behavior:'smooth'});}}catch(e){if(vaValid(s))toast('Lecture indisponible : utilise les commandes du lecteur.',true);}
+}
+function vaTimeUpdate(){
+  const s=vaCurrent(),p=$('#vaPlayer');if(!s||!vaMedia||vaMedia.key!==s.key)return;
+  if(vaMedia.end!==null&&p.currentTime>=vaMedia.end){const t=vaMedia.end;vaMedia.end=null;p.pause();try{p.currentTime=t;}catch{}$('#vaMediaStatus').textContent='Fin de séquence · '+vaFmt(t);}
+}
+async function vaSave(){
+  const s=vaCurrent();if(!vaEditable(s)||!s.dirty||s.clipDirty||s.linkDirty)return;
+  let payload;try{payload=vaClean(s.working);}catch(e){toast(e.message,true);return;}
+  const o=vaOption(s),old=o?.row,c=s.ctx,key=s.key;if(vaKey(payload)!==key){toast('Identifiant incohérent.',true);return;}
+  s.saving=true;vaRender(s);
+  try{
+    const body={workspace_data:payload,updated_at:new Date(Math.max(Date.now(),old?Date.parse(old.updated_at)+1:0)).toISOString()},scope=briefOwnQuery(c)+'&workspace_key=eq.'+encodeURIComponent(key);
+    const rows=await sbAuth('/rest/v1/coachpro_workspace'+(old?'?'+scope+'&id=eq.'+encodeURIComponent(old.id)+'&updated_at=eq.'+encodeURIComponent(old.updated_at):''),{method:old?'PATCH':'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'}),body:JSON.stringify(old?body:[{...body,club_id:c.club,team_id:c.team,owner_id:c.uid,workspace_key:key}]),signal:AbortSignal.timeout(15000)});
+    if(!vaValid(s))return;if(!Array.isArray(rows)||rows.length!==1)throw new Error('Écriture non confirmée.');const row=vaRow(rows[0],c);
+    if(row.workspace_key!==key||decisionCanonical(row.workspace_data)!==decisionCanonical(payload))throw new Error('Version enregistrée différente.');
+    s.rows=s.rows.filter(r=>r.workspace_key!==key).concat(row);s.manual=s.manual.filter(d=>vaKey(d)!==key);s.working=vaClean(JSON.parse(JSON.stringify(row.workspace_data)));s.dirty=false;toast('Dossier vidéo privé enregistré. Aucun fichier vidéo téléversé.');
+  }catch(e){if(vaValid(s)){s.ready=false;toast('Enregistrement non confirmé. Actualise pour vérifier la version enregistrée.',true);}}
+  finally{if(vaValid(s)){s.saving=false;vaRender(s,true);}}
+}
+function vaReport(s){
+  const d=s.working,t=v=>v||'Non renseigné',sections=[],section=(title,lines)=>sections.push({title,lines});
+  section('Analyse',[d.title,frLong(d.date)+(d.opponent?' · '+d.opponent:''),d.match?'Rencontre liée : '+frLong(d.match.date)+' · '+d.match.adv:'Sans rencontre liée',d.source.kind==='link'?'Lien : '+d.source.url:d.source.kind==='local'?'Fichier local référencé : '+d.source.name:'Aucune source associée',s.dirty?'Modifications non enregistrées':'Dossier affiché','Objectif : '+t(d.purpose)]);
+  section('Séquences et corrections',[d.clips.length+' repère(s) · timestamps relatifs à la vidéo',...d.clips.slice().sort((a,b)=>a.start-b.start).map(x=>vaFmt(x.start)+(x.end===null?'':' – '+vaFmt(x.end))+' · '+x.title+' · '+x.category+'\nObservation : '+t(x.observation)+'\nCorrection : '+t(x.action)+Object.entries(x.refs).filter(([,v])=>v).map(([k,r])=>'\n'+VA_LABELS[k]+' : '+r.label+(r.detail?' · '+r.detail:'')).join(''))]);
+  section('Confidentialité',['Ce PDF contient les repères et observations, pas les images ou extraits vidéo. Les sources de scouting, les systèmes, les exercices et les séances restent inchangés.']);
+  return {club:db.club||'Mon club',season:db.saison||'',date:todayISO(),title:'Dossier d’analyse vidéo',sections};
+}
+function vaPrint(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty)return;const r=vaReport(s);imprimer(r.title,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l).replace(/\r?\n/g,'<br>')+'</p>').join('')).join(''),false);}
+function vaDownload(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty)return;try{const blob=briefPdfBlob(vaReport(s)),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='CoachPro-video-'+s.working.date+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('PDF préparé pour téléchargement.');}catch{toast('PDF indisponible sur cet appareil. Utilise Aperçu PDF.',true);}}
+function vaOpenScout(){
+  const s=vaCurrent();if(!s?.working?.opponent)return;const name=s.working.opponent,key=scoutKey(name);show('scouting');const sc=scoutCurrent();
+  if(sc?.loading){sc.requestedKey=key;sc.requestedName=name;}else if(sc){if(sc.options.some(o=>o.key===key))scoutSelect(sc,key);else toast('Aucune fiche de scouting enregistrée pour '+name+'.');}
+}
+function vaFromScout(){
+  const sc=scoutCurrent(),name=sc?.working?.opponent;show('videoanalysis');if(name)vaLoad(false,{opponent:name});
+}
+function vaFromBrief(){
+  const b=briefCurrent(),event=b?.working&&briefOption(b)?.event,m=b?.working&&briefLinked(b),adv=event?(m?String(m.match_name||'').split('—')[0].trim():event.adv):'';
+  const match=event&&adv?{key:decisionMatchKey(m?.match_date||event.date,adv),date:m?.match_date||event.date,adv,matchId:m?.id||''}:null;
+  show('videoanalysis');if(adv)vaLoad(false,{opponent:adv,match});
+}
+function vaPreviewSystem(s,ref){
+  const source=s.data.plays.find(p=>p.id===ref.id);if(!source){toast('Système original indisponible. Référence conservée : '+ref.label,true);return;}
+  let x;try{x=planProSystemFromSource(source);}catch(e){toast(e.message,true);return;}
+  const key=s.key,frames=[x.pieces,...x.frames];let i=0;
+  openModal('<div class="panel-head"><h2>'+esc(x.nom)+'</h2><button type="button" class="ghost sm" data-close>Fermer</button></div><p class="hint">Version actuellement enregistrée du système · lecture seule</p><div id="vaTacticPreview" class="court-full'+(x.courtType==='half'?' court-half':'')+'"></div><div class="planpro-link-actions" style="margin-top:10px"><button type="button" class="ghost sm" id="vaPrevFrame">Précédent</button><span id="vaFrameLabel" class="hint"></span><button type="button" class="ghost sm" id="vaNextFrame">Suivant</button></div>');
+  const court=$('#vaTacticPreview'),svg=$('#courtSvg').cloneNode(true);svg.removeAttribute('id');svg.setAttribute('viewBox',x.courtType==='half'?'140 0 140 150':'0 0 280 150');court.style.aspectRatio=x.courtType==='half'?'14/15':'28/15';court.appendChild(svg);
+  const draw=()=>{if(!vaValid(s)||s.key!==key){vaClosePreview();return;}court.querySelectorAll('.piece').forEach(el=>el.remove());frames[i].forEach(p=>{const def=PIECES.find(k=>k.id===p.piece)||(/^d[45]$/.test(p.piece)?{type:'defense',label:'X'+p.piece.slice(1)}:{type:'attack',label:'?'}),el=document.createElement('div');el.className='piece '+def.type;el.textContent=def.label;el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.pointerEvents='none';court.appendChild(el);});$('#vaFrameLabel').textContent=i===0?'Position enregistrée':'Étape '+i+' / '+x.frames.length;$('#vaPrevFrame').disabled=i===0;$('#vaNextFrame').disabled=i===frames.length-1;};
+  $('#vaPrevFrame').onclick=()=>{i=Math.max(0,i-1);draw();};$('#vaNextFrame').onclick=()=>{i=Math.min(frames.length-1,i+1);draw();};draw();
+}
+function vaOpenRef(s,id,k){
+  if(!vaValid(s)||!s.working)return;const clip=s.working.clips.find(x=>x.id===id),ref=clip?.refs[k];if(!ref)return;
+  if(k==='system'){vaPause();vaPreviewSystem(s,ref);}
+  else if(k==='exercise'){show('seances');const el=$('#filtreExo'),cat=$('#filtreCat');if(el&&cat){el.value=ref.label;cat.value='';renderExos();}toast('Exercice lié : '+ref.label);}
+  else if(k==='session'){show('planning');const p=planProFind(ref.id);if(p&&planProLoaded&&planProValid(planProContext)&&!planProDirty&&!planProSaving){$('#planProDate').value=planProSunday(p.date);renderPlanPro();planProOpen(ref.id);}else toast('Séance liée : '+ref.label+' · ouvre la fiche correspondante après chargement.');}
+}
+$('#vaRefresh')?.addEventListener('click',()=>vaLoad(true));$('#vaDossier')?.addEventListener('change',e=>{const s=vaCurrent();if(s)vaSelect(s,e.target.value);});$('#vaNew')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaCreate(s,$('#vaNewTitle').value);});
+for(const [key,id] of Object.entries(VA_FIELDS))$('#'+id)?.addEventListener('input',e=>{
+  const s=vaCurrent();if(!vaEditable(s)||key==='opponent'&&(s.working.match||s.clipDirty))return;
+  try{const v=key==='date'?e.target.value:vaText(e.target.value,key==='title'?180:key==='opponent'?300:2000);if(key==='date'&&!planProDateOk(v)){e.target.value=s.working.date;return;}s.working[key]=v;vaMark(s);if(key==='opponent')vaRenderRefs(s);}catch(err){toast(err.message,true);}
+});
+$('#vaMatch')?.addEventListener('change',e=>{const s=vaCurrent();if(!vaEditable(s)||s.clipDirty)return;const m=s.data.fixtures.find(x=>x.key===e.target.value);if(e.target.value&&!m){vaRender(s,true);return;}
+  if(s.working.clips.length&&(!m||s.working.match?.key!==m.key)&&!confirm('Modifier le lien de la rencontre ? Les séquences et références existantes sont conservées.')){vaRender(s,true);return;}
+  s.working.match=m?vaMatchClean(m):null;if(m){s.working.date=m.date;s.working.opponent=m.adv;}vaMark(s);vaRender(s,true);
+});
+$('#vaLink')?.addEventListener('input',e=>{const s=vaCurrent();if(!vaEditable(s))return;s.linkDirty=e.target.value.trim()!==(s.working.source.kind==='link'?s.working.source.url:'');$('#vaSourceInfo').textContent=s.linkDirty?'Lien saisi non associé. Clique sur Associer le lien ou Annuler.':s.working.source.kind==='link'?'Lien référencé : '+s.working.source.url:'Aucune source externe associée.';vaRenderSave(s);});
+$('#vaRevertLink')?.addEventListener('click',()=>{const s=vaCurrent();if(vaEditable(s)){s.linkDirty=false;vaRender(s,true);}});
+$('#vaLocal')?.addEventListener('change',e=>{const s=vaCurrent();if(s)vaLoadLocal(s,e.target.files?.[0]);});$('#vaAssociate')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaAssociate(s);});$('#vaLoadLink')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaLoadLink(s);});$('#vaExternal')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaOpenExternal(s);});$('#vaPlayerClear')?.addEventListener('click',()=>{const s=vaCurrent();vaResetMedia();if(s)vaRender(s);});
+$('#vaPlayer')?.addEventListener('loadedmetadata',()=>{const s=vaCurrent(),p=$('#vaPlayer');if(s&&vaMedia?.key===s.key){$('#vaMediaStatus').textContent=Number.isFinite(p.duration)?'Vidéo prête · durée '+vaFmt(Math.floor(p.duration)):'Vidéo prête';vaRender(s);}});
+$('#vaPlayer')?.addEventListener('error',()=>{const s=vaCurrent();if(s&&vaMedia?.key===s.key)$('#vaMediaStatus').textContent='Format ou source indisponible dans ce navigateur. Utilise un fichier compatible ou ouvre le lien à la source.';});$('#vaPlayer')?.addEventListener('timeupdate',vaTimeUpdate);$('#vaPlayer')?.addEventListener('ended',()=>{const s=vaCurrent();if(s&&vaMedia?.key===s.key){vaMedia.end=null;$('#vaMediaStatus').textContent='Fin de la vidéo.';}});
+$('#vaCaptureStart')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaCapture(s,'start');});$('#vaCaptureEnd')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaCapture(s,'end');});
+function vaMarkClipInput(){const s=vaCurrent();if(!vaEditable(s))return;s.clipDirty=true;$('#vaClipState').textContent='Séquence non ajoutée au dossier.';$('#vaPdf').disabled=true;$('#vaDownload').disabled=true;vaRenderSave(s);}for(const id of [...Object.values(VA_CLIP_FIELDS),...Object.values(VA_REF_FIELDS)])$('#'+id)?.addEventListener('input',vaMarkClipInput);for(const id of [VA_CLIP_FIELDS.category,...Object.values(VA_REF_FIELDS)])$('#'+id)?.addEventListener('change',vaMarkClipInput);
+$('#vaClipAdd')?.addEventListener('click',()=>{const s=vaCurrent();if(s)vaFinishClip(s);});$('#vaClipCancel')?.addEventListener('click',()=>{const s=vaCurrent();if(vaEditable(s)&&(!s.clipDirty||confirm('Annuler la saisie de séquence ?'))){vaResetClip(s);vaRender(s);}});
+['vaSearch','vaFilter'].forEach(id=>$('#'+id)?.addEventListener(id==='vaSearch'?'input':'change',()=>{const s=vaCurrent();if(s?.working)vaRenderClips(s);}));
+$('#vaClips')?.addEventListener('click',e=>{const s=vaCurrent();if(!s?.working)return;const p=e.target.closest('[data-va-play]'),edit=e.target.closest('[data-va-edit]'),remove=e.target.closest('[data-va-remove]');if(p){vaPlayClip(s,p.dataset.vaPlay);return;}if(edit){vaEditClip(s,edit.dataset.vaEdit);return;}if(remove&&vaEditable(s)&&confirm('Retirer cette séquence du dossier uniquement ? La vidéo et les ressources restent intactes.')){s.working.clips=s.working.clips.filter(x=>x.id!==remove.dataset.vaRemove);if(s.clipId===remove.dataset.vaRemove)vaResetClip(s);vaMark(s);vaRender(s);return;}for(const k of ['session','system','exercise']){const b=e.target.closest('[data-va-'+k+']');if(b){vaOpenRef(s,b.dataset['va'+k[0].toUpperCase()+k.slice(1)],k);return;}}});
+$('#vaSave')?.addEventListener('click',vaSave);$('#vaSaveBottom')?.addEventListener('click',vaSave);$('#vaPdf')?.addEventListener('click',vaPrint);$('#vaDownload')?.addEventListener('click',vaDownload);$('#vaOpenScout')?.addEventListener('click',vaOpenScout);
+$('#scoutVideo')?.addEventListener('click',vaFromScout);$('#briefVideo')?.addEventListener('click',vaFromBrief);
 
 function renderPlanning() {
   renderPlanPro();
@@ -7189,6 +7602,7 @@ async function chargerProfil() {
 
 /* --- isolation multi-clubs : le compte détermine son club et son équipe --- */
 async function chargerContexteOrganisation() {
+  vaClear();
   scoutClear();
   briefClear();
   decisionClear();
@@ -7602,6 +8016,7 @@ function authDeconnexion() {
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
   maSession = null; profil = null; plateformeAdmin = false; modeJoueuse = false;
   reinitialiserIdentiteClub();
+  vaClear();
   scoutClear();
   briefClear();
   decisionClear();
@@ -7713,12 +8128,13 @@ function appliquerDroits() {
   const dbDecision=$('#dashboardDecision');if(dbDecision)dbDecision.style.display=joueuse||attente?'none':'';
   const dbBrief=$('#dashboardBrief');if(dbBrief)dbBrief.style.display=joueuse||attente?'none':'';
   const dbScout=$('#dashboardScout');if(dbScout)dbScout.style.display=joueuse||attente?'none':'';
-  if(joueuse||attente){scoutClear();briefClear();}
+  const dbVideo=$('#dashboardVideo');if(dbVideo)dbVideo.style.display=joueuse||attente?'none':'';
+  if(joueuse||attente){vaClear();scoutClear();briefClear();}
   if (attente) { afficherEcranCompteAttente(); return; }
   const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
   const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
+  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
   const interditsResponsable = ['admin', 'donnees', 'medical'];
@@ -8335,7 +8751,7 @@ function masquerCollectifPourJoueuse() {
    on la ramène à sa propre vue. */
 function garderPerimetreJoueuse() {
   if (typeof estJoueuse !== 'function' || !estJoueuse()) return;
-  const gestion = ['decision', 'matchbrief', 'scouting', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
+  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
                    'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
   const vues = document.querySelectorAll('.view');
   let accueil = null;

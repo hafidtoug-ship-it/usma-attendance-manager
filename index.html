@@ -535,6 +535,26 @@ body{isolation:isolate}
 .stats-trend-fill{height:100%;background:var(--orange2,#f59e0b);border-radius:5px}
 .stats-trend-value{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
 .stats-individual-heading{font-size:14px;margin:17px 0 8px}
+.planpro-tools{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.planpro-tools label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.planpro-tools input,.planpro-tools select{max-width:100%;min-width:0}
+.planpro-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px;margin:12px 0}
+.planpro-kpi{padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(33,43,55,.85);min-width:0;overflow-wrap:anywhere}
+.planpro-kpi b{display:block;font-size:21px;margin:3px 0}
+.planpro-kpi span,.planpro-kpi small{display:block;color:#b5c0cf;font-size:11px}
+.planpro-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:12px 0}
+.planpro-day{border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0;background:rgba(21,29,40,.77)}
+.planpro-day h3{font-size:12px;margin:0 0 7px;color:#d5deea;overflow-wrap:anywhere}
+.planpro-session{display:block;width:100%;text-align:left;padding:8px 7px;border:1px solid var(--line);background:var(--panel2);border-radius:7px;margin:6px 0;color:var(--txt);font-size:12px;overflow-wrap:anywhere}
+.planpro-session:focus-visible,.planpro-session.selected{border-color:var(--orange2)}
+.planpro-session small{display:block;color:#b5c0cf;margin-top:3px}
+.planpro-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:12px 0}
+.planpro-fields label,.planpro-full{display:flex;flex-direction:column;gap:5px;min-width:0}
+.planpro-fields input,.planpro-fields select,.planpro-full input,.planpro-full textarea{min-width:0;width:100%;max-width:100%;margin:0}
+.planpro-full{margin:10px 0}.planpro-summary-list{display:grid;gap:7px}.planpro-summary-list>div{border:1px solid var(--line);border-radius:8px;padding:9px;overflow-wrap:anywhere}
+@media(max-width:1100px){.planpro-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.planpro-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.planpro-week{grid-template-columns:minmax(0,1fr)}}
 .pilotage-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:12px 0}
 .pilotage-filters label{display:flex;flex-direction:column;gap:5px;min-width:0}
 .pilotage-filters input,.pilotage-filters select{width:100%;max-width:100%;min-width:0}
@@ -778,6 +798,41 @@ body{isolation:isolate}
             <button class="primary" id="btnGenerateWeek">📅 Programmer les entraînements</button>
             <button class="ghost sm" id="btnClearWeekDays">Réinitialiser les jours</button>
           </div>
+        </div>
+        <div class="panel" id="planProPanel">
+          <div class="panel-head"><div><h2>Planification professionnelle</h2><span class="hint">Préparation du coach · fiches privées liées à ton compte et à l’équipe.</span></div><button class="ghost sm" type="button" id="planProReload">Actualiser les fiches</button></div>
+          <div class="planpro-tools">
+            <button class="ghost sm" type="button" id="planProPrev" aria-label="Semaine précédente">‹</button>
+            <label class="hint">Semaine du dimanche <input type="date" id="planProDate"></label>
+            <button class="ghost sm" type="button" id="planProNext" aria-label="Semaine suivante">›</button>
+            <button class="ghost sm" type="button" id="planProNow">Cette semaine</button>
+            <button class="primary sm" type="button" id="planProPdfWeek">PDF semaine</button>
+          </div>
+          <p class="hint" id="planProEtat" aria-live="polite">Connecte-toi pour accéder à tes fiches.</p>
+          <div id="planProMetrics" class="planpro-kpis"></div>
+          <div id="planProWeek" class="planpro-week"></div>
+          <p class="hint">Charge indicative = durée en minutes × intensité estimée de 1 à 10, pour les séances terrain et physiques seulement. Les charges non renseignées ne sont pas assimilées à zéro.</p>
+          <div id="planProEditor" class="hidden">
+            <h3 class="stats-individual-heading" id="planProTitle">Fiche de séance</h3>
+            <form id="planProForm">
+              <label class="hint planpro-full">Objectif principal <input id="planProGoal" maxlength="180" placeholder="Ex. Améliorer les rotations défensives"></label>
+              <label class="hint planpro-full">Contenu / priorités <textarea id="planProContent" maxlength="600" rows="3" placeholder="Échauffement, ateliers, situations de jeu…"></textarea></label>
+              <div class="planpro-fields">
+                <label class="hint">Durée prévue (min) <input type="number" id="planProDuration" min="1" max="300" step="1" placeholder="Non renseignée"></label>
+                <label class="hint">Intensité prévue (1–10) <input type="number" id="planProIntensity" min="1" max="10" step="1" placeholder="Non renseignée"></label>
+                <label class="hint">État de la séance <select id="planProStatus"><option value="planned">Programmée</option><option value="completed">Réalisée</option><option value="cancelled">Annulée</option></select></label>
+                <label class="hint">Durée réalisée (min) <input type="number" id="planProActualDuration" min="1" max="300" step="1" placeholder="Non renseignée"></label>
+                <label class="hint">Intensité constatée (1–10) <input type="number" id="planProActualIntensity" min="1" max="10" step="1" placeholder="Non renseignée"></label>
+              </div>
+              <label class="hint planpro-full">Bilan et observations du coach <textarea id="planProNote" maxlength="600" rows="3" placeholder="Points acquis, difficultés, axes de travail"></textarea></label>
+              <div class="panel-tools"><button type="submit" class="primary" id="planProSave">Enregistrer la fiche</button><span class="hint" id="planProSaveState" aria-live="polite"></span></div>
+            </form>
+          </div>
+        </div>
+        <div class="panel" id="planProMatchPanel">
+          <div class="panel-head"><div><h2>Bilan de préparation avant match</h2><span class="hint">Les 7 jours précédant la rencontre sélectionnée, hors jour de match.</span></div><button class="primary sm" type="button" id="planProPdfMatch">PDF préparation</button></div>
+          <div class="planpro-tools"><label class="hint" style="flex:1">Rencontre <select id="planProMatch"></select></label></div>
+          <div id="planProBilan"></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h2>Calendrier</h2><span class="hint">Les 30 prochains jours d'abord, l'historique en dessous.</span></div>
@@ -2272,7 +2327,218 @@ async function synchroniserSeancePlanning(item,silent=false){
   if(!silent)toast('Séance publiée pour les joueuses et les justificatifs.');
  }catch(e){toast('Planning local enregistré, mais publication Supabase échouée : '+e.message,true);}
 }
+/* Fiches de préparation : workspace dédié par séance, club, équipe et propriétaire.
+   Aucune écriture du planning, calendrier, présence ou statistiques existants. */
+const PLAN_PRO_PREFIX='trainingpro-v1-';
+let planProContext=null,planProRows=new Map(),planProRequest=0,planProLoading=false,planProLoaded=false,planProError='',planProSelected='',planProDirty=false,planProSaving=false,planProLastWeek='';
+function planProDateOk(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;}
+function planProAddDays(date,n){if(!planProDateOk(date))return '';const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function planProSunday(date){if(!planProDateOk(date))return '';return planProAddDays(date,-new Date(date+'T00:00:00Z').getUTCDay());}
+function planProKey(p){const id=String(p?.id||'');return /^[a-zA-Z0-9_-]{1,80}$/.test(id)?PLAN_PRO_PREFIX+id:'';}
+function planProPhysical(p){return ['Séance','Physique'].includes(p.type);}
+function planProTraining(p){return ['Séance','Physique','Vidéo'].includes(p.type);}
+function planProNumber(v,max,strict=false){
+  if(v===null||v===undefined||String(v).trim()==='')return null;
+  const n=Number(v);if(Number.isInteger(n)&&n>=1&&n<=max)return n;
+  if(strict)throw new Error('Valeur numérique incorrecte (1 à '+max+').');
+  return null;
+}
+function planProText(v,max){return String(v??'').trim().slice(0,max);}
+function planProClean(d){
+  if(!d||d.version!==1)return null;
+  return {version:1,planningId:planProText(d.planningId,80),date:String(d.date||''),heure:String(d.heure||''),type:String(d.type||''),goal:planProText(d.goal,180),content:planProText(d.content,600),duration:planProNumber(d.duration,300),intensity:planProNumber(d.intensity,10),status:['planned','completed','cancelled'].includes(d.status)?d.status:'planned',actualDuration:planProNumber(d.actualDuration,300),actualIntensity:planProNumber(d.actualIntensity,10),note:planProText(d.note,600)};
+}
+function planProMatchesEntry(p,d){return !!d&&String(p.id)===d.planningId&&p.date===d.date&&String(p.heure||'')===d.heure&&String(p.type||'')===d.type;}
+function planProMeta(p,rows){const row=rows.get(planProKey(p));return row&&planProMatchesEntry(p,row.workspace_data)?row.workspace_data:null;}
+function planProItems(data,start,end){
+  return (data.planning||[]).filter(p=>p&&planProDateOk(p.date)&&p.date>=start&&p.date<=end)
+    .slice().sort((a,b)=>(a.date+' '+String(a.heure||'')).localeCompare(b.date+' '+String(b.heure||'')));
+}
+function planProCharge(p,m,actual=false){
+  if(!m||!planProPhysical(p)||m.status==='cancelled'||(actual&&m.status!=='completed'))return null;
+  const d=actual?m.actualDuration:m.duration,i=actual?m.actualIntensity:m.intensity;
+  return d==null||i==null?null:d*i;
+}
+function planProAggregate(items,rows){
+  const a={scheduled:0,completed:0,cancelled:0,goals:0,plannedMinutes:0,plannedMinutesCount:0,actualMinutes:0,actualMinutesCount:0,plannedLoad:0,plannedLoadCount:0,actualLoad:0,actualLoadCount:0};
+  items.filter(planProTraining).forEach(p=>{
+    const m=planProMeta(p,rows);if(m?.status==='cancelled'){a.cancelled++;return;}
+    a.scheduled++;if(!m)return;
+    if(m.goal)a.goals++;
+    if(m.duration!=null){a.plannedMinutes+=m.duration;a.plannedMinutesCount++;}
+    if(m.status==='completed'){a.completed++;if(m.actualDuration!=null){a.actualMinutes+=m.actualDuration;a.actualMinutesCount++;}}
+    const l=planProCharge(p,m),r=planProCharge(p,m,true);
+    if(l!=null){a.plannedLoad+=l;a.plannedLoadCount++;}
+    if(r!=null){a.actualLoad+=r;a.actualLoadCount++;}
+  });
+  return a;
+}
+function planProMatchOptions(data){
+  const map=new Map();
+  const add=(date,adv,played=false)=>{
+    if(!planProDateOk(date)||!String(adv||'').trim())return;
+    const key=date+'|'+adversaireNormalise(adv),old=map.get(key);
+    map.set(key,{key,date,adv:String(adv),played:!!played||!!old?.played});
+  };
+  (data.calendrier||[]).forEach(c=>add(c.date,c.adv,calJouee(c)));
+  matchsUniques(data.matchs||[]).forEach(m=>add(m.date,m.adv,!!(num(m.nous)||num(m.eux))));
+  (data.planning||[]).filter(p=>p.type==='Match'&&!Array.from(map.values()).some(m=>m.date===p.date)).forEach(p=>add(p.date,p.note||'Match programmé'));
+  return Array.from(map.values()).sort((a,b)=>a.date.localeCompare(b.date)||a.adv.localeCompare(b.adv,'fr'));
+}
+function planProScope(){
+  if(!estConnecte()||estJoueuse()||!maSession?.user?.id||!CLUB_ID||!TEAM_ID||profil?.role==='pending')return null;
+  return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID};
+}
+function planProSame(a,b){return !!a&&!!b&&a.uid===b.uid&&a.club===b.club&&a.team===b.team;}
+function planProValid(c){return planProSame(c,planProScope());}
+function planProClear(){
+  planProRequest++;planProContext=null;planProRows=new Map();planProLoaded=false;planProLoading=false;planProError='';planProSelected='';planProDirty=false;planProSaving=false;planProLastWeek='';
+  ['planProWeek','planProMetrics','planProBilan','planProMatch'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='';});
+  const editor=$('#planProEditor');if(editor)editor.classList.add('hidden');
+  const form=$('#planProForm');if(form){form.reset();form.querySelectorAll('input,textarea,select').forEach(x=>x.disabled=false);}
+  const st=$('#planProEtat');if(st)st.textContent='Connecte-toi à ton équipe pour accéder à tes fiches.';
+  const d=$('#planProDate');if(d)d.value='';
+}
+function planProRow(row,c){
+  if(!row||row.club_id!==c.club||row.team_id!==c.team||row.owner_id!==c.uid||!row.id||!row.updated_at||typeof row.workspace_key!=='string'||!row.workspace_key.startsWith(PLAN_PRO_PREFIX))return null;
+  const d=planProClean(row.workspace_data);
+  if(!d||row.workspace_key!==planProKey({id:d.planningId})||!planProDateOk(d.date))return null;
+  return {...row,workspace_data:d};
+}
+async function chargerPlanPro(){
+  const c=planProScope();if(!c){planProClear();return;}
+  if(!planProSame(c,planProContext)){planProClear();planProContext=c;}
+  if(planProLoading||planProSaving)return;
+  const request=++planProRequest;planProLoading=true;planProLoaded=false;planProError='';renderPlanPro();
+  try{
+    const scope='club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team)+'&owner_id=eq.'+encodeURIComponent(c.uid);
+    const rows=await sbAuth('/rest/v1/coachpro_workspace?'+scope+'&workspace_key=like.'+PLAN_PRO_PREFIX+'*&select=id,club_id,team_id,owner_id,workspace_key,workspace_data,updated_at&order=updated_at.desc&limit=1000',{headers:authHeaders(),signal:AbortSignal.timeout(15000)});
+    if(request!==planProRequest||!planProValid(c))return;
+    if(!Array.isArray(rows)||rows.length>=1000)throw new Error('Chargement incomplet. Réessaie avant d’enregistrer.');
+    const map=new Map();rows.forEach(r=>{const row=planProRow(r,c);if(row&&!map.has(row.workspace_key))map.set(row.workspace_key,row);});
+    planProRows=map;planProLoaded=true;
+  }catch(e){if(request===planProRequest&&planProValid(c)){planProError='Fiches indisponibles : aucun enregistrement tant que le chargement n’est pas confirmé.';planProLoaded=false;}}
+  finally{if(request===planProRequest&&planProValid(c)){planProLoading=false;renderPlanPro();if(planProLoaded&&planProSelected)planProOpen(planProSelected,true);}}
+}
+function planProWeekStart(){return planProSunday($('#planProDate').value)||planProSunday(todayISO());}
+function planProKpis(a){
+  const card=(label,value,sub)=>'<div class="planpro-kpi"><span>'+esc(label)+'</span><b>'+esc(value)+'</b><small>'+esc(sub)+'</small></div>';
+  return card('Séances au programme',a.scheduled,a.completed+' réalisée(s) · '+a.cancelled+' annulée(s)')+
+    card('Objectifs renseignés',a.goals,a.goals+'/'+a.scheduled+' séance(s)')+
+    card('Durée prévue',a.plannedMinutesCount?a.plannedMinutes+' min':'—',a.plannedMinutesCount+' séance(s) renseignée(s)')+
+    card('Charge prévue',a.plannedLoadCount?nb(a.plannedLoad)+' UA':'—',a.plannedLoadCount+' séance(s) terrain / physique')+
+    card('Durée réalisée',a.actualMinutesCount?a.actualMinutes+' min':'—',a.actualMinutesCount+' séance(s) renseignée(s)')+
+    card('Charge réalisée',a.actualLoadCount?nb(a.actualLoad)+' UA':'—',a.actualLoadCount+' séance(s) terrain / physique');
+}
+function planProStatusLabel(m){return !m?'Fiche à préparer':m.status==='completed'?'Réalisée':m.status==='cancelled'?'Annulée':'Programmée';}
+function planProMatchSelected(){return planProMatchOptions(db).find(m=>m.key===$('#planProMatch').value)||null;}
+function renderPlanProBilan(){
+  const zone=$('#planProBilan'),m=planProMatchSelected();if(!zone)return;
+  const pdf=$('#planProPdfMatch');if(pdf)pdf.disabled=!m||!planProLoaded;
+  if(!m){zone.innerHTML='<p class="hint">Aucune rencontre datée dans le calendrier, les matchs ou le planning.</p>';return;}
+  if(!planProLoaded){zone.innerHTML='<p class="hint">Les fiches doivent être chargées pour calculer les indicateurs.</p>';return;}
+  const start=planProAddDays(m.date,-7),end=planProAddDays(m.date,-1),items=planProItems(db,start,end).filter(planProTraining),a=planProAggregate(items,planProRows);
+  zone.innerHTML='<p class="hint">'+esc(frLong(start))+' → '+esc(frLong(end))+' · '+esc(m.adv)+'</p>'+planProKpis(a)+
+    (items.length?'<div class="planpro-summary-list">'+items.map(p=>{const meta=planProMeta(p,planProRows);return '<div><b>'+esc(fr(p.date))+' · '+esc(p.type)+(p.note?' · '+esc(p.note):'')+'</b><div class="hint">'+esc(planProStatusLabel(meta))+(meta?.goal?' · '+esc(meta.goal):'')+'</div></div>';}).join('')+'</div>':'<p class="hint">Aucune séance programmée pendant cette période.</p>')+
+    '<p class="hint" style="margin-top:10px">Bilan descriptif, limité aux fiches du coach. Les données manquantes restent non renseignées ; aucune conclusion automatique sur la forme ou l’aptitude au match.</p>';
+}
+function renderPlanPro(){
+  const panel=$('#planProPanel');if(!panel||!$('#view-planning')?.classList.contains('active'))return;
+  const c=planProScope();
+  if(!c){planProClear();$('#planProPdfWeek').disabled=true;$('#planProPdfMatch').disabled=true;return;}
+  if(!planProSame(c,planProContext)){planProClear();planProContext=c;}
+  const start=planProWeekStart();$('#planProDate').value=start;planProLastWeek=start;
+  const end=planProAddDays(start,6),items=planProItems(db,start,end);
+  $('#planProEtat').textContent=planProLoading?'Chargement des fiches…':planProError||(!planProLoaded?'Fiches en attente de chargement.':'Fiches du coach synchronisées · '+fr(start)+' au '+fr(end));
+  $('#planProReload').disabled=planProLoading||planProSaving;
+  $('#planProPdfWeek').disabled=!planProLoaded||!items.length;
+  $('#planProSave').disabled=!planProLoaded||planProSaving;
+  $('#planProMetrics').innerHTML=planProLoaded?planProKpis(planProAggregate(items,planProRows)):'';
+  $('#planProWeek').innerHTML=Array.from({length:7},(_,i)=>{
+    const date=planProAddDays(start,i),dayItems=items.filter(p=>p.date===date);
+    return '<article class="planpro-day"><h3>'+esc(fr(date))+'</h3>'+
+      (dayItems.length?dayItems.map(p=>{const meta=planProLoaded?planProMeta(p,planProRows):null,key=planProKey(p),label=(p.heure?p.heure+' · ':'')+p.type;
+        return planProTraining(p)&&key?'<button type="button" class="planpro-session'+(key===planProSelected?' selected':'')+'" data-planpro-key="'+esc(key)+'" '+(!planProLoaded?'disabled':'')+'><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'Séance')+'</small><small>'+esc(planProStatusLabel(meta))+(meta?.duration?' · '+meta.duration+' min':'')+'</small></button>':'<div class="planpro-session"><b>'+esc(label)+'</b><small>'+esc(p.note||p.lieu||'')+'</small></div>';}).join(''):'<span class="hint">Aucun rendez-vous</span>')+'</article>';
+  }).join('');
+  const match=$('#planProMatch'),prev=match.value,matches=planProMatchOptions(db);
+  match.innerHTML=matches.length?matches.map(m=>'<option value="'+esc(m.key)+'">'+esc(fr(m.date)+' · '+m.adv+(m.played?' (joué)':''))+'</option>').join(''):'<option value="">Aucune rencontre</option>';
+  if(matches.some(m=>m.key===prev))match.value=prev;
+  else if(matches.length)match.value=(matches.find(m=>m.date>=todayISO()&&!m.played)||matches[matches.length-1]).key;
+  renderPlanProBilan();
+  if(!planProLoading&&!planProLoaded&&!planProError)chargerPlanPro();
+}
+function planProFind(key){return (db.planning||[]).find(p=>planProTraining(p)&&planProKey(p)===key)||null;}
+function planProOpen(key,force=false){
+  if(!planProLoaded||!planProValid(planProContext)||planProSaving)return;
+  if(!force&&planProDirty&&key===planProSelected)return;
+  if(!force&&planProDirty&&key!==planProSelected&&!confirm('Quitter la fiche sans enregistrer les modifications ?'))return;
+  const p=planProFind(key);if(!p){planProSelected='';$('#planProEditor').classList.add('hidden');return;}
+  const row=planProRows.get(key),m=planProMeta(p,planProRows);
+  if(row&&!m){toast('La fiche enregistrée ne correspond plus à cette séance. Aucun écrasement autorisé.',true);return;}
+  planProSelected=key;planProDirty=false;
+  $('#planProTitle').textContent='Fiche de séance · '+fr(p.date)+(p.heure?' '+p.heure:'')+' · '+(p.note||p.type);
+  [['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>{$('#'+id).value=m?.[k]??(k==='status'?'planned':'');});
+  $('#planProSaveState').textContent=m?'Fiche enregistrée':'Nouvelle fiche';
+  $('#planProEditor').classList.remove('hidden');renderPlanPro();
+}
+function planProPayload(p,values){
+  return {version:1,planningId:String(p.id),date:p.date,heure:String(p.heure||''),type:String(p.type||''),
+    goal:planProText(values.goal,180),content:planProText(values.content,600),duration:planProNumber(values.duration,300,true),intensity:planProNumber(values.intensity,10,true),
+    status:['planned','completed','cancelled'].includes(values.status)?values.status:'planned',actualDuration:planProNumber(values.actualDuration,300,true),actualIntensity:planProNumber(values.actualIntensity,10,true),note:planProText(values.note,600)};
+}
+async function sauvegarderPlanPro(e){
+  e?.preventDefault();
+  const c=planProContext,key=planProSelected,p=planProFind(key),request=planProRequest;
+  if(!planProLoaded||planProSaving||!planProValid(c)||!p||!key)return;
+  const old=planProRows.get(key);if(old&&!planProMeta(p,planProRows)){toast('Fiche différente : enregistrement refusé.',true);return;}
+  let payload;
+  try{const v={};[['planProGoal','goal'],['planProContent','content'],['planProDuration','duration'],['planProIntensity','intensity'],['planProStatus','status'],['planProActualDuration','actualDuration'],['planProActualIntensity','actualIntensity'],['planProNote','note']].forEach(([id,k])=>v[k]=$('#'+id).value);payload=planProPayload(p,v);}catch(err){toast(err.message,true);return;}
+  planProSaving=true;$('#planProSave').disabled=true;$('#planProSaveState').textContent='Enregistrement…';
+  const fields=$('#planProForm').querySelectorAll('input,textarea,select');fields.forEach(x=>x.disabled=true);
+  const scope='club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team)+'&owner_id=eq.'+encodeURIComponent(c.uid)+'&workspace_key=eq.'+encodeURIComponent(key);
+  const headers=Object.assign({},authHeaders(),{'Prefer':'return=representation'});
+  try{
+    const body={workspace_data:payload,updated_at:new Date().toISOString()};
+    const url='/rest/v1/coachpro_workspace'+(old?'?'+scope+'&id=eq.'+encodeURIComponent(old.id)+'&updated_at=eq.'+encodeURIComponent(old.updated_at):'');
+    const rows=await sbAuth(url,{method:old?'PATCH':'POST',headers,body:JSON.stringify(old?body:[{...body,club_id:c.club,team_id:c.team,owner_id:c.uid,workspace_key:key}]),signal:AbortSignal.timeout(15000)});
+    if(request!==planProRequest||!planProValid(c)||!planProSame(c,planProContext))return;
+    const row=Array.isArray(rows)&&rows.length===1?planProRow(rows[0],c):null;
+    if(!row||row.workspace_key!==key||!planProMatchesEntry(p,row.workspace_data))throw new Error('Enregistrement non confirmé ou fiche modifiée sur un autre appareil. Actualise avant de réessayer.');
+    planProRows.set(key,row);planProDirty=false;$('#planProSaveState').textContent='Enregistrée dans le club';toast('Fiche de préparation enregistrée.');
+  }catch(err){if(request===planProRequest&&planProValid(c)&&planProSame(c,planProContext)){planProLoaded=false;planProError='Enregistrement non confirmé : actualise les fiches avant de réessayer.';$('#planProSaveState').textContent='Non confirmé : '+err.message;toast('Fiche non confirmée. Actualise avant une nouvelle tentative.',true);}}
+  finally{if(request===planProRequest&&planProValid(c)&&planProSame(c,planProContext)){planProSaving=false;fields.forEach(x=>x.disabled=false);renderPlanPro();}}
+}
+function planProPdf(type){
+  if(!planProLoaded||!planProValid(planProContext))return;
+  const match=type==='match'?planProMatchSelected():null;if(type==='match'&&!match)return;
+  const start=match?planProAddDays(match.date,-7):planProWeekStart(),end=match?planProAddDays(match.date,-1):planProAddDays(start,6);
+  const items=planProItems(db,start,end).filter(p=>!match||planProTraining(p)),a=planProAggregate(items,planProRows);
+  const fmt=(d,i,l)=>d==null?'—':esc(d+' min'+(i==null?'':' · '+i+'/10')+(l==null?'':' · '+l+' UA'));
+  let h='<h2>'+esc(match?match.adv+' · '+frLong(match.date):'Semaine du '+frLong(start))+'</h2><p>Du '+esc(frLong(start))+' au '+esc(frLong(end))+' · Préparation du coach (fiches privées).</p>'+
+    kpiHTML([[a.scheduled,'Séances prévues non annulées'],[a.completed,'Réalisées'],[a.goals,'Objectifs renseignés'],[a.plannedLoadCount?nb(a.plannedLoad)+' UA':'—','Charge prévue'],[a.actualLoadCount?nb(a.actualLoad)+' UA':'—','Charge réalisée']])+
+    '<p>Charge indicative : minutes × intensité estimée, uniquement terrain/physique. « — » : non renseigné. Les totaux ne concernent que les fiches renseignées ; aucune évaluation automatique de l’aptitude au match.</p>';
+  h+=items.length?tabHTML(['Date / séance','Objectif et contenu','Statut','Prévu','Réalisé','Bilan coach'],items.map(p=>{const m=planProMeta(p,planProRows);return [esc(fr(p.date)+' '+(p.heure||''))+'<br>'+esc(p.type+' · '+(p.note||p.lieu||'')),esc(m?.goal||'—')+(m?.content?'<br>'+esc(m.content):''),esc(m?planProStatusLabel(m):planProTraining(p)?'Fiche à préparer':'Rendez-vous'),fmt(m?.duration,m?.intensity,planProCharge(p,m)),m?.status==='completed'?fmt(m.actualDuration,m.actualIntensity,planProCharge(p,m,true)):'—',esc(m?.note||'—')];})):'<p>Aucune séance dans cette période.</p>';
+  imprimer(match?'Bilan de préparation avant match':'Planification hebdomadaire',h,true);
+}
+function planProChangeWeek(date){
+  if(planProSaving){$('#planProDate').value=planProLastWeek||planProSunday(todayISO());return;}
+  if(planProDirty&&!confirm('Quitter la fiche sans enregistrer les modifications ?')){$('#planProDate').value=planProLastWeek||planProSunday(todayISO());return;}
+  planProSelected='';planProDirty=false;$('#planProEditor').classList.add('hidden');$('#planProDate').value=planProSunday(date)||planProSunday(todayISO());renderPlanPro();
+}
+$('#planProPrev')?.addEventListener('click',()=>planProChangeWeek(planProAddDays(planProWeekStart(),-7)));
+$('#planProNext')?.addEventListener('click',()=>planProChangeWeek(planProAddDays(planProWeekStart(),7)));
+$('#planProNow')?.addEventListener('click',()=>planProChangeWeek(todayISO()));
+$('#planProDate')?.addEventListener('change',e=>planProChangeWeek(e.target.value));
+$('#planProReload')?.addEventListener('click',()=>{if(!planProDirty||confirm('Actualiser sans enregistrer les modifications ?')){planProDirty=false;chargerPlanPro();}});
+$('#planProWeek')?.addEventListener('click',e=>{const b=e.target.closest('[data-planpro-key]');if(b)planProOpen(b.dataset.planproKey);});
+$('#planProForm')?.addEventListener('input',()=>{planProDirty=true;$('#planProSaveState').textContent='Modifications non enregistrées';});
+$('#planProForm')?.addEventListener('submit',sauvegarderPlanPro);
+$('#planProMatch')?.addEventListener('change',renderPlanProBilan);
+$('#planProPdfWeek')?.addEventListener('click',()=>planProPdf('week'));
+$('#planProPdfMatch')?.addEventListener('click',()=>planProPdf('match'));
+
 function renderPlanning() {
+  renderPlanPro();
   // Ne jamais republier automatiquement le planning local à chaque affichage :
   // une séance supprimée du serveur serait recréée à la reconnexion.
   const list = db.planning.slice().sort((a, b) => (a.date + (a.heure || '')) < (b.date + (b.heure || '')) ? -1 : 1);
@@ -5278,6 +5544,7 @@ async function chargerProfil() {
 
 /* --- isolation multi-clubs : le compte détermine son club et son équipe --- */
 async function chargerContexteOrganisation() {
+  planProClear();
   viderPilotage();
   const revision=reinitialiserIdentiteClub(),uidCompte=maSession?.user?.id;
   const courant=()=>revision===revisionIdentiteClub&&maSession?.user?.id===uidCompte;
@@ -5687,6 +5954,7 @@ function authDeconnexion() {
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
   maSession = null; profil = null; plateformeAdmin = false; modeJoueuse = false;
   reinitialiserIdentiteClub();
+  planProClear();
   viderPilotage();
   localStorage.removeItem(AUTH_STORAGE);
 }

@@ -861,7 +861,7 @@ body{isolation:isolate}
           </div>
         </div>
         <div class="panel" id="planPerfHistoryPanel">
-          <div class="panel-head"><div><h2>Progression individuelle aux entraînements</h2><span class="hint">Historique enregistré dans les fiches privées du coach.</span></div><button type="button" class="primary sm" id="planPerfHistoryPdf" disabled>PDF individuel</button></div>
+          <div class="panel-head"><div><h2>Progression individuelle aux entraînements</h2><span class="hint">Historique privé · les PDF reprennent les évaluations enregistrées.</span></div><div class="planpro-link-actions"><button type="button" class="ghost sm" id="planPerfHistoryPdf" disabled>PDF individuel</button><button type="button" class="primary sm" id="planPerfHistoryDownload" disabled>Télécharger PDF</button></div></div>
           <div class="planpro-tools"><label class="hint" style="flex:1">Joueur / joueuse <select id="planPerfHistoryPlayer"></select></label></div>
           <div id="planPerfHistorySummary" class="planpro-kpis"></div>
           <div id="planPerfHistoryList"></div>
@@ -2568,10 +2568,18 @@ function planPerfResetDraft(){
   ['planPerfPlayer','planPerfFields','planPerfCount'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML='';});
 }
 function planPerfResetHistory(){
-  ['planPerfHistoryPlayer','planPerfHistorySummary','planPerfHistoryList'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML='';});
-  const pdf=$('#planPerfHistoryPdf');if(pdf)pdf.disabled=true;
+  ['planPerfHistoryPlayer','planPerfHistorySummary','planPerfHistoryList'].forEach(id=>{const e=$('#'+id);if(e){e.innerHTML='';delete e.dataset.savedPlayer;}});
+  ['planPerfHistoryPdf','planPerfHistoryDownload'].forEach(id=>{const b=$('#'+id);if(b)b.disabled=true;});
+  if($('#apercuTitre')?.textContent==='Suivi individuel des entraînements'){
+    $('#apercu')?.classList.add('hidden');const body=$('#apercuCorps');if(body)body.innerHTML='';
+  }
 }
-function planPerfEditable(){return planProLinkEditable()&&$('#planProStatus').value==='completed';}
+function planPerfEditable(){return planProLinkEditable()&&['planned','completed'].includes($('#planProStatus').value);}
+function planPerfHasDraftData(x){return !!x&&(x.technique!==null&&x.technique!==''||x.tactique!==null&&x.tactique!==''||x.engagement!==null&&x.engagement!==''||!!x.goal.trim()||!!x.note.trim()||x.metrics.some(m=>String(m.attempts??'')!==''||String(m.success??'')!==''));}
+function planPerfMarkCompleted(){
+  if(!planPerfEditable()||$('#planProStatus').value!=='planned')return;
+  $('#planProStatus').value='completed';planProLinkDirty();planPerfRenderEditor();
+}
 function planPerfRoster(history=false){
   const map=new Map();
   (db.joueurs||[]).filter(j=>j&&j.id&&(history||j.actif!==false)).forEach(j=>map.set(String(j.id),{id:String(j.id),name:String(j.nom||'Joueur / joueuse'),active:j.actif!==false}));
@@ -2610,9 +2618,10 @@ function planPerfSelectOptions(options,selected){
   return options.map(([value,label])=>'<option value="'+esc(value)+'"'+(String(value)===String(selected??'')?' selected':'')+'>'+esc(label)+'</option>').join('');
 }
 function planPerfRenderCount(){
-  const count=planPerfDraft.filter(x=>x.technique!==null&&x.technique!==''||x.tactique!==null&&x.tactique!==''||x.engagement!==null&&x.engagement!==''||x.goal.trim()||x.note.trim()||x.metrics.some(m=>String(m.attempts??'')!==''||String(m.success??'')!=='')).length;
+  const count=planPerfDraft.filter(planPerfHasDraftData).length;
   $('#planPerfCount').textContent=count+' fiche(s) individuelle(s) dans cette séance';
   const b=$('#planPerfRemove');if(b)b.disabled=!planPerfEditable()||!planPerfCurrent();
+  const save=$('#planPerfSave');if(save)save.disabled=!planPerfEditable()||!planPerfHasDraftData(planPerfCurrent());
 }
 function planPerfRenderEditor(){
   if(!planProSelected||$('#planProEditor').classList.contains('hidden'))return;
@@ -2621,7 +2630,9 @@ function planPerfRenderEditor(){
   sel.innerHTML=planPerfSelectOptions([['','Choisir un joueur / une joueuse'],...known.map(p=>[p.id,p.name+(p.active?'':' (historique)')])],planPerfPlayer);
   sel.value=planPerfPlayer;sel.disabled=!planProLinkEditable()||!known.length;
   planPerfRenderCount();
-  if(!planPerfPlayer){zone.innerHTML='<p class="hint">'+(enabled?'Sélectionne une personne pour renseigner son évaluation.':'Passe la séance à « Réalisée » pour saisir des évaluations.')+'</p>';return;}
+  const status=$('#planProStatus').value;
+  const notice=!planProLinkEditable()?'<p class="hint">Fiches indisponibles ou en cours de synchronisation. Actualise si nécessaire.</p>':status==='cancelled'?'<p class="hint">Séance annulée : les anciennes évaluations sont conservées en lecture seule. Change son état si tu souhaites la réactiver.</p>':status==='planned'?'<div class="planpro-link-actions"><span class="hint">Tu peux évaluer cette séance programmée sans changer son état.</span><button type="button" class="ghost sm" id="planPerfComplete">Marquer réalisée</button></div>':'';
+  if(!planPerfPlayer){zone.innerHTML=notice+(enabled?'<p class="hint">Sélectionne une personne pour renseigner son évaluation.</p>':'');return;}
   const person=known.find(p=>p.id===planPerfPlayer),x=planPerfCurrent()||planPerfNew(person),disabled=enabled?'':' disabled';
   const select=(field,label,options,value)=>'<label class="hint">'+esc(label)+'<select data-perf-field="'+field+'"'+disabled+'>'+planPerfSelectOptions(options,value)+'</select></label>';
   const gradeOptions=[['','Non évalué'],[1,'1 — À travailler'],[2,'2 — Fragile'],[3,'3 — Satisfaisant'],[4,'4 — Très bien'],[5,'5 — Excellent']];
@@ -2629,14 +2640,14 @@ function planPerfRenderEditor(){
   const goals=planPerfGoals(x.playerId),goalList=[['','Choisir un objectif ou saisir ci-dessous'],...goals.map(g=>[g.id,g.title])];
   if(x.goalId&&!goals.some(g=>g.id===x.goalId))goalList.push([x.goalId,x.goal+' (copie historique)']);
   const exercises=planPerfExercises(x);
-  zone.innerHTML=(enabled?'':'<p class="hint">Lecture seule : seules les séances réalisées peuvent être évaluées.</p>')+
+  zone.innerHTML=notice+
     (pres?'<p class="hint">'+esc(pres)+' · feuille de présence inchangée</p>':'<p class="hint">Pas de pointage individuel correspondant exactement à ce créneau. Aucune absence déduite.</p>')+
     '<div class="planpro-fields">'+select('technique','Technique',gradeOptions,x.technique)+select('tactique','Tactique',gradeOptions,x.tactique)+select('engagement','Engagement',gradeOptions,x.engagement)+'</div>'+
     '<h4>Objectif individuel observé</h4><div class="planpro-fields">'+select('goalId','Objectifs existants',goalList,x.goalId)+select('result','Résultat pendant cette séance',Object.entries(PLAN_PERF_RESULTS),x.result)+'</div>'+
     '<label class="hint planpro-full">Objectif / critère observé<input data-perf-field="goal" maxlength="500" value="'+esc(x.goal)+'"'+disabled+' placeholder="Ex. Réussir la rotation côté faible"></label>'+
     '<h4>Réussite des exercices</h4>'+(exercises.length?exercises.map(m=>'<article class="planpro-link-card"><b>'+esc(m.name)+'</b>'+(m.retired?' <span class="hint">· copie historique</span>':'')+'<div class="planperf-counter"><label class="hint">Tentatives<input data-perf-metric="attempts" data-perf-exercise="'+esc(m.exerciseId)+'" type="number" min="0" max="9999" step="1" value="'+esc(m.attempts??'')+'"'+disabled+'></label><label class="hint">Réussites<input data-perf-metric="success" data-perf-exercise="'+esc(m.exerciseId)+'" type="number" min="0" max="9999" step="1" value="'+esc(m.success??'')+'"'+disabled+'></label><span class="hint" data-perf-ratio="'+esc(m.exerciseId)+'">'+esc(planPerfRatio(m))+'</span></div></article>').join(''):'<p class="hint">Ajoute des exercices à la préparation pour saisir leurs résultats.</p>')+
     '<label class="hint planpro-full">Observation et axe de progression<textarea data-perf-field="note" rows="3" maxlength="1500"'+disabled+'>'+esc(x.note)+'</textarea></label>'+
-    (enabled?'<button type="button" class="ghost sm" id="planPerfRemove"'+(planPerfCurrent()?'':' disabled')+'>Retirer cette évaluation de la séance</button>':'');
+    (enabled?'<div class="planpro-link-actions"><button type="submit" class="primary" id="planPerfSave"'+(planPerfHasDraftData(planPerfCurrent())?'':' disabled')+'>Enregistrer l’évaluation</button><button type="button" class="ghost sm" id="planPerfRemove"'+(planPerfCurrent()?'':' disabled')+'>Retirer cette évaluation de la séance</button></div><p class="hint">Renseigne au moins une note, un objectif, une mesure ou une observation. Ce bouton enregistre la fiche de séance et ses évaluations.</p>':'');
 }
 function planPerfRatio(m){
   try{const a=planPerfCounter(m.attempts),s=planPerfCounter(m.success);
@@ -2680,9 +2691,9 @@ function planPerfHistory(id,rows){
   return out.sort((a,b)=>(b.m.date+' '+b.m.heure).localeCompare(a.m.date+' '+a.m.heure)||a.key.localeCompare(b.key));
 }
 function planPerfHistoryMetrics(rows){
-  const complete=rows.filter(r=>r.m.status==='completed'),out={total:rows.length,completed:complete.length};
+  const evaluated=rows.filter(r=>r.m.status!=='cancelled'),out={total:rows.length,evaluated:evaluated.length,completed:evaluated.filter(r=>r.m.status==='completed').length};
   ['technique','tactique','engagement'].forEach(field=>{
-    const v=complete.map(r=>r.x[field]).filter(n=>Number.isInteger(n)&&n>=1&&n<=5);
+    const v=evaluated.map(r=>r.x[field]).filter(n=>Number.isInteger(n)&&n>=1&&n<=5);
     out[field]={n:v.length,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
   });
   return out;
@@ -2695,27 +2706,128 @@ function planPerfHistoryMeasurements(x){
   return x.metrics.length?x.metrics.map(m=>esc(m.name)+' : '+esc(m.success+'/'+m.attempts+' · '+planPerfRatio(m))).join('<br>'):'—';
 }
 function planPerfRenderHistory(){
-  const sel=$('#planPerfHistoryPlayer'),summary=$('#planPerfHistorySummary'),zone=$('#planPerfHistoryList'),pdf=$('#planPerfHistoryPdf');
-  if(!sel||!summary||!zone||!pdf)return;
+  const sel=$('#planPerfHistoryPlayer'),summary=$('#planPerfHistorySummary'),zone=$('#planPerfHistoryList'),pdf=$('#planPerfHistoryPdf'),download=$('#planPerfHistoryDownload');
+  if(!sel||!summary||!zone||!pdf||!download)return;
   if(!planProLoaded||!planProValid(planProContext)){planPerfResetHistory();zone.textContent='Charge les fiches du coach pour consulter l’historique.';return;}
-  const list=planPerfRoster(true),id=sel.value;
+  const list=planPerfRoster(true),id=sel.dataset.savedPlayer||sel.value;delete sel.dataset.savedPlayer;
   sel.innerHTML=planPerfSelectOptions([['','Choisir une personne'],...list.map(p=>[p.id,p.name+(p.active?'':' (historique)')])],id);
   sel.value=list.some(p=>p.id===id)?id:'';sel.disabled=!list.length;
-  const rows=planPerfHistory(sel.value,planProRows),a=planPerfHistoryMetrics(rows);pdf.disabled=!rows.length;
+  const rows=planPerfHistory(sel.value,planProRows),a=planPerfHistoryMetrics(rows);pdf.disabled=!list.length;download.disabled=!list.length;
   if(!sel.value){summary.innerHTML='';zone.innerHTML='<p class="hint">Sélectionne une personne pour retrouver ses observations enregistrées.</p>';return;}
   const card=(label,value,sub)=>'<div class="planpro-kpi"><span>'+esc(label)+'</span><b>'+esc(value)+'</b><small>'+esc(sub)+'</small></div>';
-  summary.innerHTML=card('Séances réalisées évaluées',a.completed,a.total+' fiche(s) au total')+['technique','tactique','engagement'].map(k=>card(k[0].toUpperCase()+k.slice(1),a[k].avg==null?'—':a[k].avg+'/5',a[k].n+' note(s) renseignée(s)')).join('');
-  zone.innerHTML=rows.length?'<p class="hint">Moyennes descriptives des séances réalisées, uniquement sur les notes saisies. Les exercices restent des mesures distinctes.</p>'+rows.map(({m,x,key})=>{
+  summary.innerHTML=card('Séances évaluées',a.evaluated,a.completed+' réalisée(s) confirmée(s) · '+a.total+' fiche(s) au total')+['technique','tactique','engagement'].map(k=>card(k[0].toUpperCase()+k.slice(1),a[k].avg==null?'—':a[k].avg+'/5',a[k].n+' note(s) renseignée(s)')).join('');
+  zone.innerHTML=rows.length?'<p class="hint">Moyennes des séances non annulées, uniquement sur les notes effectivement saisies. Les exercices restent des mesures distinctes.</p>'+rows.map(({m,x,key})=>{
     const p=planProFind(key),matched=p&&planProMatchesEntry(p,m);
     return '<article class="planpro-link-card"><b>'+esc(frLong(m.date)+' '+m.heure+' · '+m.type)+'</b><p class="hint">'+esc(planProStatusLabel(m))+(matched?'':' · ancienne séance hors planning actuel')+'</p><div class="planperf-history-grid"><div><span class="hint">Technique</span><b>'+esc(planPerfGrade(x.technique))+'</b></div><div><span class="hint">Tactique</span><b>'+esc(planPerfGrade(x.tactique))+'</b></div><div><span class="hint">Engagement</span><b>'+esc(planPerfGrade(x.engagement))+'</b></div></div>'+(x.goal?'<p><b>Objectif :</b> '+planPerfHistoryResult(x)+'</p>':'')+(x.metrics.length?'<p><b>Exercices :</b><br>'+planPerfHistoryMeasurements(x)+'</p>':'')+(x.note?'<p class="planperf-note"><b>Observation :</b> '+esc(x.note)+'</p>':'')+'</article>';
-  }).join(''):'<p class="hint">Aucune évaluation enregistrée pour cette personne.</p>';
+  }).join(''):'<p class="hint">Aucune évaluation enregistrée pour cette personne. Tu peux générer son PDF vierge.</p>';
 }
 function planPerfPrint(){
-  if(!planProLoaded||!planProValid(planProContext))return;
-  const id=$('#planPerfHistoryPlayer').value,rows=planPerfHistory(id,planProRows);if(!rows.length)return;
-  const name=planPerfRoster(true).find(p=>p.id===id)?.name||rows[0].x.playerName,a=planPerfHistoryMetrics(rows);
-  const h='<h2>'+esc(name)+'</h2><p>Suivi individuel des entraînements · Document privé du coach</p>'+kpiHTML([[a.completed,'Séances réalisées évaluées'],...['technique','tactique','engagement'].map(k=>[a[k].avg==null?'—':a[k].avg+'/5',k+' ('+a[k].n+' notes)'])])+'<p>Les moyennes portent sur les séances réalisées et les notes renseignées. — : non évalué. Les objectifs et les statistiques de match ne sont pas modifiés.</p>'+tabHTML(['Séance','Technique / tactique / engagement','Objectif observé','Exercices','Observation'],rows.map(({m,x})=>[esc(fr(m.date)+' '+m.heure)+'<br>'+esc(planProStatusLabel(m)),esc([x.technique,x.tactique,x.engagement].map(planPerfGrade).join(' · ')),planPerfHistoryResult(x),planPerfHistoryMeasurements(x),esc(x.note||'—').replace(/\r?\n/g,'<br>')]));
+  const report=planPerfReportData();if(!report)return;
+  const {name,rows,a}=report;
+  const h='<h2>'+esc(name)+'</h2><p>Suivi individuel des entraînements · Document privé du coach</p>'+kpiHTML([[a.evaluated,'Séances évaluées'],[a.completed,'Réalisées confirmées'],...['technique','tactique','engagement'].map(k=>[a[k].avg==null?'—':a[k].avg+'/5',k+' ('+a[k].n+' notes)'])])+'<p>Les moyennes portent sur les séances non annulées et les notes renseignées. — : non évalué. Les objectifs et les statistiques de match ne sont pas modifiés.</p>'+(rows.length?tabHTML(['Séance','Technique / tactique / engagement','Objectif observé','Exercices','Observation'],rows.map(({m,x})=>[esc(fr(m.date)+' '+m.heure)+'<br>'+esc(planProStatusLabel(m)),esc([x.technique,x.tactique,x.engagement].map(planPerfGrade).join(' · ')),planPerfHistoryResult(x),planPerfHistoryMeasurements(x),esc(x.note||'—').replace(/\r?\n/g,'<br>')])):'<p>Aucune évaluation enregistrée pour cette personne.</p>');
   imprimer('Suivi individuel des entraînements',h,true);
+}
+
+/* Rapport individuel : création locale d'un vrai PDF A4, sans popup, service
+   externe, imprimante virtuelle ou écriture Supabase. Le rendu via Canvas
+   conserve les accents et les caractères affichables sur l'appareil. */
+function planPerfReportData(){
+  if(!planProLoaded||!planProValid(planProContext)){toast('Charge les fiches du coach avant de générer le PDF.',true);return null;}
+  const id=$('#planPerfHistoryPlayer').value;
+  const person=planPerfRoster(true).find(p=>p.id===id);
+  if(!person){toast('Choisis un joueur ou une joueuse pour générer le PDF.',true);return null;}
+  const rows=planPerfHistory(id,planProRows);
+  if(planProDirty&&planPerfDraft.some(x=>x.playerId===id))toast('Le PDF reprend seulement les données enregistrées. Enregistre tes modifications pour les inclure.');
+  return {id,name:person.name,club:String(db.club||'Mon club'),season:String(db.saison||''),date:todayISO(),rows,a:planPerfHistoryMetrics(rows)};
+}
+function planPerfPdfBlob(images){
+  // Flux PDF binaires avec décalages xref calculés en octets, pas en caractères.
+  const enc=new TextEncoder(),chunks=[],offsets=[0];let offset=0;
+  const push=x=>{const v=typeof x==='string'?enc.encode(x):x;chunks.push(v);offset+=v.byteLength;};
+  const obj=(id,head,stream=null)=>{offsets[id]=offset;push(id+' 0 obj\n'+head);if(stream){push('\nstream\n');push(stream);push('\nendstream');}push('\nendobj\n');};
+  push('%PDF-1.4\n');push(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+  images.forEach((p,i)=>{
+    const page=3+i*3,img=page+1,content=page+2;
+    const stream=enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    obj(page,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+img+' 0 R >> >> /Contents '+content+' 0 R >>');
+    obj(img,'<< /Type /XObject /Subtype /Image /Width '+p.width+' /Height '+p.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.bytes.byteLength+' >>',p.bytes);
+    obj(content,'<< /Length '+stream.byteLength+' >>',stream);
+  });
+  const start=offset,count=images.length*3+3;
+  push('xref\n0 '+count+'\n0000000000 65535 f \n');
+  for(let i=1;i<count;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
+  return new Blob(chunks,{type:'application/pdf'});
+}
+function planPerfBuildPdf(report){
+  const W=595.28,H=841.89,M=42,limit=H-55,scale=1.8,images=[];
+  let canvas,ctx,y=0;
+  const font=(size,bold=false)=>{ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';};
+  function finish(){
+    ctx.strokeStyle='#d3d9e0';ctx.beginPath();ctx.moveTo(M,H-40);ctx.lineTo(W-M,H-40);ctx.stroke();
+    font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · Document privé du coach',M,H-24);ctx.textAlign='right';ctx.fillText('Page '+(images.length+1),W-M,H-24);ctx.textAlign='left';
+    const data=canvas.toDataURL('image/jpeg',0.92).split(',')[1];
+    if(!data)throw new Error('Le PDF ne peut pas être généré sur cet appareil.');
+    const str=atob(data),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
+    images.push({width:canvas.width,height:canvas.height,bytes});
+    canvas.width=1;canvas.height=1;
+  }
+  function start(){
+    canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+    ctx=canvas.getContext('2d');if(!ctx)throw new Error('Rendu PDF indisponible sur cet appareil.');
+    ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,70);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',M,31);font(12);ctx.fillText('Suivi individuel des entraînements',M,52);
+    ctx.fillStyle='#d27429';ctx.fillRect(0,70,W,4);y=103;
+  }
+  // Les titres et valeurs longues sont pliés, y compris les mots sans espaces.
+  function wrap(value,width,size,bold){
+    font(size,bold);const out=[];
+    String(value??'').split(/\r?\n/).forEach(para=>{
+      if(!para){out.push('');return;}
+      let line='';
+      para.split(/\s+/).forEach(word=>{
+        if(ctx.measureText((line?line+' ':'')+word).width<=width){line+=(line?' ':'')+word;return;}
+        if(line){out.push(line);line='';}
+        for(const ch of word){if(ctx.measureText(line+ch).width>width&&line){out.push(line);line='';}line+=ch;}
+      });
+      out.push(line);
+    });return out;
+  }
+  function text(value,size=11,bold=false,color='#24354a',indent=0){
+    const step=size*1.5,lines=wrap(value,W-2*M-indent,size,bold);
+    lines.forEach(line=>{if(y+step>limit){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.fillText(line,M+indent,y);y+=step;});
+  }
+  function gap(n=6){y+=n;}
+  function section(title){if(y>limit-68){finish();start();}gap(5);text(title,13,true,'#b95e19');}
+  start();
+  text(report.name,20,true,'#17263d');
+  text(report.club+(report.season?' · Saison '+report.season:'')+' · Édité le '+frLong(report.date),10,false,'#566376');gap(10);
+  text('Bilan des évaluations',14,true,'#b95e19');
+  text(report.a.evaluated+' séance(s) évaluée(s) non annulée(s) · '+report.a.completed+' réalisée(s) confirmée(s) · '+report.a.total+' fiche(s) au total');
+  ['technique','tactique','engagement'].forEach(k=>text(k[0].toUpperCase()+k.slice(1)+' : '+(report.a[k].avg==null?'Non évalué':report.a[k].avg+'/5')+' ('+report.a[k].n+' note(s))'));
+  gap(5);text('Les notes renseignées des séances non annulées sont incluses. Les absences et les résultats de match ne sont pas modifiés.',10,false,'#566376');gap(8);
+  if(!report.rows.length)text('Aucune évaluation enregistrée pour cette personne.',12,true);
+  report.rows.forEach(({m,x})=>{
+    section(frLong(m.date)+' '+m.heure+' · '+m.type+' · '+planProStatusLabel(m));
+    text('Technique : '+planPerfGrade(x.technique)+'   |   Tactique : '+planPerfGrade(x.tactique)+'   |   Engagement : '+planPerfGrade(x.engagement),10,true);
+    if(x.goal)text('Objectif : '+x.goal+' · '+(PLAN_PERF_RESULTS[x.result]||PLAN_PERF_RESULTS.none));
+    x.metrics.forEach(v=>text('Exercice : '+v.name+' — '+v.success+'/'+v.attempts+' · '+planPerfRatio(v),10,false,'#24354a',9));
+    if(x.note)text('Observation : '+x.note);
+    gap(5);
+  });
+  finish();
+  return planPerfPdfBlob(images);
+}
+function planPerfDownload(){
+  const report=planPerfReportData();if(!report)return;
+  try{
+    const blob=planPerfBuildPdf(report),url=URL.createObjectURL(blob),a=document.createElement('a');
+    const safe=report.name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').trim().slice(0,70)||'individuel';
+    a.href=url;a.download='CoachPro-suivi-'+safe+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('PDF individuel généré. Consulte les téléchargements ou l’aperçu PDF de ton appareil.');
+  }catch(err){toast('Téléchargement indisponible : utilise « PDF individuel » pour ouvrir l’aperçu. '+err.message,true);}
 }
 
 function planProClean(d){
@@ -2863,7 +2975,7 @@ function planProPayload(p,values,previous={}){
   // L'index unique club/équipe/propriétaire/clé interdit aussi une insertion concurrente.
   const links=planProLinkCopies(values.exercises??previous.exercises,values.systems??previous.systems);
   const evaluations=planPerfClean(values.evaluations??previous.evaluations);
-  if(values.status!=='completed'&&JSON.stringify(evaluations)!==JSON.stringify(planPerfClean(previous.evaluations)))throw new Error('Les nouvelles évaluations doivent concerner une séance réalisée.');
+  if(values.status==='cancelled'&&JSON.stringify(evaluations)!==JSON.stringify(planPerfClean(previous.evaluations)))throw new Error('La séance est annulée. Choisis un état programmé ou réalisé pour enregistrer les nouvelles évaluations.');
   // v3 protège les évaluations d'une application v1/v2 encore ouverte sur un autre appareil.
   return {...previous,...links,evaluations,version:previous.version===3||evaluations.length?3:(previous.version===2||links.exercises.length||links.systems.length?2:1),planningId:String(p.id),date:p.date,heure:String(p.heure||''),type:String(p.type||''),
     goal:planProText(values.goal,180),content:planProText(values.content,600),duration:planProNumber(values.duration,300,true),intensity:planProNumber(values.intensity,10,true),
@@ -2887,7 +2999,10 @@ async function sauvegarderPlanPro(e){
     if(request!==planProRequest||!planProValid(c)||!planProSame(c,planProContext))return;
     const row=Array.isArray(rows)&&rows.length===1?planProRow(rows[0],c):null;
     if(!row||row.workspace_key!==key||!planProMatchesEntry(p,row.workspace_data))throw new Error('Enregistrement non confirmé ou fiche modifiée sur un autre appareil. Actualise avant de réessayer.');
-    planProRows.set(key,row);planPerfDraft=planPerfClean(row.workspace_data.evaluations);planProDirty=false;$('#planProSaveState').textContent='Enregistrée dans le club';toast('Fiche de préparation enregistrée.');
+    planProRows.set(key,row);planPerfDraft=planPerfClean(row.workspace_data.evaluations);planProDirty=false;
+    const selectedEval=planPerfDraft.find(x=>x.playerId===planPerfPlayer);
+    if(selectedEval){$('#planPerfHistoryPlayer').value=selectedEval.playerId;$('#planPerfHistoryPlayer').dataset.savedPlayer=selectedEval.playerId;$('#planProSaveState').textContent='Évaluation enregistrée · '+selectedEval.playerName;toast('Évaluation et fiche enregistrées.');}
+    else{$('#planProSaveState').textContent='Enregistrée dans le club';toast('Fiche de préparation enregistrée.');}
   }catch(err){if(request===planProRequest&&planProValid(c)&&planProSame(c,planProContext)){planProLoaded=false;planProError='Enregistrement non confirmé : actualise les fiches avant de réessayer.';$('#planProSaveState').textContent='Non confirmé : '+err.message;toast('Fiche non confirmée. Actualise avant une nouvelle tentative.',true);}}
   finally{if(request===planProRequest&&planProValid(c)&&planProSame(c,planProContext)){planProSaving=false;fields.forEach(x=>x.disabled=false);renderPlanPro();}}
 }
@@ -2925,10 +3040,11 @@ $('#planProApplyTime')?.addEventListener('click',planProApplyExerciseTime);
 $('#planPerfPlayer')?.addEventListener('change',e=>{if(planProLinkEditable()){planPerfPlayer=e.target.value;planPerfRenderEditor();}});
 $('#planPerfFields')?.addEventListener('input',planPerfEdit);
 $('#planPerfFields')?.addEventListener('change',e=>{if(e.target.tagName==='SELECT')planPerfEdit(e);});
-$('#planPerfFields')?.addEventListener('click',e=>{if(e.target.closest('#planPerfRemove'))planPerfRemove();});
+$('#planPerfFields')?.addEventListener('click',e=>{if(e.target.closest('#planPerfRemove'))planPerfRemove();else if(e.target.closest('#planPerfComplete'))planPerfMarkCompleted();});
 $('#planProStatus')?.addEventListener('change',planPerfRenderEditor);
 $('#planPerfHistoryPlayer')?.addEventListener('change',planPerfRenderHistory);
 $('#planPerfHistoryPdf')?.addEventListener('click',planPerfPrint);
+$('#planPerfHistoryDownload')?.addEventListener('click',planPerfDownload);
 $('#planProForm')?.addEventListener('submit',sauvegarderPlanPro);
 $('#planProMatch')?.addEventListener('change',renderPlanProBilan);
 $('#planProPdfWeek')?.addEventListener('click',()=>planProPdf('week'));

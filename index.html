@@ -477,23 +477,34 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 @media(max-width:820px){.main-navigation{padding:7px 10px 0}.main-navigation nav#nav{gap:5px;padding:7px 0}.main-navigation .nav-item{flex:0 0 calc(50% - 5px);width:calc(50% - 5px);min-width:0;text-align:left;box-sizing:border-box;line-height:1.25;padding:10px 9px;font-size:12px}.main-navigation .dashboard-nav-home{flex:0 0 100%!important;width:100%!important;text-align:center!important}.main-navigation .nav-group{display:contents}.main-navigation .nav-group-title{flex:0 0 100%;width:100%;box-sizing:border-box}.main>.side-foot{padding:8px 12px;justify-content:flex-start}.dashboard-season-row .topbar-side{padding:11px 14px}}
 
 
-/* Logo du club en filigrane : uniquement sur le tableau de bord. */
-.main.dashboard-visible{position:relative;isolation:isolate}
-#clubHeroPhoto{display:none;position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;object-fit:cover;object-position:center;opacity:.32;filter:brightness(.65) saturate(.9);pointer-events:none;user-select:none;z-index:-2}
-.main.dashboard-visible::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(13,17,23,.48),rgba(13,17,23,.22) 48%,rgba(13,17,23,.68));pointer-events:none;z-index:-1}
-.main.dashboard-visible>#clubHeroPhoto{display:block}
-.main>.dashboard-club-hero{display:flex;align-items:center;gap:16px;min-height:0;padding:14px 20px;margin:12px 18px 0;border:1px solid var(--line);border-radius:14px;background:rgba(23,29,38,.76);color:var(--txt);box-shadow:none;overflow:hidden}
+/* Fond permanent du club : une couche décorative indépendante des rubriques.
+   L'image conserve ses proportions et le fond couvre toute la fenêtre. */
+body{isolation:isolate}
+#clubAppBackdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#465369 0%,#202e40 47%,#0d1117 90%)}
+#clubAppBackdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,14,22,.48),rgba(9,14,22,.19) 45%,rgba(9,14,22,.67)),radial-gradient(ellipse at center,transparent 35%,rgba(9,14,22,.37) 100%);pointer-events:none}
+#clubHeroPhoto{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:clamp(12px,3vw,44px);object-fit:contain;object-position:center;display:none;opacity:.88;mix-blend-mode:multiply;pointer-events:none;user-select:none;filter:saturate(1.1)}
+#clubHeroPhoto.is-visible{display:block}
+#clubHeroPhoto[data-mode="transparent"]{mix-blend-mode:normal;opacity:.58;filter:saturate(.94)}
+#clubHeroPhoto[data-mode="photo"]{mix-blend-mode:normal;opacity:.43;mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 100%)}
+.main>.dashboard-club-hero{display:flex;align-items:center;gap:16px;min-height:0;padding:14px 20px;margin:12px 18px 0;border:1px solid rgba(130,150,173,.22);border-radius:14px;background:rgba(20,28,39,.83);color:var(--txt);box-shadow:none;overflow:hidden}
 .dashboard-club-hero .club-hero-copy{flex:1;min-width:0}
 .dashboard-club-hero .club-hero-copy h2{margin:2px 0;font-size:clamp(19px,2.5vw,26px);line-height:1.2;font-weight:800;overflow-wrap:anywhere}
 .dashboard-club-hero .club-hero-copy p{margin:0;color:var(--muted)}
 .dashboard-club-hero .club-season{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--orange2)}
 .dashboard-club-hero .ghost{color:var(--txt);border-color:var(--line);width:auto}
-.main.dashboard-visible>.main-navigation,.main.dashboard-visible>.side-foot{background:rgba(26,34,44,.76)}
-.main.dashboard-visible>.topbar{background:rgba(13,17,23,.86)}
-#view-dashboard .panel,#view-dashboard .kpi{background:rgba(26,34,44,.80)}
-@media(max-width:820px){.main>.dashboard-club-hero{margin:10px 12px 0;padding:12px 14px;gap:8px;flex-wrap:wrap}.dashboard-club-hero .ghost{width:auto}#clubHeroPhoto{height:100vh;height:100dvh;object-position:center}}
-@media print{#clubHeroPhoto,.main.dashboard-visible::before{display:none!important}}
-
+@media(max-width:820px){.main>.dashboard-club-hero{margin:10px 12px 0;padding:12px 14px;gap:8px;flex-wrap:wrap}.dashboard-club-hero .ghost{width:auto}#clubHeroPhoto{padding:12px}}
+@media screen{
+  .main>.main-navigation,.main>.side-foot{background:rgba(18,26,37,.84)}
+  .main>.topbar{background:rgba(10,15,23,.91)}
+  .main>.dashboard-season-row{background:rgba(15,21,31,.76)}
+  .main .view .panel,.main .view .kpi{background:rgba(23,31,43,.80);border-color:rgba(121,146,174,.30)}
+  .main .view .player-section,.main .view .player-kpi{background:rgba(24,33,46,.84)}
+  #view-moi>.panel,#view-equipe>.panel{background:rgba(19,28,39,.55)}
+  .main .view .hint,.main .view .kpi small,.main .view .kpi span{color:#b5c0cf}
+  .main .view .data-table th{background:#17212e;color:#bdcad8}
+  .main-navigation .nav-item:not(.active){color:#c5cfdb}
+}
+@media print{#clubAppBackdrop{display:none!important}}
 
 /* Mobile viewport containment: keep wide tables locally scrollable. */
 @media screen and (max-width:820px){
@@ -550,6 +561,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
+<div id="clubAppBackdrop" aria-hidden="true"><img id="clubHeroPhoto" alt="" decoding="async" referrerpolicy="no-referrer"></div>
 
 <div class="app">
 
@@ -565,8 +577,7 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 
   </aside>
 
-  <main class="main dashboard-visible">
-    <img id="clubHeroPhoto" alt="" aria-hidden="true" src="usma_logo_transparent.png">
+  <main class="main">
     <div class="club-hero dashboard-club-hero" id="clubHero"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p id="clubHeroClubName">Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="admin">Modifier le nom et le logo</button></div>
     <header class="topbar">
       <h1 id="viewTitle">Tableau de bord</h1>
@@ -1710,7 +1721,6 @@ function show(view) {
   const clubHero = document.getElementById('clubHero');
   if (clubHero) {
     clubHero.style.display = view === 'dashboard' ? 'flex' : 'none';
-    clubHero.parentElement.classList.toggle('dashboard-visible', view === 'dashboard');
   }
   if (view === 'help' && typeof renderCoachProHelp === 'function') renderCoachProHelp();
   if (view === 'dashboard') renderDashboard();
@@ -3947,7 +3957,6 @@ $('#alertList')?.addEventListener('click',e=>{
 });
 
 function renderDashboard() {
-  if ($('#clubHeroPhoto') && !organisationCourante.photoUrl) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; }
   majIdentiteClub();
   $('#kpiJoueurs').textContent = db.joueurs.length;
   $('#kpiJoueursSub').textContent = db.joueurs.filter(j => j.dispo !== false).length + ' disponibles';
@@ -5270,6 +5279,8 @@ async function chargerProfil() {
 /* --- isolation multi-clubs : le compte détermine son club et son équipe --- */
 async function chargerContexteOrganisation() {
   viderPilotage();
+  const revision=reinitialiserIdentiteClub(),uidCompte=maSession?.user?.id;
+  const courant=()=>revision===revisionIdentiteClub&&maSession?.user?.id===uidCompte;
   CLUB_ID = null;
   TEAM_ID = null;
   roleDansClub = null;
@@ -5278,15 +5289,24 @@ async function chargerContexteOrganisation() {
   if (profil && profil.role === 'player') {
     const joueurs = await sbAuth('/rest/v1/players?auth_user_id=eq.' + uid + '&select=id,club_id&limit=1',
       { headers: authHeaders() });
+    if(!courant())return false;
     if (joueurs && joueurs[0]) {
       const affectationsJoueuse = await sbAuth('/rest/v1/team_members?player_id=eq.' +
-        encodeURIComponent(joueurs[0].id) + '&member_role=eq.player&select=team_id&limit=1',
+        encodeURIComponent(joueurs[0].id) + '&member_role=eq.player&select=team_id&order=created_at.desc&limit=1',
         { headers: authHeaders() });
+      if(!courant())return false;
       const equipeJoueuse = affectationsJoueuse && affectationsJoueuse[0] ? await sbAuth(
         '/rest/v1/teams?id=eq.' + encodeURIComponent(affectationsJoueuse[0].team_id) +
-        '&select=id,club_id&limit=1', { headers: authHeaders() }) : [];
+        '&select=id,club_id,name,season,team_photo_path&limit=1', { headers: authHeaders() }) : [];
+      if(!courant())return false;
       if (equipeJoueuse && equipeJoueuse[0]) {
-        CLUB_ID = equipeJoueuse[0].club_id; TEAM_ID = equipeJoueuse[0].id; roleDansClub = 'player';
+        const equipe=equipeJoueuse[0];
+        CLUB_ID=equipe.club_id;TEAM_ID=equipe.id;roleDansClub='player';
+        let ci=[];
+        try{ci=await sbAuth('/rest/v1/clubs?id=eq.'+encodeURIComponent(equipe.club_id)+'&select=name,logo_url&limit=1',{headers:authHeaders()});}catch(e){/* La fiche joueur reste accessible sans logo. */}
+        if(!courant())return false;
+        organisationCourante={clubName:ci?.[0]?.name||'Club',teamName:equipe.name||'Équipe',season:equipe.season||'',teamPhotoPath:equipe.team_photo_path||'',photoUrl:'',logoUrl:ci?.[0]?.logo_url||'',canManageBranding:false};
+        await chargerPhotoEquipe();if(!courant())return false;majIdentiteClub();majFormulaireBranding();
         return true;
       }
     }
@@ -5294,12 +5314,15 @@ async function chargerContexteOrganisation() {
   // Priorité à la dernière association explicite : un compte relié à plusieurs clubs ouvre le dernier club attribué.
   const clubs = await sbAuth('/rest/v1/club_members?user_id=eq.' + uid +
     '&select=club_id,member_role,created_at&order=created_at.desc&limit=1', { headers: authHeaders() });
+  if(!courant())return false;
   if (clubs && clubs[0] && clubs[0].club_id) {
     CLUB_ID = clubs[0].club_id; roleDansClub = clubs[0].member_role || null;
     const equipes = await sbAuth('/rest/v1/teams?club_id=eq.' + encodeURIComponent(CLUB_ID) +
       '&is_active=eq.true&select=id,club_id,name,season,team_photo_path&order=created_at.asc&limit=1', { headers: authHeaders() });
+    if(!courant())return false;
     const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) +
       '&select=name,logo_url&limit=1', { headers: authHeaders() });
+    if(!courant())return false;
     if (equipes && equipes[0]) {
       TEAM_ID = equipes[0].id;
       organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe',
@@ -5312,22 +5335,25 @@ async function chargerContexteOrganisation() {
         logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '',
         canManageBranding: plateformeAdmin || roleDansClub === 'club_admin' };
     }
-    await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
+    await chargerPhotoEquipe(); if(!courant())return false; majIdentiteClub(); majFormulaireBranding(); return true;
   }
   // Compatibilité avec les anciennes affectations d'équipe.
   const affectations = await sbAuth('/rest/v1/team_members?user_id=eq.' + uid +
     '&select=team_id,member_role&order=created_at.desc&limit=1', { headers: authHeaders() });
+  if(!courant())return false;
   if (affectations && affectations[0] && affectations[0].team_id) {
     const equipes = await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(affectations[0].team_id) +
       '&select=id,club_id,name,season,team_photo_path&limit=1', { headers: authHeaders() });
+    if(!courant())return false;
     if (equipes && equipes[0]) {
       TEAM_ID = equipes[0].id; CLUB_ID = equipes[0].club_id; roleDansClub = affectations[0].member_role || null;
       const ci = await sbAuth('/rest/v1/clubs?id=eq.' + encodeURIComponent(CLUB_ID) +
         '&select=name,logo_url&limit=1', { headers: authHeaders() });
+      if(!courant())return false;
       organisationCourante = { clubName: ci && ci[0] ? ci[0].name : 'Club', teamName: equipes[0].name || 'Équipe',
         season: equipes[0].season || db.saison || '2026-2027', teamPhotoPath: equipes[0].team_photo_path || '',
         photoUrl: '', logoUrl: ci && ci[0] ? (ci[0].logo_url || '') : '', canManageBranding: plateformeAdmin };
-      await chargerPhotoEquipe(); majIdentiteClub(); majFormulaireBranding(); return true;
+      await chargerPhotoEquipe(); if(!courant())return false; majIdentiteClub(); majFormulaireBranding(); return true;
     }
   }
   if (plateformeAdmin) {
@@ -5482,17 +5508,84 @@ function equipeEstLaMienne(nom) {
   return !!n && [organisationCourante.teamName, organisationCourante.clubName, 'USMA'].filter(Boolean)
     .some(x => equipeNormalisee(x) === n || (equipeNormalisee(x) === 'USMA' && n === 'USMA'));
 }
+/* Image décorative locale : pas de modification de l'original dans Storage. */
+let revisionIdentiteClub=0,revisionFondClub=0,fondClubSource='',fondClubScope='',fondClubBlob='';
+function effacerFondClub() {
+  revisionFondClub++;fondClubSource='';fondClubScope='';
+  if(fondClubBlob){URL.revokeObjectURL(fondClubBlob);fondClubBlob='';}
+  const ph=document.getElementById('clubHeroPhoto');
+  if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
+}
+function reinitialiserIdentiteClub() {
+  revisionIdentiteClub++;
+  organisationCourante={clubName:'',teamName:'',season:'',teamPhotoPath:'',photoUrl:'',logoUrl:'',canManageBranding:false};
+  effacerFondClub();
+  const h=document.getElementById('clubHeroName'),sub=document.getElementById('clubHeroClubName');
+  if(h)h.textContent='Mon club';if(sub)sub.textContent='CoachPro';
+  return revisionIdentiteClub;
+}
+function urlFondClub(value) {
+  if(!value)return '';
+  try{const u=new URL(value,location.href);return u.protocol==='https:'||(location.protocol==='file:'&&u.protocol==='file:')?u.href:'';}catch(e){return '';}
+}
+/* Masque uniquement le blanc connecté au bord. Les blancs intérieurs de
+   l'écusson restent intacts. Les logos déjà transparents sont préservés. */
+function neutraliserBordBlanc(pixels,w,h) {
+  if(!w||!h||pixels.length!==w*h*4)return 'photo';
+  const n=w*h,edge=[];
+  for(let x=0;x<w;x++){edge.push(x);if(h>1)edge.push((h-1)*w+x);}
+  for(let y=1;y<h-1;y++){edge.push(y*w);if(w>1)edge.push(y*w+w-1);}
+  const nearWhite=i=>{const j=i*4,r=pixels[j],g=pixels[j+1],b=pixels[j+2];return pixels[j+3]>0&&Math.min(r,g,b)>=232&&Math.max(r,g,b)-Math.min(r,g,b)<=20;};
+  if(edge.some(i=>pixels[i*4+3]<16))return 'transparent';
+  if(edge.filter(nearWhite).length<edge.length*.65)return 'photo';
+  const seen=new Uint8Array(n),queue=new Int32Array(n);let read=0,write=0;
+  const push=i=>{if(!seen[i]&&nearWhite(i)){seen[i]=1;queue[write++]=i;}};
+  edge.forEach(push);
+  while(read<write){const i=queue[read++],x=i%w,y=Math.floor(i/w);pixels[i*4+3]=0;if(x>0)push(i-1);if(x<w-1)push(i+1);if(y>0)push(i-w);if(y<h-1)push(i+w);}
+  return write&&write<n?'transparent':'photo';
+}
+function actualiserFondClub() {
+  const ph=document.getElementById('clubHeroPhoto');if(!ph)return;
+  const uid=maSession?.user?.id,club=CLUB_ID,team=TEAM_ID,org=organisationCourante;
+  const autorise=estConnecte()&&uid&&club&&team&&profil?.role!=='pending';
+  const source=autorise?urlFondClub(org.photoUrl||org.logoUrl||''):'';
+  const scope=autorise?uid+'|'+club+'|'+team:'';
+  if(!source){if(fondClubSource||ph.hasAttribute('src'))effacerFondClub();return;}
+  if(source===fondClubSource&&scope===fondClubScope)return;
+  effacerFondClub();fondClubSource=source;fondClubScope=scope;
+  const generation=revisionFondClub;
+  const valide=()=>generation===revisionFondClub&&maSession?.user?.id===uid&&CLUB_ID===club&&TEAM_ID===team&&organisationCourante===org;
+  // Le mode de fusion fait déjà disparaître le rectangle blanc si CORS
+  // empêche la lecture des pixels. L'image n'est jamais exportée ni stockée.
+  ph.onerror=()=>{if(valide()){ph.classList.remove('is-visible');ph.removeAttribute('src');}};
+  ph.src=source;ph.classList.add('is-visible');
+  const image=new Image();image.crossOrigin='anonymous';image.referrerPolicy='no-referrer';
+  image.onload=()=>{
+    if(!valide())return;
+    try{
+      const ratio=Math.min(1,1024/Math.max(image.naturalWidth,image.naturalHeight));
+      const w=Math.max(1,Math.round(image.naturalWidth*ratio)),h=Math.max(1,Math.round(image.naturalHeight*ratio));
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
+      ctx.drawImage(image,0,0,w,h);
+      const frame=ctx.getImageData(0,0,w,h),mode=neutraliserBordBlanc(frame.data,w,h);
+      if(mode==='photo'){if(valide())ph.dataset.mode='photo';return;}
+      ctx.putImageData(frame,0,0);
+      canvas.toBlob(blob=>{
+        if(!blob||!valide())return;
+        if(fondClubBlob)URL.revokeObjectURL(fondClubBlob);
+        fondClubBlob=URL.createObjectURL(blob);ph.src=fondClubBlob;ph.dataset.mode='transparent';ph.classList.add('is-visible');
+      },'image/png');
+    }catch(e){/* Le filigrane fusionné reste disponible. */}
+  };
+  image.src=source;
+}
 function majIdentiteClub() {
-  const h = document.getElementById('clubHeroName'), se = document.getElementById('clubHeroSeason'), ph = document.getElementById('clubHeroPhoto'), sub = document.getElementById('clubHeroClubName');
-  if (h) h.textContent = organisationCourante.teamName || organisationCourante.clubName || 'Mon club';
-  if (se) se.textContent = 'SAISON ' + String(organisationCourante.season || db.saison || '2026-2027').replace('/', '–');
-  if (sub) sub.textContent = organisationCourante.clubName || 'Centre de pilotage sportif · CoachPro';
-  if (ph) {
-    ph.alt = 'Logo ou photo de ' + (organisationCourante.clubName || 'du club');
-    const image = organisationCourante.photoUrl || organisationCourante.logoUrl || '';
-    if (image) { ph.src = image; ph.style.display = ''; }
-    else { ph.removeAttribute('src'); ph.style.display = 'none'; }
-  }
+  const h=document.getElementById('clubHeroName'),se=document.getElementById('clubHeroSeason'),sub=document.getElementById('clubHeroClubName');
+  if(h)h.textContent=organisationCourante.teamName||organisationCourante.clubName||'Mon club';
+  if(se)se.textContent='SAISON '+String(organisationCourante.season||db.saison||'2026-2027').replace('/','–');
+  if(sub)sub.textContent=organisationCourante.clubName||'Centre de pilotage sportif · CoachPro';
+  actualiserFondClub();
 }
 function majFormulaireBranding() {
   const panel = document.getElementById('clubBrandingPanel');
@@ -5503,12 +5596,15 @@ function majFormulaireBranding() {
   if (im) { const image = organisationCourante.photoUrl || organisationCourante.logoUrl || ''; if (image) { im.src = image; im.style.display = 'block'; } else { im.removeAttribute('src'); im.style.display = 'none'; } }
 }
 async function chargerPhotoEquipe() {
-  if (!organisationCourante.teamPhotoPath || !estConnecte()) return;
+  const org=organisationCourante,uid=maSession?.user?.id,club=CLUB_ID,team=TEAM_ID,revision=revisionIdentiteClub;
+  const path=String(org.teamPhotoPath||'');
+  if(!estConnecte()||!club||!team||!path.startsWith(team+'/group/'))return;
   try {
-    const signed = await sbAuth('/storage/v1/object/sign/coachpro-private/' + organisationCourante.teamPhotoPath, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ expiresIn: 3600 }) });
-    const url = signed.signedURL || signed.signedUrl;
-    if (url) organisationCourante.photoUrl = urlPhotoSig(url);
-  } catch (e) { console.warn('Photo de groupe indisponible', e); }
+    const signed=await sbAuth('/storage/v1/object/sign/coachpro-private/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});
+    if(revision!==revisionIdentiteClub||maSession?.user?.id!==uid||CLUB_ID!==club||TEAM_ID!==team||organisationCourante!==org||org.teamPhotoPath!==path)return;
+    const url=signed.signedURL||signed.signedUrl;
+    if(url)org.photoUrl=urlPhotoSig(url);
+  }catch(e){console.warn('Photo de groupe indisponible',e);}
 }
 async function enregistrerIdentiteClub() {
   if (!organisationCourante.canManageBranding || !CLUB_ID || !TEAM_ID) return toast('Seul l’administrateur du club peut modifier son identité.', true);
@@ -5529,15 +5625,20 @@ async function televerserPhotoEquipe(file, input) {
   if (!organisationCourante.canManageBranding || !TEAM_ID) return toast('Modification réservée à l’administrateur du club.', true);
   if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) return toast('Choisis une image JPG, PNG ou WEBP de 5 Mo maximum.', true);
   input.disabled = true;
+  const org=organisationCourante,team=TEAM_ID,club=CLUB_ID,uid=maSession?.user?.id;
+  const courant=()=>organisationCourante===org&&TEAM_ID===team&&CLUB_ID===club&&maSession?.user?.id===uid;
   try {
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = TEAM_ID + '/group/team-photo-' + Date.now() + '.' + ext;
+    const path = team + '/group/team-photo-' + Date.now() + '.' + ext;
     await sbAuth('/storage/v1/object/coachpro-private/' + path, { method: 'POST', headers: Object.assign({}, authHeaders(), { 'Content-Type': file.type, 'x-upsert': 'true' }), body: file });
-    await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(TEAM_ID), { method: 'PATCH', headers: Object.assign({}, authHeaders(), { 'Prefer': 'return=minimal' }), body: JSON.stringify({ team_photo_path: path }) });
-    organisationCourante.teamPhotoPath = path;
+    if(!courant())return;
+    await sbAuth('/rest/v1/teams?id=eq.' + encodeURIComponent(team), { method: 'PATCH', headers: Object.assign({}, authHeaders(), { 'Prefer': 'return=minimal' }), body: JSON.stringify({ team_photo_path: path }) });
+    if(!courant())return;
+    org.teamPhotoPath = path;
     const signed = await sbAuth('/storage/v1/object/sign/coachpro-private/' + path, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ expiresIn: 3600 }) });
     const url = signed.signedURL || signed.signedUrl; if (!url) throw new Error('Photo enregistrée, mais aperçu indisponible.');
-    organisationCourante.photoUrl = urlPhotoSig(url); majIdentiteClub(); majFormulaireBranding(); toast('Photo de groupe enregistrée pour cette équipe.');
+    if(!courant())return;
+    org.photoUrl = urlPhotoSig(url); majIdentiteClub(); majFormulaireBranding(); toast('Photo de groupe enregistrée pour cette équipe.');
   } catch (e) { toast('Erreur photo : ' + e.message, true); }
   finally { input.disabled = false; input.value = ''; }
 }
@@ -5577,6 +5678,7 @@ async function authRestaurer() {
   } catch (e) {
     localStorage.removeItem(AUTH_STORAGE);
     maSession = null;
+    reinitialiserIdentiteClub();
     return false;
   }
 }
@@ -5584,6 +5686,7 @@ async function authRestaurer() {
 function authDeconnexion() {
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
   maSession = null; profil = null; plateformeAdmin = false; modeJoueuse = false;
+  reinitialiserIdentiteClub();
   viderPilotage();
   localStorage.removeItem(AUTH_STORAGE);
 }

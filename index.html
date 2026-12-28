@@ -524,6 +524,14 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .stats-trend-fill{height:100%;background:var(--orange2,#f59e0b);border-radius:5px}
 .stats-trend-value{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
 .stats-individual-heading{font-size:14px;margin:17px 0 8px}
+.pilotage-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:12px 0}
+.pilotage-filters label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pilotage-filters input,.pilotage-filters select{width:100%;max-width:100%;min-width:0}
+.pilotage-evidence{margin:5px 0;color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
+.alert-card-info{overflow-wrap:anywhere}
+.alert-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.alert-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.alert-summary-card:first-child{grid-column:auto}}
+@media(max-width:380px){.alert-summary-card{padding:10px}.alert-summary-card strong{font-size:23px}}
 .stats-monthly,.stats-goals{min-width:0;max-width:100%;border-top:1px solid var(--line);margin-top:17px;padding-top:4px}
 .stats-month-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px}
 .stats-month-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
@@ -641,7 +649,14 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
             <div class="alert-summary-card alert-proposal-summary"><span>Propositions des joueuses</span><strong id="alertProposalCount">0</strong><small>En attente de décision</small></div>
           </div>
           <div class="alert-toolbar"><div><b>Suivi de l'équipe</b><span class="hint" id="alertUpdatedAt">Données de l'application</span></div><span class="hint">Aucune donnée médicale confidentielle n'est affichée ici.</span></div>
-          <div id="alertList" class="alert-list"></div>
+          <div class="pilotage-filters">
+            <label class="hint" for="pilotageCategorie">Catégorie<select id="pilotageCategorie"><option value="">Toutes</option><option value="performance">Performance</option><option value="presence">Assiduité</option><option value="discipline">Discipline</option><option value="disponibilite">Disponibilité</option><option value="objectifs">Objectifs</option></select></label>
+            <label class="hint" for="pilotagePriorite">Priorité<select id="pilotagePriorite"><option value="">Toutes</option><option value="high">Priorité élevée</option><option value="watch">À surveiller</option><option value="proposal">Décision du coach</option></select></label>
+            <label class="hint" for="pilotageRecherche">Rechercher<input id="pilotageRecherche" type="search" placeholder="Joueur, objectif…"></label>
+          </div>
+          <p class="hint" id="pilotageResultats" aria-live="polite"></p>
+          <div id="alertList" class="alert-list" aria-live="polite"></div>
+          <details style="margin-top:15px"><summary class="hint">Comment les alertes sont-elles calculées ?</summary><p class="hint">Baisse de points : au moins 3 points et 25 % de moins sur les 3 derniers matchs renseignés comparés aux 3 précédents. Assiduité : à partir de 3 séances renseignées parmi les 6 dernières, au moins 2 absences injustifiées ou 2 retards. Les statuts manquants et blessures ne sont pas assimilés à des absences injustifiées. Discipline : 4 fautes enregistrées ou plus par apparition, à partir de 2 matchs renseignés. Ces signaux sont descriptifs et ne remplacent pas le jugement du staff.</p></details>
         </div>
       </section>
 
@@ -3816,36 +3831,120 @@ $('#btnRefreshPlanningResponses')?.addEventListener('click',()=>chargerReponsesO
 
 $('#btnObjAdd')?.addEventListener('click',()=>{const joueuseId=$('#objJoueuse').value,titre=$('#objTitre').value.trim();if(!joueuseId||!titre)return toast('Choisis une joueuse et indique son objectif.',true);db.objectifs=db.objectifs||[];db.objectifs.push({id:uid(),joueuseId,titre,categorie:$('#objCategorie').value,cible:$('#objCible').value.trim(),echeance:$('#objEcheance').value,progression:0,statut:'En cours',bilan:'',createdAt:new Date().toISOString()});$('#objTitre').value='';$('#objCible').value='';save();renderObjectifs();toast('Objectif individuel ajouté.');});
 
-async function renderAlerts() {
-  const alerts=[];
-  const total=db.joueurs.length||1;
-  const fouls={};
-  (db.matchs||[]).forEach(m=>Object.entries(m.stats||{}).forEach(([id,st])=>{fouls[id]=fouls[id]||{fp:0,mj:0};fouls[id].fp+=num(st.fp);fouls[id].mj++;}));
-  Object.entries(fouls).forEach(([id,v])=>{const j=db.joueurs.find(x=>String(x.id)===String(id));if(j&&v.mj>=2&&v.fp/v.mj>=4)alerts.push({type:'Discipline',text:`${j.nom} : ${Math.round(v.fp/v.mj*10)/10} fautes par match en moyenne. Vérifier la gestion des fautes et les situations défensives.`,date:'',severity:'high',target:'stats',action:'Voir les statistiques'});});
-  (db.presences||[]).slice(-6).forEach(p=>{const abs=db.joueurs.filter(j=>!(p.presents||[]).includes(j.id));if(absHeavy(abs.length,total))alerts.push({type:'Assiduité',text:`${abs.length} absentes sur ${total} lors de la séance du ${fr(p.date)}. Vérifier les motifs et les justificatifs dans la feuille de présence.`,date:p.date,severity:'watch',target:'presences',action:'Vérifier les présences'});});
-  const indispo=db.joueurs.filter(j=>j.dispo===false);if(indispo.length)alerts.push({type:'Disponibilité',text:`${indispo.length} joueuse(s) déclarée(s) indisponible(s) : ${indispo.map(j=>j.nom).join(', ')}. Vérifier leur disponibilité avant la prochaine convocation.`,date:'',severity:'high',target:'effectif',action:'Ouvrir l’effectif'});
-  (db.objectifs||[]).filter(o=>o.echeance&&o.echeance<todayISO()&&String(o.statut||'').toLowerCase()!=='terminé').forEach(o=>{const j=db.joueurs.find(x=>String(x.id)===String(o.joueuseId));alerts.push({type:'Objectif en retard',text:`${j?j.nom+' · ':''}${o.titre||'Objectif individuel'} : échéance dépassée. Faire le bilan et actualiser le statut.`,date:o.echeance,severity:'watch',target:'objectifs',action:'Suivre les objectifs'});});
-  let proposals=[];
-  if(!estJoueuse()&&estConnecte()){
-    try{
-      proposals=await sbAuth('/rest/v1/player_development_goals?team_id=eq.'+TEAM_ID+'&origin=eq.player&proposal_status=in.(pending,revision_requested)&select=id,player_id,title,category,target_value,unit,due_date,proposal_status,created_at&order=created_at.desc',{headers:authHeaders()});
-      const ids=[...new Set((proposals||[]).map(x=>x.player_id).filter(Boolean))];
-      let players=[];
-      if(ids.length)players=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});
-      const names={};(players||[]).forEach(p=>names[String(p.id)]=p.full_name||'Joueuse');
-      (proposals||[]).forEach(g=>alerts.push({type:g.proposal_status==='revision_requested'?'Objectif à revoir':'Nouvelle proposition de joueuse',text:`${names[String(g.player_id)]||'Joueuse'} propose : « ${g.title||'Objectif individuel'} »${g.category?' · '+g.category:''}${g.target_value!==null&&g.target_value!==undefined?' · Cible : '+g.target_value+' '+(g.unit||''):''}. Une décision du coach est attendue.`,date:g.due_date||g.created_at?.slice(0,10)||'',severity:'proposal',target:'objectifs',action:'Examiner la proposition'}));
-    }catch(e){console.warn('Centre des alertes : propositions indisponibles',e);}
-  }
-  alerts.sort((a,b)=>(a.severity==='high'?0:a.severity==='proposal'?1:2)-(b.severity==='high'?0:b.severity==='proposal'?1:2)||(a.date||'').localeCompare(b.date||''));
-  const high=alerts.filter(a=>a.severity==='high').length,watch=alerts.filter(a=>a.severity==='watch').length,proposalCount=(proposals||[]).length;
-  const count=$('#alertCount'),highCount=$('#alertHighCount'),watchCount=$('#alertWatchCount'),proposalNode=$('#alertProposalCount');
-  if(count)count.textContent=alerts.length;if(highCount)highCount.textContent=high;if(watchCount)watchCount.textContent=watch;if(proposalNode)proposalNode.textContent=proposalCount;
-  const list=$('#alertList');
-  if(list)list.innerHTML=alerts.length?alerts.map(a=>`<article class="alert-card ${a.severity==='high'?'high':a.severity==='proposal'?'proposal':'watch'}"><span class="alert-card-mark" aria-hidden="true"></span><div class="alert-card-info"><b>${esc(a.type)}${a.severity==='proposal'?'<span class="alert-new-badge">ACTION REQUISE</span>':''} · ${a.severity==='high'?'Priorité élevée':a.severity==='proposal'?'En attente du coach':'À surveiller'}</b><p>${esc(a.text)}</p><div class="alert-card-meta">${a.date?'Date : '+fr(a.date):'À traiter'}</div></div><button class="ghost sm" type="button" data-alert-goto="${esc(a.target)}">${esc(a.action)}</button></article>`).join(''):'<div class="alert-empty"><b>Tout est sous contrôle</b><p>Aucune alerte active détectée à partir des données disponibles.</p></div>';
-  const updated=$('#alertUpdatedAt');if(updated)updated.textContent='Actualisé le '+new Date().toLocaleString('fr-FR');
+/* Pilotage : règles explicites, lecture seule, données de l'équipe active.
+   Les champs absents ne constituent pas une absence ni un match joué. */
+function statutPilotage(p,id) {
+  const st=p.statuts&&Object.prototype.hasOwnProperty.call(p.statuts,id)?p.statuts[id]:null;
+  if(['present','retard','blessee','excusee','injustifiee','examinee'].includes(st))return st;
+  return !p.statuts&&Array.isArray(p.presents)&&p.presents.includes(id)?'present':null;
 }
-$('#btnRefreshAlerts')?.addEventListener('click',async()=>{const b=$('#btnRefreshAlerts');if(b)b.disabled=true;try{await renderAlerts();toast('Centre des alertes actualisé.');}finally{if(b)b.disabled=false;}});
-$('#alertList')?.addEventListener('click',e=>{const b=e.target.closest('[data-alert-goto]');if(b&&b.dataset.alertGoto)show(b.dataset.alertGoto);});
+function feuillesPilotage(data,today) {
+  const ids=new Set();
+  return (data.presences||[]).filter(p=>p&&moisPerformance(p.date)&&p.date<=today)
+    .slice().sort((a,b)=>(String(b.date)+' '+String(b.sessionTime||'')).localeCompare(String(a.date)+' '+String(a.sessionTime||'')))
+    .filter(p=>{const k=String(p.id||p.date+'|'+(p.sessionTime||'')+'|'+(p.label||''));if(ids.has(k))return false;ids.add(k);return (data.joueurs||[]).some(j=>j.actif!==false&&statutPilotage(p,j.id));}).slice(0,6);
+}
+function alertesPilotageLocales(data,today) {
+  const alerts=[],players=(data.joueurs||[]).filter(j=>j&&j.actif!==false);
+  const games=matchsUniques(data.matchs||[]).filter(m=>moisPerformance(m.date)&&m.date<=today);
+  const feuilles=feuillesPilotage(data,today);
+  const add=(categorie,type,text,severity,target,action,details={})=>alerts.push({categorie,type,text,severity,target,action,...details});
+  players.forEach(j=>{
+    const matches=games.filter(m=>performanceRenseignee(m.stats&&m.stats[j.id]));
+    const nf=matches.length,fouls=matches.reduce((sum,m)=>sum+Math.max(0,num(m.stats[j.id].fp)),0);
+    if(nf>=2&&fouls/nf>=4)add('discipline','Fautes élevées',j.nom+' : '+nb(fouls/nf)+' fautes enregistrées par match. Revoir les situations défensives.','high','stats','Voir sa fiche',{playerId:j.id,evidence:nf+' matchs renseignés · cumul '+nb(fouls)+' fautes'});
+    if(matches.length>=6){
+      const last=matches.slice(-6),avg=ms=>ms.reduce((sum,m)=>sum+pts(m.stats[j.id]),0)/ms.length;
+      const prev=avg(last.slice(0,3)),recent=avg(last.slice(3)),drop=prev-recent;
+      if(Number.isFinite(prev)&&Number.isFinite(recent)&&prev>0&&drop>=3&&drop/prev>=0.25)add('performance','Baisse de points',j.nom+' : '+nb(prev)+' → '+nb(recent)+' pts/match (−'+nb(drop)+' pts). Examiner le temps de jeu, le rôle et le contexte des rencontres.','watch','stats','Voir sa fiche',{playerId:j.id,date:last[5].date,evidence:'3 derniers matchs renseignés comparés aux 3 précédents · −'+nb(drop/prev*100)+' %'});
+    }
+    const states=feuilles.map(p=>({p,st:statutPilotage(p,j.id)})).filter(x=>x.st);
+    const misses=states.filter(x=>x.st==='injustifiee'),lates=states.filter(x=>x.st==='retard');
+    if(states.length>=3&&misses.length>=2)add('presence','Absences injustifiées répétées',j.nom+' : '+misses.length+' absence(s) injustifiée(s) enregistrée(s) sur '+states.length+' séances renseignées. Vérifier les justificatifs et échanger avec le joueur.','watch','presences','Voir les présences',{playerId:j.id,date:misses[0].p.date,evidence:'Parmi les 6 dernières feuilles renseignées · aucun statut manquant compté'});
+    if(states.length>=3&&lates.length>=2)add('presence','Retards répétés',j.nom+' : '+lates.length+' retard(s) enregistré(s) sur '+states.length+' séances renseignées. Faire le point sur la ponctualité.','watch','presences','Voir les présences',{playerId:j.id,date:lates[0].p.date,evidence:'Parmi les 6 dernières feuilles renseignées · les retards restent des présences'});
+  });
+  feuilles.forEach(p=>{
+    const states=players.map(j=>statutPilotage(p,j.id)).filter(Boolean);
+    const abs=states.filter(st=>['excusee','injustifiee','examinee'].includes(st)).length;
+    if(states.length>=Math.max(3,Math.ceil(players.length/2))&&absHeavy(abs,states.length))add('presence','Assiduité collective',abs+' absence(s) enregistrée(s) sur '+states.length+' statuts renseignés le '+fr(p.date)+'. Vérifier les motifs et les justificatifs.','watch','presences','Vérifier les présences',{date:p.date,evidence:states.length+'/'+players.length+' membres actifs renseignés · indisponibilités médicales exclues des absences'});
+  });
+  const indispo=players.filter(j=>j.dispo===false);
+  if(indispo.length)add('disponibilite','Disponibilité',indispo.length+' joueur(s) déclaré(s) indisponible(s) : '+indispo.map(j=>j.nom).join(', ')+'. Vérifier les disponibilités avant la convocation.','high','effectif','Ouvrir l’effectif');
+  (data.objectifs||[]).forEach(o=>{
+    const j=players.find(x=>String(x.id)===String(o.joueuseId)),stat=String(o.statut||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(!j||!moisPerformance(o.echeance)||o.echeance>=today||['atteint','termine','acheve','annule','en pause','achieved','cancelled','paused','completed'].includes(stat))return;
+    add('objectifs','Objectif en retard',j.nom+' · '+(o.titre||'Objectif individuel')+' : échéance dépassée. Faire le bilan et actualiser le statut.','watch','objectifs','Suivre les objectifs',{playerId:j.id,date:o.echeance});
+  });
+  return trierPilotage(alerts);
+}
+function trierPilotage(alerts) {
+  const ranks={high:0,proposal:1,watch:2};
+  return alerts.slice().sort((a,b)=>ranks[a.severity]-ranks[b.severity]||String(b.date||'').localeCompare(String(a.date||''))||a.type.localeCompare(b.type,'fr'));
+}
+function pilotageAutorise() {
+  return !estJoueuse()&&(location.protocol==='file:'||(estConnecte()&&!!CLUB_ID&&!!TEAM_ID&&profil?.role!=='pending'));
+}
+let pilotageRequete=0,pilotageEtat=null;
+function contextePilotage() {return {uid:maSession?.user?.id,club:CLUB_ID,team:TEAM_ID,data:db};}
+function contextePilotageValide(c) {return !!c&&pilotageAutorise()&&c.uid===maSession?.user?.id&&c.club===CLUB_ID&&c.team===TEAM_ID&&c.data===db;}
+function viderPilotage() {
+  pilotageRequete++;pilotageEtat=null;
+  ['alertCount','alertHighCount','alertWatchCount','alertProposalCount'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='—';});
+  ['alertList','pilotageResultats'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='';});
+  const u=$('#alertUpdatedAt');if(u)u.textContent='En attente du contexte d’équipe';
+  const k=$('#kpiAlertes'),sub=$('#kpiAlertesSub');if(k)k.textContent='—';if(sub)sub.textContent='Alertes de l’équipe';
+}
+function normaliserRecherchePilotage(t) {return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function filtrerPilotage(alerts,category,priority,query) {
+  const q=normaliserRecherchePilotage(query).trim();
+  return alerts.filter(a=>(!category||a.categorie===category)&&(!priority||a.severity===priority)&&(!q||normaliserRecherchePilotage(a.type+' '+a.text).includes(q)));
+}
+function afficherPilotage() {
+  if(!pilotageEtat||!contextePilotageValide(pilotageEtat.ctx)){viderPilotage();return;}
+  const {alerts,propositions}=pilotageEtat;
+  const set=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
+  set('alertCount',alerts.length);set('alertHighCount',alerts.filter(a=>a.severity==='high').length);set('alertWatchCount',alerts.filter(a=>a.severity==='watch').length);
+  set('alertProposalCount',propositions==='loading'?'…':propositions==='error'?'—':alerts.filter(a=>a.severity==='proposal').length);
+  const visibles=filtrerPilotage(alerts,$('#pilotageCategorie')?.value,$('#pilotagePriorite')?.value,$('#pilotageRecherche')?.value);
+  set('pilotageResultats',visibles.length+' / '+alerts.length+' alerte(s) affichée(s)'+(propositions==='loading'?' · propositions en cours de chargement':propositions==='error'?' · suivi partagé indisponible, réessayer avec Actualiser':''));
+  const liste=$('#alertList');
+  if(liste)liste.innerHTML=visibles.length?visibles.map(a=>'<article class="alert-card '+(a.severity==='high'?'high':a.severity==='proposal'?'proposal':'watch')+'"><span class="alert-card-mark" aria-hidden="true"></span><div class="alert-card-info"><b>'+esc(a.type)+(a.severity==='proposal'?'<span class="alert-new-badge">ACTION REQUISE</span>':'')+' · '+(a.severity==='high'?'Priorité élevée':a.severity==='proposal'?'En attente du coach':'À surveiller')+'</b><p>'+esc(a.text)+'</p>'+(a.evidence?'<div class="pilotage-evidence">'+esc(a.evidence)+'</div>':'')+'<div class="alert-card-meta">'+(a.date?'Date : '+esc(fr(a.date)):'À examiner')+'</div></div><button class="ghost sm" type="button" data-pilotage-index="'+alerts.indexOf(a)+'">'+esc(a.action)+'</button></article>').join(''):'<div class="alert-empty"><b>'+(alerts.length?'Aucun résultat pour ces filtres':propositions==='error'||propositions==='loading'?'Aucune alerte locale détectée':'Aucune alerte détectée')+'</b><p>Les alertes dépendent des données renseignées.</p></div>';
+  set('alertUpdatedAt','Actualisé le '+new Date().toLocaleString('fr-FR'));
+}
+async function renderAlerts() {
+  if(!pilotageAutorise()){viderPilotage();return;}
+  const ctx=contextePilotage(),request=++pilotageRequete,local=alertesPilotageLocales(db,todayISO());
+  pilotageEtat={ctx,alerts:local,propositions:estConnecte()?'loading':'none'};
+  afficherPilotage();
+  if(!estConnecte())return;
+  try{
+    const scope='club_id=eq.'+encodeURIComponent(ctx.club)+'&team_id=eq.'+encodeURIComponent(ctx.team);
+    const rows=await sbAuth('/rest/v1/player_development_goals?'+scope+'&origin=eq.player&proposal_status=in.(pending,revision_requested)&select=id,club_id,team_id,player_id,title,category,target_value,unit,due_date,proposal_status,created_at&order=created_at.desc',{headers:authHeaders(),signal:AbortSignal.timeout(10000)});
+    if(request!==pilotageRequete||!contextePilotageValide(ctx))return;
+    if(!Array.isArray(rows))throw new Error('Réponse indisponible');
+    const propositions=rows.filter(g=>g.club_id===ctx.club&&g.team_id===ctx.team&&['pending','revision_requested'].includes(g.proposal_status)).map(g=>{
+      const j=ctx.data.joueurs.find(p=>String(p.id)===String(g.player_id));
+      return {categorie:'objectifs',type:g.proposal_status==='revision_requested'?'Objectif à revoir':'Nouvelle proposition de joueur',text:(j?j.nom:'Joueur non identifié')+' propose : « '+(g.title||'Objectif individuel')+' »'+(g.category?' · '+g.category:'')+(g.target_value!=null?' · Cible : '+g.target_value+' '+(g.unit||''):'')+'. Une décision du coach est attendue.',date:moisPerformance(g.due_date)?g.due_date:moisPerformance(g.created_at?.slice(0,10))?g.created_at.slice(0,10):'',severity:'proposal',target:'objectifs',action:'Examiner la proposition',playerId:j?.id};
+    });
+    pilotageEtat={ctx,alerts:trierPilotage(local.concat(propositions)),propositions:'ok'};
+    afficherPilotage();
+  }catch(e){
+    if(request===pilotageRequete&&contextePilotageValide(ctx)){pilotageEtat={ctx,alerts:local,propositions:'error'};afficherPilotage();}
+  }
+}
+$('#btnRefreshAlerts')?.addEventListener('click',async()=>{const b=$('#btnRefreshAlerts');if(b)b.disabled=true;try{await renderAlerts();}finally{if(b)b.disabled=false;}});
+['pilotageCategorie','pilotagePriorite'].forEach(id=>document.getElementById(id)?.addEventListener('change',afficherPilotage));
+$('#pilotageRecherche')?.addEventListener('input',afficherPilotage);
+$('#alertList')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pilotage-index]');
+  if(!b||!pilotageEtat||!contextePilotageValide(pilotageEtat.ctx))return;
+  const a=pilotageEtat.alerts[Number(b.dataset.pilotageIndex)];if(!a)return;
+  if(a.target==='stats'&&a.playerId){
+    statsPerimetre='';show('stats');const sel=$('#statsPlayer');if(sel&&db.joueurs.some(j=>String(j.id)===String(a.playerId))){sel.value=a.playerId;renderStats();}return;
+  }
+  if(a.target==='presences'&&a.date){const field=$('#presDate');if(field)field.value=a.date;}
+  show(a.target);
+});
 
 function renderDashboard() {
   if ($('#clubHeroPhoto') && !organisationCourante.photoUrl) { $('#clubHeroPhoto').src=db.teamPhotoUrl||'usma_logo_transparent.png'; }
@@ -3931,25 +4030,12 @@ function renderDashboard() {
     </div>`;
   }).join('') : '<div class="hint">Aucune feuille de présence.</div>';
 
-  // alertes
-  const alertes = [];
-  const fJoueurs = {};
-  db.matchs.forEach(m => Object.entries(m.stats || {}).forEach(([id, s]) => {
-    fJoueurs[id] = fJoueurs[id] || { fp: 0, mj: 0 };
-    fJoueurs[id].fp += num(s.fp); fJoueurs[id].mj++;
-  }));
-  Object.entries(fJoueurs).forEach(([id, v]) => {
-    const j = db.joueurs.find(x => x.id === id);
-    if (j && v.mj >= 2 && v.fp / v.mj >= 4) alertes.push(j.nom + ' : ' + (Math.round(v.fp / v.mj * 10) / 10) + ' fautes/match (risque de sortie)');
-  });
-  db.presences.slice(-6).forEach(p => {
-    const abs = db.joueurs.filter(j => !p.presents.includes(j.id));
-    if (absHeavy(abs.length, total)) alertes.push(fr(p.date) + ' : ' + abs.length + ' absents sur ' + total);
-  });
-  const indispo = db.joueurs.filter(j => j.dispo === false).map(j => j.nom);
-  if (indispo.length) alertes.push('Indisponibles : ' + indispo.join(', '));
-  $('#kpiAlertes').textContent = alertes.length;
-  $('#kpiAlertesSub').textContent = alertes.length ? alertes[0].slice(0, 34) + (alertes[0].length > 34 ? '…' : '') : 'aucune alerte';
+  // Les mêmes règles alimentent le compteur local et le centre de pilotage.
+  if(pilotageAutorise()){
+    const alertes=alertesPilotageLocales(db,todayISO()),high=alertes.filter(a=>a.severity==='high').length;
+    $('#kpiAlertes').textContent=alertes.length;
+    $('#kpiAlertesSub').textContent=(high?high+' priorité(s) élevée(s) · ':'')+'alertes locales · propositions dans le centre';
+  }else{$('#kpiAlertes').textContent='—';$('#kpiAlertesSub').textContent='Alertes de l’équipe';}
 }
 async function rendreDashboardJoueuse() {
   const moi = await maFicheJoueuse();
@@ -5183,6 +5269,7 @@ async function chargerProfil() {
 
 /* --- isolation multi-clubs : le compte détermine son club et son équipe --- */
 async function chargerContexteOrganisation() {
+  viderPilotage();
   CLUB_ID = null;
   TEAM_ID = null;
   roleDansClub = null;
@@ -5497,6 +5584,7 @@ async function authRestaurer() {
 function authDeconnexion() {
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
   maSession = null; profil = null; plateformeAdmin = false; modeJoueuse = false;
+  viderPilotage();
   localStorage.removeItem(AUTH_STORAGE);
 }
 

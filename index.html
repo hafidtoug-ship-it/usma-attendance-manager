@@ -221,6 +221,45 @@ button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;bor
 .play-row{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .play-row small{color:var(--muted);display:block;font-size:11.5px}
 
+/* Professional tactics: responsive 3D first, linked 2D editor, touch-size controls. */
+#view-tactique .panel,#view-tactique .panel-tools,#view-tactique .tactic-wrap{min-width:0;max-width:100%}
+#view-tactique .tactic-wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+#view-tactique .tactic3d-panel{grid-column:1/-1;padding:12px;background:#13212e;border-radius:12px}
+#view-tactique .tactic3d-head{align-items:center;margin-bottom:10px}
+#view-tactique .tactic3d-head strong{display:block;font-size:17px}
+#view-tactique .tactic3d-head .hint{display:block}
+#view-tactique .tactic-camera-tools,#view-tactique .tactic-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;min-width:0}
+#view-tactique button,#view-tactique select,#view-tactique input:not([type=checkbox]){min-height:40px;max-width:100%}
+#view-tactique .tactic-camera-tools button[aria-pressed=true]{background:#f2a14b;color:#171e27;border-color:#f2a14b;font-weight:800}
+#view-tactique #tactic3DCanvas{width:100%;height:clamp(320px,44vw,570px);touch-action:none;border-radius:10px}
+#view-tactique .tactic3d-help{font-size:12px;line-height:1.5;color:#c3d2e1}
+#view-tactique .tactic-legend{display:flex;flex-wrap:wrap;gap:14px;color:#d8e3ef;font-size:12px;margin-top:8px}
+#view-tactique .tactic-legend span{display:flex;gap:6px;align-items:center}
+#view-tactique .tactic-legend i{display:inline-block;width:11px;height:11px;border-radius:50%}
+#view-tactique .ta,#view-tactique .attack{background:#d84b45;color:#fff}
+#view-tactique .td,#view-tactique .defense{background:#3477c7;color:#fff}
+#view-tactique .tb,#view-tactique .ball{background:#f5a03e;color:#14181f}
+#view-tactique .pal-btn.screen{background:#f8d464;color:#171e27;font-size:11px}
+#view-tactique .pal-btn.cone{background:#ad7aec;color:#fff;font-size:11px}
+#view-tactique .piece{touch-action:none;width:clamp(23px,3.1vw,38px);height:clamp(23px,3.1vw,38px);transform:translate(-50%,-50%);margin:0;font-size:clamp(10px,1.4vw,15px);border:1.5px solid #fff;box-shadow:0 2px 5px #10151c66}
+#view-tactique .piece.ball{width:24px;height:24px;font-size:15px;z-index:7}
+#view-tactique .piece.selected{outline:3px solid #fff;outline-offset:2px;z-index:9}
+#view-tactique .court-full{touch-action:none;background:#d0a168;border-radius:6px;max-width:100%}
+#view-tactique .tactic-paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#view-tactique .tactic-2d,#view-tactique .palette{min-width:0}
+#view-tactique .tactic-2d{padding:10px;border:1px solid var(--line);border-radius:10px;background:#151e28}
+#view-tactique .tactic-2d .court-half{max-width:450px}
+#view-tactique .pal-btn{width:46px;height:46px;min-height:46px}
+#view-tactique .tactic-check{display:inline-flex;align-items:center;gap:6px}
+#view-tactique #tacticTimeline{flex:1;min-width:100px;max-width:260px}
+#view-tactique #tacticStatus{min-height:1.3em;color:#d6e1eb;overflow-wrap:anywhere}
+#view-tactique .play-row{min-width:0;overflow-wrap:anywhere}
+#view-tactique .tactic-saved-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
+#view-tactique [hidden]{display:none!important}
+#view-tactique .tactic-expanded{position:fixed;inset:8px;z-index:10000;overflow:auto;display:flex;flex-direction:column;max-width:none;background:#101d29}
+#view-tactique .tactic-expanded #tactic3DCanvas{height:auto;min-height:220px;flex:1 1 55vh}
+@media(max-width:900px){#view-tactique .tactic-wrap{grid-template-columns:minmax(0,1fr)}#view-tactique .tactic3d-panel{grid-column:auto}#view-tactique #tactic3DCanvas{height:clamp(300px,60vw,470px)}#view-tactique .tactic-expanded #tactic3DCanvas{flex:1 1 55vh;height:auto}#view-tactique .piece{width:28px;height:28px;font-size:12px}}
+@media(max-width:600px){#view-tactique .tactic3d-panel,#view-tactique .tactic-2d{padding:8px}#view-tactique #tactic3DCanvas{height:330px}#view-tactique .tactic-expanded #tactic3DCanvas{height:auto}#view-tactique button,#view-tactique select{min-height:44px}#view-tactique .panel-tools button,#view-tactique .tactic-controls button{white-space:normal}#view-tactique .tactic-camera-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#view-tactique .tactic-camera-tools button{min-width:0;white-space:normal;font-size:12px;padding:5px}#view-tactique .tactic-controls{gap:6px}#view-tactique .piece.ball{width:22px;height:22px}}
 /* ---------- Séances ---------- */
 .exo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px}
 .exo-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:8px}
@@ -1741,7 +1780,7 @@ body{isolation:isolate}
       <section class="view" id="view-tactique">
         <div class="panel">
           <div class="panel-head">
-            <h2>Tableau tactique</h2>
+            <h2>Tableau tactique professionnel</h2>
             <div class="panel-tools">
               <input id="playName" placeholder="Nom du système (ex : Horns 1)" class="w220">
               <select id="playMode">
@@ -1749,17 +1788,19 @@ body{isolation:isolate}
                 <option value="defense">Défense</option>
               </select>
               <button class="ghost sm" id="btnPlayClear">Nouveau plateau</button>
-              <button class="primary sm" id="btnPlaySave">💾 Enregistrer le système</button>
+              <button class="primary sm" id="btnPlaySave">💾 Enregistrer une copie</button>
             </div>
           </div>
-          <div class="panel-tools" style="flex-wrap:wrap;margin:10px 0 14px"><label for="courtType" class="hint">Type de terrain</label><select id="courtType" class="w220"><option value="full">Terrain complet (28 × 15 m)</option><option value="half">Demi-terrain (14 × 15 m)</option></select><select id="tacticPreset" class="w220"><option value="">📚 Systèmes modèles…</option><option value="horns">Horns attaque</option><option value="pickroll">Pick & Roll</option><option value="repick">Pick & Repick</option><option value="sideline">Remise latérale</option><option value="baseline">Remise fond</option><option value="pressbreak">Sortie de pression</option><option value="transition">Transition rapide</option><option value="packline">Pack Line</option><option value="zone23">Zone 2-3</option><option value="zone131">Zone 1-3-1</option></select><button class="ghost sm" id="btnTacticStep">➕ Ajouter étape</button><button class="ghost sm" id="btnTacticBack">◀ Précédente</button><button class="ghost sm" id="btnTacticNext">Suivante ▶</button><button class="primary sm" id="btnTacticPlay">▶ Lire</button><button class="ghost sm" id="btnTacticStop">⏸ Pause</button><button class="ghost sm" id="btnTacticGif">🎞 Export GIF</button><span id="tacticStepInfo" class="hint">Étape 1 / 1</span></div><p class="hint mb">Place les pièces et ajoute les étapes. Lis l’animation ou exporte ton système en GIF.</p>
+          <div class="panel-tools" style="flex-wrap:wrap;margin:10px 0 14px"><label for="courtType" class="hint">Type de terrain</label><select id="courtType" class="w220"><option value="full">Terrain complet (28 × 15 m)</option><option value="half">Demi-terrain (14 × 15 m)</option></select><select id="tacticPreset" class="w220"><option value="">📚 Systèmes modèles…</option><option value="horns">Horns attaque</option><option value="pickroll">Pick & Roll</option><option value="repick">Pick & Repick</option><option value="sideline">Remise latérale</option><option value="baseline">Remise fond</option><option value="pressbreak">Sortie de pression</option><option value="transition">Transition rapide</option><option value="packline">Pack Line</option><option value="zone23">Zone 2-3</option><option value="zone131">Zone 1-3-1</option></select><button class="ghost sm" id="btnTacticStep">➕ Ajouter étape</button><button class="ghost sm" id="btnTacticBack">◀ Précédente</button><button class="ghost sm" id="btnTacticNext">Suivante ▶</button><button class="primary sm" id="btnTacticPlay">▶ Lire</button><button class="ghost sm" id="btnTacticStop">⏸ Pause</button><button class="ghost sm" id="btnTacticGif">🎞 Export GIF</button><span id="tacticStepInfo" class="hint">Étape 1 / 1</span></div><div class="tactic-controls"><label for="tacticTimeline">Étapes</label><input id="tacticTimeline" type="range" min="1" max="1" value="1" step="1" aria-label="Étape du système"><label for="tacticSpeed">Vitesse</label><select id="tacticSpeed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><label class="tactic-check"><input type="checkbox" id="tacticPathsToggle" checked> Trajectoires</label><button type="button" class="ghost sm" id="btnTacticUndo">Annuler la dernière action</button><button type="button" class="ghost sm" id="btnTacticPng">Image PNG 3D</button><a class="file-btn" id="tacticDownload" hidden>Ouvrir le fichier</a></div><p class="hint" id="tacticStatus" role="status" aria-live="polite"></p>
           <div class="tactic-wrap">
-            <div class="tactic3d-panel">
-              <div class="tactic3d-head"><strong>🏀 Terrain tactique 3D</strong><span class="panel-tools"><button class="ghost sm" id="btn3DReset">Réinitialiser caméra</button><button class="ghost sm" id="btn3DTop">Vue du dessus</button></span></div>
-              <canvas id="tactic3DCanvas" aria-label="Terrain de basketball en trois dimensions"></canvas>
-              <div class="tactic3d-help">Glisse avec le doigt ou la souris pour tourner · molette/pincement pour zoomer · les joueuses et le ballon suivent le plateau 2D.</div>
+            <div class="tactic3d-panel" id="tactic3DPanel">
+              <div class="tactic3d-head"><div><strong>Terrain 3D</strong><span class="hint" id="tacticCourtLabel">Terrain complet · 28 × 15 m</span></div><button type="button" class="ghost sm" id="btn3DExpand" aria-pressed="false">Agrandir</button></div>
+              <div class="tactic-camera-tools"><button type="button" class="ghost sm" id="btn3DCamera" aria-pressed="true">Caméra</button><button type="button" class="ghost sm" id="btn3DEdit" aria-pressed="false">Pièces</button><button type="button" class="ghost sm" id="btn3DReset">Perspective</button><button type="button" class="ghost sm" id="btn3DTop">Vue de dessus</button><button type="button" class="ghost sm" id="btn3DZoomOut" aria-label="Dézoomer">−</button><button type="button" class="ghost sm" id="btn3DZoomIn" aria-label="Zoomer">+</button></div>
+              <canvas id="tactic3DCanvas" aria-label="Terrain interactif en trois dimensions"></canvas>
+              <div class="tactic3d-help" id="tactic3DHelp"></div>
+              <div class="tactic-legend"><span><i class="ta"></i> Attaque 1–5</span><span><i class="td"></i> Défense X1–X5</span><span><i class="tb"></i> Ballon</span></div>
             </div>
-            <div class="court-full" id="courtFull" aria-label="Terrain réglementaire de basketball">
+            <div class="tactic-2d"><div class="tactic3d-head"><strong>Tableau 2D synchronisé</strong></div><div class="court-full" id="courtFull" aria-label="Terrain réglementaire de basketball">
               <svg class="court-svg" id="courtSvg" viewBox="0 0 280 150" preserveAspectRatio="none" aria-hidden="true">
                 <rect x="1" y="1" width="278" height="148" fill="#176b43" stroke="#ffffff" stroke-width="1.5"/>
                 <g fill="none" stroke="#ffffff" stroke-width="1.35">
@@ -1771,13 +1812,14 @@ body{isolation:isolate}
                   <line x1="15.75" y1="68" x2="15.75" y2="82" stroke-width="2.4"/><line x1="264.25" y1="68" x2="264.25" y2="82" stroke-width="2.4"/>
                 </g><g fill="none" stroke="#ff8b32" stroke-width="2"><circle cx="15.75" cy="75" r="2.5"/><circle cx="264.25" cy="75" r="2.5"/></g>
               </svg>
-            </div>
+              <svg class="tactic-paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="tacticArrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4 Z" fill="#f8eee4"/></marker></defs><g id="tacticPaths"/></svg>
+            </div><p class="hint">Touche le terrain pour placer une pièce ou glisse-la. Sélectionne-la pour changer de camp ou la retirer.</p></div>
             <div class="palette">
               <div class="pal-group"><label>Pièces</label>
-                <div class="pal-row" id="palette"></div>
+                <div class="pal-row" id="palette"></div><p class="hint" id="tacticSelectedInfo">Aucune pièce sélectionnée</p><div class="tactic-controls"><button type="button" class="ghost sm" id="btnTacticFlip">Changer de camp</button><button type="button" class="ghost sm" id="btnTacticRemoveSelected">Retirer la pièce</button></div>
               </div>
               <div class="pal-group"><label>Effacer</label>
-                <button class="ghost sm" id="btnClearPieces">Tout retirer du terrain</button>
+                <button class="ghost sm" id="btnClearPieces">Vider cette étape</button>
               </div>
               <div class="pal-group"><label>Systèmes enregistrés</label>
                 <div id="playList" class="play-list"></div>
@@ -2224,6 +2266,7 @@ body{isolation:isolate}
 </div>
 
 <script src="/offline-core.js"></script>
+<script src="/tactical3d.js?v=3"></script>
 <script>
 /* =========================================================
    VALIDATION DES FICHIERS IMPORTÉS
@@ -2612,6 +2655,7 @@ function show(view) {
   }
   if(view==='offline'&&!ofScope())view=estJoueuse()?'moi':'dashboard';
   if(view!=='offline'&&document.getElementById('view-offline')?.classList.contains('active'))ofReset();
+  if(view!=='tactique'&&document.getElementById('view-tactique')?.classList.contains('active')){tacticPause();$('#tactic3DPanel').classList.remove('tactic-expanded');$('#btn3DExpand').textContent='Agrandir';$('#btn3DExpand').setAttribute('aria-pressed','false');}
   if(view!=='matchlive'&&document.getElementById('view-matchlive')?.classList.contains('active')&&typeof lmPause==='function')lmPause();
   if(view!=='videoanalysis'&&document.getElementById('view-videoanalysis')?.classList.contains('active')&&typeof vaPause==='function')vaPause();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
@@ -2676,7 +2720,7 @@ function show(view) {
   if (view === 'planning') { renderPlanning(); if(typeof chargerReponsesObjectifsCoach==='function') chargerReponsesObjectifsCoach('planningGoalResponses'); }
   if (view === 'medical') renderMedical();
   if (view === 'notes') renderNotes();
-  if (view === 'tactique') { renderPlateau(); renderPalette(); renderPlays(); }
+  if (view === 'tactique') { tacticCheckIdentity(); renderPlateau(); renderPalette(); renderPlays(); }
   if (view === 'admin') {
     if (estResponsableEquipe()) { toast('La gestion des comptes est réservée à l’administration du club.'); show('dashboard'); return; }
     renderAdmin(); if (typeof renderComptesJoueuses === 'function') renderComptesJoueuses();
@@ -8083,157 +8127,94 @@ $('#zonesGrid').addEventListener('input', e => {
 /* =========================================================
    TABLEAU TACTIQUE
    ========================================================= */
-const PIECES = [
-  { id: 'a1', type: 'attack', label: '1' }, { id: 'a2', type: 'attack', label: '2' },
-  { id: 'a3', type: 'attack', label: '3' }, { id: 'a4', type: 'attack', label: '4' },
-  { id: 'a5', type: 'attack', label: '5' }, { id: 'ball', type: 'ball', label: '🏀' },
-  { id: 'd1', type: 'defense', label: 'X1' }, { id: 'd2', type: 'defense', label: 'X2' },
-  { id: 'd3', type: 'defense', label: 'X3' }, { id: 'screen', type: 'screen', label: 'écr' },
-  { id: 'cone', type: 'cone', label: 'plot' }
-];
-let plateau = [];          // {id, piece, x, y} x,y en %
-let pieceSelectionnee = 'a1';
-let pieceTiree = null;
-
-function renderPalette() {
-  $('#palette').innerHTML = PIECES.map(p => `<button class="pal-btn ${p.type} ${pieceSelectionnee === p.id ? 'active' : ''}" data-piece="${p.id}">${p.label}</button>`).join('');
+/* CoachPro tactical editor. Drafts and playback are separate from db.plays. */
+const T3=globalThis.CoachTactical3D;
+const PIECES=T3?.defs||[...Array.from({length:5},(_,i)=>({id:'a'+(i+1),type:'attack',label:String(i+1)})),...Array.from({length:5},(_,i)=>({id:'d'+(i+1),type:'defense',label:'X'+(i+1)})),{id:'ball',type:'ball',label:'🏀'},{id:'screen',type:'screen',label:'Écran'},{id:'cone',type:'cone',label:'Plot'}];
+let plateau=[],pieceSelectionnee='a1',tacticSelected=null,tacticFrames=[[]],tacticFrameIndex=0,tacticTimer=null,tacticPlaying=false,tacticVisual=null,tacticUndoStack=[],tacticExportGeneration=0,tacticExportBusy=false,tacticDownloadUrl=null,tacticIdentity=null;
+let tacticScene=null,tacticRequest=null,tacticCamera={yaw:-.45,elevation:.76,zoom:1},tacticInput='camera',tacticPaths=true,tacticBg=null,tacticBgKey='',tacticLayoutType='full';
+const tacticClone=a=>JSON.parse(JSON.stringify(a||[])),tacticType=()=>$('#courtType').value==='half'?'half':'full';
+function tacticCanEdit(){try{return !estJoueuse()&&profil?.role!=='pending';}catch{return false;}}
+const tacticCanChange=()=>tacticCanEdit()&&!tacticPlaying;
+const tacticDef=id=>PIECES.find(p=>p.id===id)||{type:'other',label:'?'};
+const tacticRound=x=>Math.round(Math.max(0,Math.min(100,x))*10)/10;
+function tacticNotice(msg){$('#tacticStatus').textContent=msg;}
+function tacticCommit(){if(!tacticPlaying)tacticFrames[tacticFrameIndex]=tacticClone(plateau);}
+function tacticSnapshot(){return {frames:tacticClone(tacticFrames),idx:tacticFrameIndex,pieces:tacticClone(plateau),type:tacticLayoutType,name:$('#playName').value,mode:$('#playMode').value};}
+function tacticBefore(){tacticCommit();tacticUndoStack.push(tacticSnapshot());if(tacticUndoStack.length>24)tacticUndoStack.shift();}
+function tacticUndo(){if(!tacticCanChange()||!tacticUndoStack.length)return;const s=tacticUndoStack.pop();tacticFrames=s.frames;tacticFrameIndex=s.idx;plateau=s.pieces;$('#courtType').value=s.type;$('#playName').value=s.name;$('#playMode').value=s.mode;tacticSelected=null;setCourtType();renderPlateau();tacticNotice('Dernière modification du brouillon annulée.');}
+function tacticSyncControls(){
+ const n=tacticFrames.length,i=tacticFrameIndex,edit=tacticCanChange(),engine=!!T3,selected=plateau.some(p=>p.id===tacticSelected);
+ $('#tacticStepInfo').textContent='Étape '+(i+1)+' / '+n;$('#tacticTimeline').max=String(Math.max(1,n));$('#tacticTimeline').value=String(i+1);$('#tacticTimeline').disabled=tacticPlaying||n<2;
+ for(const id of ['btnTacticStep','btnTacticUndo','btnClearPieces','btnPlayClear','btnPlaySave','btnTacticRemoveSelected','btnTacticFlip','tacticPreset','courtType','playName','playMode'])$('#'+id).disabled=!edit;
+ $('#btnTacticStep').disabled=!edit||n>=100;$('#btnTacticUndo').disabled=!edit||!tacticUndoStack.length;$('#btnTacticRemoveSelected').disabled=!edit||!selected;$('#btnTacticFlip').disabled=!edit||!selected;
+ $('#btnTacticBack').disabled=tacticPlaying||i<=0;$('#btnTacticNext').disabled=tacticPlaying||i>=n-1;$('#btnTacticPlay').disabled=!engine||tacticPlaying||n<2;$('#btnTacticStop').disabled=!tacticPlaying;
+ $('#btnTacticGif').disabled=!engine||tacticPlaying||tacticExportBusy||n<2;$('#btnTacticPng').disabled=!engine||tacticPlaying||tacticExportBusy;
+ $('#tacticSelectedInfo').textContent=selected?'Sélection : '+tacticDef(plateau.find(p=>p.id===tacticSelected).piece).label:'Aucune pièce sélectionnée';
 }
-$('#palette').addEventListener('click', e => {
-  const b = e.target.closest('[data-piece]'); if (!b) return;
-  pieceSelectionnee = b.dataset.piece;
-  renderPalette();
-});
-function renderPlateau() {
-  const court = $('#courtFull');
-  $$('.piece', court).forEach(n => n.remove());
-  plateau.forEach(p => {
-    const def = PIECES.find(x => x.id === p.piece) || PIECES[0];
-    const el = document.createElement('div');
-    el.className = 'piece ' + def.type;
-    el.textContent = def.label;
-    el.style.left = p.x + '%';
-    el.style.top = p.y + '%';
-    el.dataset.pid = p.id;
-    el.draggable = true;
-    el.title = 'Glisser pour déplacer · double-clic pour changer attaquant/défenseur · clic droit pour supprimer';
-    court.appendChild(el);
-  });
-  if (typeof updateTactical3D === 'function') updateTactical3D();
+function renderPalette(){$('#palette').innerHTML=PIECES.map(p=>'<button type="button" class="pal-btn '+p.type+(pieceSelectionnee===p.id?' active':'')+'" data-piece="'+p.id+'" aria-pressed="'+(pieceSelectionnee===p.id)+'">'+p.label+'</button>').join('');}
+function tacticDrawPaths(from,to){const layer=$('#tacticPaths');layer.textContent='';if(!tacticPaths)return;const old=new Map((from||[]).map(p=>[p.id,p])),ns='http://www.w3.org/2000/svg';for(const p of to||[]){const q=old.get(p.id);if(!q||Math.hypot(q.x-p.x,q.y-p.y)<.5)continue;const line=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:q.x,y1:q.y,x2:p.x,y2:p.y}))line.setAttribute(k,v);line.setAttribute('stroke',p.piece==='ball'?'#ffe88d':tacticDef(p.piece).type==='defense'?'#1e5a99':'#a32d32');line.setAttribute('stroke-width','2');line.setAttribute('vector-effect','non-scaling-stroke');line.setAttribute('marker-end','url(#tacticArrow)');if(p.piece==='ball')line.setAttribute('stroke-dasharray','2 1');layer.appendChild(line);}}
+function renderPlateau(frame=null,from=null,to=null){
+ const list=frame||plateau,court=$('#courtFull');if(!court)return;
+ $$('.piece',court).forEach(n=>n.remove());for(const p of list){if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const d=tacticDef(p.piece),el=document.createElement('div');el.className='piece '+d.type+(p.id===tacticSelected&&!tacticPlaying?' selected':'');el.textContent=d.type==='screen'?'É':d.type==='cone'?'▲':d.label;el.style.left=tacticRound(p.x)+'%';el.style.top=tacticRound(p.y)+'%';el.dataset.pid=p.id;el.title=d.label+' · déplacer ou sélectionner';el.setAttribute('aria-label',d.label);court.appendChild(el);}
+ const a=from||(tacticFrameIndex>0?tacticFrames[tacticFrameIndex-1]:[]),b=to||list;tacticVisual={pieces:list,from:a,to:b};tacticDrawPaths(a,b);tacticSyncControls();updateTactical3D();
 }
-$('#courtFull').addEventListener('click', e => {
-  if (e.target.closest('.piece')) return;
-  const r = $('#courtFull').getBoundingClientRect();
-  const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
-  plateau.push({ id: uid(), piece: pieceSelectionnee, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
-  renderPlateau();
-});
-$('#courtFull').addEventListener('contextmenu', e => {
-  const p = e.target.closest('.piece'); if (!p) return;
-  e.preventDefault();
-  plateau = plateau.filter(x => x.id !== p.dataset.pid);
-  renderPlateau();
-  toast('Pièce retirée.');
-});
-$('#courtFull').addEventListener('dblclick', e => {
-  const el = e.target.closest('.piece'); if (!el) return;
-  const p = plateau.find(x => x.id === el.dataset.pid); if (!p) return;
-  const flip = { a1: 'd1', a2: 'd2', a3: 'd3', a4: 'd1', a5: 'd5', d1: 'a1', d2: 'a2', d3: 'a3', d5: 'a5', ball: 'cone', cone: 'ball' };
-  p.piece = flip[p.piece] || (PIECES.find(x => x.type === 'defense' && !plateau.some(q => q.piece === x.id)) || PIECES[6]).id;
-  renderPlateau();
-});
-$('#courtFull').addEventListener('dragstart', e => {
-  const el = e.target.closest('.piece'); if (!el) return;
-  pieceTiree = el.dataset.pid;
-  el.classList.add('dragging');
-  e.dataTransfer.effectAllowed = 'move';
-});
-$('#courtFull').addEventListener('dragend', e => {
-  const el = e.target.closest('.piece'); if (el) el.classList.remove('dragging');
-  pieceTiree = null;
-});
-$('#courtFull').addEventListener('dragover', e => e.preventDefault());
-$('#courtFull').addEventListener('drop', e => {
-  e.preventDefault();
-  const r = $('#courtFull').getBoundingClientRect();
-  const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
-  // fusion si on dépose sur une autre pièce
-  const cible = document.elementFromPoint(e.clientX, e.clientY);
-  const autre = cible && cible.closest('.piece');
-  if (autre && autre.dataset.pid !== pieceTiree) {
-    const t = plateau.find(q => q.id === autre.dataset.pid);
-    const src = plateau.find(q => q.id === pieceTiree);
-    if (t && src) {
-      t.x = Math.round(((t.x + src.x) / 2) * 10) / 10;
-      t.y = Math.round(((t.y + src.y) / 2) * 10) / 10;
-      if (src.piece === 'ball') t.piece = 'ball';
-      plateau = plateau.filter(q => q.id !== pieceTiree);
-      renderPlateau();
-      toast(src.piece === 'ball' ? 'Ballon donné à cette pièce.' : 'Pièces fusionnées (écran).');
-      return;
-    }
-  }
-  const p = plateau.find(q => q.id === pieceTiree);
-  if (!p) return;
-  p.x = Math.round(Math.min(99, Math.max(1, x)) * 10) / 10;
-  p.y = Math.round(Math.min(99, Math.max(1, y)) * 10) / 10;
-  renderPlateau();
-});
-$('#btnClearPieces').addEventListener('click', () => { plateau = []; renderPlateau(); });
-$('#btnPlayClear').addEventListener('click', () => {
-  plateau = []; $('#playName').value = ''; renderPlateau(); toast('Nouveau plateau.');
-});
-$('#btnPlaySave').addEventListener('click', () => {
-  const nom = $('#playName').value.trim();
-  if (!nom) return toast('Donne un nom au système (ex : Horns 1).', true);
-  if (!plateau.length) return toast('Place au moins une pièce sur le terrain.', true);
-  db.plays.push({ id: uid(), nom, mode: $('#playMode').value, courtType:$('#courtType').value, pieces: JSON.parse(JSON.stringify(plateau)), frames: JSON.parse(JSON.stringify(tacticFrames)), date: todayISO() });
-  save(); renderPlays();
-  toast('Système enregistré.');
-});
-function renderPlays() {
-  if (!db.plays.length) { $('#playList').innerHTML = '<div class="hint">Aucun système enregistré.</div>'; return; }
-  $('#playList').innerHTML = db.plays.slice().reverse().map(p => `
-    <div class="play-row">
-      <div><b>${esc(p.nom)}</b><small>${p.mode} · ${p.pieces.length} pièce(s) · ${fr(p.date)}</small></div>
-      <div>
-        <button class="ghost sm" data-load="${p.id}">Ouvrir</button>
-        <button class="icon-btn" data-delplay="${p.id}">✕</button>
-      </div>
-    </div>`).join('');
-}
-$('#playList').addEventListener('click', e => {
-  const l = e.target.closest('[data-load]');
-  if (l) {
-    const p = db.plays.find(x => x.id === l.dataset.load);
-    plateau = JSON.parse(JSON.stringify(p.pieces));
-    tacticFrames = JSON.parse(JSON.stringify(p.frames && p.frames.length ? p.frames : [p.pieces])); tacticFrameIndex = 0;
-    $('#playName').value = p.nom; $('#playMode').value = p.mode;
-    if(['full','half'].includes(p.courtType)){$('#courtType').value=p.courtType;setCourtType();}
-    renderPlateau(); tacticShow(0); toast('Système « ' + p.nom + ' » chargé.');
-    return;
-  }
-  const d = e.target.closest('[data-delplay]');
-  if (d) {
-    db.plays = db.plays.filter(x => x.id !== d.dataset.delplay);
-    save(); renderPlays(); toast('Système supprimé.');
-  }
-});
+function tacticPlace(x,y){if(!tacticCanChange())return;const p=/^[ad][1-5]$/.test(pieceSelectionnee)?plateau.find(q=>q.piece===pieceSelectionnee):null;if(!p&&plateau.length>=150)return tacticNotice('Limite : 150 pièces par étape.');tacticBefore();if(p){p.x=tacticRound(x);p.y=tacticRound(y);tacticSelected=p.id;}else{const q={id:uid(),piece:pieceSelectionnee,x:tacticRound(x),y:tacticRound(y)};plateau.push(q);tacticSelected=q.id;}tacticCommit();renderPlateau();}
+function tacticMove(id,x,y,record=true){if(!tacticCanChange())return;const p=plateau.find(q=>q.id===id);if(!p)return;if(record)tacticBefore();p.x=tacticRound(x);p.y=tacticRound(y);tacticSelected=id;tacticCommit();renderPlateau();}
+function tacticRemove(id){if(!tacticCanChange()||!plateau.some(p=>p.id===id))return;tacticBefore();plateau=plateau.filter(p=>p.id!==id);tacticSelected=null;tacticCommit();renderPlateau();tacticNotice('Pièce retirée de cette étape uniquement.');}
+function tacticFlip(id){if(!tacticCanChange())return;const p=plateau.find(q=>q.id===id);if(!p)return;if(!/^[ad][1-5]$/.test(p.piece))return tacticNotice('Sélectionne une joueuse pour changer son camp.');const next=(p.piece[0]==='a'?'d':'a')+p.piece[1];if(plateau.some(q=>q.id!==id&&q.piece===next))return tacticNotice('Ce numéro existe déjà dans l’autre camp.');tacticBefore();p.piece=next;tacticCommit();renderPlateau();}
+function tacticPause(){if(tacticTimer!==null)cancelAnimationFrame(tacticTimer);tacticTimer=null;if(!tacticPlaying)return;tacticPlaying=false;plateau=tacticClone(tacticFrames[tacticFrameIndex]);renderPlateau();tacticNotice('Pause sur l’étape '+(tacticFrameIndex+1)+'.');}
+function tacticShow(i){if(tacticPlaying)tacticPause();tacticCommit();tacticFrameIndex=Math.max(0,Math.min(tacticFrames.length-1,i));plateau=tacticClone(tacticFrames[tacticFrameIndex]);tacticSelected=null;renderPlateau();}
+function tacticAdd(){if(!tacticCanChange()||tacticFrames.length>=100)return;tacticBefore();tacticFrames.splice(tacticFrameIndex+1,0,tacticClone(plateau));tacticFrameIndex++;tacticSelected=null;renderPlateau();tacticNotice('Étape ajoutée. Déplace les pièces pour définir la nouvelle position.');}
+function tacticPlay(){if(!T3||!tacticCanEdit()||tacticPlaying||tacticFrames.length<2)return;tacticCommit();tacticSelected=null;tacticPlaying=true;const n=tacticFrames.length-1,ms=1200/Math.max(.5,Math.min(2,Number($('#tacticSpeed').value)||1));let start=null,last=-Infinity;tacticNotice('Lecture animée · aucune modification des étapes.');
+ const animate=now=>{if(!tacticPlaying)return;if(start===null)start=now;const progress=Math.min(n,(now-start)/ms),i=Math.min(n-1,Math.floor(progress)),t=progress-i;tacticFrameIndex=progress>=n?n:i;if(now-last>=32||progress>=n){last=now;renderPlateau(T3.interpolate(tacticFrames[i],tacticFrames[i+1],t),tacticFrames[i],tacticFrames[i+1]);}if(progress>=n){tacticTimer=null;tacticPlaying=false;plateau=tacticClone(tacticFrames[n]);renderPlateau();tacticNotice('Animation terminée.');return;}tacticTimer=requestAnimationFrame(animate);};tacticTimer=requestAnimationFrame(animate);tacticSyncControls();}
+function setCourtType(){const type=tacticType(),court=$('#courtFull'),svg=$('#courtSvg');tacticLayoutType=type;court.classList.toggle('court-half',type==='half');court.style.aspectRatio=type==='half'?'14/15':'28/15';svg.setAttribute('viewBox',type==='half'?(T3?'0 0 140 150':'140 0 140 150'):'0 0 280 150');if(T3)svg.innerHTML=T3.svgMarkup(type);$('#tacticCourtLabel').textContent=type==='half'?'Demi-terrain · 14 × 15 m':'Terrain complet · 28 × 15 m';tacticBgKey='';updateTactical3D();}
+function tacticReset(history=false){if(tacticPlaying)tacticPause();if(history)tacticBefore();else tacticUndoStack=[];plateau=[];tacticFrames=[[]];tacticFrameIndex=0;tacticSelected=null;$('#playName').value='';$('#tacticPreset').value='';$('#playMode').value='attaque';renderPlateau();}
+function tacticRevoke(){if(tacticDownloadUrl){URL.revokeObjectURL(tacticDownloadUrl);tacticDownloadUrl=null;}const a=$('#tacticDownload');a.hidden=true;a.removeAttribute('href');}
+function tacticIdentityReset(){tacticExportGeneration++;tacticExportBusy=false;tacticRevoke();tacticReset(false);tacticNotice('');tacticIdentity=null;const panel=$('#tactic3DPanel');panel.classList.remove('tactic-expanded');$('#btn3DExpand').textContent='Agrandir';}
+function tacticCheckIdentity(){let key;try{key=estConnecte()?[maSession.user.id,CLUB_ID,TEAM_ID].join(':'):'local';}catch{return;}if(tacticIdentity!==null&&tacticIdentity!==key)tacticIdentityReset();tacticIdentity=key;}
+function tacticDownload(blob,ext){tacticRevoke();tacticDownloadUrl=URL.createObjectURL(blob);const a=$('#tacticDownload');a.href=tacticDownloadUrl;a.download=($('#playName').value.trim()||'systeme-basket').replace(/[^a-zA-Z0-9_-]/g,'-')+'.'+ext;a.textContent=ext==='gif'?'Ouvrir / télécharger le GIF':'Ouvrir / télécharger le PNG';a.hidden=false;a.click();}
+function tacticApplySaved(p){if(tacticPlaying)tacticPause();tacticBefore();tacticFrames=tacticClone(Array.isArray(p.frames)&&p.frames.some(f=>Array.isArray(f)&&f.length)?p.frames:[Array.isArray(p.pieces)?p.pieces:[]]).map(f=>Array.isArray(f)?f:[]);if(!tacticFrames.length)tacticFrames=[[]];if(Array.isArray(p.pieces)&&p.pieces.length&&!tacticFrames.some(f=>JSON.stringify(f)===JSON.stringify(p.pieces))&&tacticFrames.length<100)tacticFrames.push(tacticClone(p.pieces));tacticFrameIndex=0;plateau=tacticClone(tacticFrames[0]);tacticSelected=null;$('#playName').value=p.nom||'';$('#playMode').value=p.mode==='defense'?'defense':'attaque';$('#courtType').value=p.courtType==='half'?'half':'full';setCourtType();renderPlateau();tacticNotice('Système chargé dans le brouillon. L’original est conservé.');}
+function tacticSave(){if(!tacticCanChange())return;const nom=$('#playName').value.trim();if(!nom)return toast('Donne un nom au système.',true);tacticCommit();if(!tacticFrames.some(f=>f.length))return toast('Place au moins une pièce.',true);if(tacticFrames.length>100||tacticFrames.some(f=>f.length>150))return toast('Système trop volumineux. Original conservé.',true);db.plays.push({id:uid(),nom,mode:$('#playMode').value,courtType:tacticType(),pieces:tacticClone(tacticFrames.find(f=>f.length)||[]),frames:tacticClone(tacticFrames),date:todayISO()});save();renderPlays();tacticNotice('Nouvelle copie enregistrée. Les systèmes existants sont conservés.');toast('Système enregistré.');}
+function renderPlays(){const box=$('#playList');box.textContent='';const plays=Array.isArray(db.plays)?db.plays:[];if(!plays.length){box.textContent='Aucun système enregistré.';return;}for(const p of plays.slice().reverse()){const row=document.createElement('div'),detail=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),actions=document.createElement('div'),open=document.createElement('button'),del=document.createElement('button');row.className='play-row';name.textContent=p.nom||'Système';meta.textContent=(p.mode||'')+' · '+(p.frames?.length||1)+' étape(s) · '+(p.date?fr(p.date):'');detail.append(name,meta);actions.className='tactic-saved-actions';open.type='button';open.className='ghost sm';open.textContent='Ouvrir';open.dataset.load=p.id;del.type='button';del.className='icon-btn';del.textContent='✕';del.dataset.delplay=p.id;del.setAttribute('aria-label','Supprimer ce système');actions.append(open,del);row.append(detail,actions);box.appendChild(row);}}
+function tacticRender3D(){const canvas=$('#tactic3DCanvas');if(!T3||!canvas?.clientWidth||!canvas.clientHeight||!$('#view-tactique').classList.contains('active'))return;const ctx=canvas.getContext('2d');if(!ctx)return tacticNotice('Rendu 3D indisponible. Le terrain 2D reste utilisable.');const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2),pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}ctx.setTransform(dpr,0,0,dpr,0,0);const type=tacticType(),key=[type,pw,ph,tacticCamera.yaw,tacticCamera.elevation,tacticCamera.zoom].join('|');if(!tacticBg||tacticBgKey!==key){tacticBg=document.createElement('canvas');tacticBg.width=pw;tacticBg.height=ph;const bg=tacticBg.getContext('2d');bg.setTransform(dpr,0,0,dpr,0,0);T3.background(bg,w,h,{type,camera:tacticCamera});tacticBgKey=key;}tacticScene=T3.draw(ctx,w,h,{type,camera:tacticCamera,...(tacticVisual||{pieces:plateau}),paths:tacticPaths,selected:tacticPlaying?null:tacticSelected,backgroundCanvas:tacticBg});}
+function updateTactical3D(){if(tacticRequest!==null)return;tacticRequest=requestAnimationFrame(()=>{tacticRequest=null;tacticRender3D();});}
+window.updateTactical3D=updateTactical3D;
+function tacticSetInput(mode){tacticInput=mode;$('#btn3DCamera').setAttribute('aria-pressed',String(mode==='camera'));$('#btn3DEdit').setAttribute('aria-pressed',String(mode==='edit'));$('#tactic3DHelp').textContent=mode==='camera'?'Glisse pour tourner, pince ou utilise + / − pour zoomer.':'Touche un emplacement pour placer la pièce choisie ou glisse une pièce existante. Deux doigts pour zoomer.';}
+function tacticZoom(f){tacticCamera.zoom=Math.max(.68,Math.min(2.4,tacticCamera.zoom*f));updateTactical3D();}
+function tacticCameraReset(top=false){tacticCamera=top?{yaw:0,elevation:Math.PI/2,zoom:1}:{yaw:-.45,elevation:.76,zoom:1};updateTactical3D();}
+function tacticLocal(node,e){const r=node.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+function tacticGround(node,e,offset=null){if(!T3||!tacticScene)return null;const p=tacticLocal(node,e),w=tacticScene.cam.unproject(p.x,p.y);if(!w)return null;if(offset){w.x+=offset.x;w.z+=offset.z;}const b=T3.bounds(tacticType());if(w.x<b.min-.8||w.x>b.max+.8||Math.abs(w.z)>8.3)return null;return T3.percent(w.x,w.z,tacticType());}
+function tacticBind3D(){const c=$('#tactic3DCanvas');if(!T3)return;const pointers=new Map();let drag=null,multi=false,dist=0;const distance=()=>{const [a,b]=[...pointers.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
+ c.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();const p=tacticLocal(c,e);pointers.set(e.pointerId,p);try{c.setPointerCapture(e.pointerId);}catch{}if(pointers.size>=2){multi=true;drag=null;dist=distance();return;}multi=false;const id=tacticInput==='edit'&&!tacticPlaying?T3.hit(tacticScene,p.x,p.y):null;let offset=null;if(id){const old=plateau.find(q=>q.id===id),w=tacticScene?.cam.unproject(p.x,p.y);if(old&&w){const q=T3.point(old,tacticType());offset={x:q.x-w.x,z:q.z-w.z};}}drag={id,origin:p,last:p,moved:false,recorded:false,offset};if(id&&tacticCanChange()){tacticSelected=id;renderPlateau();}});
+ c.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const p=tacticLocal(c,e);pointers.set(e.pointerId,p);if(pointers.size>=2){const d=distance();if(d>0&&dist>0)tacticZoom(d/dist);dist=d;return;}if(!drag||multi)return;const dx=p.x-drag.last.x,dy=p.y-drag.last.y;drag.last=p;drag.moved||=Math.hypot(p.x-drag.origin.x,p.y-drag.origin.y)>4;if(tacticInput==='edit'&&drag.id&&tacticCanChange()){if(!drag.moved)return;const w=tacticGround(c,e,drag.offset);if(!w)return;if(!drag.recorded){tacticBefore();drag.recorded=true;}tacticMove(drag.id,w.x,w.y,false);}else if(tacticInput==='camera'){tacticCamera.yaw+=dx*.009;tacticCamera.elevation=Math.max(.3,Math.min(Math.PI/2,tacticCamera.elevation+dy*.008));updateTactical3D();}});
+ const end=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(!multi&&drag&&e.type==='pointerup'&&!drag.moved&&!drag.id&&tacticInput==='edit'&&tacticCanChange()){const p=tacticGround(c,e);if(p)tacticPlace(p.x,p.y);}if(!pointers.size){multi=false;drag=null;}};for(const n of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(n,end);
+ c.addEventListener('wheel',e=>{e.preventDefault();tacticZoom(Math.exp(-e.deltaY*.0015));},{passive:false});if(typeof ResizeObserver==='function')new ResizeObserver(updateTactical3D).observe(c);window.addEventListener('resize',updateTactical3D);}
+function tacticBind2D(){const court=$('#courtFull');let drag=null;const pos=e=>{const r=court.getBoundingClientRect();return {x:tacticRound((e.clientX-r.left)/r.width*100),y:tacticRound((e.clientY-r.top)/r.height*100)};};
+ court.addEventListener('pointerdown',e=>{if(!tacticCanChange()||(e.button!==undefined&&e.button!==0)||drag)return;e.preventDefault();const id=e.target.closest('.piece')?.dataset.pid||null;drag={pointer:e.pointerId,id,x:e.clientX,y:e.clientY,moved:false,recorded:false};try{court.setPointerCapture(e.pointerId);}catch{}if(id){tacticSelected=id;renderPlateau();}});
+ court.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer||!drag.id||!tacticCanChange())return;drag.moved||=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3;if(!drag.moved)return;if(!drag.recorded){tacticBefore();drag.recorded=true;}const p=pos(e);tacticMove(drag.id,p.x,p.y,false);});
+ const end=e=>{if(!drag||drag.pointer!==e.pointerId)return;if(e.type==='pointerup'&&!drag.id&&!drag.moved&&tacticCanChange()&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8){const p=pos(e);tacticPlace(p.x,p.y);}drag=null;};for(const n of ['pointerup','pointercancel','lostpointercapture'])court.addEventListener(n,end);
+ court.addEventListener('contextmenu',e=>{const id=e.target.closest('.piece')?.dataset.pid;if(id){e.preventDefault();tacticRemove(id);}});court.addEventListener('dblclick',e=>{const id=e.target.closest('.piece')?.dataset.pid;if(id)tacticFlip(id);});}
+async function tacticExport(ext){if(!T3||tacticExportBusy||tacticPlaying||!tacticCanEdit())return;tacticCommit();if(ext==='gif'&&tacticFrames.length<2)return tacticNotice('Ajoute deux étapes minimum.');const gen=++tacticExportGeneration,frames=tacticClone(tacticFrames),type=tacticType(),cam={...tacticCamera},paths=tacticPaths,at=tacticFrameIndex;tacticExportBusy=true;tacticSyncControls();
+ try{const c=document.createElement('canvas'),bg=document.createElement('canvas');c.width=bg.width=ext==='png'?1200:540;c.height=bg.height=ext==='png'?720:340;const ctx=c.getContext('2d');T3.background(bg.getContext('2d'),c.width,c.height,{type,camera:cam});const draw=(pieces,from,to)=>T3.draw(ctx,c.width,c.height,{type,camera:cam,pieces,from,to,paths,backgroundCanvas:bg});
+ if(ext==='png'){draw(frames[at],frames[Math.max(0,at-1)],frames[at]);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('Image indisponible.');if(gen!==tacticExportGeneration)return;tacticDownload(blob,'png');tacticNotice('Image 3D prête.');}
+ else{if(frames.length>100)throw Error('Limite : 100 étapes.');const gif=T3.gifEncoder(c.width,c.height),n=frames.length-1,sub=Math.max(1,Math.min(5,Math.floor(110/n))),ms=1200/Math.max(.5,Math.min(2,Number($('#tacticSpeed').value)||1));for(let i=0;i<n;i++)for(let j=0;j<sub;j++){if(gen!==tacticExportGeneration)return;draw(T3.interpolate(frames[i],frames[i+1],j/sub),frames[i],frames[i+1]);gif.add(ctx.getImageData(0,0,c.width,c.height).data,ms/sub/10);const k=i*sub+j+1;if(k%4===0){tacticNotice('Création du GIF… '+Math.round(k/(n*sub+1)*100)+' %');await new Promise(r=>setTimeout(r,0));}}if(gen!==tacticExportGeneration)return;draw(frames[n],frames[n-1],frames[n]);gif.add(ctx.getImageData(0,0,c.width,c.height).data,90);tacticDownload(gif.finish(),'gif');tacticNotice('GIF animé prêt. Sur iPhone, ouvre le lien puis Partager.');}}
+ catch(e){if(gen===tacticExportGeneration)tacticNotice('Export impossible : '+e.message);}finally{if(gen===tacticExportGeneration){tacticExportBusy=false;tacticSyncControls();}}}
+$('#palette').addEventListener('click',e=>{const b=e.target.closest('[data-piece]');if(!b||!tacticCanChange())return;pieceSelectionnee=b.dataset.piece;renderPalette();tacticSetInput('edit');tacticNotice('Pièce choisie : '+tacticDef(pieceSelectionnee).label+'. Touche un emplacement.');});
+$('#btnPlayClear').addEventListener('click',()=>{if(tacticCanChange()&&(!tacticFrames.some(f=>f.length)||confirm('Créer un nouveau brouillon ? Les systèmes enregistrés sont conservés.')))tacticReset(true);});
+$('#btnClearPieces').addEventListener('click',()=>{if(tacticCanChange()&&plateau.length&&confirm('Retirer les pièces de cette étape uniquement ?')){tacticBefore();plateau=[];tacticSelected=null;tacticCommit();renderPlateau();}});
+$('#btnPlaySave').addEventListener('click',tacticSave);$('#btnTacticUndo').addEventListener('click',tacticUndo);$('#btnTacticRemoveSelected').addEventListener('click',()=>tacticRemove(tacticSelected));$('#btnTacticFlip').addEventListener('click',()=>tacticFlip(tacticSelected));
+$('#btnTacticStep').addEventListener('click',tacticAdd);$('#btnTacticBack').addEventListener('click',()=>tacticShow(tacticFrameIndex-1));$('#btnTacticNext').addEventListener('click',()=>tacticShow(tacticFrameIndex+1));$('#btnTacticStop').addEventListener('click',tacticPause);$('#btnTacticPlay').addEventListener('click',tacticPlay);
+$('#tacticTimeline').addEventListener('input',e=>tacticShow(Number(e.target.value)-1));
+$('#tacticPathsToggle').addEventListener('change',e=>{tacticPaths=e.target.checked;const v=tacticVisual;renderPlateau(v?.pieces,v?.from,v?.to);});
+$('#courtType').addEventListener('change',()=>{if(tacticCanChange()){tacticBefore();setCourtType();renderPlateau();tacticNotice('Terrain changé. Positions relatives conservées.');}});
+$('#tacticPreset').addEventListener('change',e=>{if(!T3||!tacticCanChange())return;const k=e.target.value,label=e.target.selectedOptions[0]?.textContent||k;e.target.value='';const model=T3.preset(k,uid);if(!model)return;if(tacticFrames.some(f=>f.length)&&!confirm('Charger ce modèle dans le brouillon ? Les systèmes enregistrés sont conservés.'))return;tacticBefore();tacticFrames=tacticClone(model.frames);tacticFrameIndex=0;plateau=tacticClone(tacticFrames[0]);tacticSelected=null;$('#courtType').value=model.type;$('#playMode').value=model.mode;$('#playName').value=label;setCourtType();renderPlateau();tacticNotice('Modèle animé chargé. Tu peux modifier les étapes ou enregistrer une copie.');});
+$('#playList').addEventListener('click',e=>{const l=e.target.closest('[data-load]'),d=e.target.closest('[data-delplay]');if(l&&tacticCanEdit()){const p=db.plays.find(x=>String(x.id)===l.dataset.load);if(p)tacticApplySaved(p);}else if(d&&tacticCanChange()&&confirm('Supprimer ce système enregistré ? Les copies déjà liées aux séances restent intactes.')){db.plays=db.plays.filter(x=>String(x.id)!==d.dataset.delplay);save();renderPlays();toast('Système supprimé.');}});
+$('#btn3DCamera').addEventListener('click',()=>tacticSetInput('camera'));$('#btn3DEdit').addEventListener('click',()=>tacticSetInput('edit'));$('#btn3DReset').addEventListener('click',()=>tacticCameraReset());$('#btn3DTop').addEventListener('click',()=>tacticCameraReset(true));$('#btn3DZoomIn').addEventListener('click',()=>tacticZoom(1.2));$('#btn3DZoomOut').addEventListener('click',()=>tacticZoom(1/1.2));
+$('#btn3DExpand').addEventListener('click',()=>{const expanded=$('#tactic3DPanel').classList.toggle('tactic-expanded');$('#btn3DExpand').textContent=expanded?'Réduire':'Agrandir';$('#btn3DExpand').setAttribute('aria-pressed',String(expanded));updateTactical3D();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#tactic3DPanel').classList.contains('tactic-expanded'))$('#btn3DExpand').click();});
+$('#btnTacticGif').addEventListener('click',()=>void tacticExport('gif'));$('#btnTacticPng').addEventListener('click',()=>void tacticExport('png'));
+tacticBind2D();tacticBind3D();tacticSetInput('camera');setCourtType();renderPalette();renderPlateau();
 
-$('#btnTacticGif')?.addEventListener('click',()=>{if(tacticFrames.length<2)return toast('Ajoute au moins deux étapes avant le GIF.',true);if(typeof GIF==='undefined')return toast('Module GIF non chargé. Vérifie la connexion internet.',true);const rect=$('#courtFull').getBoundingClientRect(),c=document.createElement('canvas'),scale=2;c.width=Math.round(rect.width*scale);c.height=Math.round(rect.height*scale);const ctx=c.getContext('2d'),gif=new GIF({workers:2,quality:10,width:c.width,height:c.height,workerScript:'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'});tacticFrames.forEach(frame=>{ctx.fillStyle='#c9945d';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#f8f5ed';ctx.lineWidth=3;ctx.strokeRect(5,5,c.width-10,c.height-10);ctx.beginPath();ctx.moveTo(c.width/2,0);ctx.lineTo(c.width/2,c.height);ctx.stroke();ctx.beginPath();ctx.arc(c.width/2,c.height/2,c.height*.12,0,Math.PI*2);ctx.stroke();frame.forEach(p=>{const d=PIECES.find(z=>z.id===p.piece)||PIECES[0],x=p.x/100*c.width,y=p.y/100*c.height;ctx.beginPath();ctx.arc(x,y,c.width*.035,0,Math.PI*2);ctx.fillStyle=d.type==='defense'?'#4c9aff':d.type==='ball'?'#ff6b00':d.type==='screen'?'#8b98a8':'#f27b21';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#151b22';ctx.font=`bold ${Math.round(c.width*.025)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.label,x,y);});gif.addFrame(c,{copy:true,delay:900});});gif.on('finished',blob=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=($('#playName').value||'systeme-basket').replace(/[^a-z0-9-_]/gi,'-')+'.gif';a.click();URL.revokeObjectURL(u);toast('GIF exporté.');});gif.render();});
-/* TACTICAL PLAYBACK */
-
-const courtTypeSelect=$('#courtType');
-function setCourtType(){const court=$('#courtFull'),svg=$('#courtSvg'),half=courtTypeSelect?.value==='half';court.classList.toggle('court-half',half);court.style.aspectRatio=half?'14/15':'28/15';svg?.setAttribute('viewBox',half?'140 0 140 150':'0 0 280 150');}
-courtTypeSelect?.addEventListener('change',setCourtType);setCourtType();
-let tacticFrames=[JSON.parse(JSON.stringify(plateau))],tacticFrameIndex=0,tacticTimer=null;
-const tacticClone=a=>JSON.parse(JSON.stringify(a||[]));
-function tacticShow(i){tacticFrameIndex=Math.max(0,Math.min(tacticFrames.length-1,i));plateau=tacticClone(tacticFrames[tacticFrameIndex]);renderPlateau();const el=$('#tacticStepInfo');if(el)el.textContent=`Étape ${tacticFrameIndex+1} / ${tacticFrames.length}`;}
-function tacticAdd(){tacticFrames=tacticFrames.slice(0,tacticFrameIndex+1);tacticFrames.push(tacticClone(plateau));tacticShow(tacticFrames.length-1);toast('Étape ajoutée.');}
-function tacticPause(){if(tacticTimer){clearInterval(tacticTimer);tacticTimer=null;}}
-$('#btnTacticStep')?.addEventListener('click',tacticAdd);$('#btnTacticBack')?.addEventListener('click',()=>tacticShow(tacticFrameIndex-1));$('#btnTacticNext')?.addEventListener('click',()=>tacticShow(tacticFrameIndex+1));$('#btnTacticStop')?.addEventListener('click',tacticPause);
-$('#btnTacticPlay')?.addEventListener('click',()=>{tacticPause();if(tacticFrames.length<2)return toast('Ajoute au moins deux étapes.',true);tacticShow(0);tacticTimer=setInterval(()=>{if(tacticFrameIndex>=tacticFrames.length-1){tacticPause();return;}tacticShow(tacticFrameIndex+1);},900);});
-const tacticPresetData={horns:[['a1',50,78],['a2',28,62],['a3',72,62],['a4',42,48],['a5',58,48],['ball',50,78]],pickroll:[['a1',50,78],['a2',22,62],['a3',78,62],['a4',40,44],['a5',60,44],['ball',50,78],['screen',50,58]],repick:[['a1',50,78],['a2',20,62],['a3',80,62],['a4',42,44],['a5',58,44],['ball',50,78],['screen',48,58]],sideline:[['a1',8,22],['a2',30,35],['a3',50,48],['a4',70,35],['a5',82,62],['ball',8,22]],baseline:[['a1',50,8],['a2',28,28],['a3',72,28],['a4',42,50],['a5',58,50],['ball',50,8]],pressbreak:[['a1',50,88],['a2',20,65],['a3',80,65],['a4',35,42],['a5',65,42],['ball',50,88]],transition:[['a1',50,88],['a2',18,58],['a3',82,58],['a4',38,35],['a5',62,35],['ball',50,88]],packline:[['d1',50,25],['d2',28,38],['d3',72,38],['d4',40,52],['d5',60,52]],zone23:[['d1',25,35],['d2',75,35],['d3',50,42],['d4',35,62],['d5',65,62]],zone131:[['d1',50,30],['d2',25,45],['d3',75,45],['d4',50,55],['d5',50,72]]};
-$('#tacticPreset')?.addEventListener('change',e=>{const k=e.target.value;if(!tacticPresetData[k])return;plateau=tacticPresetData[k].map(([piece,x,y])=>({id:uid(),piece,x,y}));$('#playMode').value=['packline','zone23','zone131'].includes(k)?'defense':'attaque';$('#playName').value=e.target.options[e.target.selectedIndex].text;renderPlateau();tacticFrames=[tacticClone(plateau)];tacticShow(0);e.target.value='';toast('Système modèle chargé. Ajoute des étapes pour le mouvement.');});
 /* =========================================================
    SÉANCES
    ========================================================= */
@@ -10603,6 +10584,7 @@ async function authRestaurer() {
 }
 
 function authDeconnexion() {
+  tacticIdentityReset();
   ofSignOut();
   ntPushSignOut();
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
@@ -11448,6 +11430,7 @@ function espaceCompteActiver(userId) {
   if (!userId) return;
   const uidCompte = String(userId), actif = localStorage.getItem('coachpro_active_user');
   if (actif === uidCompte) return;
+  tacticIdentityReset();
   if (actif) {
     try { localStorage.setItem('coachpro_basket_v1_user_' + actif, JSON.stringify(db)); } catch (e) {}
   } else {
@@ -13569,108 +13552,7 @@ function pdfCalendrier() {
 <script src="/help.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
-<script>
-/* CoachPro Tactical 3D — rendu Canvas 2D en perspective, sans dépendance WebGL/CDN. */
-(function(){
-  let canvas=null,ctx=null,ready=false;
-  let angle=-0.42,tilt=0.58,zoom=1,dragging=false,lastX=0,lastY=0,lastW=0,lastH=0;
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  function project(x,z,y=0){
-    const ca=Math.cos(angle),sa=Math.sin(angle);
-    const rx=x*ca-z*sa,rz=x*sa+z*ca;
-    const scale=Math.min(lastW/34,lastH/19)*zoom;
-    const depth=1+rz/95;
-    return {x:lastW/2+rx*scale*depth,y:lastH*.52+rz*scale*Math.sin(tilt)*depth-y*scale*Math.cos(tilt)*depth,scale:scale*depth};
-  }
-  function path(points,color='#fff',width=1.5,dash=[]){
-    if(!points.length)return;
-    ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1],p[2]||0);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);});
-    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
-  }
-  function arc(cx,cz,r,start=0,end=Math.PI*2,color='#f8f5ed'){
-    const pts=[];for(let i=0;i<=64;i++){const a=start+(end-start)*i/64;pts.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r]);}path(pts,color,1.4);
-  }
-  function drawCourt(){
-    const corners=[[-14,-7.5],[14,-7.5],[14,7.5],[-14,7.5]];
-    const p=corners.map(v=>project(v[0],v[1]));
-    ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);p.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));ctx.closePath();
-    const g=ctx.createLinearGradient(0,lastH*.2,0,lastH*.9);g.addColorStop(0,'#c99a64');g.addColorStop(1,'#98683e');
-    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
-    for(let x=-12;x<=12;x+=2)path([[x,-7.5],[x,7.5]],'rgba(77,48,27,.24)',1);
-    path([[0,-7.5],[0,7.5]],'#fff',1.5);arc(0,0,1.8);
-    [-1,1].forEach(side=>{
-      const x=side*14;
-      path([[side*8.2,-2.45],[x,-2.45],[x,2.45],[side*8.2,2.45],[side*8.2,-2.45]],'#fff',1.5);
-      arc(side*8.2,0,1.8,-Math.PI/2,Math.PI/2);
-      arc(side*12.65,0,1.25);
-      const pts=[];for(let i=0;i<=60;i++){const z=-6.65+13.3*i/60;pts.push([side*(14-Math.sqrt(Math.max(0,6.75*6.75-z*z))),z]);}path(pts,'#fff',1.5);
-      path([[x,0,0],[x,0,1.3]],'#e7e9ee',3);
-      const hoop=project(side*12.9,0,0.65);ctx.beginPath();ctx.ellipse(hoop.x,hoop.y,hoop.scale*.46,hoop.scale*.19,0,0,Math.PI*2);ctx.strokeStyle='#ff7626';ctx.lineWidth=3;ctx.stroke();
-    });
-  }
-  function drawArrow(a,b,color){
-    const p=project(a.x,a.y,.12),q=project(b.x,b.y,.12);
-    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.setLineDash([6,4]);
-    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.setLineDash([]);
-    const ang=Math.atan2(q.y-p.y,q.x-p.x),len=10;
-    ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-len*Math.cos(ang-.5),q.y-len*Math.sin(ang-.5));ctx.lineTo(q.x-len*Math.cos(ang+.5),q.y-len*Math.sin(ang+.5));ctx.closePath();ctx.fill();
-  }
-  function drawPieces(){
-    const defs=PIECES;
-    plateau.forEach(p=>{
-      const d=defs.find(x=>x.id===p.piece)||defs[0],x=(Number(p.x)-50)*.28,z=(Number(p.y)-50)*.15;
-      const q=project(x,z,.25),r=clamp(q.scale*.47,10,24);
-      ctx.beginPath();ctx.ellipse(q.x+2,q.y+5,r*1.08,r*.45,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();
-      if(d.type==='ball'){
-        const gr=ctx.createRadialGradient(q.x-r*.3,q.y-r*.4,1,q.x,q.y,r);gr.addColorStop(0,'#ffbf6a');gr.addColorStop(1,'#d94e08');
-        ctx.beginPath();ctx.arc(q.x,q.y,r*.7,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle='#54230b';ctx.lineWidth=1.5;ctx.stroke();
-        ctx.beginPath();ctx.arc(q.x,q.y,r*.45,-1.2,1.2);ctx.stroke();ctx.beginPath();ctx.arc(q.x,q.y,r*.45,1.95,4.35);ctx.stroke();
-      }else if(d.type==='screen'){
-        ctx.fillStyle='#aab4c0';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.fillRect(q.x-r*.85,q.y-r*.25,r*1.7,r*.5);ctx.strokeRect(q.x-r*.85,q.y-r*.25,r*1.7,r*.5);
-      }else if(d.type==='cone'){
-        ctx.beginPath();ctx.moveTo(q.x,q.y-r);ctx.lineTo(q.x-r*.7,q.y+r*.5);ctx.lineTo(q.x+r*.7,q.y+r*.5);ctx.closePath();ctx.fillStyle='#b07cff';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
-      }else{
-        ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.57,0,0,Math.PI*2);
-        ctx.fillStyle=d.type==='defense'?'#4c9aff':'#f27b21';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
-        ctx.fillStyle=d.type==='defense'?'#07182d':'#201306';ctx.font='bold '+Math.max(10,r*.85)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.label,q.x,q.y);
-      }
-    });
-    if(tacticFrames.length>1){
-      const i=Number(tacticFrameIndex)||0,from=tacticFrames[Math.max(0,i-1)]||[],to=tacticFrames[i]||[];
-      from.forEach(p=>{const n=to.find(x=>x.id===p.id);if(n)drawArrow({x:(p.x-50)*.28,y:(p.y-50)*.15},{x:(n.x-50)*.28,y:(n.y-50)*.15},p.piece==='ball'?'#ffb02e':'#fff');});
-    }
-  }
-  function resize(){
-    if(!canvas)return;
-    const w=Math.max(280,canvas.clientWidth||320),h=Math.max(260,canvas.clientHeight||300),dpr=Math.min(window.devicePixelRatio||1,2);
-    if(w===lastW&&h===lastH&&canvas.width===Math.round(w*dpr)&&canvas.height===Math.round(h*dpr))return;
-    lastW=w;lastH=h;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  }
-  function render(){
-    if(!ready)return;
-    resize();ctx.clearRect(0,0,lastW,lastH);
-    const bg=ctx.createLinearGradient(0,0,0,lastH);bg.addColorStop(0,'#182635');bg.addColorStop(1,'#0d151e');ctx.fillStyle=bg;ctx.fillRect(0,0,lastW,lastH);
-    drawCourt();drawPieces();
-    requestAnimationFrame(render);
-  }
-  function init(){
-    canvas=document.getElementById('tactic3DCanvas');if(!canvas||ready)return;
-    ctx=canvas.getContext('2d');
-    if(!ctx){canvas.insertAdjacentHTML('afterend','<p class="hint">Le navigateur ne permet pas le rendu graphique. Le tableau 2D reste disponible.</p>');return;}
-    ready=true;resize();render();
-    canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
-    canvas.addEventListener('pointermove',e=>{if(!dragging)return;angle+=(e.clientX-lastX)*.009;tilt=clamp(tilt+(e.clientY-lastY)*.006,.2,1.15);lastX=e.clientX;lastY=e.clientY;});
-    canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
-    canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.65,1.8);},{passive:false});
-    document.getElementById('btn3DReset')?.addEventListener('click',()=>{angle=-.42;tilt=.58;zoom=1;});
-    document.getElementById('btn3DTop')?.addEventListener('click',()=>{angle=0;tilt=1.12;zoom=1;});
-    window.addEventListener('resize',resize);
-  }
-  window.updateTactical3D=function(){if(ready)renderOnce();};
-  function renderOnce(){if(!ready)return;resize();ctx.clearRect(0,0,lastW,lastH);drawCourt();drawPieces();}
-  if(document.readyState==='complete'||document.readyState==='interactive')init();else window.addEventListener('DOMContentLoaded',init,{once:true});
-})();
-</script>
+
 
 <script>
 /* Enregistrement PWA : permet l'ouverture autonome et le cache de l'enveloppe. */

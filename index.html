@@ -693,6 +693,22 @@ body{isolation:isolate}
 .pm-subtitle{font-size:14px;margin:14px 0 6px;color:var(--txt,#e7ecf4)}
 @media(max-width:600px){#view-postmatch .panel-head{align-items:flex-start;flex-wrap:wrap}.pm-q{gap:5px}.pm-score-head{font-size:13px}.pm-source{padding:9px}}
 
+
+/* Notifications — adaptable without horizontal overflow on phone. */
+#ntBell{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%;flex-shrink:0}
+#ntBell.hidden,#ntBadge.hidden{display:none!important}
+#ntBadge{background:#b73739;color:white;padding:2px 7px;border-radius:20px;font-weight:800;min-width:20px;text-align:center}
+#view-notifications,#view-notifications .panel{min-width:0;max-width:100%;box-sizing:border-box}
+.nt-toolbar,.nt-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.nt-list{display:grid;gap:10px;margin-top:14px}
+.nt-item{border:1px solid var(--line);border-left:4px solid #e9a94d;background:var(--panel);padding:14px;border-radius:12px;display:flex;gap:14px;align-items:center;justify-content:space-between;min-width:0;overflow-wrap:anywhere}
+.nt-item.nt-read{border-left-color:var(--line)}
+.nt-item-main{min-width:0;flex:1}
+.nt-item h3{margin:5px 0;font-size:1rem}.nt-item p{margin:4px 0;color:var(--muted);line-height:1.5}
+.nt-eyebrow{font-size:.8rem;color:var(--muted)}.nt-empty{padding:25px;text-align:center;color:var(--muted)}
+.nt-toolbar [aria-pressed="true"]{border-color:#e9a94d;color:#f5c87a}
+@media(max-width:650px){#view-notifications .panel-head,.nt-item{flex-direction:column;align-items:stretch}.nt-actions button{flex:1;white-space:normal}.nt-toolbar button{white-space:normal}.topbar{flex-wrap:wrap}#ntBell{margin-left:0}}
+
 #view-commcenter,#view-commcenter .panel{max-width:100%;min-width:0;box-sizing:border-box}
 #view-commcenter .cm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin-bottom:14px}
 .cm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cm-form-grid label,.cm-label{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}.cm-form-grid input,.cm-form-grid select,.cm-label textarea{width:100%;box-sizing:border-box;min-width:0}.cm-label{margin:12px 0}
@@ -787,12 +803,12 @@ body{isolation:isolate}
   <main class="main">
     <div class="club-hero dashboard-club-hero" id="clubHero"><div class="club-hero-copy"><span class="club-season" id="clubHeroSeason">SAISON 2026–2027</span><h2 id="clubHeroName">USMA · SENIOR DAMES</h2><p id="clubHeroClubName">Centre de pilotage sportif · CoachPro</p></div><button class="ghost sm" data-goto="admin">Modifier le nom et le logo</button></div>
     <header class="topbar">
-      <h1 id="viewTitle">Tableau de bord</h1>
+      <h1 id="viewTitle">Tableau de bord</h1><button id="ntBell" type="button" class="ghost sm hidden" data-goto="notifications" aria-label="Notifications">🔔 Notifications <span id="ntBadge" class="hidden" aria-live="polite"></span></button>
 
     </header>
     <div class="main-navigation">
     <nav id="nav">
-      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button><button class="nav-item" data-view="staffcenter">👥 Staff technique</button><button class="nav-item" data-view="commcenter">💬 Communication</button>
+      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button><button class="nav-item" data-view="staffcenter">👥 Staff technique</button><button class="nav-item" data-view="commcenter">💬 Communication</button><button class="nav-item" id="ntNav" data-view="notifications">🔔 Notifications</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="collective">📊 Efficacité collective</button><button class="nav-item" data-view="matchlive">⏱️ Feuille en direct</button><button class="nav-item" data-view="postmatch">📋 Bilan automatique</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
@@ -821,7 +837,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="staffcenter" id="dashboardStaffCenter">👥<span>Staff technique</span><small>Missions et décisions</small></button><button data-goto="commcenter" id="dashboardCommCenter">💬<span>Communication</span><small>Annonces et convocations</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="staffcenter" id="dashboardStaffCenter">👥<span>Staff technique</span><small>Missions et décisions</small></button><button data-goto="commcenter" id="dashboardCommCenter">💬<span>Communication</span><small>Annonces et convocations</small></button><button data-goto="notifications" id="dashboardNotifications">🔔<span>Notifications</span><small id="ntDashCount">Rappels et communications</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -1629,6 +1645,24 @@ body{isolation:isolate}
         </div>
       </section>
 
+
+      <!-- ============ NOTIFICATIONS ============ -->
+      <section class="view" id="view-notifications">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Notifications et rappels</h2><p class="hint">Communications, convocations, séances, matchs et échéances du staff selon tes droits.</p></div><button type="button" id="ntRefresh" class="ghost sm">Actualiser</button></div>
+          <div id="ntStatus" class="lm-notice" role="status">Connecte-toi à ton équipe.</div>
+          <div class="panel-head"><h3 id="ntCounts" aria-live="polite"></h3><div class="nt-toolbar"><button class="ghost sm" id="ntFilterUnread" type="button" aria-pressed="true">Non lues</button><button class="ghost sm" id="ntFilterAll" type="button" aria-pressed="false">Toutes</button><button class="ghost sm" id="ntMarkAll" type="button" disabled>Tout marquer comme lu</button></div></div>
+          <div id="ntList" class="nt-list" aria-live="polite"></div>
+          <p class="hint">Les rappels de séance et de convocation apparaissent la veille et le jour même. Les matchs du calendrier : jusqu’à trois jours avant. Les nouvelles communications : 30 jours. Marquer une notification comme lue ne confirme ni une présence ni une convocation.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Alertes sur cet appareil</h2></div>
+          <p class="hint">Facultatives, sans information privée sur l’écran verrouillé. Les alertes sont générées pendant que CoachPro est ouvert. CoachPro ne peut pas encore envoyer de notification appareil lorsque l’application est fermée. Sur iPhone, ajoute l’application à l’écran d’accueil et autorise les notifications si l’option est disponible.</p>
+          <div id="ntDeviceStatus" class="lm-notice" role="status"></div>
+          <div class="nt-toolbar"><button id="ntEnable" type="button" class="primary sm" disabled>Activer les alertes appareil</button><button id="ntDisable" type="button" class="ghost sm" disabled>Désactiver les alertes appareil</button></div>
+        </div>
+      </section>
+
       <!-- ============ % ============ -->
       <section class="view" id="view-pct">
         <div class="grid2">
@@ -1891,7 +1925,7 @@ body{isolation:isolate}
         <div class="panel">
           <div class="panel-head"><h2>Ma fiche, mes absences et mes statistiques</h2></div>
           <div class="hint mb">Tu vois uniquement tes propres données. Celles de tes coéquipières ne sont pas accessibles depuis ton compte.</div>
-          <div class="lm-actions"><button class="primary sm" type="button" data-goto="commcenter">💬 Mes communications et convocations</button></div><div id="moiCorps"></div>
+          <div class="lm-actions"><button class="primary sm" type="button" data-goto="commcenter">💬 Mes communications et convocations</button><button class="ghost sm" type="button" data-goto="notifications">🔔 Mes notifications</button></div><div id="moiCorps"></div>
         </div>
       </section>
 
@@ -2524,7 +2558,7 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique', commcenter: 'Communication interne'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique', commcenter: 'Communication interne', notifications: 'Notifications et rappels'
 };
 function show(view) {
   if(view!=='commcenter'&&$('#view-commcenter')?.classList.contains('active')&&cmCurrent()&&!cmConfirmLeave())return;
@@ -2535,7 +2569,7 @@ function show(view) {
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
   if (typeof estJoueuse === 'function' && estJoueuse() &&
-      !['moi', 'equipe', 'help', 'commcenter'].includes(view)) {
+      !['moi', 'equipe', 'help', 'commcenter', 'notifications'].includes(view)) {
     view = 'moi';
   }
   if(view!=='matchlive'&&document.getElementById('view-matchlive')?.classList.contains('active')&&typeof lmPause==='function')lmPause();
@@ -2564,6 +2598,7 @@ function show(view) {
   if (view === 'champcenter') cpLoad();
   if (view === 'staffcenter') sfLoad();
   if (view === 'commcenter') cmLoad();
+  if (view === 'notifications') void ntRefresh();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -6762,6 +6797,153 @@ $('#cmTrackClose')?.addEventListener('click',()=>{const s=cmCurrent();if(s)s.tra
 $('#cmList')?.addEventListener('click',e=>{const s=cmCurrent();if(!s||s.busy||!s.model)return;const b=e.target.closest('[data-cm-action],[data-cm-track],[data-cm-archive]');if(!b)return;if(b.dataset.cmAction)cmAction(s,b.dataset.cmId,b.dataset.cmAction);if(b.dataset.cmTrack)cmTracking(s,b.dataset.cmTrack);if(b.dataset.cmArchive)cmArchive(s,b.dataset.cmArchive);});
 $('#cmPdfOpen')?.addEventListener('click',e=>{if(!cmCurrent()||!cmPdfUrl){e.preventDefault();cmResetPdf();}});
 
+/* CoachPro notifications: personal read receipts, server-side authorized feed.
+   Device alerts are optional and work only while this application is running.
+   No private title, club, opponent, player or message goes to the lock screen. */
+const NT_CATEGORIES={communication:'Communication',convocation:'Convocation',planning:'Planning',match:'Match',staff:'Staff technique'};
+const NT_DESTINATIONS=new Set(['commcenter','planning','moi','calendrier','equipe','staffcenter']);
+let ntState=null,ntTimer=null;
+function ntScope(){
+ if(!estConnecte()||!profil||profil.role==='pending'||estResponsableEquipe()||!ldUuid(maSession?.user?.id)||!ldUuid(CLUB_ID)||!ldUuid(TEAM_ID))return null;
+ return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID,player:!!estJoueuse()};
+}
+function ntSame(a,b){return !!a&&!!b&&a.uid===b.uid&&a.club===b.club&&a.team===b.team&&a.player===b.player;}
+function ntValid(s){return !!s&&ntState===s&&ntSame(s.ctx,ntScope());}
+function ntEl(id){return $('#'+id);}
+function ntBadge(count){
+ const bell=ntEl('ntBell'),badge=ntEl('ntBadge'),nav=ntEl('ntNav'),dash=ntEl('ntDashCount');
+ if(bell){bell.classList.toggle('hidden',!ntState);bell.setAttribute('aria-label',count===null?'Notifications · en attente':'Notifications · '+count+' non lues');}
+ if(badge){badge.textContent=count===null?'':count>99?'99+':String(count);badge.classList.toggle('hidden',!count);}
+ if(nav)nav.textContent='🔔 Notifications'+(count?' ('+(count>99?'99+':count)+')':'');
+ if(dash)dash.textContent=count===null?'Rappels et communications':count+' non lue(s)';
+}
+function ntClear(){
+ ntState=null;ntBadge(null);
+ if(ntEl('ntBell'))ntEl('ntBell').classList.add('hidden');
+ for(const id of ['ntList','ntStatus','ntDeviceStatus','ntCounts'])if(ntEl(id))ntEl(id).textContent='';
+ for(const id of ['ntMarkAll','ntEnable','ntDisable'])if(ntEl(id))ntEl(id).disabled=true;
+}
+function ntRequest(s,path,opts={}){
+ if(!ntValid(s))return Promise.reject(Error('Contexte modifié.'));
+ return sbAuth(path,{headers:authHeaders(),...(typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(15000)}:{}),...opts},true);
+}
+function ntRows(s,a){
+ if(!Array.isArray(a)||a.length>500)throw Error('Flux incomplet.');
+ const keys=new Set();
+ for(const n of a){
+  if(!n||typeof n.notice_key!=='string'||!/^[a-zA-Z0-9:_-]{4,180}$/.test(n.notice_key)||keys.has(n.notice_key)
+   ||!Object.hasOwn(NT_CATEGORIES,n.category)||!NT_DESTINATIONS.has(n.destination)
+   ||typeof n.title!=='string'||typeof n.detail!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(n.due)
+   ||typeof n.priority!=='boolean'||typeof n.is_read!=='boolean')throw Error('Notification invalide.');
+  if(s.ctx.player&&(!['moi','equipe','commcenter'].includes(n.destination)||n.category==='staff'))throw Error('Flux non autorisé.');
+  keys.add(n.notice_key);
+ }
+ return a;
+}
+function ntStorage(s){return 'coachpro-notif-device-v1:'+s.ctx.uid+':'+s.ctx.club+':'+s.ctx.team+':'+(s.ctx.player?'p':'c');}
+function ntPrefs(s){try{const x=JSON.parse(localStorage.getItem(ntStorage(s))||'null');if(x&&x.enabled===true&&Array.isArray(x.seen))return {enabled:true,seen:x.seen.filter(k=>typeof k==='string').slice(-1000)};}catch(e){}return {enabled:false,seen:[]};}
+function ntSavePrefs(s,p){try{localStorage.setItem(ntStorage(s),JSON.stringify(p));return true;}catch(e){return false;}}
+function ntDeviceSupported(){return typeof Notification!=='undefined'&&'serviceWorker' in navigator&&location.protocol==='https:';}
+function ntDeviceUI(s){
+ if(!ntValid(s))return;
+ const enabled=ntPrefs(s).enabled,available=ntDeviceSupported(),permission=available?Notification.permission:'unsupported';
+ ntEl('ntEnable').disabled=s.busy||!s.rows||!available||permission==='denied'||(enabled&&permission==='granted');
+ ntEl('ntDisable').disabled=!enabled;
+ ntEl('ntDeviceStatus').textContent=!available?'Alertes appareil indisponibles ici. Sur iPhone, ouvre l’application depuis l’écran d’accueil.':permission==='denied'?'Alertes bloquées dans les réglages du navigateur ou de l’appareil.':enabled&&permission==='granted'?'Alertes appareil activées pour ce compte sur cet appareil.':'Alertes appareil désactivées. Les notifications internes restent disponibles.';
+}
+async function ntEnable(){
+ const s=ntState;if(!ntValid(s)||!s.rows||!ntDeviceSupported())return;
+ try{
+  const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(!ntValid(s))return;
+  if(p!=='granted'){ntDeviceUI(s);return;}
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!ntValid(s))return;
+  if(!reg?.active||typeof reg.showNotification!=='function')throw Error('Application non prête. Recharge puis réessaie.');
+  // Baseline existing notices: enabling does not send historical floods.
+  if(!ntSavePrefs(s,{enabled:true,seen:s.rows.map(n=>n.notice_key)}))throw Error('Préférence non enregistrée sur cet appareil.');
+  ntDeviceUI(s);toast('Alertes activées pendant l’ouverture de CoachPro.');
+ }catch(e){if(ntValid(s)){ntDeviceUI(s);toast(e.message||'Activation impossible.',true);}}
+}
+function ntDisable(){const s=ntState;if(!ntValid(s))return;try{localStorage.removeItem(ntStorage(s));}catch(e){}ntDeviceUI(s);}
+async function ntNotify(s){
+ if(!ntValid(s)||!s.rows||!ntDeviceSupported()||Notification.permission!=='granted'||s.notifying)return;
+ s.notifying=true;
+ const run=async()=>{
+  if(!ntValid(s))return;
+  const p=ntPrefs(s);if(!p.enabled)return;
+  const prior=new Set(p.seen),fresh=s.rows.filter(n=>!n.is_read&&!prior.has(n.notice_key));
+  if(!fresh.length)return;
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!ntValid(s)||!reg?.active||!ntPrefs(s).enabled)return;
+  const old=ntPrefs(s);const current=new Set(old.seen);if(!fresh.some(n=>!current.has(n.notice_key)))return;
+  if(!ntSavePrefs(s,{enabled:true,seen:[...new Set([...old.seen,...s.rows.map(n=>n.notice_key)])].slice(-1000)}))return;
+  try{
+   // Same generic message for every role. Only opens the application, not a sensitive record.
+   await reg.showNotification('Coach TOUG Pro',{body:'De nouvelles informations sont disponibles. Ouvre CoachPro pour les consulter.',tag:'coachpro-notifications',icon:'/icons/usma-app.svg'});
+  }catch(e){if(ntValid(s)&&ntPrefs(s).enabled)ntSavePrefs(s,old);}
+ };
+ try{if(navigator.locks?.request)await navigator.locks.request('coachpro-notif-device-v1',run);else await run();}catch(e){}finally{s.notifying=false;}
+}
+function ntRender(s){
+ if(!ntValid(s))return;
+ const rows=s.rows||[],unread=rows.filter(n=>!n.is_read),visible=s.filter==='unread'?unread:rows;
+ ntBadge(s.rows?unread.length:null);
+ ntEl('ntCounts').textContent=s.rows?unread.length+' non lue(s) · '+rows.length+' information(s)'+(rows.length===500?' · 500 dernières, actualise après lecture':''):'';
+ ntEl('ntFilterUnread').setAttribute('aria-pressed',String(s.filter==='unread'));ntEl('ntFilterAll').setAttribute('aria-pressed',String(s.filter==='all'));
+ ntEl('ntRefresh').disabled=s.busy;ntEl('ntMarkAll').disabled=s.busy||!unread.length;
+ ntEl('ntList').innerHTML=!s.rows?'':visible.length?visible.map(n=>
+  '<article class="nt-item '+(n.is_read?'nt-read':'')+'"><div class="nt-item-main"><div class="nt-eyebrow">'+esc(NT_CATEGORIES[n.category])+' · '+esc(n.due)+(n.priority?' · <strong>Prioritaire</strong>':'')+(n.is_read?' · Lue':' · Non lue')+'</div><h3>'+esc(n.title)+'</h3><p>'+esc(n.detail)+'</p></div><div class="nt-actions"><button type="button" class="ghost sm" data-nt-open="'+esc(n.notice_key)+'">Ouvrir la rubrique</button>'+(!n.is_read?'<button type="button" class="primary sm" data-nt-read="'+esc(n.notice_key)+'"'+(s.busy?' disabled':'')+'>Marquer comme lue</button>':'')+'</div></article>').join(''):'<div class="nt-empty">'+(s.filter==='unread'?'Tu es à jour. Aucune notification non lue.':'Aucun rappel ni nouvelle communication dans les périodes suivies.')+'</div>';
+ ntDeviceUI(s);
+}
+async function ntRefresh(){
+ let c=ntScope();if(!c){ntClear();return;}
+ if(!ntSame(ntState?.ctx,c)){ntClear();ntState={ctx:c,rows:null,busy:false,filter:'unread',notifying:false};}
+ const s=ntState;if(s.busy)return;
+ s.busy=true;ntEl('ntStatus').textContent='Actualisation des informations de ton équipe…';ntRender(s);
+ try{
+  const r=await ntRequest(s,'/rest/v1/rpc/coachpro_notifications',{method:'POST',body:JSON.stringify({p_club_id:c.club,p_team_id:c.team,p_day:ldToday()})});
+  if(!ntValid(s))return;
+  s.rows=ntRows(s,r);ntEl('ntStatus').textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · dates selon l’heure locale de l’appareil.';
+ }catch(e){if(ntValid(s)){s.rows=null;ntEl('ntStatus').textContent='Notifications indisponibles. Vérifie ta connexion ou ton affectation, puis actualise.';}}
+ finally{if(ntValid(s)){s.busy=false;ntRender(s);void ntNotify(s);}}
+}
+async function ntRead(keys){
+ const s=ntState;if(!ntValid(s)||s.busy||!s.rows)return;
+ const wanted=new Set(keys),rows=s.rows.filter(n=>!n.is_read&&wanted.has(n.notice_key));if(!rows.length)return;
+ s.busy=true;ntRender(s);let ok=false;
+ try{
+  await ntRequest(s,'/rest/v1/coachpro_notification_receipts?on_conflict=user_id,club_id,team_id,notice_key',{
+   method:'POST',headers:{...authHeaders(),Prefer:'resolution=ignore-duplicates,return=minimal'},
+   body:JSON.stringify(rows.map(n=>({club_id:s.ctx.club,team_id:s.ctx.team,notice_key:n.notice_key})))});
+  if(ntValid(s))ok=true;
+ }catch(e){if(ntValid(s))toast('Lecture non confirmée. Actualise et réessaie.',true);}
+ finally{if(ntValid(s)){s.busy=false;await ntRefresh();if(ok&&ntValid(s)&&s.rows&&rows.every(n=>!s.rows.some(x=>x.notice_key===n.notice_key&&!x.is_read)))toast('Lecture enregistrée.');}}
+}
+function ntStart(){
+ if(!ntScope()){ntClear();return;}
+ if(!ntTimer)ntTimer=setInterval(()=>{if(ntScope())void ntRefresh();else if(ntState)ntClear();},60000);
+ if(!ntSame(ntState?.ctx,ntScope()))void ntRefresh();
+}
+ntEl('ntRefresh')?.addEventListener('click',()=>void ntRefresh());
+ntEl('ntEnable')?.addEventListener('click',()=>void ntEnable());
+ntEl('ntDisable')?.addEventListener('click',ntDisable);
+ntEl('ntMarkAll')?.addEventListener('click',()=>{const s=ntState;if(ntValid(s)&&s.rows&&confirm('Marquer les notifications affichées comme lues ? Cela ne confirme ni la présence ni la convocation.'))void ntRead(s.rows.map(n=>n.notice_key));});
+ntEl('ntFilterUnread')?.addEventListener('click',()=>{const s=ntState;if(ntValid(s)){s.filter='unread';ntRender(s);}});
+ntEl('ntFilterAll')?.addEventListener('click',()=>{const s=ntState;if(ntValid(s)){s.filter='all';ntRender(s);}});
+ntEl('ntList')?.addEventListener('click',e=>{
+ const s=ntState;if(!ntValid(s)||!s.rows)return;
+ const b=e.target.closest('[data-nt-read],[data-nt-open]');if(!b)return;
+ const n=s.rows.find(x=>x.notice_key===(b.dataset.ntRead||b.dataset.ntOpen));if(!n)return;
+ if(b.dataset.ntRead)void ntRead([n.notice_key]);else if(NT_DESTINATIONS.has(n.destination))show(n.destination);
+});
+window.addEventListener('focus',()=>{if(ntScope())void ntRefresh();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ntScope())void ntRefresh();});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data?.type==='COACHPRO_OPEN_NOTIFICATIONS'&&ntScope())show('notifications');
+});
+
+
 function renderPlanning() {
   renderPlanPro();
   // Ne jamais republier automatiquement le planning local à chaque affichage :
@@ -10006,6 +10188,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  ntClear();
   cmClear();
   sfClear();
   cpClear();
@@ -10309,9 +10492,11 @@ function appliquerDroits() {
   const dbCp=$('#dashboardChampCenter');if(dbCp)dbCp.style.display=joueuse||attente?'none':'';
   const dbSf=$('#dashboardStaffCenter');if(dbSf)dbSf.style.display=joueuse||attente||responsable?'none':'';
   const dbCm=$('#dashboardCommCenter');if(dbCm)dbCm.style.display=joueuse||attente||responsable?'none':'';
+  const dbNt=$('#dashboardNotifications');if(dbNt)dbNt.style.display=joueuse||attente||responsable?'none':'';
   if(attente||!cmSame(cmState?.ctx,cmScope()))cmClear();
   if(joueuse||attente||responsable)sfClear();
   if(joueuse||attente){cpClear();spClear();pmClear();lmClear();ecClear();rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
+  if(attente)ntClear();
   if (attente) { afficherEcranCompteAttente(); return; }
   const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
   const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
@@ -10319,7 +10504,7 @@ function appliquerDroits() {
   const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
-  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter', 'commcenter'];
+  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter', 'commcenter', 'notifications'];
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
@@ -10363,6 +10548,7 @@ function appliquerDroits() {
   const bc = document.getElementById('btnCloud'); if (bc) bc.style.display = 'none';
   if (joueuse) show('moi');
   else if (responsable && ['admin','donnees','medical'].includes(document.querySelector('.view.active')?.id?.replace('view-',''))) show('dashboard');
+  ntStart();
 }
 
 /* --- le joueur connecté est-il rattaché à une fiche ? --- */
@@ -10904,12 +11090,12 @@ async function initAuth() {
 function verrouillerPourJoueuse() {
   if (!estJoueuse()) return;
   document.querySelectorAll('input:not([type=checkbox]), select, textarea').forEach(el => {
-    if (el.closest('.auth') || el.closest('#view-commcenter')) return; // les réponses et filtres de communication restent accessibles
+    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications')) return; // les réponses et filtres de communication restent accessibles
     el.disabled = true;
     el.title = 'Consultation seule : demande à ton entraîneur pour toute modification.';
   });
   document.querySelectorAll('button:not(.auth-card button)').forEach(el => {
-    if (el.closest('.auth') || el.closest('#view-commcenter')) return;
+    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications')) return;
     const txt = (el.textContent || '').toLowerCase();
     if (/(ajouter|créer|enregistrer|supprimer|générer|vider|réinitialiser|envoyer|importer|effacer|modifier)/.test(txt)) {
       el.style.display = 'none';

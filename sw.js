@@ -1,9 +1,12 @@
 /* USMA CoachPro — PWA shell cache.
    No Supabase, authentication, API, or personal data is cached here. */
-const CACHE_NAME = "usma-coachpro-shell-v6";
+const CACHE_NAME = "usma-coachpro-shell-v7";
 const APP_SHELL = [
   "/",
   "/index.html",
+  "/offline.html",
+  "/offline-core.js",
+  "/offline-view.js",
   "/manifest.webmanifest",
   "/icons/usma-app.svg",
   "/icons/coachpro-192.png",
@@ -41,23 +44,27 @@ self.addEventListener("fetch", event => {
   if (/\/(auth|rest|storage|functions|api)\//.test(url.pathname)) return;
 
   if (request.mode === "navigate") {
+    const isHome = url.pathname === "/" || url.pathname === "/index.html";
+    const isOffline = url.pathname === "/offline.html";
+    if (!isHome && !isOffline) return;
+    const key = isOffline ? "/offline.html" : "/";
     event.respondWith(
       fetch(request).then(response => {
-        if (response && response.ok) {
+        if (response && response.ok && response.headers.get("content-type")?.includes("text/html")) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("/", copy));
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(key, copy)));
         }
         return response;
       }).catch(async () => {
-        return (await caches.match("/")) ||
-          (await caches.match("/index.html")) ||
-          Response.error();
+        const cache = await caches.open(CACHE_NAME);
+        // The offline viewer is a separate static page, not the business application.
+        return (await cache.match("/offline.html")) || Response.error();
       })
     );
     return;
   }
 
-  if (["/manifest.webmanifest", "/icons/usma-app.svg", "/icons/coachpro-192.png", "/icons/coachpro-512.png", "/icons/coachpro-apple.png", "/usma_logo_transparent.png"].includes(url.pathname)) {
+  if (["/offline-core.js", "/offline-view.js", "/manifest.webmanifest", "/icons/usma-app.svg", "/icons/coachpro-192.png", "/icons/coachpro-512.png", "/icons/coachpro-apple.png", "/usma_logo_transparent.png"].includes(url.pathname)) {
     event.respondWith(
       caches.match(request).then(cached => cached || fetch(request).then(response => {
         if (response && response.ok) {
@@ -94,4 +101,9 @@ self.addEventListener('push',event=>{
       badge:'/icons/coachpro-192.png'
     });
   })());
+});
+
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='COACHPRO_OFFLINE_CHECK'||!event.ports?.[0])return;
+ event.waitUntil((async()=>{let ready=false;try{const cache=await caches.open(CACHE_NAME);ready=(await Promise.all(['/offline.html','/offline-core.js','/offline-view.js'].map(path=>cache.match(path)))).every(x=>x&&x.ok);}catch{}event.ports[0].postMessage({type:'COACHPRO_OFFLINE_READY',ready});})());
 });

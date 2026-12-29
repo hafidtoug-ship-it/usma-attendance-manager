@@ -2225,6 +2225,17 @@ body{isolation:isolate}
           <p class="hint">Archive datée des données déjà enregistrées sur Supabase, limitée au compte, au club et à l’équipe actifs. Les saisies locales en attente ne font pas partie de cette archive.</p>
           <p id="bkStatus" class="bk-status" role="status" aria-live="polite"></p>
         </div>
+        <div class="panel bk-center" id="bkAutoPanel">
+          <div class="panel-head"><h2>Sauvegarde automatique</h2><button type="button" class="ghost sm" id="bkAutoToggle" disabled>Activer</button></div>
+          <div class="bk-metrics">
+            <div><span>Programmation · 02 h (Alger)</span><strong id="bkAutoState">—</strong></div>
+            <div><span>Dernière vérification sportive</span><strong id="bkAutoLast">—</strong></div>
+            <div><span>Archive médicale privée</span><strong id="bkAutoMedical">—</strong></div>
+          </div>
+          <p class="hint" id="bkAutoCapacity">—</p>
+          <p class="hint">Les archives sont conservées sur Supabase même lorsque l’application est fermée. Aucune ancienne archive n’est supprimée automatiquement. Au plafond de stockage, les nouvelles archives sont bloquées ; les archives déjà créées restent intactes. Les dossiers médicaux complets restent dans une archive serveur séparée, non téléchargeable depuis ce centre. Une copie chiffrée des archives sportives sur ton appareil reste recommandée.</p>
+          <p class="bk-status" id="bkAutoStatus" role="status" aria-live="polite"></p>
+        </div>
         <div class="grid2 bk-grid">
           <div class="panel bk-center">
             <h3>Historique et contenu</h3>
@@ -2345,7 +2356,7 @@ body{isolation:isolate}
 
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
-<script src="/backup-center.js?v=1"></script>
+<script src="/backup-center.js?v=2"></script>
 <script src="/medical-pro.js?v=3"></script>
 <script>
 /* =========================================================

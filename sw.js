@@ -1,6 +1,6 @@
 /* USMA CoachPro — PWA shell cache.
    No Supabase, authentication, API, or personal data is cached here. */
-const CACHE_NAME = "usma-coachpro-shell-v4";
+const CACHE_NAME = "usma-coachpro-shell-v5";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -65,4 +65,16 @@ self.addEventListener("fetch", event => {
       }))
     );
   }
+});
+
+// Device alerts contain no private data; focus the app or launch its home page.
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  if(event.notification.tag!=='coachpro-notifications')return;
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const client=windows.find(c=>new URL(c.url).origin===self.location.origin);
+    if(client){await client.focus();client.postMessage({type:'COACHPRO_OPEN_NOTIFICATIONS'});return;}
+    await self.clients.openWindow('/');
+  })());
 });

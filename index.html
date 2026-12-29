@@ -693,6 +693,14 @@ body{isolation:isolate}
 .pm-subtitle{font-size:14px;margin:14px 0 6px;color:var(--txt,#e7ecf4)}
 @media(max-width:600px){#view-postmatch .panel-head{align-items:flex-start;flex-wrap:wrap}.pm-q{gap:5px}.pm-score-head{font-size:13px}.pm-source{padding:9px}}
 
+#view-commcenter,#view-commcenter .panel{max-width:100%;min-width:0;box-sizing:border-box}
+#view-commcenter .cm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin-bottom:14px}
+.cm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cm-form-grid label,.cm-label{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}.cm-form-grid input,.cm-form-grid select,.cm-label textarea{width:100%;box-sizing:border-box;min-width:0}.cm-label{margin:12px 0}
+.cm-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:6px;margin:12px 0;max-height:300px;overflow:auto}.cm-roster label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:7px;min-width:0;overflow-wrap:anywhere}.cm-roster input{flex:none}
+.cm-list{display:grid;gap:12px;min-width:0;margin-top:12px}.cm-entry{padding:13px;border:1px solid var(--line);border-radius:10px;background:rgba(127,140,160,.07);min-width:0;overflow-wrap:anywhere}.cm-entry.cm-urgent{border-left:3px solid #ef9d54}.cm-entry.cm-archived{opacity:.8}.cm-entry-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:flex-start}.cm-title{font-size:16px;font-weight:700;line-height:1.4}.cm-tags{display:flex;flex-wrap:wrap;gap:5px}.cm-tag{padding:4px 8px;border-radius:999px;background:rgba(127,140,160,.18);font-size:11px}.cm-tag.cm-highlight{color:#ffc18f;background:rgba(242,123,33,.14)}.cm-entry p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin:8px 0}.cm-entry .lm-actions{flex-wrap:wrap;margin-top:11px}.cm-entry .lm-actions button{white-space:normal}.cm-progress{height:7px;border-radius:999px;background:rgba(127,140,160,.18);overflow:hidden;margin:9px 0}.cm-progress span{display:block;height:100%;background:#83c59a;border-radius:999px}
+#view-commcenter .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){#view-commcenter .panel-head{flex-wrap:wrap;align-items:flex-start}#view-commcenter .lm-actions{flex-wrap:wrap;max-width:100%}.cm-form-grid{grid-template-columns:minmax(0,1fr)}.cm-roster{grid-template-columns:minmax(0,1fr)}}
+
 #view-staffcenter,#view-staffcenter .panel{max-width:100%;min-width:0;box-sizing:border-box}
 #view-staffcenter .sf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin-bottom:14px}
 .sf-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.sf-shortcuts button{flex:1 1 140px;min-width:0}
@@ -784,7 +792,7 @@ body{isolation:isolate}
     </header>
     <div class="main-navigation">
     <nav id="nav">
-      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button><button class="nav-item" data-view="staffcenter">👥 Staff technique</button>
+      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button><button class="nav-item" data-view="staffcenter">👥 Staff technique</button><button class="nav-item" data-view="commcenter">💬 Communication</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="collective">📊 Efficacité collective</button><button class="nav-item" data-view="matchlive">⏱️ Feuille en direct</button><button class="nav-item" data-view="postmatch">📋 Bilan automatique</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
@@ -813,7 +821,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="staffcenter" id="dashboardStaffCenter">👥<span>Staff technique</span><small>Missions et décisions</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="staffcenter" id="dashboardStaffCenter">👥<span>Staff technique</span><small>Missions et décisions</small></button><button data-goto="commcenter" id="dashboardCommCenter">💬<span>Communication</span><small>Annonces et convocations</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -1585,6 +1593,42 @@ body{isolation:isolate}
         </div>
       </section>
 
+      <!-- ============ COMMUNICATION INTERNE ============ -->
+      <section class="view" id="view-commcenter">
+        <div class="panel">
+          <div class="panel-head"><h2>Communication interne</h2><div class="lm-actions"><button class="ghost sm" type="button" id="cmRefresh">Actualiser</button><button class="ghost sm hidden" type="button" id="cmPdf" disabled>PDF suivi</button><button class="primary sm hidden" type="button" id="cmNew" disabled>＋ Nouvelle publication</button></div></div>
+          <p id="cmIntro" class="hint">Annonces, consignes et convocations de ton équipe.</p>
+          <div id="cmStatus" class="lm-notice" role="status"></div>
+          <div id="cmPdfFile" class="lm-notice hidden"><span id="cmPdfMsg"></span> <a id="cmPdfOpen" target="_blank" rel="noopener" class="ghost sm">Ouvrir / partager</a></div>
+        </div>
+        <div id="cmBody" class="hidden">
+          <div id="cmKpis" class="lm-kpis cm-kpis"></div>
+          <div id="cmComposer" class="panel hidden">
+            <div class="panel-head"><h2>Nouvelle publication</h2><button class="ghost sm" type="button" id="cmCancel">Fermer</button></div>
+            <form id="cmForm" autocomplete="off">
+              <div class="cm-form-grid">
+                <label>Destinataires<select id="cmAudience"><option value="team">Toute l’équipe (joueuses / joueurs)</option><option value="selection">Sélection de joueuses / joueurs</option><option value="staff">Staff uniquement · privé</option></select></label>
+                <label>Type<select id="cmKind"><option value="annonce">Annonce</option><option value="consigne">Consigne</option><option value="convocation">Convocation</option><option value="rappel">Rappel</option></select></label>
+                <label>Titre<input id="cmTitle" maxlength="150" required placeholder="Ex. Convocation du prochain match"></label>
+                <label>Priorité<select id="cmPriority"><option value="normal">Normale</option><option value="urgent">Urgente</option></select></label>
+                <label>Date<input id="cmDate" type="date" min="2000-01-01" max="2100-12-31"></label>
+                <label>Heure<input id="cmTime" type="time" step="60"></label>
+                <label>Lieu / rendez-vous<input id="cmPlace" maxlength="180" placeholder="Salle, point de rendez-vous"></label>
+              </div>
+              <div id="cmRosterPanel" class="hidden"><div class="panel-head"><h3>Sélection des destinataires</h3><div class="lm-actions"><button type="button" class="ghost sm" id="cmSelectAll">Tout cocher</button><button type="button" class="ghost sm" id="cmSelectNone">Tout décocher</button></div></div><div id="cmRoster" class="cm-roster"></div></div>
+              <div id="cmAudienceInfo" class="lm-notice"></div>
+              <label class="cm-label">Message<textarea id="cmText" rows="6" maxlength="4000" required placeholder="Consignes, horaire, informations utiles…"></textarea></label>
+              <div class="lm-actions"><button class="primary" id="cmPublish" type="submit">Publier dans l’application</button></div><div id="cmEditStatus" class="lm-notice" role="status">Les destinataires pourront confirmer la lecture. Aucune présence n’est modifiée.</div>
+            </form>
+          </div>
+          <div class="panel"><div class="panel-head"><h2 id="cmListTitle">Publications</h2></div>
+            <div class="sp-filters"><label>Type<select id="cmFilterKind"><option value="all">Tous</option><option value="annonce">Annonces</option><option value="consigne">Consignes</option><option value="convocation">Convocations</option><option value="rappel">Rappels</option></select></label><label id="cmAudienceFilter">Destinataires<select id="cmFilterAudience"><option value="all">Tous</option><option value="staff">Staff privé</option><option value="team">Équipe</option><option value="selection">Sélection</option></select></label><label>État<select id="cmFilterStatus"><option value="all">Toutes</option><option value="active">En cours</option><option value="pending">À confirmer</option><option value="archived">Archivées / annulées</option></select></label><label>Rechercher<input id="cmSearch" type="search" placeholder="Titre, message, lieu" maxlength="100"></label></div>
+            <div id="cmList" class="cm-list"></div><button type="button" class="ghost sm hidden" id="cmMore">Afficher davantage</button>
+          </div>
+          <div id="cmTracking" class="panel hidden"><div class="panel-head"><h2 id="cmTrackTitle">Suivi des confirmations</h2><button type="button" class="ghost sm" id="cmTrackClose">Fermer</button></div><div id="cmTrackBody"></div></div>
+        </div>
+      </section>
+
       <!-- ============ % ============ -->
       <section class="view" id="view-pct">
         <div class="grid2">
@@ -1847,7 +1891,7 @@ body{isolation:isolate}
         <div class="panel">
           <div class="panel-head"><h2>Ma fiche, mes absences et mes statistiques</h2></div>
           <div class="hint mb">Tu vois uniquement tes propres données. Celles de tes coéquipières ne sont pas accessibles depuis ton compte.</div>
-          <div id="moiCorps"></div>
+          <div class="lm-actions"><button class="primary sm" type="button" data-goto="commcenter">💬 Mes communications et convocations</button></div><div id="moiCorps"></div>
         </div>
       </section>
 
@@ -2480,16 +2524,18 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique', commcenter: 'Communication interne'
 };
 function show(view) {
+  if(view!=='commcenter'&&$('#view-commcenter')?.classList.contains('active')&&cmCurrent()&&!cmConfirmLeave())return;
+  if(view!=='commcenter'&&$('#view-commcenter')?.classList.contains('active'))cmClear();
   if(view!=='staffcenter'&&$('#view-staffcenter')?.classList.contains('active')&&sfCurrent()&&!sfConfirmLeave())return;
   if(view!=='staffcenter'&&$('#view-staffcenter')?.classList.contains('active'))sfClear();
   if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
   if (typeof estJoueuse === 'function' && estJoueuse() &&
-      !['moi', 'equipe', 'help'].includes(view)) {
+      !['moi', 'equipe', 'help', 'commcenter'].includes(view)) {
     view = 'moi';
   }
   if(view!=='matchlive'&&document.getElementById('view-matchlive')?.classList.contains('active')&&typeof lmPause==='function')lmPause();
@@ -2517,6 +2563,7 @@ function show(view) {
   if (view === 'seasonpilot') spLoad();
   if (view === 'champcenter') cpLoad();
   if (view === 'staffcenter') sfLoad();
+  if (view === 'commcenter') cmLoad();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -6555,6 +6602,166 @@ $('#sfHistoryClose')?.addEventListener('click',()=>{const s=sfCurrent();if(s)s.h
 $('#view-staffcenter')?.addEventListener('click',e=>{const s=sfCurrent();if(!s?.model||s.loading||s.saving)return;const b=e.target.closest('[data-sf-new],[data-sf-edit],[data-sf-history],[data-sf-follow]');if(!b)return;if(b.dataset.sfNew&&Object.hasOwn(SF_KIND,b.dataset.sfNew))sfEdit(s,b.dataset.sfNew);if(b.dataset.sfEdit)sfEdit(s,'',b.dataset.sfEdit);if(b.dataset.sfHistory)sfHistory(s,b.dataset.sfHistory);if(b.dataset.sfFollow)sfEdit(s,'mission','',b.dataset.sfFollow);});
 $('#sfFileOpen')?.addEventListener('click',e=>{if(!sfCurrent()||!sfFileUrl){e.preventDefault();sfResetPdf();}});
 
+/* Communication interne : publications immuables, cibles figées à l'envoi,
+   confirmations explicites et réponses de convocation indépendantes des présences. */
+const CM_POST='coachpro_comm_posts',CM_TARGET='coachpro_comm_targets',CM_EVENT='coachpro_comm_events',CM_ARCHIVE='coachpro_comm_archives';
+const CM_POST_FIELDS='id,club_id,team_id,audience,kind,title,body,priority,event_date,event_time,event_place,created_by,created_at';
+const CM_KIND={annonce:'Annonce',consigne:'Consigne',convocation:'Convocation',rappel:'Rappel'};
+const CM_AUDIENCE={staff:'Staff privé',team:'Équipe entière',selection:'Destinataires sélectionnés'};
+const CM_ACTION={read:'Lu',accept:'Disponible',decline:'Indisponible'};
+const CM_INPUTS=['cmAudience','cmKind','cmTitle','cmPriority','cmDate','cmTime','cmPlace','cmText'];
+let cmState=null,cmPdfUrl=null;
+function cmScope(){if(!estConnecte()||profil?.role==='pending'||!ldUuid(maSession?.user?.id)||!ldUuid(CLUB_ID)||!ldUuid(TEAM_ID))return null;return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID,playerMode:!!estJoueuse()};}
+function cmSame(a,b){return !!a&&!!b&&a.uid===b.uid&&a.club===b.club&&a.team===b.team&&a.playerMode===b.playerMode;}
+function cmCurrent(){return cmState&&cmSame(cmState.ctx,cmScope())?cmState:null;}
+function cmValid(s){return !!s&&cmCurrent()===s;}
+function cmUUID(){if(typeof crypto==='undefined'||!crypto.randomUUID)throw Error('Création indisponible : utilise une connexion sécurisée.');return crypto.randomUUID();}
+function cmTime(v){return v?String(v).slice(0,5):null;}
+function cmClean(d){
+ const text=(v,n)=>{const t=String(v??'').trim();if(t.length>n)throw Error('Texte trop long (maximum '+n+' caractères).');return t;};
+ const audience=String(d.audience),kind=String(d.kind),title=text(d.title,150),body=text(d.body,4000),priority=String(d.priority),date=d.event_date||null,time=cmTime(d.event_time),place=text(d.event_place,180),ids=Array.isArray(d.selected_player_ids)?d.selected_player_ids:[];
+ if(!Object.hasOwn(CM_AUDIENCE,audience)||!Object.hasOwn(CM_KIND,kind)||!['normal','urgent'].includes(priority)||!title||!body)throw Error('Renseigne le type, les destinataires, le titre et le message.');
+ if(audience==='staff'&&kind==='convocation')throw Error('Une convocation de joueuses doit être destinée à l’équipe ou à une sélection.');
+ if((['convocation','rappel'].includes(kind)||time)&&!date)throw Error('Indique la date du rendez-vous.');
+ if(date&&(!planProDateOk(date)||date<'2000-01-01'||date>'2100-12-31')||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Date ou heure invalide.');
+ if(audience==='selection'&&(!ids.length||ids.length>100||ids.some(x=>!ldUuid(x))||new Set(ids).size!==ids.length))throw Error('Choisis entre 1 et 100 destinataires de l’équipe.');
+ if(audience!=='selection'&&ids.length)throw Error('Sélection de destinataires incompatible.');
+ return {audience,kind,title,body,priority,event_date:date,event_time:time,event_place:place,selected_player_ids:ids.slice().sort()};
+}
+function cmPayload(c,id,d){if(!ldUuid(c.club)||!ldUuid(c.team)||!ldUuid(id))throw Error('Équipe ou publication invalide.');return {id,club_id:c.club,team_id:c.team,...cmClean(d)};}
+function cmCheckPost(p,s){
+ if(!p||!ldUuid(p.id)||!ldUuid(p.created_by)||p.club_id!==s.ctx.club||p.team_id!==s.ctx.team||!Number.isFinite(Date.parse(p.created_at)))throw Error('Publication hors contexte ou invalide.');
+ if(!Object.hasOwn(CM_AUDIENCE,p.audience)||!Object.hasOwn(CM_KIND,p.kind)||typeof p.title!=='string'||typeof p.body!=='string'||!['normal','urgent'].includes(p.priority))throw Error('Publication mal formée.');
+ return p;
+}
+function cmModel(s,posts,targets,events,archives){
+ const byPost=new Map(),targetMap=new Map(),eventMap=new Map(),archiveSet=new Set();
+ for(const p of posts){cmCheckPost(p,s);if(byPost.has(p.id))throw Error('Publication dupliquée.');if(s.ctx.playerMode&&p.audience==='staff')continue;byPost.set(p.id,p);targetMap.set(p.id,[]);eventMap.set(p.id,[]);}
+ function validScope(r){return r&&r.club_id===s.ctx.club&&r.team_id===s.ctx.team&&ldUuid(r.post_id);}
+ for(const t of targets){if(!validScope(t)||!ldUuid(t.player_id)||typeof t.player_name!=='string'||typeof t.linked_at_send!=='boolean')throw Error('Destinataire invalide.');if(s.ctx.playerMode&&t.player_id!==s.player)continue;if(!byPost.has(t.post_id)){if(s.ctx.playerMode)continue;throw Error('Publication ou destinataire non confirmé.');}if(targetMap.get(t.post_id).some(x=>x.player_id===t.player_id))throw Error('Destinataire en double.');targetMap.get(t.post_id).push(t);}
+ for(const e of events){if(!validScope(e)||!ldUuid(e.id)||!ldUuid(e.actor_id)||!Object.hasOwn(CM_ACTION,e.action)||!Number.isFinite(Date.parse(e.created_at)))throw Error('Confirmation invalide.');if(s.ctx.playerMode&&(e.actor_id!==s.ctx.uid||e.player_id!==s.player))continue;if(!byPost.has(e.post_id)){if(s.ctx.playerMode)continue;throw Error('Confirmation sans publication.');}if(e.player_id&&!targetMap.get(e.post_id).some(t=>t.player_id===e.player_id))throw Error('Confirmation sans destinataire.');eventMap.get(e.post_id).push(e);}
+ for(const a of archives){if(!validScope(a))throw Error('Archive invalide.');if(byPost.has(a.post_id))archiveSet.add(a.post_id);}
+ const result=[];for(const p of byPost.values()){const t=targetMap.get(p.id),e=eventMap.get(p.id);if(s.ctx.playerMode&&!t.some(x=>x.player_id===s.player))continue;if(!s.ctx.playerMode&&p.audience!=='staff'&&!t.length)throw Error('Destinataires non confirmés.');
+ e.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||a.id.localeCompare(b.id));result.push({...p,targets:t,events:e,archived:archiveSet.has(p.id)});}
+ return result.sort((a,b)=>Number(a.archived)-Number(b.archived)||Number(b.priority==='urgent')-Number(a.priority==='urgent')||Date.parse(b.created_at)-Date.parse(a.created_at)||b.id.localeCompare(a.id));
+}
+function cmPlayerStatus(p,player,uid=null){const es=p.events.filter(e=>e.player_id===player&&(!uid||e.actor_id===uid));const response=es.filter(e=>e.action!=='read').at(-1);return {read:es.length>0,response:response?.action||'',at:es.at(-1)?.created_at||null};}
+function cmStats(p){
+ if(p.audience==='staff'){return {total:null,read:new Set(p.events.filter(e=>e.player_id===null&&e.action==='read').map(e=>e.actor_id)).size,accepted:0,declined:0,waiting:0,unlinked:0};}
+ let read=0,accepted=0,declined=0;for(const t of p.targets){const a=cmPlayerStatus(p,t.player_id);if(a.read)read++;if(a.response==='accept')accepted++;if(a.response==='decline')declined++;}
+ return {total:p.targets.length,read,accepted,declined,waiting:p.targets.length-accepted-declined,unlinked:p.targets.filter(t=>!t.linked_at_send).length};
+}
+function cmPending(p,s){if(p.archived)return false;if(s.ctx.playerMode){const x=cmPlayerStatus(p,s.player,s.ctx.uid);return !x.read||p.kind==='convocation'&&!x.response;}if(p.audience==='staff')return !p.events.some(e=>e.actor_id===s.ctx.uid);const a=cmStats(p);return a.read<a.total||p.kind==='convocation'&&a.waiting>0;}
+function cmFiltered(s){const kind=$('#cmFilterKind').value,aud=$('#cmFilterAudience').value,st=$('#cmFilterStatus').value,q=$('#cmSearch').value.trim().toLocaleLowerCase('fr');return (s.model||[]).filter(p=>(kind==='all'||p.kind===kind)&&(s.ctx.playerMode||aud==='all'||p.audience===aud)&&(st==='all'||st==='active'&&!p.archived||st==='archived'&&p.archived||st==='pending'&&cmPending(p,s))&&(!q||[p.title,p.body,p.event_place].join(' ').toLocaleLowerCase('fr').includes(q)));}
+function cmResetPdf(){if(cmPdfUrl){URL.revokeObjectURL(cmPdfUrl);cmPdfUrl=null;}$('#cmPdfFile')?.classList.add('hidden');$('#cmPdfOpen')?.removeAttribute('href');if($('#cmPdfMsg'))$('#cmPdfMsg').textContent='';}
+function cmClear(){cmState=null;cmResetPdf();for(const id of ['cmBody','cmComposer','cmRosterPanel','cmTracking','cmMore','cmNew','cmPdf'])$('#'+id)?.classList.add('hidden');
+ for(const id of ['cmStatus','cmKpis','cmList','cmTrackBody','cmTrackTitle','cmRoster','cmAudienceInfo','cmEditStatus']){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}
+ $('#cmForm')?.reset();for(const id of CM_INPUTS){const e=$('#'+id);if(e)e.disabled=false;}for(const id of ['cmFilterKind','cmFilterAudience','cmFilterStatus','cmSearch'])if($('#'+id))$('#'+id).value=id==='cmSearch'?'':'all';for(const id of ['cmRefresh','cmPdf','cmNew','cmPublish','cmCancel'])if($('#'+id))$('#'+id).disabled=id!=='cmRefresh';}
+function cmConfirmLeave(){const s=cmCurrent();if(s?.busy){toast('Publication ou confirmation en cours, patiente.');return false;}return !s?.dirty||confirm('Abandonner le brouillon non publié ?');}
+function cmQuery(c){return 'club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team);}
+async function cmRequest(s,path,opts={}){if(!cmValid(s))throw Error('Contexte modifié.');const request={headers:authHeaders(),...opts};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)request.signal=AbortSignal.timeout(15000);const result=await sbAuth(path,request,true);if(!cmValid(s))throw Error('Contexte modifié.');return result;}
+async function cmRows(s,table,fields,order,extra='',max=16000){const all=[];for(let off=0;off<=max;off+=500){const path='/rest/v1/'+table+'?'+cmQuery(s.ctx)+'&select='+fields+'&order='+order+'&limit=500&offset='+off+(extra?'&'+extra:'');const a=await cmRequest(s,path);if(!Array.isArray(a)||a.length>500)throw Error('Lecture incomplète.');all.push(...a);if(all.length>max)throw Error('Historique trop volumineux. Actualise ou contacte l’administrateur.');if(a.length<500)return all;}throw Error('Lecture incomplète.');}
+async function cmRosterRead(s){
+ const tm=await cmRequest(s,'/rest/v1/team_members?team_id=eq.'+s.ctx.team+'&member_role=eq.player&select=player_id&limit=1000');if(!Array.isArray(tm)||tm.length>=1000)throw Error('Effectif non confirmé.');
+ const ids=new Set(tm.map(x=>x.player_id));const p=await cmRequest(s,'/rest/v1/players?club_id=eq.'+s.ctx.club+'&is_active=eq.true&select=id,full_name,player_number,auth_user_id&limit=1000'+(s.ctx.playerMode?'&auth_user_id=eq.'+s.ctx.uid:''));if(!Array.isArray(p)||p.length>=1000)throw Error('Effectif non confirmé.');
+ return p.filter(x=>ids.has(x.id)&&ldUuid(x.id)&&typeof x.full_name==='string'&&(!s.ctx.playerMode||x.auth_user_id===s.ctx.uid)).map(x=>({id:x.id,name:x.full_name,number:x.player_number,linked:!!x.auth_user_id})).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+}
+async function cmAccess(s){if(s.ctx.playerMode){const r=await cmRosterRead(s);if(r.length!==1)throw Error('Ton compte doit être relié à une seule fiche active dans cette équipe. Contacte le coach.');s.player=r[0].id;s.roster=[];return;}
+ const a=await cmRequest(s,'/rest/v1/rpc/can_manage_club_records',{method:'POST',body:JSON.stringify({p_club_id:s.ctx.club,p_team_id:s.ctx.team})});if(a!==true)throw Error('Accès réservé au staff autorisé de cette équipe.');s.roster=await cmRosterRead(s);
+}
+async function cmReadModel(s){const pf=s.ctx.playerMode?'audience=neq.staff':'',tf=s.ctx.playerMode?'player_id=eq.'+s.player:'',ef=s.ctx.playerMode?'actor_id=eq.'+s.ctx.uid+'&player_id=eq.'+s.player:'';
+ const [posts,targets,events,archives]=await Promise.all([cmRows(s,CM_POST,CM_POST_FIELDS,'created_at.asc,id.asc',pf,4000),cmRows(s,CM_TARGET,'*','post_id.asc,player_id.asc',tf),cmRows(s,CM_EVENT,'*','created_at.asc,id.asc',ef),cmRows(s,CM_ARCHIVE,'*','post_id.asc','',4000)]);
+ if(!cmValid(s))return;s.model=cmModel(s,posts,targets,events,archives);
+}
+async function cmLoad(){if(!cmConfirmLeave())return;cmClear();const c=cmScope();if(!c){$('#cmStatus').textContent='Connecte-toi avec un compte affecté à une équipe.';return;}
+ const s={ctx:c,club:organisationCourante.clubName||'Mon club',team:organisationCourante.teamName||'Mon équipe',season:organisationCourante.season||'',busy:true,dirty:false,draft:null,select:new Set(),roster:[],model:null,player:'',track:'',limit:60,pendingActions:new Map()};cmState=s;$('#cmRefresh').disabled=true;$('#cmStatus').textContent='Chargement des communications de l’équipe…';
+ try{await cmAccess(s);await cmReadModel(s);if(!cmValid(s))return;s.busy=false;$('#cmFilterStatus').value=c.playerMode?'all':'active';cmRender(s);}
+ catch(e){if(cmValid(s)){$('#cmStatus').textContent='Chargement impossible : '+String(e.message||'réessaye.');s.busy=false;}}
+ finally{if(cmValid(s))$('#cmRefresh').disabled=false;}
+}
+function cmRender(s){
+ if(!cmValid(s)||!s.model||!$('#view-commcenter')?.classList.contains('active'))return;
+ cmResetPdf();const player=s.ctx.playerMode,active=s.model.filter(p=>!p.archived),pending=active.filter(p=>cmPending(p,s)),conv=active.filter(p=>p.kind==='convocation'),rows=cmFiltered(s);$('#cmBody').classList.remove('hidden');
+ $('#cmStatus').textContent=s.club+' · '+s.team+' · '+s.model.length+' publication(s) enregistrée(s).';$('#cmIntro').textContent=player?'Tes annonces, consignes et convocations. Tes réponses restent privées entre toi et le staff.':'Publie dans Coach TOUG Pro, consulte les confirmations et conserve l’historique. Aucun SMS, e-mail ou message WhatsApp automatique.';
+ $('#cmListTitle').textContent=player?'Mes communications':'Publications et suivi';$('#cmAudienceFilter').style.display=player?'none':'';
+ for(const id of ['cmNew','cmPdf']){$('#'+id).classList.toggle('hidden',player);$('#'+id).disabled=player||s.busy;}
+ $('#cmKpis').innerHTML=[['Publications actives',active.length,''],['À confirmer',pending.length,player?'Lecture ou réponse':'Suivi des confirmations'],['Convocations',conv.length,'En cours'],['Archivées',s.model.length-active.length,'Historique conservé']].map(x=>lmKpi(...x)).join('');
+ $('#cmList').innerHTML=rows.length?rows.slice(0,s.limit).map(p=>cmCard(s,p)).join(''):'<div class="empty">'+(s.model.length?'Aucune publication selon ces filtres.':player?'Aucun message reçu pour le moment.':'Aucune publication. Crée une annonce, une consigne ou une convocation.')+'</div>';
+ $('#cmMore').classList.toggle('hidden',rows.length<=s.limit);if(s.track&&!player)cmTracking(s,s.track,false);
+}
+function cmCard(s,p){
+ const player=s.ctx.playerMode,a=cmStats(p),st=player?cmPlayerStatus(p,s.player,s.ctx.uid):null,staffRead=p.events.some(x=>x.actor_id===s.ctx.uid&&x.action==='read');
+ const tags=[CM_KIND[p.kind],player?'Message du staff':CM_AUDIENCE[p.audience],p.priority==='urgent'?'Urgent':'',p.archived?'Archivée / annulée':''].filter(Boolean);
+ const date=p.event_date?fr(p.event_date)+(p.event_time?' à '+cmTime(p.event_time):''):'',stamp=new Date(p.created_at).toLocaleString('fr-FR'),id=esc(p.id);let footer='';
+ if(player){footer='<p class="hint">'+esc(st.response?'Réponse : '+CM_ACTION[st.response]:st.read?'Lecture confirmée':'Lecture non confirmée')+(p.archived?' · Aucune nouvelle réponse possible.':'')+'</p>';if(!p.archived){footer+='<div class="lm-actions">'+(!st.read?'<button class="ghost sm" type="button" data-cm-action="read" data-cm-id="'+id+'">J’ai lu</button>':'')+(p.kind==='convocation'?['accept','decline'].map(k=>'<button type="button" class="'+(st.response===k?'ghost':'primary')+' sm" data-cm-action="'+k+'" data-cm-id="'+id+'"'+(st.response===k?' disabled':'')+'>'+esc(CM_ACTION[k])+'</button>').join(''):'')+'</div>';}}
+ else if(p.audience==='staff'){footer='<p class="hint">'+a.read+' confirmation(s) du staff · effectif du staff non figé</p><div class="lm-actions">'+(!p.archived&&!staffRead?'<button type="button" class="ghost sm" data-cm-action="read" data-cm-id="'+id+'">J’ai lu</button>':'')+(!p.archived?'<button type="button" class="ghost sm" data-cm-archive="'+id+'">Archiver</button>':'')+'</div>';}
+ else {footer='<p class="hint">Confirmations : '+a.read+' / '+a.total+' · '+a.unlinked+' compte(s) non relié(s) à l’envoi'+(p.kind==='convocation'?' · '+a.accepted+' disponible(s), '+a.declined+' indisponible(s), '+a.waiting+' attente(s)':'')+'</p><div class="cm-progress" aria-label="Confirmations"><span style="width:'+Math.round(100*a.read/Math.max(1,a.total))+'%"></span></div><div class="lm-actions"><button type="button" class="ghost sm" data-cm-track="'+id+'">Suivi des destinataires</button>'+(!p.archived?'<button type="button" class="ghost sm" data-cm-archive="'+id+'">'+(p.kind==='convocation'?'Annuler / archiver':'Archiver')+'</button>':'')+'</div>';}
+ return '<article class="cm-entry'+(p.priority==='urgent'?' cm-urgent':'')+(p.archived?' cm-archived':'')+'"><div class="cm-entry-head"><div class="cm-title">'+esc(p.title)+'</div><div class="cm-tags">'+tags.map(t=>'<span class="cm-tag'+(t==='Urgent'?' cm-highlight':'')+'">'+esc(t)+'</span>').join('')+'</div></div><p class="hint">'+esc('Publié le '+stamp+(date?' · Rendez-vous : '+date:'')+(p.event_place?' · '+p.event_place:''))+'</p><p>'+esc(p.body)+'</p>'+footer+'</article>';
+}
+function cmAudienceInfo(s){
+ if(!cmValid(s)||s.ctx.playerMode)return;const a=$('#cmAudience').value,chosen=a==='selection'?s.roster.filter(r=>s.select.has(r.id)):a==='team'?s.roster:[];$('#cmRosterPanel').classList.toggle('hidden',a!=='selection');
+ $('#cmAudienceInfo').textContent=a==='staff'?'Privé : aucun joueur ni joueuse ne recevra cette publication.':chosen.length+' fiche(s) destinataire(s) · '+chosen.filter(r=>r.linked).length+' compte(s) relié(s), '+chosen.filter(r=>!r.linked).length+' non relié(s). Les fiches non reliées pourront consulter le message lorsqu’un compte autorisé leur sera associé.';
+ $('#cmDate').required=['convocation','rappel'].includes($('#cmKind').value);
+}
+function cmStart(s){if(!cmValid(s)||s.ctx.playerMode||s.busy||!s.model||!cmConfirmLeave())return;try{s.draft=cmUUID();}catch(e){toast(e.message,true);return;}
+ s.dirty=false;s.select=new Set();$('#cmForm').reset();$('#cmAudience').value='team';$('#cmKind').value='annonce';$('#cmPriority').value='normal';$('#cmDate').value='';$('#cmTime').value='';$('#cmPlace').value='';$('#cmTitle').value='';$('#cmText').value='';
+ $('#cmRoster').innerHTML=s.roster.length?s.roster.map(r=>'<label><input type="checkbox" data-cm-recipient="'+esc(r.id)+'"><span>'+esc((r.number!=null?'n°'+r.number+' · ':'')+r.name+(r.linked?'':' · compte à relier'))+'</span></label>').join(''):'<p class="hint">Aucune fiche active.</p>';
+ $('#cmComposer').classList.remove('hidden');$('#cmPublish').disabled=false;$('#cmCancel').disabled=false;$('#cmEditStatus').textContent='Le message reste un brouillon jusqu’à la publication.';cmAudienceInfo(s);$('#cmComposer').scrollIntoView?.({behavior:'smooth',block:'start'});
+}
+function cmFormValues(s){return {audience:$('#cmAudience').value,kind:$('#cmKind').value,title:$('#cmTitle').value,body:$('#cmText').value,priority:$('#cmPriority').value,event_date:$('#cmDate').value||null,event_time:$('#cmTime').value||null,event_place:$('#cmPlace').value,selected_player_ids:$('#cmAudience').value==='selection'?[...s.select]:[]};}
+function cmLock(s,on){if(!cmValid(s))return;s.busy=on;for(const id of [...CM_INPUTS,'cmPublish','cmCancel','cmRefresh','cmNew','cmPdf','cmSelectAll','cmSelectNone'])$('#'+id).disabled=on;for(const e of $('#cmRoster').querySelectorAll?.('input')||[])e.disabled=on;}
+function cmMatch(p,payload,c){return !!p&&p.id===payload.id&&p.club_id===c.club&&p.team_id===c.team&&p.created_by===c.uid&&['audience','kind','title','body','priority','event_date','event_place'].every(k=>p[k]===payload[k])&&cmTime(p.event_time)===cmTime(payload.event_time);}
+async function cmReloadAfterWrite(s,message){if(!cmValid(s))return;try{await cmReadModel(s);if(!cmValid(s))return;cmLock(s,false);cmRender(s);toast(message);}
+ catch(e){if(cmValid(s)){cmLock(s,false);s.model=null;$('#cmBody').classList.add('hidden');$('#cmPdf').disabled=$('#cmNew').disabled=true;$('#cmStatus').textContent=message+' Actualise pour recharger les données.';}}}
+async function cmPublish(){
+ const s=cmCurrent();if(!s?.draft||s.ctx.playerMode||s.busy)return;let p;
+ try{p=cmPayload(s.ctx,s.draft,cmFormValues(s));if(p.audience==='selection'&&p.selected_player_ids.some(id=>!s.roster.some(r=>r.id===id)))throw Error('Destinataire hors équipe.');if(p.audience==='team'&&!s.roster.length)throw Error('Aucune fiche active dans l’équipe.');}
+ catch(e){$('#cmEditStatus').textContent=e.message;return;}
+ const dest=p.audience==='staff'?'le staff privé uniquement':p.audience==='team'?'toute l’équipe ('+s.roster.length+' fiches actives)':'la sélection de '+p.selected_player_ids.length+' fiche(s)';
+ if(!confirm('Publier « '+p.title+' » à '+dest+' ? Le contenu restera dans l’historique.'))return;
+ cmLock(s,true);$('#cmEditStatus').textContent='Publication en cours…';let ok=false,error='';
+ try{const r=await cmRequest(s,'/rest/v1/'+CM_POST+'?select='+CM_POST_FIELDS,{method:'POST',headers:{...authHeaders(),Prefer:'return=representation'},body:JSON.stringify(p)});ok=Array.isArray(r)&&r.length===1&&cmMatch(r[0],p,s.ctx);}
+ catch(e){error=String(e.message||'Publication non confirmée.');}
+ if(!cmValid(s))return;
+ if(!ok)try{const r=await cmRequest(s,'/rest/v1/'+CM_POST+'?'+cmQuery(s.ctx)+'&id=eq.'+p.id+'&select='+CM_POST_FIELDS+'&limit=1');ok=Array.isArray(r)&&r.length===1&&cmMatch(r[0],p,s.ctx);if(ok&&p.audience==='selection'){const t=await cmRequest(s,'/rest/v1/'+CM_TARGET+'?'+cmQuery(s.ctx)+'&post_id=eq.'+p.id+'&select=player_id');ok=Array.isArray(t)&&t.map(x=>x.player_id).sort().join(',')===p.selected_player_ids.join(',');}if(Array.isArray(r)&&r.length&&!ok)error='Une publication existe déjà sous cet identifiant. Actualise pour vérifier.';}catch{}
+ if(!cmValid(s))return;if(!ok){cmLock(s,false);s.dirty=true;$('#cmEditStatus').textContent='Publication non confirmée : '+(error||'réessaye après vérification.')+' Brouillon conservé ; aucune nouvelle copie créée.';return;}
+ s.dirty=false;s.draft=null;$('#cmComposer').classList.add('hidden');await cmReloadAfterWrite(s,'Publication enregistrée dans Coach TOUG Pro.');
+}
+async function cmAction(s,id,action){
+ if(!cmValid(s)||s.busy||!s.model||!Object.hasOwn(CM_ACTION,action))return;const p=s.model.find(x=>x.id===id);if(!p||p.archived)return;
+ if(s.ctx.playerMode){if(!p.targets.some(t=>t.player_id===s.player)||action!=='read'&&p.kind!=='convocation')return;const old=cmPlayerStatus(p,s.player,s.ctx.uid);if(action==='read'&&old.read||old.response===action)return;if(action!=='read'&&!confirm('Confirmer ta réponse : '+CM_ACTION[action]+' ?'))return;}
+ else if(p.audience!=='staff'||action!=='read'||p.events.some(x=>x.actor_id===s.ctx.uid))return;
+ const pendingKey=id+'|'+action;let eventId;try{eventId=s.pendingActions.get(pendingKey)||cmUUID();s.pendingActions.set(pendingKey,eventId);}catch(e){toast(e.message,true);return;}const payload={id:eventId,post_id:id,club_id:s.ctx.club,team_id:s.ctx.team,player_id:s.ctx.playerMode?s.player:null,action};
+ cmLock(s,true);let ok=false,error='';
+ const match=e=>e?.id===eventId&&e.post_id===id&&e.club_id===s.ctx.club&&e.team_id===s.ctx.team&&e.actor_id===s.ctx.uid&&e.player_id===payload.player_id&&e.action===action;
+ try{const r=await cmRequest(s,'/rest/v1/'+CM_EVENT,{method:'POST',headers:{...authHeaders(),Prefer:'return=representation'},body:JSON.stringify(payload)});ok=Array.isArray(r)&&r.length===1&&match(r[0]);}catch(e){error=String(e.message||'Réponse non confirmée.');}
+ if(!cmValid(s))return;
+ if(!ok)try{const r=await cmRequest(s,'/rest/v1/'+CM_EVENT+'?'+cmQuery(s.ctx)+'&post_id=eq.'+id+'&actor_id=eq.'+s.ctx.uid+'&select=*&order=created_at.desc,id.desc&limit=20');ok=Array.isArray(r)&&r.some(e=>match(e)||action==='read'&&e.action==='read'&&e.actor_id===s.ctx.uid&&e.post_id===id&&e.player_id===payload.player_id);}catch{}
+ if(!cmValid(s))return;if(ok){for(const key of s.pendingActions.keys())if(key.startsWith(id+'|'))s.pendingActions.delete(key);await cmReloadAfterWrite(s,action==='read'?'Lecture confirmée.':'Réponse enregistrée : '+CM_ACTION[action]+'.');}else{cmLock(s,false);toast('Non confirmé : '+(error||'actualise pour vérifier avant de réessayer.'),true);}
+}
+async function cmArchive(s,id){
+ if(!cmValid(s)||s.ctx.playerMode||s.busy||!s.model)return;const p=s.model.find(x=>x.id===id);if(!p||p.archived||!confirm('Archiver « '+p.title+' » ? Le message et les réponses précédentes seront conservés, sans nouvelle réponse possible.'))return;
+ cmLock(s,true);let ok=false,error='';try{const r=await cmRequest(s,'/rest/v1/'+CM_ARCHIVE,{method:'POST',headers:{...authHeaders(),Prefer:'return=representation'},body:JSON.stringify({post_id:id,club_id:s.ctx.club,team_id:s.ctx.team})});ok=Array.isArray(r)&&r.length===1&&r[0].post_id===id&&r[0].club_id===s.ctx.club&&r[0].team_id===s.ctx.team;}catch(e){error=e.message;}
+ if(!cmValid(s))return;if(!ok)try{const r=await cmRequest(s,'/rest/v1/'+CM_ARCHIVE+'?'+cmQuery(s.ctx)+'&post_id=eq.'+id+'&select=post_id&limit=1');ok=Array.isArray(r)&&r.length===1&&r[0].post_id===id;}catch{}
+ if(!cmValid(s))return;if(ok){await cmReloadAfterWrite(s,'Publication archivée, historique conservé.');}else{cmLock(s,false);toast('Archivage non confirmé : '+(error||'réessaye après actualisation.'),true);}
+}
+function cmTracking(s,id,scroll=true){if(!cmValid(s)||s.ctx.playerMode||!s.model)return;const p=s.model.find(x=>x.id===id);if(!p||p.audience==='staff')return;s.track=id;$('#cmTrackTitle').textContent='Suivi · '+p.title;$('#cmTracking').classList.remove('hidden');
+ $('#cmTrackBody').innerHTML=spTable(['Destinataire','Compte à l’envoi','Lecture','Réponse','Dernière confirmation'],p.targets.slice().sort((a,b)=>a.player_name.localeCompare(b.player_name,'fr')).map(t=>{const a=cmPlayerStatus(p,t.player_id);return [t.player_name,t.linked_at_send?'Relié':'Non relié',a.read?'Confirmée':'En attente',p.kind==='convocation'?CM_ACTION[a.response]||'Sans réponse':'—',a.at?new Date(a.at).toLocaleString('fr-FR'):'—'];}),'sp-match-table');if(scroll)$('#cmTracking').scrollIntoView?.({behavior:'smooth'});
+}
+function cmReport(s){const rows=cmFiltered(s),sections=[{title:'Suivi des communications',lines:[s.team+' · '+rows.length+' publication(s) correspondant aux filtres.','Confirmations explicites dans l’application. Les réponses aux convocations ne modifient pas les présences.']}];for(const p of rows){const a=cmStats(p),lines=[CM_KIND[p.kind]+' · '+CM_AUDIENCE[p.audience]+(p.archived?' · Archivée / annulée':''),'Publié le '+new Date(p.created_at).toLocaleString('fr-FR'),p.body];if(p.event_date)lines.push('Rendez-vous : '+fr(p.event_date)+(p.event_time?' '+cmTime(p.event_time):'')+(p.event_place?' · '+p.event_place:''));if(p.audience==='staff')lines.push(a.read+' confirmation(s) du staff ; effectif non figé.');else{lines.push('Lectures : '+a.read+'/'+a.total+' · Non reliés à l’envoi : '+a.unlinked+(p.kind==='convocation'?' · Disponibles '+a.accepted+' / Indisponibles '+a.declined+' / Attente '+a.waiting:''));for(const t of p.targets){const st=cmPlayerStatus(p,t.player_id);lines.push(t.player_name+' · '+(st.read?'Lu':'Non confirmé')+(p.kind==='convocation'?' · '+(CM_ACTION[st.response]||'Sans réponse'):'')+(t.linked_at_send?'':' · non relié à l’envoi'));}}sections.push({title:p.title,lines});}return {title:'Suivi de la communication interne',club:s.club,season:s.season,date:ldToday(),sections};}
+function cmDownload(){const s=cmCurrent();if(!s?.model||s.ctx.playerMode||s.busy)return;try{const r=cmReport(s);if(r.sections.length>301)throw Error('Filtre les publications avant d’exporter.');const b=rtPdfBlob(r);cmResetPdf();cmPdfUrl=URL.createObjectURL(b);$('#cmPdfOpen').href=cmPdfUrl;$('#cmPdfMsg').textContent='PDF prêt. Sur iPhone : ouvrir puis Partager → Enregistrer dans Fichiers.';$('#cmPdfFile').classList.remove('hidden');const a=document.createElement('a');a.href=cmPdfUrl;a.download='CoachPro-communication-'+ldToday()+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}}catch(e){toast(String(e.message||'PDF indisponible.'),true);}}
+$('#cmRefresh')?.addEventListener('click',cmLoad);$('#cmNew')?.addEventListener('click',()=>{const s=cmCurrent();if(s)cmStart(s);});$('#cmPdf')?.addEventListener('click',cmDownload);$('#cmForm')?.addEventListener('submit',e=>{e.preventDefault();cmPublish();});
+$('#cmForm')?.addEventListener('input',()=>{const s=cmCurrent();if(s?.draft&&!s.busy){s.dirty=true;cmAudienceInfo(s);}});
+for(const id of ['cmAudience','cmKind'])$('#'+id)?.addEventListener('change',()=>{const s=cmCurrent();if(s?.draft&&!s.busy){s.dirty=true;cmAudienceInfo(s);}});
+$('#cmRoster')?.addEventListener('change',e=>{const s=cmCurrent(),id=e.target.dataset.cmRecipient;if(!s||s.ctx.playerMode||!s.draft||s.busy||!s.roster.some(r=>r.id===id))return;if(e.target.checked)s.select.add(id);else s.select.delete(id);s.dirty=true;cmAudienceInfo(s);});
+for(const id of ['cmSelectAll','cmSelectNone'])$('#'+id)?.addEventListener('click',()=>{const s=cmCurrent();if(!s||s.ctx.playerMode||!s.draft||s.busy)return;s.select=new Set(id==='cmSelectAll'?s.roster.map(r=>r.id):[]);for(const input of $('#cmRoster').querySelectorAll('input'))input.checked=s.select.has(input.dataset.cmRecipient);s.dirty=true;cmAudienceInfo(s);});
+$('#cmCancel')?.addEventListener('click',()=>{const s=cmCurrent();if(s&&cmConfirmLeave()){s.dirty=false;s.draft=null;s.select.clear();$('#cmComposer').classList.add('hidden');$('#cmForm').reset();}});
+for(const id of ['cmFilterKind','cmFilterAudience','cmFilterStatus','cmSearch'])$('#'+id)?.addEventListener(id==='cmSearch'?'input':'change',()=>{const s=cmCurrent();if(s&&!s.busy){s.limit=60;cmRender(s);}});
+$('#cmMore')?.addEventListener('click',()=>{const s=cmCurrent();if(s){s.limit+=60;cmRender(s);}});
+$('#cmTrackClose')?.addEventListener('click',()=>{const s=cmCurrent();if(s)s.track='';$('#cmTracking').classList.add('hidden');$('#cmTrackBody').innerHTML='';});
+$('#cmList')?.addEventListener('click',e=>{const s=cmCurrent();if(!s||s.busy||!s.model)return;const b=e.target.closest('[data-cm-action],[data-cm-track],[data-cm-archive]');if(!b)return;if(b.dataset.cmAction)cmAction(s,b.dataset.cmId,b.dataset.cmAction);if(b.dataset.cmTrack)cmTracking(s,b.dataset.cmTrack);if(b.dataset.cmArchive)cmArchive(s,b.dataset.cmArchive);});
+$('#cmPdfOpen')?.addEventListener('click',e=>{if(!cmCurrent()||!cmPdfUrl){e.preventDefault();cmResetPdf();}});
+
 function renderPlanning() {
   renderPlanPro();
   // Ne jamais republier automatiquement le planning local à chaque affichage :
@@ -9799,6 +10006,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  cmClear();
   sfClear();
   cpClear();
   spClear();
@@ -10100,6 +10308,8 @@ function appliquerDroits() {
   const dbSp=$('#dashboardSeasonPilot');if(dbSp)dbSp.style.display=joueuse||attente?'none':'';
   const dbCp=$('#dashboardChampCenter');if(dbCp)dbCp.style.display=joueuse||attente?'none':'';
   const dbSf=$('#dashboardStaffCenter');if(dbSf)dbSf.style.display=joueuse||attente||responsable?'none':'';
+  const dbCm=$('#dashboardCommCenter');if(dbCm)dbCm.style.display=joueuse||attente||responsable?'none':'';
+  if(attente||!cmSame(cmState?.ctx,cmScope()))cmClear();
   if(joueuse||attente||responsable)sfClear();
   if(joueuse||attente){cpClear();spClear();pmClear();lmClear();ecClear();rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
   if (attente) { afficherEcranCompteAttente(); return; }
@@ -10109,7 +10319,7 @@ function appliquerDroits() {
   const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
-  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter'];
+  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter', 'commcenter'];
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
@@ -10694,12 +10904,12 @@ async function initAuth() {
 function verrouillerPourJoueuse() {
   if (!estJoueuse()) return;
   document.querySelectorAll('input:not([type=checkbox]), select, textarea').forEach(el => {
-    if (el.closest('.auth')) return;          // l'écran de connexion reste actif
+    if (el.closest('.auth') || el.closest('#view-commcenter')) return; // les réponses et filtres de communication restent accessibles
     el.disabled = true;
     el.title = 'Consultation seule : demande à ton entraîneur pour toute modification.';
   });
   document.querySelectorAll('button:not(.auth-card button)').forEach(el => {
-    if (el.closest('.auth')) return;
+    if (el.closest('.auth') || el.closest('#view-commcenter')) return;
     const txt = (el.textContent || '').toLowerCase();
     if (/(ajouter|créer|enregistrer|supprimer|générer|vider|réinitialiser|envoyer|importer|effacer|modifier)/.test(txt)) {
       el.style.display = 'none';

@@ -1,0 +1,3 @@
+# Coordination médicale — responsable d'équipe et administrateur
+
+Dans le module Suivi médical, les responsables affectés à une équipe ont les mêmes droits de coordination que les coachs et les administrateurs autorisés : disponibilité et restrictions sportives, désignation et retrait du kinésithérapeute et transmission/suivi de leurs signalements. Les dossiers cliniques, actes, pièces, observations et validation de retour au jeu restent réservés au kinésithérapeute désigné. L'attribution de ces droits repose sur l'appartenance à l'équipe, pas sur un rôle choisi sur le téléphone. Le serveur refuse les requêtes d'un responsable hors équipe. Les autres droits métier et administratifs sont inchangés.

@@ -1,8 +1,8 @@
 /* Coach TOUG Pro — online-only, scoped medical workspace. Clinical data never enters shared app storage. */
 (function(root){
 'use strict';
-const labels={no_open_case:'Aucun dossier ouvert',unavailable:'Indisponible',adapted:'Travail adapté',training:'Entraînement collectif · match non validé',available:'Retour complet validé'};
-const colors={no_open_case:'neutral',unavailable:'danger',adapted:'warning',training:'info',available:'success'};
+const labels={no_open_case:'Aucun dossier ouvert',unavailable:'Indisponible',adapted:'Travail adapté',training:'Entraînement collectif · match non validé',available:'Retour complet validé',closed_legacy:'Retour enregistré (ancien suivi)'};
+const colors={no_open_case:'neutral',unavailable:'danger',adapted:'warning',training:'info',available:'success',closed_legacy:'neutral'};
 const eventLabels={assessment:'Bilan / examen',treatment:'Séance de soins',rehab:'Rééducation',test:'Test fonctionnel',referral:'Orientation médicale',followup:'Contrôle / suivi',status:'Changement de disponibilité',correction:'Rectificatif'};
 const certLabels={non_fourni:'En attente / non fourni',recu:'Reçu',a_renouveler:'À renouveler',non_requis:'Non requis'};
 const docLabels={certificate:'Certificat',exam:'Compte rendu d’examen',report:'Rapport médical',other:'Autre document'};
@@ -18,6 +18,8 @@ const badge=s=>'<span class="mp-badge '+esc(colors[s]||'neutral')+'">'+esc(label
 function validateOverview(data,mode){
  if(!data||data.mode!==mode||!Array.isArray(data.players))throw Error('Espace médical non autorisé.');
  if(mode==='coach'&&('cases' in data||'legacy' in data))throw Error('Réponse médicale non conforme.');
+ const allowedHistory=['id','player_id','onset','expected_return','actual_return','certificate_status','origin','status'];
+ if('history' in data&&(!Array.isArray(data.history)||data.history.some(h=>!h||!uuid(h.id)||!uuid(h.player_id)||Object.keys(h).some(k=>!allowedHistory.includes(k)))))throw Error('Historique médical non conforme.');
  return data;
 }
 function summary(players){const rows=safeList(players).filter(p=>p.is_active!==false);return {total:rows.length,unavailable:rows.filter(p=>p.status==='unavailable').length,adapted:rows.filter(p=>p.status==='adapted').length,training:rows.filter(p=>p.status==='training').length,clear:rows.filter(p=>p.status==='no_open_case').length};}
@@ -31,8 +33,8 @@ function form(action,inner){return '<form class="mp-form" data-mp-form="'+esc(ac
 function submit(text){return '<button class="primary" type="submit">'+esc(text)+'</button>';}
 const blank='<p class="hint">Aucun élément enregistré.</p>';
 function create(adapter,el){
- let state={ctx:null,gen:0,busy:false,data:null,detail:null,selected:null,filter:'active',query:'',message:'',error:false,dirty:false};
- function clear(){state={ctx:null,gen:state.gen+1,busy:false,data:null,detail:null,selected:null,filter:'active',query:'',message:'',error:false,dirty:false};el.replaceChildren();}
+ let state={ctx:null,gen:0,busy:false,data:null,detail:null,selected:null,filter:'all',query:'',historyFilter:'all',historyPlayer:'all',message:'',error:false,dirty:false};
+ function clear(){state={ctx:null,gen:state.gen+1,busy:false,data:null,detail:null,selected:null,filter:'all',query:'',historyFilter:'all',historyPlayer:'all',message:'',error:false,dirty:false};el.replaceChildren();}
  function alive(c,g){return state.gen===g&&same(c,state.ctx)&&same(c,adapter.scope());}
  function isCurrent(){return validScope(state.ctx)&&same(state.ctx,adapter.scope());}
  function name(id){return state.data?.players?.find(p=>p.id===id)?.full_name||'Joueuse';}
@@ -63,9 +65,21 @@ function create(adapter,el){
   const rr=safeList(state.data?.reports),kin=state.ctx.mode==='kin';
   return rr.map(r=>'<article class="mp-entry"><div class="mp-entry-head"><strong>'+esc(name(r.player_id))+'</strong><span class="hint">'+date(r.report_date)+' · '+(r.reviewed_at?'Examiné':'À examiner')+'</span></div><p class="mp-pre">'+esc(r.reason)+'</p>'+(kin&&!r.reviewed_at?btn('Marquer examiné','review_report',r.id,'primary'):'')+'</article>').join('')||blank;
  }
+ function historyRows(){
+  const hist=safeList(state.data?.history);
+  const list=hist.filter(h=>(state.historyPlayer==='all'||h.player_id===state.historyPlayer)&&(state.historyFilter==='all'||(state.historyFilter==='closed'?!!h.actual_return:!h.actual_return)));
+  return list.map(h=>'<article class="mp-entry"><div class="mp-entry-head"><div><strong>'+esc(name(h.player_id))+'</strong><div class="hint">'+(h.origin==='legacy'?'Ancien suivi':'Suivi professionnel')+' · Survenue : '+date(h.onset)+'</div></div>'+badge(h.status)+'</div><div class="mp-history-meta"><div><span class="hint">Retour estimé</span><b>'+date(h.expected_return)+'</b></div><div><span class="hint">Retour enregistré</span><b>'+date(h.actual_return)+'</b></div><div><span class="hint">Certificat (état)</span><b>'+esc(certLabels[h.certificate_status]||'Non renseigné')+'</b></div></div></article>').join('')||'<p class="hint">Aucun suivi correspondant aux filtres.</p>';
+ }
+ function historyPanel(){
+  if(!Array.isArray(state.data?.history))return panel('Historique des suivis médicaux','Disponibilités sportives','<p class="hint">Historique non chargé. Actualise la page.</p>');
+  const hist=state.data.history,players=Object.fromEntries([...new Set(hist.map(h=>h.player_id))].map(id=>[id,name(id)]));
+  const count=hist.filter(h=>!h.actual_return).length;
+  return panel('Historique des suivis médicaux',hist.length+' dossier(s) · '+count+' ouvert(s) · '+(hist.length-count)+' clôturé(s)',
+   '<div class="mp-filters"><label class="mp-field"><span>Joueuse</span><select data-mp-history-player>'+opts({all:'Toutes les joueuses',...players},state.historyPlayer)+'</select></label><label class="mp-field"><span>État</span><select data-mp-history-filter>'+opts({all:'Tous les suivis',open:'Dossiers ouverts',closed:'Dossiers clôturés'},state.historyFilter)+'</select></label></div><div data-mp-history-rows>'+(hist.length?historyRows():'<p class="hint">Aucun suivi enregistré pour cette équipe.</p>')+'</div><p class="hint">Les anciens suivis sont conservés. Le retour enregistré historiquement n’est pas une nouvelle autorisation médicale. Les motifs cliniques, notes et documents restent réservés au kiné désigné.</p>');
+ }
  function coachPanel(){
   const staff=safeList(state.data.staff);
-  return panel('Disponibilité de l’effectif','Informations sportives uniquement',rosterRows(state.data.players))+
+  return historyPanel()+panel('Disponibilité de l’effectif','Informations sportives uniquement',rosterRows(state.data.players))+
     panel('Kinésithérapeute désigné','Compte individuel · accès à cette équipe',
     (staff.map(s=>'<article class="mp-entry"><div class="mp-entry-head"><div><b>'+esc(s.name||'Kinésithérapeute')+'</b><div class="hint">'+esc(s.email||'')+' · '+(s.eligible?'Accès actif':'Accès suspendu')+'</div></div>'+btn('Retirer l’accès','revoke_staff',s.id)+'</div></article>').join('')||'<p class="hint">Aucun kinésithérapeute désigné. Le professionnel doit d’abord créer et vérifier son propre compte CoachPro indépendant.</p>')+
     form('assign','<div class="mp-grid">'+field('email','Adresse email du compte','','email','required maxlength="254"')+'</div>'+submit('Désigner le kiné')))+
@@ -87,7 +101,7 @@ function create(adapter,el){
       field('body_region','Région anatomique',c.body_region,'text','maxlength="100"')+select('side','Côté',sides,c.side)+
       area('circumstances','Circonstances / mécanisme',c.circumstances)+area('assessment','Bilan clinique / examens / diagnostic communiqué',c.assessment,'Observations et informations du professionnel',12000)+
       area('clinical_plan','Plan de soins / objectifs de rééducation',c.clinical_plan,'Objectifs, exercices prescrits et progression',12000)+'</div>'+
-      '<h3>Disponibilité sportive</h3><div class="mp-grid">'+select('status','Statut',Object.fromEntries(Object.entries(labels).filter(([s])=>s!=='no_open_case')),c.status)+
+      '<h3>Disponibilité sportive</h3><div class="mp-grid">'+select('status','Statut',Object.fromEntries(Object.entries(labels).filter(([s])=>s!=='no_open_case'&&s!=='closed_legacy')),c.status)+
       field('expected_return','Retour estimé',c.expected_return||'','date')+field('next_visit','Prochain contrôle',c.next_visit||'','date')+
       area('sport_restrictions','Restrictions communicables au coach et à la joueuse',c.sport_restrictions,'Uniquement les restrictions utiles à la pratique — pas de diagnostic.',500)+'</div>'+
       '<h3>Certificat et retour au jeu</h3><div class="mp-grid">'+select('certificate_status','Certificat',certLabels,c.certificate_status)+field('certificate_date','Date du document',c.certificate_date||'','date')+field('certificate_expiry','Échéance du document',c.certificate_expiry||'','date')+
@@ -109,7 +123,7 @@ function create(adapter,el){
   panel('Ouvrir une prise en charge','Une blessure / un épisode = un dossier',form('create_case','<div class="mp-grid">'+select('player_id','Joueuse',playerOptions(),'')+field('title','Intitulé clinique','','text','required maxlength="200"')+field('onset','Date de survenue',today(),'date','required')+'</div>'+submit('Créer le dossier médical')))+
   panel('Dossiers médicaux','Suivi actif et historique',caseList())+
   (safeList(state.data.legacy).length?panel('Dossiers historiques à reprendre','Les anciens dossiers sont conservés. Reprendre un dossier pour poursuivre son suivi.',
-    state.data.legacy.map(m=>'<article class="mp-entry"><div class="mp-entry-head"><div><b>'+esc(name(m.player_id))+' · '+esc(m.injury||'Dossier historique')+'</b><div class="hint">'+date(m.injury_date)+' · '+(m.actual_return?'Clôturé':'Ouvert')+'</div></div>'+btn('Reprendre le dossier','adopt_legacy',m.id)+'</div></article>').join('')):'')+
+    state.data.legacy.map(m=>'<article class="mp-entry"><div class="mp-entry-head"><div><b>'+esc(name(m.player_id))+' · '+esc(m.injury||'Dossier historique')+'</b><div class="hint">'+date(m.injury_date)+' · '+(m.actual_return?'Clôturé · retour enregistré : '+date(m.actual_return):'Ouvert · retour estimé : '+date(m.expected_return))+' · Certificat : '+esc(certLabels[m.certificate_status]||'Non renseigné')+'</div></div>'+btn('Reprendre le dossier','adopt_legacy',m.id)+'</div></article>').join('')):'')+
   detailPanel()+panel('Signalements du staff','Demandes à examiner',reports());
  }
  function render(){
@@ -154,7 +168,7 @@ function create(adapter,el){
   if(a==='revoke_staff'&&state.ctx.mode==='coach'&&root.confirm('Retirer immédiatement l’accès médical à ce professionnel ? Les dossiers et ses interventions resteront conservés.'))void mutate(a,{id});
  });
  el.addEventListener('input',e=>{if(e.target.matches('[data-mp-search]')){state.query=e.target.value;listFilter();return;}const f=e.target.closest('[data-mp-form]');if(f){state.dirty=true;f.dataset.mpDirty='1';}});
- el.addEventListener('change',e=>{if(e.target.matches('[data-mp-filter]')){state.filter=e.target.value;listFilter();}});
+ el.addEventListener('change',e=>{if(e.target.matches('[data-mp-filter]')){state.filter=e.target.value;listFilter();}else if(e.target.matches('[data-mp-history-player],[data-mp-history-filter]')){if(e.target.matches('[data-mp-history-player]'))state.historyPlayer=e.target.value;else state.historyFilter=e.target.value;const n=el.querySelector('[data-mp-history-rows]');if(n)n.innerHTML=historyRows();}});
  return {open,clear,confirmLeave,active:()=>!!state.ctx};
 }
 const api={create,labels,summary,validScope,same,validateOverview,esc};root.CoachMedicalPro=api;if(typeof module==='object'&&module.exports)module.exports=api;

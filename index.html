@@ -700,6 +700,18 @@ body{isolation:isolate}
 #view-notifications button,#ntAuthInstallBtn{touch-action:manipulation;min-height:44px}
 #view-notifications [hidden],#ntAuthInstallBtn[hidden]{display:none!important}
 @media(max-width:650px){#view-notifications .nt-toolbar{display:grid;grid-template-columns:minmax(0,1fr)}#view-notifications .nt-toolbar button{width:100%;white-space:normal}#view-notifications .nt-mobile-install{max-width:100%;overflow-wrap:anywhere}}
+/* Isolated offline schedule */
+#view-offline,#view-offline .panel{max-width:100%;min-width:0}
+#view-offline .of-form{display:grid;gap:10px;max-width:560px;margin:18px 0}
+#view-offline .of-form input[type=password]{width:100%;min-width:0;min-height:44px}
+#view-offline .of-consent{display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+#view-offline .of-consent input{flex:none;margin-top:4px}
+#view-offline .of-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#view-offline .of-actions a{color:var(--orange2);font-weight:700;padding:12px 0}
+#view-offline [hidden]{display:none!important}
+#view-offline button{min-height:44px;white-space:normal}
+#view-offline .lm-notice{overflow-wrap:anywhere}
+@media(max-width:650px){#view-offline .of-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
 /* Notifications — adaptable without horizontal overflow on phone. */
 #ntBell{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%;flex-shrink:0}
 #ntBell.hidden,#ntBadge.hidden{display:none!important}
@@ -815,7 +827,7 @@ body{isolation:isolate}
     </header>
     <div class="main-navigation">
     <nav id="nav">
-      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button><button class="nav-item" data-view="staffcenter">👥 Staff technique</button><button class="nav-item" data-view="commcenter">💬 Communication</button><button class="nav-item" id="ntNav" data-view="notifications">🔔 Notifications</button>
+      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button><button class="nav-item" data-view="staffcenter">👥 Staff technique</button><button class="nav-item" data-view="commcenter">💬 Communication</button><button class="nav-item" id="ntNav" data-view="notifications">🔔 Notifications</button><button class="nav-item" id="ofNav" data-view="offline" style="display:none">📶 Hors connexion</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="collective">📊 Efficacité collective</button><button class="nav-item" data-view="matchlive">⏱️ Feuille en direct</button><button class="nav-item" data-view="postmatch">📋 Bilan automatique</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
@@ -844,7 +856,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="staffcenter" id="dashboardStaffCenter">👥<span>Staff technique</span><small>Missions et décisions</small></button><button data-goto="commcenter" id="dashboardCommCenter">💬<span>Communication</span><small>Annonces et convocations</small></button><button data-goto="notifications" id="dashboardNotifications">🔔<span>Notifications</span><small id="ntDashCount">Rappels et communications</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="staffcenter" id="dashboardStaffCenter">👥<span>Staff technique</span><small>Missions et décisions</small></button><button data-goto="commcenter" id="dashboardCommCenter">💬<span>Communication</span><small>Annonces et convocations</small></button><button data-goto="notifications" id="dashboardNotifications">🔔<span>Notifications</span><small id="ntDashCount">Rappels et communications</small></button><button data-goto="offline" id="dashboardOffline" style="display:none">📶<span>Hors connexion</span><small>Programme sécurisé</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -1674,6 +1686,20 @@ body{isolation:isolate}
         </div>
       </section>
 
+      <section class="view" id="view-offline">
+        <div class="panel"><div class="panel-head"><h2>Programme hors connexion</h2><span id="ofNetwork" class="hint"></span></div>
+        <p class="hint">Consulte les séances et prochaines rencontres autorisées sur 15 jours, même sans Internet. La copie est chiffrée par une phrase secrète et expire après 24 heures. Aucune présence, statistique, note privée ou fiche médicale n’est téléchargée par ce module.</p>
+        <p id="ofInfo" class="lm-notice"></p>
+        <div class="of-actions"><a id="ofOpen" href="/offline.html" hidden>Ouvrir la copie en lecture seule</a><button class="ghost sm" type="button" id="ofDeleteBtn" disabled>Retirer la copie locale</button></div>
+        <form id="ofForm" class="of-form">
+          <label for="ofPass">Phrase secrète hors connexion (10 caractères minimum)</label><input id="ofPass" type="password" autocomplete="new-password" minlength="10" maxlength="256" required>
+          <label for="ofConfirm">Confirmer la phrase secrète</label><input id="ofConfirm" type="password" autocomplete="new-password" minlength="10" maxlength="256" required>
+          <label class="of-consent"><input type="checkbox" id="ofConsent" required> Cet appareil est personnel et protégé. Je comprends que la copie ne peut pas être révoquée à distance sans réseau avant son expiration.</label>
+          <button class="primary" id="ofPrepareBtn" type="submit" disabled>Préparer la copie chiffrée</button>
+        </form>
+        <p id="ofStatus" role="status" aria-live="polite" class="lm-notice"></p>
+        <p class="hint">À la reconnexion, la copie peut être actualisée après vérification du compte et des droits. Cette rubrique ne permet aucune saisie hors ligne.</p></div>
+      </section>
       <!-- ============ % ============ -->
       <section class="view" id="view-pct">
         <div class="grid2">
@@ -1936,7 +1962,7 @@ body{isolation:isolate}
         <div class="panel">
           <div class="panel-head"><h2>Ma fiche, mes absences et mes statistiques</h2></div>
           <div class="hint mb">Tu vois uniquement tes propres données. Celles de tes coéquipières ne sont pas accessibles depuis ton compte.</div>
-          <div class="lm-actions"><button class="primary sm" type="button" data-goto="commcenter">💬 Mes communications et convocations</button><button class="ghost sm" type="button" data-goto="notifications">🔔 Mes notifications</button></div><div id="moiCorps"></div>
+          <div class="lm-actions"><button class="primary sm" type="button" data-goto="commcenter">💬 Mes communications et convocations</button><button class="ghost sm" type="button" data-goto="notifications">🔔 Mes notifications</button><button class="ghost sm" type="button" data-goto="offline">📶 Mon programme hors connexion</button></div><div id="moiCorps"></div>
         </div>
       </section>
 
@@ -2177,7 +2203,7 @@ body{isolation:isolate}
       </div>
     </div>
 
-    <div class="hint" id="authEtat"></div>
+    <p class="hint"><a href="/offline.html" style="color:var(--orange2)">Ouvrir ma copie hors connexion</a></p><div class="hint" id="authEtat"></div>
   </div>
 </div>
 
@@ -2197,6 +2223,7 @@ body{isolation:isolate}
   <div class="modal" id="modal"></div>
 </div>
 
+<script src="/offline-core.js"></script>
 <script>
 /* =========================================================
    VALIDATION DES FICHIERS IMPORTÉS
@@ -2569,7 +2596,7 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique', commcenter: 'Communication interne', notifications: 'Notifications et rappels'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique', commcenter: 'Communication interne', notifications: 'Notifications et rappels', offline: 'Hors connexion'
 };
 function show(view) {
   if(view!=='commcenter'&&$('#view-commcenter')?.classList.contains('active')&&cmCurrent()&&!cmConfirmLeave())return;
@@ -2580,9 +2607,11 @@ function show(view) {
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
   if (typeof estJoueuse === 'function' && estJoueuse() &&
-      !['moi', 'equipe', 'help', 'commcenter', 'notifications'].includes(view)) {
+      !['moi', 'equipe', 'help', 'commcenter', 'notifications', 'offline'].includes(view)) {
     view = 'moi';
   }
+  if(view==='offline'&&!ofScope())view=estJoueuse()?'moi':'dashboard';
+  if(view!=='offline'&&document.getElementById('view-offline')?.classList.contains('active'))ofReset();
   if(view!=='matchlive'&&document.getElementById('view-matchlive')?.classList.contains('active')&&typeof lmPause==='function')lmPause();
   if(view!=='videoanalysis'&&document.getElementById('view-videoanalysis')?.classList.contains('active')&&typeof vaPause==='function')vaPause();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
@@ -2610,6 +2639,7 @@ function show(view) {
   if (view === 'staffcenter') sfLoad();
   if (view === 'commcenter') cmLoad();
   if (view === 'notifications') void ntRefresh();
+  if (view === 'offline') void ofStart();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -7082,6 +7112,71 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 });
 
 
+/* Offline copy: opt-in, isolated from the existing business synchronization. */
+const ofEl=id=>document.getElementById(id);
+let ofGeneration=0,ofBusy=false;
+function ofScope(){const s=ntScope();return s?{owner:s.uid,club:s.club,team:s.team,role:s.player?'player':'staff'}:null;}
+function ofNetworkFailure(e){return navigator.onLine===false||e instanceof TypeError||['AbortError','TimeoutError','NetworkError'].includes(e?.name);}
+function ofMessage(text){ofEl('ofStatus').textContent=text;}
+function ofRaw(){try{return localStorage.getItem('coachpro_offline_v1');}catch{return null;}}
+function ofRender(){
+ const C=globalThis.CoachOffline,c=ofScope(),e=C?.read(),fresh=e&&e.expires_at>Date.now(),ready=!!c&&!!C&&!!globalThis.crypto?.subtle,net=navigator.onLine!==false;
+ ofEl('ofNetwork').textContent=net?'Réseau disponible':'Hors connexion';
+ ofEl('ofInfo').textContent=fresh?'Copie chiffrée disponible jusqu’au '+new Date(e.expires_at).toLocaleString('fr-DZ',{dateStyle:'medium',timeStyle:'short'})+'.':e?'Copie expirée. Prépare une nouvelle copie.':ofRaw()?'Copie illisible. Tu peux la retirer.':'Aucune copie locale préparée.';
+ ofEl('ofPrepareBtn').disabled=!ready||!net||ofBusy;
+ ofEl('ofDeleteBtn').disabled=!ofRaw()||ofBusy;
+ ofEl('ofOpen').hidden=!fresh;
+ for(const id of ['ofPass','ofConfirm','ofConsent'])ofEl(id).disabled=!ready||ofBusy;
+}
+function ofReset(){
+ ofGeneration++;ofBusy=false;ofEl('ofPass').value='';ofEl('ofConfirm').value='';ofEl('ofConsent').checked=false;ofMessage('');
+}
+function ofSignOut(){ofReset();globalThis.CoachOffline?.clear();}
+async function ofVerifiedOwner(uid){
+ const C=globalThis.CoachOffline,e=C?.read();if(!e||!uid)return;
+ const g=ofGeneration,tag=await C.hash(uid.toLowerCase());
+ if(g===ofGeneration&&maSession?.user?.id===uid&&C.read()?.owner_tag===e.owner_tag&&e.owner_tag!==tag)C.clear();
+}
+async function ofStart(){
+ const c=ofScope(),C=globalThis.CoachOffline,g=ofGeneration;
+ ofEl('ofNav').style.display=c?'':'none';ofEl('dashboardOffline').style.display=c&&!estJoueuse()?'':'none';
+ if(c&&C)try{
+   const t=await C.tags(c),e=C.read();
+   if(g===ofGeneration&&C.same(c,ofScope())&&e&&(e.owner_tag!==t.owner_tag||e.scope_tag!==t.scope_tag)){C.clear();ofMessage('Ancienne copie retirée : le compte ou l’équipe a changé.');}
+ }catch{}
+ ofRender();
+}
+async function ofCheckShell(){
+ if(!navigator.serviceWorker?.controller||typeof MessageChannel!=='function')throw Error('L’accès hors connexion n’est pas encore prêt. Actualise Coach TOUG Pro puis réessaie.');
+ const ready=await new Promise(resolve=>{const ch=new MessageChannel();const t=setTimeout(()=>{ch.port1.close();resolve(false);},2500);ch.port1.onmessage=e=>{clearTimeout(t);ch.port1.close();resolve(e.data?.type==='COACHPRO_OFFLINE_READY'&&e.data.ready===true);};navigator.serviceWorker.controller.postMessage({type:'COACHPRO_OFFLINE_CHECK'},[ch.port2]);});
+ if(!ready)throw Error('L’enveloppe hors connexion n’est pas prête. Actualise la page avec Internet puis réessaie.');
+}
+async function ofPrepare(event){
+ event.preventDefault();const C=globalThis.CoachOffline,c=ofScope();if(!C||!c||ofBusy||navigator.onLine===false)return;
+ const pass=ofEl('ofPass').value,confirmation=ofEl('ofConfirm').value;
+ if(!ofEl('ofConsent').checked||[...pass].length<10||pass.length>256||!pass.trim()||pass!==confirmation){ofMessage('Confirme un appareil personnel et une phrase secrète identique de 10 caractères minimum.');return;}
+ const old=ofRaw();
+ if(old&&!confirm('Remplacer uniquement la copie chiffrée de cet appareil ? Les données du club resteront intactes.'))return;
+ const g=ofGeneration;ofBusy=true;ofRender();ofMessage('Téléchargement du programme autorisé, puis chiffrement local…');
+ try{
+   await ofCheckShell();
+   if(g!==ofGeneration||!C.same(c,ofScope()))return;
+   const snap=C.validate(await sbAuth('/rest/v1/rpc/coachpro_offline_schedule',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_club_id:c.club,p_team_id:c.team,p_day:C.localDay()}),...(typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(15000)}:{})},true));
+   if(g!==ofGeneration||!C.same(c,ofScope()))return;
+   if(!C.same(snap,c))throw Error('La copie ne correspond pas au compte actif.');
+   const sealed=await C.seal(snap,pass);
+   if(g!==ofGeneration||!C.same(c,ofScope()))return;
+   if(ofRaw()!==old)throw Error('Une autre fenêtre a modifié la copie locale. Réessaie.');
+   C.write(sealed);ofMessage('Copie chiffrée prête : '+snap.sessions.length+' séance(s) et '+snap.matches.length+' rencontre(s). Aucune donnée du club modifiée.');
+ }catch(e){if(g===ofGeneration)ofMessage('Copie non remplacée. '+(e?.message||'Impossible de préparer le programme.'));}
+ finally{if(g===ofGeneration){ofBusy=false;ofEl('ofPass').value='';ofEl('ofConfirm').value='';ofEl('ofConsent').checked=false;ofRender();}}
+}
+ofEl('ofForm').addEventListener('submit',ofPrepare);
+ofEl('ofDeleteBtn').addEventListener('click',()=>{if(confirm('Retirer uniquement la copie chiffrée de cet appareil ?')){ofSignOut();ofMessage('Copie locale retirée. Les données du club sont inchangées.');ofRender();}});
+window.addEventListener('online',()=>ofRender());
+window.addEventListener('offline',()=>ofRender());
+window.addEventListener('storage',e=>{if(e.key===globalThis.CoachOffline?.KEY)ofRender();});
+
 function renderPlanning() {
   renderPlanPro();
   // Ne jamais republier automatiquement le planning local à chaque affichage :
@@ -10085,6 +10180,7 @@ async function chargerProfil() {
   const navClubs = document.getElementById('navGestionClubs');
   if (navClubs) navClubs.style.display = plateformeAdmin ? '' : 'none';
   espaceCompteActiver(maSession.user.id);
+  try{await ofVerifiedOwner(maSession.user.id);if(profil?.role==='pending'||estResponsableEquipe())globalThis.CoachOffline?.clear();}catch{}
   return profil;
 }
 
@@ -10326,6 +10422,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  ofReset();
   ntClear();
   cmClear();
   sfClear();
@@ -10465,6 +10562,7 @@ async function televerserPhotoEquipe(file, input) {
 
 /* --- restauration de la session à l'ouverture --- */
 async function authRestaurer() {
+  if(navigator.onLine===false)return false;
   const brut = localStorage.getItem(AUTH_STORAGE);
   if (!brut) return false;
   try {
@@ -10476,6 +10574,7 @@ async function authRestaurer() {
       const u = await sbAuth('/auth/v1/user', { headers: authHeaders() });
       if (u && u.id) { maSession.user = u; }
     } catch (e) {
+      if(ofNetworkFailure(e))throw e;
       // jeton expiré : on tente un rafraîchissement
       if (typeof authRenouveler === 'function' && await authRenouveler(true)) {
         await chargerProfil();
@@ -10496,14 +10595,15 @@ async function authRestaurer() {
     if (typeof authSurveiller === 'function') authSurveiller();
     return true;
   } catch (e) {
-    localStorage.removeItem(AUTH_STORAGE);
-    maSession = null;
+    if(!ofNetworkFailure(e))localStorage.removeItem(AUTH_STORAGE);
+    maSession = null; profil=null; plateformeAdmin=false; modeJoueuse=false;
     reinitialiserIdentiteClub();
     return false;
   }
 }
 
 function authDeconnexion() {
+  ofSignOut();
   ntPushSignOut();
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
   maSession = null; profil = null; plateformeAdmin = false; modeJoueuse = false;
@@ -10643,7 +10743,7 @@ function appliquerDroits() {
   const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
-  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter', 'commcenter', 'notifications'];
+  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter', 'commcenter', 'notifications', 'offline'];
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
@@ -10688,6 +10788,7 @@ function appliquerDroits() {
   if (joueuse) show('moi');
   else if (responsable && ['admin','donnees','medical'].includes(document.querySelector('.view.active')?.id?.replace('view-',''))) show('dashboard');
   ntStart();
+  void ofStart();
 }
 
 /* --- le joueur connecté est-il rattaché à une fiche ? --- */
@@ -11229,12 +11330,12 @@ async function initAuth() {
 function verrouillerPourJoueuse() {
   if (!estJoueuse()) return;
   document.querySelectorAll('input:not([type=checkbox]), select, textarea').forEach(el => {
-    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications')) return; // les réponses et filtres de communication restent accessibles
+    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications') || el.closest('#view-offline')) return; // les réponses et filtres de communication restent accessibles
     el.disabled = true;
     el.title = 'Consultation seule : demande à ton entraîneur pour toute modification.';
   });
   document.querySelectorAll('button:not(.auth-card button)').forEach(el => {
-    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications')) return;
+    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications') || el.closest('#view-offline')) return;
     const txt = (el.textContent || '').toLowerCase();
     if (/(ajouter|créer|enregistrer|supprimer|générer|vider|réinitialiser|envoyer|importer|effacer|modifier)/.test(txt)) {
       el.style.display = 'none';

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1117"><meta name="robots" content="noindex">
+<title>Coach TOUG Pro · Hors connexion</title>
+<link rel="icon" href="/icons/coachpro-192.png">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#0d1117;--panel:#17212c;--line:#31404e;--text:#e9eef4;--muted:#a5b2bf;--accent:#ffad64}
+body{margin:0;background:radial-gradient(ellipse at 80% 5%,#223344 0%,var(--bg) 55%);color:var(--text);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(880px,100%);margin:0 auto;padding:22px max(16px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}header img{width:52px;height:52px;border-radius:14px}header h1{font-size:22px;margin:0}header p{margin:0;font-size:14px;color:var(--muted)}
+.panel{padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--panel);margin:15px 0;min-width:0}.panel h2{margin:0 0 8px;font-size:20px}.hint{color:var(--muted);font-size:14px;overflow-wrap:anywhere}.status{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--accent);margin:10px 0;overflow-wrap:anywhere}
+label{display:block;margin:12px 0 6px;font-weight:700}input{width:100%;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;font-size:16px}
+button,.link{min-height:44px;padding:10px 15px;border-radius:10px;border:1px solid var(--line);color:var(--text);background:#253444;font:inherit;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.primary{background:#f28a35;color:#111820;border-color:#f28a35}button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.entry{display:grid;grid-template-columns:104px 1fr;gap:12px;border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}.entry:first-child{border-top:0}.entry h3{margin:0;font-size:16px}.entry small{color:var(--muted)}.date{font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+@media(max-width:570px){main{padding-top:15px}.panel{padding:14px}.actions>*{flex:1 1 100%}.entry{grid-template-columns:minmax(0,1fr);gap:4px}header h1{font-size:20px}}
+</style>
+</head>
+<body><main>
+<header><img src="/icons/coachpro-192.png" alt=""><div><h1>Coach TOUG Pro</h1><p>Planning hors connexion · lecture seule</p></div></header>
+<div id="ovNetwork" class="status" role="status"></div>
+<section class="panel" id="ovLocked">
+<h2>Déverrouiller ta copie</h2><p class="hint" id="ovInfo"></p>
+<form id="ovForm">
+<label for="ovPassword">Phrase secrète de la copie</label><input id="ovPassword" type="password" autocomplete="off" maxlength="256" required>
+<div class="actions"><button class="primary" id="ovUnlock" type="submit">Ouvrir le planning</button></div>
+</form>
+<p id="ovError" class="status" role="status" hidden></p>
+<div class="actions"><a class="link" href="/" id="ovReturn">Retour à Coach TOUG Pro</a><button type="button" id="ovDelete">Retirer la copie de cet appareil</button></div>
+<p class="hint">Cette copie est chiffrée et valable 24 heures. Elle ne contient ni fiches individuelles, ni données médicales, ni notes du coach. Un changement des droits sur le serveur ne peut pas être contrôlé tant que l'appareil est hors ligne.</p>
+</section>
+<section id="ovUnlocked" hidden>
+<section class="panel"><h2 id="ovTeam"></h2><p id="ovDates" class="hint"></p><div id="ovRefreshStatus" class="status" role="status"></div>
+<div class="actions"><button class="primary" id="ovRefresh" type="button">Actualiser la copie</button><button id="ovLock" type="button">Verrouiller</button><a class="link" href="/">Ouvrir Coach TOUG Pro</a></div>
+</section>
+<section class="panel"><h2>Séances programmées</h2><div id="ovSessions"></div></section>
+<section class="panel"><h2>Prochaines rencontres</h2><div id="ovMatches"></div></section>
+<p class="hint">Aucune modification ni donnée hors ligne n'est envoyée au club. Les horaires affichés sont ceux de la dernière copie réussie.</p>
+</section>
+</main><script src="/offline-core.js"></script><script src="/offline-view.js"></script></body></html>

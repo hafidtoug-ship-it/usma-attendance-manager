@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "USMA CoachPro",
-  "short_name": "USMA CoachPro",
-  "description": "Application de gestion et de suivi de l'équipe USMA.",
+  "name": "Coach TOUG Pro",
+  "short_name": "Coach TOUG Pro",
+  "description": "Gestion professionnelle du basketball pour les entraîneurs, le staff et les joueurs.",
   "lang": "fr-DZ",
   "start_url": "/",
   "scope": "/",
@@ -17,9 +17,15 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/icons/usma-app.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "/icons/coachpro-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/coachpro-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

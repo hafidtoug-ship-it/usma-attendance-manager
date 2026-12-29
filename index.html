@@ -840,6 +840,32 @@ body{isolation:isolate}
 .stats-month-row .stats-trend-track{grid-column:1/-1}
 .stats-goals .stats-individual-card strong{font-size:16px}
 .stats-goals .stats-individual-card p{margin:6px 0;overflow-wrap:anywhere}
+
+/* Backup center — existing CoachPro theme, responsive mobile controls. */
+#view-donnees .bk-center{min-width:0}
+#view-donnees .bk-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#view-donnees .bk-metrics>div{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:12px;display:grid;gap:7px}
+#view-donnees .bk-metrics span{font-size:13px;color:var(--muted)}
+#view-donnees .bk-metrics strong{font-size:17px;overflow-wrap:anywhere}
+#view-donnees .bk-actions{display:grid;gap:6px;margin-bottom:12px}
+#view-donnees .bk-center select,#view-donnees .bk-center input:not([type=checkbox]):not([type=file]){width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box}
+#view-donnees .bk-center button,#view-donnees .bk-center .file-btn{min-height:44px;white-space:normal}
+#view-donnees .bk-center h3{margin:0 0 12px;font-size:17px}
+#view-donnees .bk-center label{font-size:14px}
+#view-donnees .bk-status{min-height:1.4em;margin-top:10px;color:var(--green);overflow-wrap:anywhere}
+#view-donnees .bk-bad{color:var(--red)}
+#view-donnees .bk-grid{margin-bottom:14px}
+#view-donnees .bk-archive-info{display:flex;flex-direction:column;gap:5px;margin:12px 0;overflow-wrap:anywhere}
+#view-donnees .bk-counts{display:grid;gap:0;margin:8px 0}
+#view-donnees .bk-count{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#view-donnees .bk-modules{display:grid;gap:9px;margin:14px 0}
+#view-donnees .bk-modules label{display:flex;gap:9px;align-items:center}
+#view-donnees .bk-passwords{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#view-donnees .bk-passwords label{display:grid;gap:6px}
+#view-donnees .bk-result{display:grid;gap:6px;margin:10px 0}
+#view-donnees .bk-result:empty{display:none}
+#view-donnees .bk-center details summary{cursor:pointer;margin:8px 0}
+@media(max-width:600px){#view-donnees .bk-metrics{grid-template-columns:1fr 1fr}#view-donnees .bk-metrics>div:first-child{grid-column:1/-1}#view-donnees .bk-passwords{grid-template-columns:1fr}#view-donnees .bk-center .row-btns{align-items:stretch}#view-donnees .bk-center .row-btns>*{flex:1 1 160px}}
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">
@@ -881,7 +907,7 @@ body{isolation:isolate}
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="collective">📊 Efficacité collective</button><button class="nav-item" data-view="matchlive">⏱️ Feuille en direct</button><button class="nav-item" data-view="postmatch">📋 Bilan automatique</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
-      <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="clubs" id="navGestionClubs" style="display:none">🏢 Gestion des clubs</button><button class="nav-item" data-view="donnees">💾 Données</button></div>
+      <div class="nav-group"><div class="nav-group-title">ADMINISTRATION</div><button class="nav-item" data-view="admin">🔑 Comptes &amp; accès</button><button class="nav-item" data-view="clubs" id="navGestionClubs" style="display:none">🏢 Gestion des clubs</button><button class="nav-item" data-view="donnees">💾 Sauvegardes &amp; données</button></div>
       <button class="nav-item" data-view="help" id="navCoachProHelp">📘 Guide & assistance</button>
     </nav>
 </div>
@@ -2186,19 +2212,50 @@ body{isolation:isolate}
 
       <!-- ============ DONNEES ============ -->
       <section class="view" id="view-donnees">
-        <div class="grid2">
-          <div class="panel">
-            <div class="panel-head"><h2>Sauvegarde &amp; restauration</h2></div>
-            <p class="hint mb">Toutes les données restent dans ton navigateur. Exporte un fichier .json pour les garder en sécurité ou les transférer sur un autre appareil.</p>
-            <div class="row-btns">
-              <button class="primary" id="btnExport">⬇️ Exporter toutes mes données (.json)</button>
-              <label class="file-btn">⬆️ Importer une sauvegarde
-                <input type="file" id="importFile" accept=".json" hidden>
-              </label>
-              <button class="danger" id="btnWipe">🗑️ Tout effacer</button>
-            </div>
-            <div class="hint" id="storageInfo"></div>
+        <div class="panel bk-center">
+          <div class="panel-head"><h2>Centre de sauvegarde</h2><button type="button" id="bkReload" class="ghost sm">Actualiser</button></div>
+          <p class="hint" id="bkScope"></p>
+          <div class="bk-metrics">
+            <div><span>Dernière archive</span><strong id="bkLast">—</strong></div>
+            <div><span>Archives conservées</span><strong id="bkTotal">0</strong></div>
+            <div><span>Taille de la dernière</span><strong id="bkSize">—</strong></div>
           </div>
+          <div class="bk-actions"><label for="bkLabel">Nom de la sauvegarde</label><div class="form-row wrap"><input id="bkLabel" maxlength="120" placeholder="Ex. Avant le prochain match" class="grow"><button class="primary" type="button" id="bkCreate">Créer une sauvegarde cloud</button></div></div>
+          <p class="hint">Archive datée des données déjà enregistrées sur Supabase, limitée au compte, au club et à l’équipe actifs. Les saisies locales en attente ne font pas partie de cette archive.</p>
+          <p id="bkStatus" class="bk-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="grid2 bk-grid">
+          <div class="panel bk-center">
+            <h3>Historique et contenu</h3>
+            <label for="bkSelect">Choisir une archive</label><select id="bkSelect"></select>
+            <div id="bkArchiveInfo" class="bk-archive-info"></div>
+            <details><summary>Voir les données archivées</summary><div id="bkCounts" class="bk-counts"></div></details>
+            <p class="hint">Les archives conservent les enregistrements et les références des photos, pas les fichiers photo eux-mêmes, les mots de passe ou les comptes de connexion. Les données restent confidentielles.</p>
+          </div>
+          <div class="panel bk-center">
+            <h3>Restauration sécurisée</h3>
+            <p class="hint">Ajouter uniquement des éléments absents de la bibliothèque. Les éléments actuels ayant le même identifiant ne sont jamais remplacés.</p>
+            <div class="bk-modules">
+              <label><input type="checkbox" id="bk-module-plays" checked> Systèmes tactiques</label>
+              <label><input type="checkbox" id="bk-module-exos" checked> Exercices</label>
+              <label><input type="checkbox" id="bk-module-seances" checked> Séances enregistrées</label>
+              <label><input type="checkbox" id="bk-module-notes" checked> Notes &amp; scouting</label>
+            </div>
+            <div class="row-btns"><button type="button" class="ghost" id="bkPreview">Simuler la restauration</button><button type="button" class="primary" id="bkApply" disabled>Récupérer les éléments manquants</button></div>
+            <div id="bkPreviewResult" class="bk-result" aria-live="polite"></div>
+            <p class="hint">Une archive de sécurité est créée automatiquement avant toute récupération. Les données relationnelles (effectif, scores, présences ou médical) sont archivées pour consultation et export, pas réinjectées automatiquement.</p>
+          </div>
+        </div>
+        <div class="panel bk-center">
+          <h3>Copie sur ton appareil · chiffrée</h3>
+          <p class="hint">Pour protéger les données sportives et médicales, utilise un mot de passe personnel d’au moins 10 caractères. Il n’est pas enregistré et ne peut pas être récupéré par l’application.</p>
+          <div class="bk-passwords"><label>Mot de passe de l’archive<input id="bkPassword" type="password" minlength="10" autocomplete="new-password" placeholder="10 caractères minimum"></label><label>Confirmer pour exporter<input id="bkPasswordConfirm" type="password" minlength="10" autocomplete="new-password" placeholder="Même mot de passe"></label></div>
+          <div class="row-btns"><button type="button" class="primary" id="bkExport">Exporter l’archive chiffrée</button><label class="file-btn">Vérifier un fichier chiffré<input id="bkFile" type="file" accept=".json,application/json" hidden></label></div>
+          <div id="bkFileResult" class="bk-result" aria-live="polite"></div>
+          <p class="hint">La vérification d’un fichier ne modifie aucune donnée. Pour restaurer, choisis une archive du même compte dans l’historique cloud.</p>
+        </div>
+        <div class="grid2">
+          <div class="panel"><div class="panel-head"><h2>État local de l’appareil</h2></div><div class="hint" id="storageInfo"></div><p class="hint">Ces compteurs décrivent l’état affiché sur cet appareil. Les archives du centre sont conservées sur Supabase.</p></div>
           <div class="panel">
             <div class="panel-head"><h2>Exporter en CSV (Excel)</h2></div>
             <p class="hint mb">Ouvre le fichier directement dans Excel ou Google Sheets pour aller plus loin.</p>
@@ -2215,7 +2272,7 @@ body{isolation:isolate}
             <h2>Synchronisation Supabase (cloud)</h2>
             <span class="hint" id="cloudInfo"></span>
           </div>
-          <p class="hint mb">L'application fonctionne toujours en local. Quand le cloud est configuré et joignable, tes données sont aussi envoyées sur ton projet Supabase, ce qui te permet de les retrouver sur un autre appareil. Sans réseau au gymnase, tout continue de fonctionner : les modifications partent dès que la connexion revient.</p>
+          <p class="hint mb">Les données métier sont synchronisées dans les tables du club. Vérifie les saisies en attente avant de recharger les données de cet appareil.</p>
           <div class="row-btns">
             <button class="ghost" id="btnCloudPull">⬇️ Charger les données du club</button>
           </div>
@@ -2287,6 +2344,7 @@ body{isolation:isolate}
 
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
+<script src="/backup-center.js?v=1"></script>
 <script>
 /* =========================================================
    VALIDATION DES FICHIERS IMPORTÉS
@@ -2657,11 +2715,14 @@ const TITRES = {
   dashboard: 'Tableau de bord', effectif: 'Effectif', presences: 'Présences', planning: 'Planning',
   matchs: 'Matchs & Feuille de marque', calendrier: 'Calendrier & Classement', stats: 'Statistiques', pct: 'Calculateur de pourcentage',
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
-  rapports: 'Rapports PDF', donnees: 'Données',
+  rapports: 'Rapports PDF', donnees: 'Sauvegardes & données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
   admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique', commcenter: 'Communication interne', notifications: 'Notifications et rappels', offline: 'Hors connexion'
 };
 function show(view) {
+  if(backupCenter?.isRestoring()&&view!=='donnees'){toast('Restauration en cours : attends la confirmation.');return;}
+  if(view!=='donnees'&&backupCenter?.active())backupCenter.reset();
+  if(view==='donnees'&&typeof estResponsableEquipe==='function'&&estResponsableEquipe())view='dashboard';
   if(view!=='commcenter'&&$('#view-commcenter')?.classList.contains('active')&&cmCurrent()&&!cmConfirmLeave())return;
   if(view!=='commcenter'&&$('#view-commcenter')?.classList.contains('active'))cmClear();
   if(view!=='staffcenter'&&$('#view-staffcenter')?.classList.contains('active')&&sfCurrent()&&!sfConfirmLeave())return;
@@ -2723,7 +2784,7 @@ function show(view) {
   if (view === 'matchs') { renderMatchs(); if (typeof renderConvocation === 'function') renderConvocation(); }
   if (view === 'pct') renderPct();
   if (view === 'seances') renderExos();
-  if (view === 'donnees') renderStorageInfo();
+  if (view === 'donnees') {renderStorageInfo();void backupCenter?.open();}
   if (view === 'rapports') { renderRapports(); if (typeof renderRapAssiduiteInfo === 'function') renderRapAssiduiteInfo(); }
   if (view === 'effectif') renderEffectif();
   if (view === 'presences') {
@@ -8499,70 +8560,14 @@ $('#noteList').addEventListener('click', async e => {
 /* =========================================================
    DONNÉES
    ========================================================= */
+let backupCenter=null;
+function backupScope(){try{if(!estConnecte()||estJoueuse()||estResponsableEquipe()||profil?.role==='pending'||!ldUuid(maSession.user.id)||!ldUuid(CLUB_ID)||!ldUuid(TEAM_ID))return null;return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID};}catch{return null;}}
+function backupReady(){try{return !!backupScope()&&!principalEnChargement&&!syncEnCours&&!fileAttente.length&&localStorage.getItem('coachpro_principal_pending')!=='1';}catch{return false;}}
+function initBackupCenter(){if(!globalThis.CoachBackupCenter)return;backupCenter=CoachBackupCenter.create({scope:backupScope,scopeLabel:()=>[organisationCourante.clubName||db.club,organisationCourante.teamName,organisationCourante.season||db.saison].filter(Boolean).join(' · '),table:q=>sbTable(q),rpc:(name,body)=>sbAuth('/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body)}),local:()=>db,ready:backupReady,accept:(value,c)=>{if(!CoachBackupCenter.sameScope(c,backupScope()))throw Error('Compte ou équipe modifié.');for(const k of Object.keys(value))db[k]=value[k];try{const json=JSON.stringify(db);localStorage.setItem('coachpro_basket_v1',json);localStorage.setItem('coachpro_basket_v1_user_'+c.uid,json);}catch{}renderStorageInfo();renderPlays();},download:(name,value)=>download(name,value,'application/json')});backupCenter.bind();}
 function renderStorageInfo() {
   const taille = new Blob([JSON.stringify(db)]).size;
   $('#storageInfo').textContent = `Enregistré : ${db.joueurs.length} joueurs · ${db.matchs.length} matchs · ${db.presences.length} feuilles de présence · ${db.planning.length} événements · ${db.plays.length} systèmes · ${db.seances.length} séances · ${db.notes.length} notes (${(taille / 1024).toFixed(1)} Ko).`;
 }
-$('#btnExport').addEventListener('click', () => {
-  download('coachpro-basket-sauvegarde-' + todayISO() + '.json', JSON.stringify(db, null, 2), 'application/json');
-  toast('Sauvegarde exportée.');
-});
-$('#importFile').addEventListener('change', async e => {
-  const f = e.target.files[0];
-  e.target.value = '';
-  if (!f) return;
-
-  // 1. lecture contrôlée : taille, extension, JSON valide
-  let brut;
-  try { brut = await lireFichierJson(f); }
-  catch (err) { return toast('Import refusé : ' + err.message, true); }
-
-  // 2. sauvegarde Coach Toug -> validation stricte champ par champ
-  const estCoachToug = brut && typeof brut === 'object' &&
-    (brut.joueurs || brut.matchs || brut.presences || brut.planning);
-  const estAutreApp = brut && typeof brut === 'object' &&
-    (brut.players || brut.trainings || brut.matches || brut.teams);
-
-  let valide;
-  if (estCoachToug) {
-    valide = validerSauvegarde(brut);
-  } else if (estAutreApp) {
-    const conv = convertirBackup(brut);
-    if (!conv) return toast('Format non reconnu : le fichier ne contient aucune donnée exploitable.', true);
-    valide = validerSauvegarde(conv.db);
-    valide.rapport.accepte.push('conversion');
-  } else {
-    return toast('Ce fichier ne ressemble pas à une sauvegarde connue.', true);
-  }
-
-  // 3. on montre ce qui a été retenu AVANT de remplacer quoi que ce soit
-  const r = valide.rapport;
-  if (!valide.ok) {
-    let msg = 'Aucune donnée exploitable dans ce fichier.';
-    if (r.refuse.length) msg += '\n\nÉléments refusés :\n- ' + r.refuse.slice(0, 6).join('\n- ');
-    return toast('Import annulé : ' + msg.replace(/\n+/g, ' '), true);
-  }
-  let apercu = 'Contenu vérifié : ' + resumeRapport(r) + '.';
-  if (r.refuse.length) apercu += '\n\nRefusés (' + r.refuse.length + ') :\n- ' + r.refuse.slice(0, 6).join('\n- ') +
-    (r.refuse.length > 6 ? '\n- …' : '');
-  apercu += '\n\nAttention : ton contenu actuel sera remplacé. Pense à exporter avant si tu veux le garder.';
-
-  // 4. sauvegarde de secours automatique avant remplacement
-  try { localStorage.setItem('coachpro_avant_import', JSON.stringify(db)); } catch (err) { }
-
-  const boite = await confirmerImport(apercu);
-  if (!boite) {
-    // import annulé : on nettoie la sauvegarde de secours
-    try { localStorage.removeItem('coachpro_avant_import'); } catch (err) { }
-    return toast('Import annulé. Tes données sont intactes.');
-  }
-
-  db = valide.db;
-  save(); renderAll();
-  toast('Import terminé : ' + resumeRapport(r) +
-    (r.refuse.length ? ' — ' + r.refuse.length + ' élément(s) refusé(s)' : '') + '.');
-});
-
 /* Confirmation d'import : modale maison, avec le détail de ce qui a été validé. */
 function confirmerImport(texte) {
   return new Promise(resolve => {
@@ -8655,12 +8660,6 @@ function convertirBackup(src) {
   return { db: out, resume };
 }
 function hash(txt) { let h = 0; for (let i = 0; i < txt.length; i++) { h = ((h << 5) - h + txt.charCodeAt(i)) | 0; } return h; }
-$('#btnWipe').addEventListener('click', () => {
-  if (!confirm('Effacer définitivement TOUTES les données (joueurs, matchs, séances, notes) ?')) return;
-  db = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  db.exos = exosBase();
-  save(); renderAll(); toast('Tout a été effacé.');
-});
 $('#csvJoueurs').addEventListener('click', () => {
   const rows = [['N°', 'Nom', 'Poste', 'Taille (cm)', 'Naissance', 'Disponible', 'Note']];
   db.joueurs.forEach(j => rows.push([j.num, j.nom, j.poste, j.taille, j.naissance, j.dispo === false ? 'Non' : 'Oui', j.note]));
@@ -10461,6 +10460,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  backupCenter?.reset();
   ofReset();
   ntClear();
   cmClear();
@@ -11486,6 +11486,7 @@ let organisationCourante = { clubName: '', teamName: '', season: '', teamPhotoPa
 let roleDansClub = null; // Rôle attribué dans le club actif, distinct du rôle global du compte.
 function espaceCompteActiver(userId) {
   if (!userId) return;
+  backupCenter?.reset();
   const uidCompte = String(userId), actif = localStorage.getItem('coachpro_active_user');
   if (actif === uidCompte) return;
   tacticIdentityReset();
@@ -11581,6 +11582,7 @@ function principalProgrammer() {
 }
 
 async function principalSauver(silencieux) {
+  if(backupCenter?.isRestoring()){principalProgrammer();return false;}
   if (principalEnChargement || !estConnecte() || estJoueuse()) return false;
   try {
     const lignes = await sbTable('coachpro_workspace?on_conflict=club_id,team_id,owner_id,workspace_key', {
@@ -11605,6 +11607,7 @@ async function principalSauver(silencieux) {
    LECTURE : on tire l'état du club depuis Supabase
    ========================================================= */
 async function syncChargerTout() {
+  if(backupCenter?.isRestoring())return false;
   if (typeof estConnecte !== 'function' || !estConnecte()) return false;
   majEtatSync('Chargement depuis le club…');
   try {
@@ -11998,6 +12001,7 @@ function initSyncUI() {
     log.textContent = fileAttente.length ? fileAttente.length + ' élément(s) encore en attente.' : 'Tout est envoyé au club.';
   });
   if (tirer) tirer.addEventListener('click', async () => {
+    if(!backupReady()||backupCenter?.isBusy())return toast('Attends la synchronisation ou la fin de l’opération en cours.',true);
     const log = document.getElementById('cloudLog');
     if (!confirm('Recharger les données du club et remplacer ce qui est affiché sur cet appareil ?')) return;
     log.textContent = 'Chargement…';
@@ -13591,6 +13595,7 @@ function pdfCalendrier() {
   if (!db.pctZones) db.pctZones = JSON.parse(JSON.stringify(DEFAULT_STATE.pctZones));
 
   renderAll();
+  if (typeof initBackupCenter === 'function') initBackupCenter();
   if (typeof initCloudUI === 'function') initCloudUI();
   if (typeof initAuth === 'function') initAuth();
   if (typeof initSyncUI === 'function') initSyncUI();

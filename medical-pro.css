@@ -48,3 +48,7 @@
  #medicalProRoot .mp-hero{grid-template-columns:minmax(0,1fr) auto}
  #medicalProRoot button{white-space:normal;max-width:100%}
 }
+
+#medicalProRoot .mp-history-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#medicalProRoot .mp-history-meta>div{display:grid;gap:4px;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){#medicalProRoot .mp-history-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}

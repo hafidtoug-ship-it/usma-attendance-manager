@@ -2725,7 +2725,6 @@ const TITRES = {
 function show(view) {
   if(typeof estKine==='function'&&estKine())view='medical';
   if(view!=='medical'&&medicalPro?.active()){if(!medicalPro.confirmLeave())return;medicalPro.clear();}
-  if(view==='medical'&&estResponsableEquipe()&&!estKine())view='dashboard';
   if(backupCenter?.isRestoring()&&view!=='donnees'){toast('Restauration en cours : attends la confirmation.');return;}
   if(view!=='donnees'&&backupCenter?.active())backupCenter.reset();
   if(view==='donnees'&&typeof estResponsableEquipe==='function'&&estResponsableEquipe())view='dashboard';
@@ -3209,7 +3208,7 @@ function saveAttendanceSoft() {
 let medicalContext=null, medicalPro=null;
 function estKine(){return !!medicalContext&&!!estConnecte()&&profil?.role==='pending';}
 function medicalRpc(action,args={}){return sbAuth('/rest/v1/rpc/coachpro_medical',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_action:action,p_args:args})});}
-function medicalScope(){try{if(!estConnecte())return null;if(estKine())return {uid:maSession.user.id,club:medicalContext.club,team:medicalContext.team,mode:'kin'};if(profil?.role==='pending'||estResponsableEquipe()||!CLUB_ID||!TEAM_ID)return null;return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID,mode:estJoueuse()?'player':'coach'};}catch{return null;}}
+function medicalScope(){try{if(!estConnecte())return null;if(estKine())return {uid:maSession.user.id,club:medicalContext.club,team:medicalContext.team,mode:'kin'};if(profil?.role==='pending'||!CLUB_ID||!TEAM_ID)return null;return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID,mode:estJoueuse()?'player':'coach'};}catch{return null;}}
 function medicalReset(){medicalPro?.clear();medicalContext=null;}
 function initMedicalPro(){if(!globalThis.CoachMedicalPro||!$('#medicalProRoot'))return;medicalPro=CoachMedicalPro.create({scope:medicalScope,scopeLabel:()=>estKine()?[medicalContext.club_name,medicalContext.team_name,medicalContext.season].filter(Boolean).join(' · '):[organisationCourante.clubName,organisationCourante.teamName,organisationCourante.season].filter(Boolean).join(' · '),rpc:medicalRpc},$('#medicalProRoot'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&estKine())medicalPro?.clear();else if(!document.hidden&&estKine())void medicalCheckAccess(true);});
@@ -4242,7 +4241,7 @@ async function decisionLoad(refresh=false){
       decisionReadByIds(s,'players','id',memberIds,club+'&select=id,club_id,full_name,player_number,position,is_active,is_available'),
       decisionReadByIds(s,'attendance','session_id',sessionRows.map(x=>x.id),club+'&select=id,club_id,player_id,session_id,status'),
       decisionReadByIds(s,'match_player_stats','match_id',matchIds,club+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
-      (typeof estResponsableEquipe==='function'&&estResponsableEquipe())?Promise.resolve(null):decisionReadByIds(s,'medical_records','player_id',memberIds,club+'&actual_return=is.null&select=id,club_id,player_id').catch(()=>null)
+      medicalRpc('status',{club:c.club,team:c.team}).then(rows=>Array.isArray(rows)?rows:null).catch(()=>null)
     ]);
     if(!decisionValid(s))return;
     const memberSet=new Set(memberIds),sessionSet=new Set(sessionRows.map(x=>x.id)),matchSet=new Set(matchIds);
@@ -4252,7 +4251,7 @@ async function decisionLoad(refresh=false){
     let training=null;
     if(trainingRows){try{training=new Map();trainingRows.forEach(r=>{const row=planProRow(r,c);if(!row)throw new Error('Fiche non reconnue');training.set(row.workspace_key,row);});}catch{training=null;}}
     if(draftRows!==null){try{s.row=decisionDraftRow(draftRows,c);s.draftReady=true;}catch{s.draftReady=false;}}
-    s.data={day,loadedAt:new Date().toLocaleString('fr-FR'),players:players.filter(p=>p.club_id===c.club&&memberSet.has(p.id)),matches:matchRows,sessions:sessionRows,attendance:attendance.filter(a=>a.club_id===c.club&&memberSet.has(a.player_id)&&sessionSet.has(a.session_id)),matchStats:stats.filter(x=>x.club_id===c.club&&memberSet.has(x.player_id)&&matchSet.has(x.match_id)),openMedical:medical===null?null:new Set(medical.filter(m=>m.club_id===c.club&&memberSet.has(m.player_id)).map(m=>m.player_id)),training,calendarReady:calendarRows!==null,principalReady:principalRows!==null,calendar:Array.isArray(cal.calendrier)?cal.calendrier:[],planning:[...(Array.isArray(cal.planning)?cal.planning:[]),...(Array.isArray(principal.planning)?principal.planning:[])],extras:principal.matchExtras&&typeof principal.matchExtras==='object'?principal.matchExtras:{}};
+    s.data={day,loadedAt:new Date().toLocaleString('fr-FR'),players:players.filter(p=>p.club_id===c.club&&memberSet.has(p.id)),matches:matchRows,sessions:sessionRows,attendance:attendance.filter(a=>a.club_id===c.club&&memberSet.has(a.player_id)&&sessionSet.has(a.session_id)),matchStats:stats.filter(x=>x.club_id===c.club&&memberSet.has(x.player_id)&&matchSet.has(x.match_id)),openMedical:medical===null?null:new Set(medical.filter(m=>memberSet.has(m.id)&&m.open_count>0).map(m=>m.id)),training,calendarReady:calendarRows!==null,principalReady:principalRows!==null,calendar:Array.isArray(cal.calendrier)?cal.calendrier:[],planning:[...(Array.isArray(cal.planning)?cal.planning:[]),...(Array.isArray(principal.planning)?principal.planning:[])],extras:principal.matchExtras&&typeof principal.matchExtras==='object'?principal.matchExtras:{}};
     // Exclure les rencontres dont les statistiques n'ont pas été demandées.
     s.data.matchesForStats=new Set(matchIds);
     s.options=decisionUpcoming(s.data,day,decisionDraftMatches(s.row));decisionOpenDraft(s,s.options.some(m=>m.key===previousKey)?previousKey:s.options[0].key);
@@ -10792,7 +10791,7 @@ function appliquerDroits() {
   const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'seances', 'notes',
                      'rapports', 'donnees', 'admin'];
-  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter', 'commcenter', 'notifications', 'offline'];
+  const interditsResponsable = ['admin', 'donnees', 'staffcenter', 'commcenter', 'notifications', 'offline'];
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
@@ -10836,7 +10835,7 @@ function appliquerDroits() {
   const bs = document.getElementById('btnSauver'); if (bs) bs.style.display = joueuse ? 'none' : '';
   const bc = document.getElementById('btnCloud'); if (bc) bc.style.display = 'none';
   if (joueuse) show('moi');
-  else if (responsable && ['admin','donnees','medical'].includes(document.querySelector('.view.active')?.id?.replace('view-',''))) show('dashboard');
+  else if (responsable && ['admin','donnees'].includes(document.querySelector('.view.active')?.id?.replace('view-',''))) show('dashboard');
   ntStart();
   void ofStart();
 }
@@ -11638,15 +11637,16 @@ async function syncChargerTout() {
       if (id) matchExtrasLocaux[id] = { lieu: m.lieu || 'Domicile', comp: m.comp || 'Championnat', selection: m.selection || null };
     });
     principalEnChargement = true;
-    const [joueurs, seances, presences, matchs, stats, blessures, principalRows] = await Promise.all([
+    const [joueurs, seances, presences, matchs, stats, blessures, principalRows, managerMedical] = await Promise.all([
       sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id&order=player_number'),
       sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type,session_time&order=session_date'),
       sbTable('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late'),
       sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
       sbTable('match_player_stats?club_id=eq.' + CLUB_ID + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
-      sbTable('medical_records?club_id=eq.' + CLUB_ID + '&select=player_id,injury_date,expected_return,actual_return,certificate_status'),
+      estResponsableEquipe()?Promise.resolve([]):sbTable('medical_records?club_id=eq.' + CLUB_ID + '&select=player_id,injury_date,expected_return,actual_return,certificate_status'),
       sbTable('coachpro_workspace?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID +
-        '&owner_id=eq.' + maSession.user.id + '&workspace_key=eq.principal&select=workspace_data,updated_at').catch(() => [])
+        '&owner_id=eq.' + maSession.user.id + '&workspace_key=eq.principal&select=workspace_data,updated_at').catch(() => []),
+      estResponsableEquipe()?medicalRpc('status',{club:CLUB_ID,team:TEAM_ID}).then(rows=>{if(!Array.isArray(rows))throw Error('Disponibilités médicales non vérifiées');return rows;}):Promise.resolve(null)
     ]);
 
     const membresJoueurs = await sbTable('team_members?team_id=eq.' + TEAM_ID + '&member_role=eq.player&select=player_id');
@@ -11739,6 +11739,7 @@ async function syncChargerTout() {
     const parJoueur = {};
     db.blessures.forEach(b => { if (!b.clos) parJoueur[b.playerId] = b; });
     db.joueurs.forEach(j => { j.indispo = parJoueur[j.id] ? (parJoueur[j.id].retour || 'en cours') : null; j.dispo = !j.indispo; });
+    if(managerMedical){const by=new Map(managerMedical.map(r=>[r.id,r]));db.joueurs.forEach(j=>{const r=by.get(j.id);if(!r)return;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;j.dispo=!open;});}
 
     syncDispo = true;
     principalEnChargement = false;

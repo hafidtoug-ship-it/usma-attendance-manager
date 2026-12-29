@@ -1,0 +1,2 @@
+-- Schedule only the dedicated CoachPro dispatcher; worker is still disabled until release verification.
+select cron.schedule('coachpro-mobile-push-every-five-minutes','*/5 * * * *','select coachpro_push_private.dispatch()');

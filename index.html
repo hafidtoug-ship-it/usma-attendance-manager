@@ -694,6 +694,12 @@ body{isolation:isolate}
 @media(max-width:600px){#view-postmatch .panel-head{align-items:flex-start;flex-wrap:wrap}.pm-q{gap:5px}.pm-score-head{font-size:13px}.pm-source{padding:9px}}
 
 
+/* Installation mobile and accessible push settings. */
+.nt-mobile-install{padding:12px 0 16px;border-bottom:1px solid var(--line);margin-bottom:12px;min-width:0}
+.nt-mobile-install h3{margin:0 0 6px}.nt-mobile-install p{line-height:1.55;overflow-wrap:anywhere}.nt-mobile-auth{margin:8px 0 14px}.nt-mobile-auth summary,#view-notifications summary{cursor:pointer;color:var(--orange2);font-weight:700}
+#view-notifications button,#ntAuthInstallBtn{touch-action:manipulation;min-height:44px}
+#view-notifications [hidden],#ntAuthInstallBtn[hidden]{display:none!important}
+@media(max-width:650px){#view-notifications .nt-toolbar{display:grid;grid-template-columns:minmax(0,1fr)}#view-notifications .nt-toolbar button{width:100%;white-space:normal}#view-notifications .nt-mobile-install{max-width:100%;overflow-wrap:anywhere}}
 /* Notifications — adaptable without horizontal overflow on phone. */
 #ntBell{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%;flex-shrink:0}
 #ntBell.hidden,#ntBadge.hidden{display:none!important}
@@ -775,10 +781,11 @@ body{isolation:isolate}
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="/icons/usma-app.svg">
+<link rel="icon" type="image/png" href="/icons/coachpro-192.png">
+<link rel="apple-touch-icon" href="/icons/coachpro-apple.png">
 <meta name="theme-color" content="#0d1117">
-<meta name="application-name" content="USMA CoachPro">
-<meta name="apple-mobile-web-app-title" content="USMA CoachPro">
+<meta name="application-name" content="Coach TOUG Pro">
+<meta name="apple-mobile-web-app-title" content="Coach TOUG Pro">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1656,10 +1663,14 @@ body{isolation:isolate}
           <p class="hint">Les rappels de séance et de convocation apparaissent la veille et le jour même. Les matchs du calendrier : jusqu’à trois jours avant. Les nouvelles communications : 30 jours. Marquer une notification comme lue ne confirme ni une présence ni une convocation.</p>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Alertes sur cet appareil</h2></div>
-          <p class="hint">Facultatives, sans information privée sur l’écran verrouillé. Les alertes sont générées pendant que CoachPro est ouvert. CoachPro ne peut pas encore envoyer de notification appareil lorsque l’application est fermée. Sur iPhone, ajoute l’application à l’écran d’accueil et autorise les notifications si l’option est disponible.</p>
+          <div class="panel-head"><h2>Application mobile et notifications push</h2></div>
+          <div class="nt-mobile-install"><h3>Installer Coach TOUG Pro</h3><p id="ntInstallInfo" class="hint"></p><button id="ntInstallBtn" type="button" class="primary sm" hidden>Installer l’application</button></div>
+          <div class="nt-mobile-install"><h3>Notifications push</h3><p class="hint">Sur les appareils compatibles, reçois des rappels même si Coach TOUG Pro est fermé. Aucun nom, résultat sportif ou message privé n’est affiché sur l’écran verrouillé. Le serveur vérifie les nouveaux rappels environ toutes les cinq minutes.</p>
+          <div id="ntPushStatus" class="lm-notice" role="status"></div>
+          <div class="nt-toolbar"><button id="ntPushEnable" type="button" class="primary sm" disabled>Activer les notifications push</button><button id="ntPushTest" type="button" class="ghost sm" disabled>Envoyer un test</button><button id="ntPushDisable" type="button" class="ghost sm" disabled>Désactiver les push</button></div></div>
+          <details><summary>Alertes locales de secours</summary><p class="hint">Si ton appareil ne permet pas les push, ces alertes fonctionnent uniquement pendant que Coach TOUG Pro est ouvert.</p>
           <div id="ntDeviceStatus" class="lm-notice" role="status"></div>
-          <div class="nt-toolbar"><button id="ntEnable" type="button" class="primary sm" disabled>Activer les alertes appareil</button><button id="ntDisable" type="button" class="ghost sm" disabled>Désactiver les alertes appareil</button></div>
+          <div class="nt-toolbar"><button id="ntEnable" type="button" class="ghost sm" disabled>Activer les alertes locales</button><button id="ntDisable" type="button" class="ghost sm" disabled>Désactiver les alertes locales</button></div></details>
         </div>
       </section>
 
@@ -2145,7 +2156,7 @@ body{isolation:isolate}
   <div class="auth-card">
     <div class="auth-brand"><span class="logo">🏀</span><div><strong>Coach Toug</strong><span>Basketball Suite</span></div></div>
     <h2 id="authTitre">Connexion</h2>
-    <p class="hint mb" id="authMessage">Connecte-toi à ton compte Coach TOUG Pro</p>
+    <p class="hint mb" id="authMessage">Connecte-toi à ton compte Coach TOUG Pro</p><details class="nt-mobile-auth"><summary>Installer sur iPhone ou Android</summary><p class="hint" id="ntAuthInstallInfo"></p><button id="ntAuthInstallBtn" type="button" class="ghost sm" hidden>Installer l’application</button></details>
 
     <div class="auth-form" id="authForm">
       <label for="authEmail">Adresse email</label>
@@ -6820,8 +6831,8 @@ function ntBadge(count){
 function ntClear(){
  ntState=null;ntBadge(null);
  if(ntEl('ntBell'))ntEl('ntBell').classList.add('hidden');
- for(const id of ['ntList','ntStatus','ntDeviceStatus','ntCounts'])if(ntEl(id))ntEl(id).textContent='';
- for(const id of ['ntMarkAll','ntEnable','ntDisable'])if(ntEl(id))ntEl(id).disabled=true;
+ for(const id of ['ntList','ntStatus','ntDeviceStatus','ntCounts','ntPushStatus'])if(ntEl(id))ntEl(id).textContent='';
+ for(const id of ['ntMarkAll','ntEnable','ntDisable','ntPushEnable','ntPushDisable','ntPushTest'])if(ntEl(id))ntEl(id).disabled=true;
 }
 function ntRequest(s,path,opts={}){
  if(!ntValid(s))return Promise.reject(Error('Contexte modifié.'));
@@ -6844,7 +6855,7 @@ function ntStorage(s){return 'coachpro-notif-device-v1:'+s.ctx.uid+':'+s.ctx.clu
 function ntPrefs(s){try{const x=JSON.parse(localStorage.getItem(ntStorage(s))||'null');if(x&&x.enabled===true&&Array.isArray(x.seen))return {enabled:true,seen:x.seen.filter(k=>typeof k==='string').slice(-1000)};}catch(e){}return {enabled:false,seen:[]};}
 function ntSavePrefs(s,p){try{localStorage.setItem(ntStorage(s),JSON.stringify(p));return true;}catch(e){return false;}}
 function ntDeviceSupported(){return typeof Notification!=='undefined'&&'serviceWorker' in navigator&&location.protocol==='https:';}
-function ntDeviceUI(s){
+function ntLocalDeviceUI(s){
  if(!ntValid(s))return;
  const enabled=ntPrefs(s).enabled,available=ntDeviceSupported(),permission=available?Notification.permission:'unsupported';
  ntEl('ntEnable').disabled=s.busy||!s.rows||!available||permission==='denied'||(enabled&&permission==='granted');
@@ -6867,7 +6878,7 @@ async function ntEnable(){
 }
 function ntDisable(){const s=ntState;if(!ntValid(s))return;try{localStorage.removeItem(ntStorage(s));}catch(e){}ntDeviceUI(s);}
 async function ntNotify(s){
- if(!ntValid(s)||!s.rows||!ntDeviceSupported()||Notification.permission!=='granted'||s.notifying)return;
+ if(!ntValid(s)||!s.rows||!ntDeviceSupported()||Notification.permission!=='granted'||s.notifying||s.push?.status?.active===true)return;
  s.notifying=true;
  const run=async()=>{
   if(!ntValid(s))return;
@@ -6880,7 +6891,7 @@ async function ntNotify(s){
   if(!ntSavePrefs(s,{enabled:true,seen:[...new Set([...old.seen,...s.rows.map(n=>n.notice_key)])].slice(-1000)}))return;
   try{
    // Same generic message for every role. Only opens the application, not a sensitive record.
-   await reg.showNotification('Coach TOUG Pro',{body:'De nouvelles informations sont disponibles. Ouvre CoachPro pour les consulter.',tag:'coachpro-notifications',icon:'/icons/usma-app.svg'});
+   await reg.showNotification('Coach TOUG Pro',{body:'De nouvelles informations sont disponibles. Ouvre CoachPro pour les consulter.',tag:'coachpro-notifications',icon:'/icons/coachpro-192.png'});
   }catch(e){if(ntValid(s)&&ntPrefs(s).enabled)ntSavePrefs(s,old);}
  };
  try{if(navigator.locks?.request)await navigator.locks.request('coachpro-notif-device-v1',run);else await run();}catch(e){}finally{s.notifying=false;}
@@ -6906,7 +6917,7 @@ async function ntRefresh(){
   if(!ntValid(s))return;
   s.rows=ntRows(s,r);ntEl('ntStatus').textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · dates selon l’heure locale de l’appareil.';
  }catch(e){if(ntValid(s)){s.rows=null;ntEl('ntStatus').textContent='Notifications indisponibles. Vérifie ta connexion ou ton affectation, puis actualise.';}}
- finally{if(ntValid(s)){s.busy=false;ntRender(s);void ntNotify(s);}}
+ finally{if(ntValid(s)){s.busy=false;ntRender(s);void ntPushPrepare(s).then(()=>{if(ntValid(s))void ntNotify(s);});}}
 }
 async function ntRead(keys){
  const s=ntState;if(!ntValid(s)||s.busy||!s.rows)return;
@@ -6924,6 +6935,7 @@ function ntStart(){
  if(!ntScope()){ntClear();return;}
  if(!ntTimer)ntTimer=setInterval(()=>{if(ntScope())void ntRefresh();else if(ntState)ntClear();},60000);
  if(!ntSame(ntState?.ctx,ntScope()))void ntRefresh();
+ if(ntOpenPushOnStart){ntOpenPushOnStart=false;show('notifications');}
 }
 ntEl('ntRefresh')?.addEventListener('click',()=>void ntRefresh());
 ntEl('ntEnable')?.addEventListener('click',()=>void ntEnable());
@@ -6937,6 +6949,132 @@ ntEl('ntList')?.addEventListener('click',e=>{
  const n=s.rows.find(x=>x.notice_key===(b.dataset.ntRead||b.dataset.ntOpen));if(!n)return;
  if(b.dataset.ntRead)void ntRead([n.notice_key]);else if(NT_DESTINATIONS.has(n.destination))show(n.destination);
 });
+/* Mobile push UI: no subscription without explicit user action, no secret in browser,
+   no backend claims when unavailable. Existing local alerts remain a fallback. */
+let ntInstallPrompt=null;
+let ntOpenPushOnStart=false;
+try{const loc=new URL(location.href);if(loc.searchParams.get('notifications')==='1'){ntOpenPushOnStart=true;loc.searchParams.delete('notifications');history.replaceState(history.state,'',loc.href);}}catch{}
+function ntStandalone(){return navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches===true;}
+function ntAppleMobile(){return /iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function ntInstallText(){
+ const text=ntStandalone()?'Coach TOUG Pro est installé sur cet appareil.':ntAppleMobile()?'iPhone / iPad : dans Safari, touche Partager, puis Sur l’écran d’accueil et Ajouter. Lance ensuite Coach TOUG Pro depuis son icône.':'Android : ouvre Chrome, menu ⋮, puis Installer l’application ou Ajouter à l’écran d’accueil.';
+ for(const id of ['ntInstallInfo','ntAuthInstallInfo']){const e=ntEl(id);if(e)e.textContent=text;}
+ for(const id of ['ntInstallBtn','ntAuthInstallBtn']){const e=ntEl(id);if(e){e.hidden=!ntInstallPrompt||ntStandalone();e.disabled=!ntInstallPrompt;}}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ntInstallPrompt=e;ntInstallText();});
+window.addEventListener('appinstalled',()=>{ntInstallPrompt=null;ntInstallText();});
+async function ntInstall(){
+ const p=ntInstallPrompt;if(!p)return;
+ ntInstallPrompt=null;try{await p.prompt();await p.userChoice;}catch{}ntInstallText();
+}
+for(const id of ['ntInstallBtn','ntAuthInstallBtn'])ntEl(id)?.addEventListener('click',()=>void ntInstall());
+ntInstallText();
+function ntPushPossible(){return ntDeviceSupported()&&'PushManager' in window&&(!ntAppleMobile()||ntStandalone());}
+function ntPushScopeKey(s){return [s.ctx.uid,s.ctx.club,s.ctx.team,s.ctx.player?'p':'c'].join(':');}
+const NT_PUSH_BINDING='coachpro-push-binding-v1';
+function ntPushBinding(){try{return localStorage.getItem(NT_PUSH_BINDING)||'';}catch{return '';}}
+function ntPushSaveBinding(v){try{if(v)localStorage.setItem(NT_PUSH_BINDING,v);else localStorage.removeItem(NT_PUSH_BINDING);}catch{}}
+function ntPushKey(s){
+ if(typeof s!=='string'||!/^[A-Za-z0-9_-]{87}$/.test(s))throw Error('Clé publique invalide.');
+ return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));
+}
+function ntPushEncode(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function ntPushRPC(s,action,sub){
+ const body={p_action:action,p_club:s.ctx.club,p_team:s.ctx.team,p_endpoint:sub.endpoint};
+ if(action==='register'){body.p_p256dh=ntPushEncode(sub.getKey('p256dh'));body.p_auth=ntPushEncode(sub.getKey('auth'));body.p_timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Algiers';}
+ return ntRequest(s,'/rest/v1/rpc/coachpro_push_device',{method:'POST',body:JSON.stringify(body)});
+}
+function ntDeviceUI(s){
+ if(!ntValid(s))return;
+ ntLocalDeviceUI(s);
+ const available=ntPushPossible(),permission=ntDeviceSupported()?Notification.permission:'unsupported',p=s.push||{},active=p.status?.active===true;
+ ntEl('ntPushEnable').disabled=s.busy||p.busy||!available||permission==='denied'||!p.registration?.active||p.config?.ready!==true||p.config?.scheduler_ok!==true||active;
+ ntEl('ntPushDisable').disabled=p.busy||!p.subscription;
+ ntEl('ntPushTest').disabled=p.busy||!active||p.config?.scheduler_ok!==true||p.status?.state==='test_pending';
+ if(active){ntEl('ntEnable').disabled=true;ntEl('ntDisable').disabled=!ntPrefs(s).enabled;}
+ let text;
+ if(!available)text=ntAppleMobile()&&!ntStandalone()?'Pour recevoir des push sur iPhone/iPad, installe l’application sur l’écran d’accueil (iOS/iPadOS 16.4 ou ultérieur), puis ouvre-la.':'Les notifications push ne sont pas prises en charge ici. Les notifications internes restent disponibles.';
+ else if(permission==='denied')text='Notifications refusées. Réautorise-les dans les réglages de l’appareil ou du navigateur.';
+ else if(p.busy)text='Vérification de l’abonnement de cet appareil…';
+ else if(active){
+  const state=p.status.state;
+  text=state==='test_pending'?'Test demandé. Patiente jusqu’au prochain passage du serveur (environ 5 minutes).':state==='test_sent'?'Le service push a accepté le test. Vérifie sa réception sur ton téléphone.':state==='retry'?'Envoi temporairement en échec. Le serveur réessaiera automatiquement.':'Notifications push activées pour ce compte et cet appareil.';
+  if(p.config?.scheduler_ok!==true)text+=' Le planificateur n’a pas encore confirmé son dernier passage.';
+ }else if(p.status?.state==='expired')text='Abonnement expiré : réactive les notifications.';
+ else if(p.error)text='Le serveur push n’a pas confirmé l’état. Actualise avant l’activation.';
+ else if(p.config?.ready!==true||p.config?.scheduler_ok!==true)text='Serveur push momentanément indisponible. Les rappels internes restent actifs.';
+ else text='Notifications push non activées. Active-les uniquement sur un appareil personnel.';
+ ntEl('ntPushStatus').textContent=text;
+}
+async function ntPushPrepare(s){
+ if(!ntValid(s)||!ntPushPossible()||s.push?.busy){if(ntValid(s))ntDeviceUI(s);return;}
+ const p=s.push||(s.push={});p.busy=true;ntDeviceUI(s);
+ try{
+  const [config,reg]=await Promise.all([ntRequest(s,'/rest/v1/rpc/coachpro_push_config',{method:'POST',body:'{}'}),navigator.serviceWorker.getRegistration()]);
+  if(!ntValid(s))return;
+  p.config=config;p.registration=reg;p.error=false;
+  let sub=reg?.active?await reg.pushManager.getSubscription():null;
+  if(!ntValid(s))return;
+  // A subscription previously bound in this browser to another account/team must
+  // not continue to receive old-account alerts. Unsubscribe locally first.
+  if(sub&&ntPushBinding()&&ntPushBinding()!==ntPushScopeKey(s)){
+   await sub.unsubscribe();
+   if(!ntValid(s))return;
+   sub=null;ntPushSaveBinding('');
+  }
+  p.subscription=sub;p.status=sub?await ntPushRPC(s,'status',sub):{active:false,state:'inactive'};
+  if(!ntValid(s))return;
+  if(p.status?.active){ntPushSaveBinding(ntPushScopeKey(s));try{localStorage.removeItem(ntStorage(s));}catch{}}
+ }catch{if(ntValid(s)){p.error=true;p.status=null;p.config=null;}}
+ finally{if(ntValid(s)){p.busy=false;ntDeviceUI(s);}}
+}
+async function ntPushEnable(){
+ const s=ntState,p=s?.push;
+ if(!ntValid(s)||!p||p.busy||!ntPushPossible()||p.config?.ready!==true||p.config?.scheduler_ok!==true||!p.registration?.active)return;
+ p.busy=true;ntDeviceUI(s);
+ try{
+  // subscribe must be called from the real user click, notably on iOS.
+  const sub=p.subscription||await p.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntPushKey(p.config.public_key)});
+  if(!ntValid(s)){if(!p.subscription)await sub.unsubscribe();return;}
+  p.subscription=sub;
+  const result=await ntPushRPC(s,'register',sub);
+  if(!ntValid(s)){await sub.unsubscribe();return;}
+  if(result?.active!==true)throw Error('Inscription non confirmée.');
+  p.status=result;ntPushSaveBinding(ntPushScopeKey(s));try{localStorage.removeItem(ntStorage(s));}catch{}
+  toast('Notifications push activées. Utilise le bouton de test.');
+ }catch(e){if(ntValid(s)){p.error=true;toast('Activation non confirmée : '+(e.message||'réessaie'),true);}}
+ finally{if(ntValid(s)){p.busy=false;ntDeviceUI(s);}}
+}
+async function ntPushDisable(){
+ const s=ntState,p=s?.push;if(!ntValid(s)||!p?.subscription||p.busy)return;
+ p.busy=true;ntDeviceUI(s);
+ const sub=p.subscription;let server=false,local=false;
+ try{const res=await ntPushRPC(s,'disable',sub);server=res?.active===false;}catch{}
+ try{local=await sub.unsubscribe();}catch{}
+ if(!ntValid(s))return;
+ if(local||server){p.subscription=local?null:sub;p.status={active:false,state:'inactive'};ntPushSaveBinding('');toast('Notifications désactivées sur cet appareil.');}
+ else toast('Désactivation non confirmée. Vérifie ta connexion.',true);
+ p.busy=false;ntDeviceUI(s);
+}
+async function ntPushTest(){
+ const s=ntState,p=s?.push;if(!ntValid(s)||!p?.subscription||p.busy||p.status?.active!==true)return;
+ p.busy=true;ntDeviceUI(s);
+ try{const result=await ntPushRPC(s,'test',p.subscription);if(!ntValid(s))return;p.status=result;toast('Test demandé : ferme l’application et attends environ 5 minutes.');}
+ catch(e){if(ntValid(s))toast(e.message||'Test non confirmé.',true);}
+ finally{if(ntValid(s)){p.busy=false;ntDeviceUI(s);}}
+}
+function ntPushSignOut(){
+ // Capture the current authorization before the existing logout clears it.
+ // Browser unsubscribe prevents any queued delivery even without internet.
+ const s=ntState,sub=s?.push?.subscription;
+ if(ntValid(s)&&sub)void ntPushRPC(s,'disable',sub).catch(()=>{});
+ ntPushSaveBinding('');
+ if('serviceWorker' in navigator)void navigator.serviceWorker.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(x=>x?.unsubscribe()).catch(()=>{});
+}
+ntEl('ntPushEnable')?.addEventListener('click',()=>void ntPushEnable());
+ntEl('ntPushDisable')?.addEventListener('click',()=>void ntPushDisable());
+ntEl('ntPushTest')?.addEventListener('click',()=>void ntPushTest());
+
 window.addEventListener('focus',()=>{if(ntScope())void ntRefresh();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ntScope())void ntRefresh();});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
@@ -10366,6 +10504,7 @@ async function authRestaurer() {
 }
 
 function authDeconnexion() {
+  ntPushSignOut();
   try { sbAuth('/auth/v1/logout', { method: 'POST', headers: authHeaders() }); } catch (e) { }
   maSession = null; profil = null; plateformeAdmin = false; modeJoueuse = false;
   reinitialiserIdentiteClub();

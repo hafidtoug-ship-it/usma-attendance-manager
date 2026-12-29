@@ -52,3 +52,8 @@
 #medicalProRoot .mp-history-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 #medicalProRoot .mp-history-meta>div{display:grid;gap:4px;font-size:13px;overflow-wrap:anywhere}
 @media(max-width:600px){#medicalProRoot .mp-history-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#medicalProRoot .mp-history-actions{margin-top:10px;align-items:center}
+#medicalProRoot .mp-return{max-width:330px;align-items:center}
+#medicalProRoot .mp-return input{width:20px;height:20px;accent-color:#29b6a8}
+#medicalProRoot [data-mp-legacy-detail]{scroll-margin-top:70px}

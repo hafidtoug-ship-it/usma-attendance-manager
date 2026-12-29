@@ -877,7 +877,7 @@ body{isolation:isolate}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="/medical-pro.css?v=2">
+<link rel="stylesheet" href="/medical-pro.css?v=3">
 </head>
 <body>
 <div id="clubAppBackdrop" aria-hidden="true"><img id="clubHeroPhoto" alt="" decoding="async" referrerpolicy="no-referrer"></div>
@@ -2346,7 +2346,7 @@ body{isolation:isolate}
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
 <script src="/backup-center.js?v=1"></script>
-<script src="/medical-pro.js?v=2"></script>
+<script src="/medical-pro.js?v=3"></script>
 <script>
 /* =========================================================
    VALIDATION DES FICHIERS IMPORTÉS
@@ -3210,7 +3210,7 @@ function estKine(){return !!medicalContext&&!!estConnecte()&&profil?.role==='pen
 function medicalRpc(action,args={}){return sbAuth('/rest/v1/rpc/coachpro_medical',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_action:action,p_args:args})});}
 function medicalScope(){try{if(!estConnecte())return null;if(estKine())return {uid:maSession.user.id,club:medicalContext.club,team:medicalContext.team,mode:'kin'};if(profil?.role==='pending'||!CLUB_ID||!TEAM_ID)return null;return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID,mode:estJoueuse()?'player':'coach'};}catch{return null;}}
 function medicalReset(){medicalPro?.clear();medicalContext=null;}
-function initMedicalPro(){if(!globalThis.CoachMedicalPro||!$('#medicalProRoot'))return;medicalPro=CoachMedicalPro.create({scope:medicalScope,scopeLabel:()=>estKine()?[medicalContext.club_name,medicalContext.team_name,medicalContext.season].filter(Boolean).join(' · '):[organisationCourante.clubName,organisationCourante.teamName,organisationCourante.season].filter(Boolean).join(' · '),rpc:medicalRpc},$('#medicalProRoot'));
+function initMedicalPro(){if(!globalThis.CoachMedicalPro||!$('#medicalProRoot'))return;medicalPro=CoachMedicalPro.create({scope:medicalScope,scopeLabel:()=>estKine()?[medicalContext.club_name,medicalContext.team_name,medicalContext.season].filter(Boolean).join(' · '):[organisationCourante.clubName,organisationCourante.teamName,organisationCourante.season].filter(Boolean).join(' · '),rpc:medicalRpc,onSportsStatus:(rows,ctx)=>{if(CoachMedicalPro.same(ctx,medicalScope()))medicalApplySportsRows(rows);}},$('#medicalProRoot'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&estKine())medicalPro?.clear();else if(!document.hidden&&estKine())void medicalCheckAccess(true);});
 setInterval(()=>{if(!document.hidden&&estKine())void medicalCheckAccess(false);},60000);
 
@@ -3223,11 +3223,14 @@ async function medicalCheckAccess(reopen){
   if(reopen)await renderMedical();
   }catch(e){if(maSession?.user?.id===uid&&medicalContext===ctx){medicalPro?.clear();$('#medicalProRoot').textContent='Accès médical non vérifié. Reconnexion ou réseau requis.';}}
 }
+function medicalApplySportsRows(rows){
+ if(!Array.isArray(rows))return;const by=new Map(rows.map(r=>[r.id,r]));for(const j of db.joueurs){const r=by.get(j.id);if(!r)continue;const previous=!!j.indispo;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;if(open)j.dispo=false;else if(previous)j.dispo=true;}
+}
 let medicalSportsRequest=0;
 async function medicalRefreshSports(view){
  const ctx=medicalScope();if(!ctx||ctx.mode!=='coach')return;const call=++medicalSportsRequest;
  try{const rows=await medicalRpc('status',{club:ctx.club,team:ctx.team});if(call!==medicalSportsRequest||!CoachMedicalPro.same(ctx,medicalScope())||!Array.isArray(rows))return;
- const by=new Map(rows.map(r=>[r.id,r]));for(const j of db.joueurs){const r=by.get(j.id);if(!r)continue;const previous=!!j.indispo;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;if(open)j.dispo=false;else if(previous)j.dispo=true;}
+ medicalApplySportsRows(rows);
  if(!$('#view-'+view)?.classList.contains('active'))return;
  if(view==='dashboard')renderDashboard();else if(view==='alertes')void renderAlerts();else if(view==='effectif')renderEffectif();else if(view==='matchs'&&typeof renderConvocation==='function')renderConvocation();
  }catch{/* Keep previous availability if the server cannot be checked. */}

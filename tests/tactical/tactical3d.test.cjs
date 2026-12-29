@@ -33,5 +33,21 @@ test('Playback does not write/interpolate stored coordinates; player cannot edit
 });
 test('DOM IDs exist once; legacy 3D loop absent; previous offline and push integration still present',()=>{
  const idlist=[...editor.matchAll(/\$\('#([^']+)'\)/g)].map(m=>m[1]);for(const id of new Set(idlist))assert.equal((index.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
- assert(index.includes('/tactical3d.js?v=3'));assert(!index.includes('CoachPro Tactical 3D — rendu Canvas 2D'));assert(index.includes('ofCheckShell'));assert(index.includes('ntPushSignOut'));assert(index.includes('planProSystemCopy'));
+ assert(index.includes('/tactical3d.js?v=4'));assert(!index.includes('CoachPro Tactical 3D — rendu Canvas 2D'));assert(index.includes('ofCheckShell'));assert(index.includes('ntPushSignOut'));assert(index.includes('planProSystemCopy'));
+});
+test('Manual symbols are valid, distinct, projected in both views, and presets include coach instructions',()=>{
+ const project=(x,y)=>({x:x*4,y:y*3}),a={id:'m',x1:10,y1:20,x2:80,y2:65,label:'Pick 5'};
+ const kinds=['cut','pass','dribble','screen','roll','shot','text'];const shapes=kinds.map(kind=>C.markShape({...a,kind},project));
+ assert(shapes.every(Boolean));assert(shapes[1].style.dash.length);assert(shapes[2].points.length>10);assert.equal(shapes[3].head.length,2);assert(shapes[4].points.length>10);assert.equal(shapes[6].label,'Pick 5');assert.equal(shapes[6].points.length,0);
+ assert.equal(C.cleanMark({...a,kind:'bad'}),null);assert.equal(C.cleanMark({...a,kind:'cut',x1:Infinity}),null);
+ let i=0;const p=C.preset('pickroll',()=>String(++i));assert.equal(p.tactical.steps.length,p.frames.length);assert(p.tactical.steps[0].marks.some(m=>m.kind==='screen'));assert(p.tactical.steps[1].marks.some(m=>m.kind==='pass'));assert(p.tactical.description);
+});
+test('Draw, undo, step notes, save and reload without cross-step changes or mutation of existing plays',()=>{
+ const {ctx,run,original,saves,player}=setup();run("tacticPlace(10,20);tacticSelectTool('pass');$('#tacticMarkLabel').value='Passe 1-2';tacticMarkGesture({x:10,y:20},{x:60,y:40},true);tacticMeta.description='Spacing';tacticMeta.steps[0].note='Passe puis coupe';tacticAdd();tacticSelectTool('screen');tacticMarkGesture({x:20,y:30},{x:20,y:30},false);tacticMarkGesture({x:40,y:50},{x:40,y:50},false);");
+ assert.equal(run('tacticMeta.steps[0].marks[0].kind'),'pass');assert.equal(run('tacticMeta.steps[1].marks[0].kind'),'screen');
+ run('tacticUndo()');assert.equal(run('tacticMeta.steps[1].marks.length'),0);assert.equal(run('tacticMeta.steps[0].marks.length'),1);
+ run("tacticSelectTool('roll');tacticAddMark({x:10,y:20},{x:80,y:40});$('#playName').value='Système 1';tacticSave()");assert.equal(saves(),1);assert.deepEqual(ctx.db.plays[0],original);const saved=cp(ctx.db.plays[1]);assert.equal(saved.tactical.description,'Spacing');
+ run('tacticReset();tacticApplySaved(db.plays[1])');assert.equal(run('tacticMeta.steps[0].note'),'Passe puis coupe');assert.equal(run('tacticMeta.steps[1].marks[0].kind'),'roll');
+ player(true);run("tacticSelectTool('cut');tacticAddMark({x:1,y:1},{x:99,y:99});tacticSave();");assert.equal(saves(),1);assert.deepEqual(cp(ctx.db.plays[1]),saved);
+ const payload=run('tacticSharedPayload(db.plays[1])');assert.equal(payload.name,'Système 1');assert.equal(payload.tactical.steps.length,payload.frames.length);assert.equal(payload.tactical.steps[0].marks[0].label,'Passe 1-2');assert(!('owner_id' in payload));
 });

@@ -10,3 +10,8 @@ Le rendu utilise une perspective 3D calculée dans Canvas avec des pions volumé
 
 ## Vérification
 `node --test tests/tactical/tactical3d.test.cjs`: cinq séries de tests (géométrie et projection inverse full/half, modèles, sauvegarde additive et compatibilité, lecture sans mutation et rôle, intégration DOM). En plus, rendu Canvas natif sur 960×530 et 390×350, inspection visuelle et GIF de 7 images décodé avec Pillow. Contrôle syntaxique JS. Pas d'essai sur un iPhone physique, ni sur un véritable compte coach authentifié pendant ce lot. Les fonctions de sauvegarde et de synchronisation historiques ne sont pas remplacées.
+
+## Annotations et partage
+Choisis Déplacement, Passe, Dribble, Écran, Roll / Repick, Tir ou Texte. Trace de départ à arrivée sur le terrain 2D ou 3D, ou touche deux points. Le texte se place d’un toucher. Les annotations et consignes sont propres à chaque étape, enregistrées dans `tactical.version=1` sans modifier les anciens systèmes. La trajectoire automatique reste visible sur les étapes sans annotation. Les modèles Pick & Roll et Pick & Repick comportent des exemples.
+
+Enregistre un système nommé puis clique Partager sur sa ligne. La copie publiée est isolée dans `coachpro_tactical_shares` et filtrée par club/équipe, avec RLS. Le coach peut retirer sa publication sans supprimer l’original. Les joueuses ont accès à Tableau tactique et aux seules copies actives en lecture seule. Les previews restent isolées de Supabase production.

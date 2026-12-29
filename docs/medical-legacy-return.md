@@ -1,0 +1,7 @@
+# Restaurer le suivi sportif du coach
+
+Dans Suivi médical → Historique, les dossiers historiques disposent d'Ouvrir le dossier, qui montre le motif et les observations d'origine, sous les droits de coordination de l'équipe. Aucun diagnostic ou soin confidentiel saisi dans le nouveau module clinique n'est exposé. Une reprise par le kiné conserve les notes déjà saisies et verrouille le changement de statut par le coach.
+
+La coche Retour à la disponibilité enregistre une reprise sportive après confirmation de l'autorisation professionnelle requise ; elle n'est pas une décision médicale produite par CoachPro. Une date de retour et une référence facultative sont disponibles dans le dossier ouvert. Décocher rouvre le dossier : l'ancienne date reste dans le journal privé des décisions. Le serveur contrôle l'appartenance, la version du dossier et l'existence d'une prise en charge professionnelle. Un autre dossier ouvert maintient l'indisponibilité. L'état est synchronisé avec l'effectif et les alertes.
+
+En l'absence de kiné désigné, Nouveau suivi sportif permet au coach de continuer la saisie des situations signalées (motif, date, retour estimé, état du certificat, observations). Après affectation d'un kiné, le coach utilise les signalements ; le professionnel reprend les dossiers existants. Les dates médicales sont interprétées dans le fuseau d'Alger. Les données originales ne sont ni supprimées ni modifiées par la migration ; tests de création, lecture, retour, réouverture, confidentialité et reprise par le kiné annulés après vérification.

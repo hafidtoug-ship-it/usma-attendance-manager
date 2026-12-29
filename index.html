@@ -693,6 +693,10 @@ body{isolation:isolate}
 .pm-subtitle{font-size:14px;margin:14px 0 6px;color:var(--txt,#e7ecf4)}
 @media(max-width:600px){#view-postmatch .panel-head{align-items:flex-start;flex-wrap:wrap}.pm-q{gap:5px}.pm-score-head{font-size:13px}.pm-source{padding:9px}}
 
+#view-champcenter,#view-champcenter .panel{max-width:100%;min-width:0;box-sizing:border-box}
+#view-champcenter .cp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin-bottom:14px}
+#view-champcenter .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){#view-champcenter .panel-head{flex-wrap:wrap;align-items:flex-start}#view-champcenter .lm-actions{flex-wrap:wrap;max-width:100%}}
 #view-seasonpilot,#view-seasonpilot .panel{max-width:100%;min-width:0;box-sizing:border-box}
 #view-seasonpilot .sp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:14px}
 .sp-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:14px 0;min-width:0}
@@ -772,7 +776,7 @@ body{isolation:isolate}
     </header>
     <div class="main-navigation">
     <nav id="nav">
-      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button>
+      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="collective">📊 Efficacité collective</button><button class="nav-item" data-view="matchlive">⏱️ Feuille en direct</button><button class="nav-item" data-view="postmatch">📋 Bilan automatique</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
@@ -801,7 +805,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -1152,7 +1156,7 @@ body{isolation:isolate}
           <div class="panel-head">
             <h2>Programme annuel</h2>
             <div class="panel-tools">
-              <button class="primary sm" id="calPdf">📄 PDF calendrier + résultats + classement</button>
+              <button class="primary sm" id="calPdf">📄 PDF calendrier + résultats + classement</button><button class="ghost sm" type="button" data-goto="champcenter">🏆 Championnat pro</button>
               <button class="ghost sm" id="calImporterModele">Charger le programme de la saison</button>
               <button class="primary sm" id="calAjouter">+ Ajouter une journée</button>
             </div>
@@ -1513,6 +1517,25 @@ body{isolation:isolate}
           <div class="panel"><div class="panel-head"><h2>Charge enregistrée &amp; récupération</h2><button class="ghost sm" type="button" data-goto="physicalload">Charge &amp; récupération</button></div><div id="spLoad"></div></div>
           <div class="panel"><div class="panel-head"><h2>Points à vérifier par le staff</h2></div><div id="spChecks"></div></div>
           <div class="panel"><div class="panel-head"><h2>Couverture des données</h2></div><div id="spSources"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ CHAMPIONNAT PROFESSIONNEL ============ -->
+      <section class="view" id="view-champcenter">
+        <div class="panel">
+          <div class="panel-head"><h2>Centre professionnel du championnat</h2><div class="lm-actions"><button class="ghost sm" id="cpRefresh" type="button">Actualiser</button><button class="ghost sm" id="cpPreview" type="button" disabled>Aperçu PDF</button><button class="primary sm" id="cpDownload" type="button" disabled>Télécharger PDF</button></div></div>
+          <p class="hint">Le classement, le calendrier et les feuilles de match de l’équipe sont rapprochés en lecture seule. Corrige les saisies dans Calendrier &amp; classement.</p>
+          <div id="cpStatus" class="lm-notice" role="status"></div><div id="cpFile" class="lm-notice hidden"><span id="cpFileMsg"></span> <a id="cpFileOpen" class="ghost sm" target="_blank" rel="noopener">Ouvrir / partager</a></div>
+        </div>
+        <div id="cpBody" class="hidden">
+          <div id="cpKpis" class="lm-kpis sp-kpis cp-kpis"></div>
+          <div class="panel"><div class="panel-head"><h2>Classement général</h2><button class="ghost sm" type="button" data-goto="calendrier">Gérer les résultats</button></div><div id="cpRank"></div></div>
+          <div class="panel"><div class="panel-head"><h2>Objectif de fin de saison</h2></div><div class="sp-filters"><label>Nombre d’équipes (aller-retour)<input id="cpTeams" type="number" min="2" max="14" step="1" value="14"></label><label>Objectif de points<input id="cpTarget" type="number" min="-99" max="200" step="1" placeholder="Ex. 45"></label></div><div id="cpScenario" class="lm-notice"></div><p class="hint">Hypothèse de simulation, non enregistrée. Aucun classement final ni victoire n’est prédit.</p></div>
+          <div class="panel"><div class="panel-head"><h2>Comparaison aller / retour</h2></div><div id="cpPhase"></div></div>
+          <div class="panel"><div class="panel-head"><h2>Évolution du club par journée</h2></div><div id="cpTrend"></div></div>
+          <div class="panel"><div class="panel-head"><h2>Analyse des adversaires</h2><button class="ghost sm" type="button" data-goto="scouting">Centre de scouting</button></div><div class="sp-filters"><label>Adversaire<select id="cpOpponent"><option value="">Tous les adversaires</option></select></label></div><div id="cpOpp"></div></div>
+          <div class="panel"><div class="panel-head"><h2>Rencontres du championnat</h2></div><div class="sp-filters"><label>Afficher<select id="cpFilter"><option value="all">Toutes les rencontres</option><option value="club">Mon équipe</option><option value="played">Résultats retenus</option><option value="pending">À jouer / à confirmer</option><option value="aller">Phase aller</option><option value="retour">Phase retour</option></select></label></div><div id="cpFixtures"></div></div>
+          <div class="panel"><div class="panel-head"><h2>Contrôle des données</h2><button class="ghost sm" type="button" data-goto="matchs">Matchs &amp; marque</button></div><div id="cpChecks"></div></div>
         </div>
       </section>
 
@@ -2411,7 +2434,7 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel'
 };
 function show(view) {
   if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
@@ -2444,6 +2467,7 @@ function show(view) {
   if (view === 'matchlive') lmLoad();
   if (view === 'postmatch') pmLoad();
   if (view === 'seasonpilot') spLoad();
+  if (view === 'champcenter') cpLoad();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -6173,6 +6197,148 @@ for(const id of ['spSearch','spPlayerFilter'])$('#'+id)?.addEventListener(id==='
 $('#spFileOpen')?.addEventListener('click',e=>{if(!spCurrent()||!spFileUrl){e.preventDefault();spClear();}});
 $('#spMatches')?.addEventListener('click',e=>{const b=e.target.closest('[data-sp-match]'),s=spCurrent();if(!s?.report||!b)return;const id=b.dataset.spMatch;if(!s.report.games?.some(g=>g.detailId===id))return;show('postmatch');pmLoad(false,id);});
 
+/* Championnat professionnel : projection en lecture seule du calendrier et des
+   résultats, sans créer une seconde base ni modifier les saisies historiques. */
+function cpIdentity(org={}){
+ const names=[org.clubName,org.teamName].map(x=>String(x||'').trim()).filter(x=>x&&!['CLUB','MON CLUB','EQUIPE','MON EQUIPE'].includes(equipeNormalisee(x)));
+ const name=names[0]||'Mon équipe',keys=new Set(names.map(equipeNormalisee));return {name,key:equipeNormalisee(name),keys};
+}
+function cpName(v,i){const s=String(v||'').trim().replace(/\s+/g,' '),k=equipeNormalisee(s);return i.keys.has(k)?i.name:k==='GSC'?'GSC':s;}
+function cpInt(v,min=0,max=999){if(v==null||v===''||typeof v==='boolean'||!/^[-+]?\d+$/.test(String(v).trim()))return null;const n=Number(v);return Number.isSafeInteger(n)&&n>=min&&n<=max?n:null;}
+function cpFixture(x,i){
+ const a=cpName(x.a,i),b=cpName(x.b,i),ak=equipeNormalisee(a),bk=equipeNormalisee(b),j=cpInt(x.j,1,40),date=String(x.date||''),label=(j?'J'+j:'J?')+' · '+(a||'?')+' / '+(b||'?');
+ if(!j||!ak||!bk||ak===bk||['NOUVELLE EQUIPE','ADVERSAIRE A NOMMER','RENCONTRE'].some(k=>k===ak||k===bk))return {error:label+' : journée ou équipes à préciser.'};
+ const pair=ak<bk?[ak,bk]:[bk,ak],names=ak<bk?[a,b]:[b,a],flip=ak!==pair[0],sa=cpInt(x.sa),sb=cpInt(x.sb),has=sa!==null&&sb!==null&&(sa>0||sb>0),st=equipeNormalisee(x.status),forfait=x.forfait==='A'?ak:x.forfait==='B'?bk:'',pen=cpInt(x.pen??0,-99,99),target=x.penTarget==='B'?bk:ak;
+ const f={key:j+'|'+pair.join('|'),j,pair,names,date,lieu:x.lieu||'',source:x.source,played:false,score:null,winner:'',forfait:'',pen:null,problem:'',label};
+ if(date&&!planProDateOk(date))f.problem='Date invalide';
+ if(pen===null||x.forfait&&!forfait||pen&&x.penTarget&&!['A','B'].includes(x.penTarget))f.problem='Forfait ou pénalité invalide';
+ if((x.sa!=null&&x.sa!==''&&sa===null)||(x.sb!=null&&x.sb!==''&&sb===null)||(sa===null)!==(sb===null))f.problem='Score incomplet ou invalide';
+ const planned=['NON JOUEE','A JOUER','REPORTEE','PROGRAMMEE'].includes(st),explicit=st==='JOUEE'||st==='REMPORTEE'||st==='PERDUE'||!!forfait;
+ if(planned){if(has&&!forfait&&!pen&&sa!==sb){f.pendingScore=flip?[sb,sa]:[sa,sb];f.problem='Statut non joué avec score';}else if(has||forfait||pen)f.problem='Statut non joué avec résultat ou sanction';return f;}
+ const declared=forfait?(forfait===ak?bk:ak):st==='REMPORTEE'?ak:st==='PERDUE'?bk:'',winner=has&&sa!==sb?(sa>sb?ak:bk):'';
+ if(has&&sa===sb)f.problem='Égalité : résultat final à confirmer';
+ if(winner&&declared&&winner!==declared)f.problem='Score incompatible avec le résultat déclaré';
+ if(!winner&&!declared){if(explicit||pen)f.problem='Résultat sans score ni décision';return f;}
+ f.played=true;f.winner=declared||winner;f.forfait=forfait;f.score=has?(flip?[sb,sa]:[sa,sb]):null;
+ if(x.source==='Championnat')f.pen={value:Math.abs(pen||0),target:pen?target:''};
+ return f;
+}
+function cpCollect(raw,i,period=null,today=''){
+ const groups=new Map(),teams=new Map([[i.key,i.name]]),checks=[],fixtures=[];let blocked=0,duplicates=0;
+ const addTeam=n=>{const name=cpName(n,i),k=equipeNormalisee(name);if(k&&k!=='NOUVELLE EQUIPE'&&!teams.has(k))teams.set(k,name);};
+ const reject=(label,why)=>{blocked++;checks.push(label+' — '+why);};
+ const add=x=>{const f=cpFixture(x,i);if(f.error){reject(f.error,'Saisie non retenue');return;}f.names.forEach(addTeam);if(f.played&&today&&f.date&&f.date>today)f.problem='Résultat daté dans le futur';if(!groups.has(f.key))groups.set(f.key,[]);groups.get(f.key).push(f);};
+ for(const e of raw.classement||[])if(e?.equipe)addTeam(e.equipe);
+ for(const m of raw.championnat||[]){if(!m)continue;if(period&&m.date&&planProDateOk(m.date)&&!spIn(period,m.date))continue;add({j:m.j,a:m.a,b:m.b,sa:m.sa,sb:m.sb,status:m.statut,forfait:m.forfait,pen:m.penalite,penTarget:m.penalite_cible,date:m.date,source:'Championnat'});}
+ const calendar=(raw.calendrier||[]).filter(m=>m&&(!period||!m.date||!planProDateOk(m.date)||spIn(period,m.date)));
+ for(const m of calendar)add({j:m.j,a:i.name,b:m.adv,sa:m.nous,sb:m.eux,status:m.statut,forfait:m.statut==='Forfait'?'A':'',date:m.date,lieu:m.lieu,source:'Calendrier'});
+ // Feuilles de match : seulement championnat explicite, ou lien exact au calendrier.
+ for(const m of raw.matches||[]){
+  const adv=paMatchName(m),linked=calendar.filter(c=>c.matchId===m.id||(Number(c.j)===Number(m.round_number)&&c.date===m.match_date&&equipeNormalisee(cpName(c.adv,i))===equipeNormalisee(cpName(adv,i)))),comp=String(raw.extras?.[m.id]?.comp||String(m.match_name||'').split('—')[1]||'').trim();
+  if(comp&&!/championnat/i.test(comp))continue;
+  if(!comp&&linked.length!==1)continue;
+  const c=linked.length===1?linked[0]:null,score=briefMatchScore(m);
+  add({j:c?.j||m.round_number,a:i.name,b:adv,sa:score?.nous,sb:score?.eux,status:score?'Jouée':'Non jouée',date:m.match_date,lieu:c?.lieu,source:'Feuille de match'});
+ }
+ for(const rows of groups.values()){
+  const first=rows[0],played=rows.filter(x=>x.played),scores=played.filter(x=>x.score),pen=played.filter(x=>x.pen),bad=rows.find(x=>x.problem&&!(x.problem==='Statut non joué avec score'&&scores.some(y=>y.score.join('|')===x.pendingScore?.join('|')))),wins=new Set(played.map(x=>x.winner)),forfaits=new Set(played.map(x=>x.forfait).filter(Boolean)),ps=new Set(pen.map(x=>x.pen.value+'|'+x.pen.target)),ss=new Set(scores.map(x=>x.score.join('|')));
+  let why=bad?.problem|| (wins.size>1||ss.size>1?'Résultats contradictoires':forfaits.size>1||ps.size>1?'Sanctions contradictoires':'');
+  const playedDates=[...new Set(played.map(x=>x.date).filter(Boolean))];
+  if(playedDates.length>1)why=why||'Dates de résultats contradictoires';
+  if(why){reject(first.label,why+' ('+[...new Set(rows.map(x=>x.source))].join(', ')+')');continue;}
+  if(rows.some(x=>x.pendingScore))checks.push(first.label+' — ancien statut non joué ignoré : résultat identique confirmé par une autre saisie.');
+  const dates=playedDates.length?playedDates:[...new Set(rows.map(x=>x.date).filter(Boolean))],lieux=[...new Set(rows.map(x=>x.lieu).filter(Boolean))];
+  if(dates.length>1)checks.push(first.label+' — date programmée à confirmer.');
+  if(lieux.length>1)checks.push(first.label+' — lieu à confirmer.');
+  const p=played[0];if(rows.length>1)duplicates+=rows.length-1;
+  fixtures.push({...first,played:!!p,winner:p?.winner||'',score:scores[0]?.score||null,forfait:[...forfaits][0]||'',pen:pen[0]?.pen||{value:0,target:''},date:dates.length===1?dates[0]:'',lieu:lieux.length===1?lieux[0]:'',sources:[...new Set(rows.map(x=>x.source))]});
+ }
+ // Une équipe ne peut disputer deux rencontres dans la même journée.
+ const byRound=new Map(),invalid=new Set();for(const f of fixtures)for(const k of f.pair){const key=f.j+'|'+k,list=byRound.get(key)||[];list.push(f);byRound.set(key,list);}
+ for(const ls of byRound.values())if(ls.length>1)ls.forEach(f=>invalid.add(f.key));
+ for(const f of fixtures)if(invalid.has(f.key))reject(f.label,'Deux adversaires pour la même équipe et journée');
+ return {i,teams,fixtures:fixtures.filter(f=>!invalid.has(f.key)).sort((a,b)=>a.j-b.j||a.label.localeCompare(b.label)),blocked,checks,duplicates};
+}
+function cpRank(model,limit=40,selection=null){
+ const rows=new Map([...model.teams].map(([key,equipe])=>[key,{key,equipe,j:0,g:0,p:0,n:0,forfaits:0,penalites:0,pf:0,pc:0,scoreN:0,pts:0,diff:0}]));
+ for(const f of model.fixtures){if(!f.played||f.j>limit||selection&&!selection(f))continue;
+  f.pair.forEach((k,idx)=>{const e=rows.get(k);e.j++;if(k===f.winner)e.g++;else if(k===f.forfait)e.forfaits++;else e.p++;if(f.score){e.pf+=f.score[idx];e.pc+=f.score[1-idx];e.scoreN++;}if(k===f.pen?.target)e.penalites+=f.pen.value;});
+ }
+ for(const e of rows.values()){e.pts=2*e.g+e.p-e.penalites;e.diff=e.pf-e.pc;}
+ const list=[...rows.values()].sort((a,b)=>b.pts-a.pts||b.diff-a.diff||b.pf-a.pf||a.equipe.localeCompare(b.equipe,'fr'));
+ list.forEach((e,idx)=>{const p=list[idx-1];e.rank=p&&p.pts===e.pts&&p.diff===e.diff&&p.pf===e.pf?p.rank:idx+1;});return list;
+}
+function cpLegacy(){return cpCollect({championnat:Array.isArray(db.championnat)?db.championnat:[],calendrier:Array.isArray(db.calendrier)?db.calendrier:[],classement:Array.isArray(db.classement)?db.classement:[]},cpIdentity(organisationCourante));}
+function cpLegacyRows(model=cpLegacy()){if(model.blocked||!model.fixtures.some(f=>f.played))return (db.classement||[]).map(e=>({...e}));return cpRank(model).map(({key,rank,scoreN,...e})=>({...e,id:'cl'+Math.abs(hash(e.equipe))}));}
+function cpWorkspace(rows,c){
+ const scoped=rows.filter(r=>r?.club_id===c.club&&r.team_id===c.team&&r.workspace_key==='calendrier');
+ if(!scoped.length)return {data:{calendrier:[],championnat:[],classement:[]},versions:0};
+ if(scoped.some(r=>!Number.isFinite(Date.parse(r.updated_at))))throw Error('Version du calendrier non datée.');
+ scoped.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));const top=scoped.filter(r=>Date.parse(r.updated_at)===Date.parse(scoped[0].updated_at));
+ const data=top[0].workspace_data;if(!data||!Array.isArray(data.calendrier)||['championnat','classement'].some(k=>data[k]!=null&&!Array.isArray(data[k])))throw Error('Format du calendrier non confirmé.');
+ if(!top.every(r=>decisionCanonical(r.workspace_data)===decisionCanonical(data)))throw Error('Versions récentes contradictoires.');
+ return {data,versions:scoped.length,date:scoped[0].updated_at};
+}
+function cpScenario(model,own,n,target){
+ const remaining=2*(n-1)-own.j,formatOk=model.teams.size<=n&&model.fixtures.every(f=>f.j<=2*(n-1));
+ if(model.blocked||!formatOk||remaining<0)return {text:'Simulation suspendue : vérifie les anomalies et le format du championnat.'};
+ const min=own.pts+remaining,max=own.pts+2*remaining,win=target==null?null:Math.max(0,target-min);
+ return {min,max,remaining,win,text:remaining+' match(s) théorique(s) restants · '+min+' à '+max+' points finaux sans nouveau forfait ni pénalité.'+(target==null?'':target>max?' Objectif '+target+' pts hors de portée dans ces hypothèses.':' Pour atteindre '+target+' pts : au moins '+win+' victoire(s) sur '+remaining+'.')};
+}
+const CP_TITLE='Centre professionnel du championnat';
+let cpState=null,cpFileUrl=null;
+function cpCurrent(){return cpState&&planProValid(cpState.ctx)?cpState:null;}
+function cpValid(s){return !!s&&cpCurrent()===s;}
+function cpResetFile(){if(cpFileUrl){URL.revokeObjectURL(cpFileUrl);cpFileUrl=null;}$('#cpFile')?.classList.add('hidden');$('#cpFileOpen')?.removeAttribute('href');}
+function cpClear(){cpState=null;cpResetFile();$('#cpBody')?.classList.add('hidden');if($('#cpOpponent'))$('#cpOpponent').innerHTML='<option value="">Tous les adversaires</option>';if($('#cpFileMsg'))$('#cpFileMsg').textContent='';for(const id of ['cpStatus','cpKpis','cpRank','cpPhase','cpTrend','cpOpp','cpFixtures','cpChecks','cpScenario']){const e=$('#'+id);if(e)e.textContent='';}for(const id of ['cpRefresh','cpPreview','cpDownload']){const e=$('#'+id);if(e)e.disabled=id!=='cpRefresh';}for(const id of ['cpTeams','cpTarget','cpOpponent','cpFilter']){const e=$('#'+id);if(e)e.value=id==='cpTeams'?'14':id==='cpFilter'?'all':'';}}
+async function cpRead(s,path,max){const all=[];for(let off=0;off<=max;off+=500){if(!cpValid(s))throw Error('Contexte modifié');const opt={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opt.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit=500&offset='+off,opt);if(!cpValid(s)||!Array.isArray(rows)||rows.length>500)throw Error('Lecture non confirmée');all.push(...rows);if(all.length>max)throw Error('Lecture trop volumineuse');if(rows.length<500)return all;}throw Error('Lecture incomplète');}
+async function cpLoad(){
+ const c=planProScope();cpClear();if(!c){$('#cpStatus').textContent='Accès réservé au staff connecté.';return;}
+ const p=spDefaultPeriod(),i=cpIdentity(organisationCourante),s={ctx:c,i,p,season:organisationCourante.season||'',loading:true};cpState=s;$('#cpRefresh').disabled=true;$('#cpStatus').textContent='Lecture des résultats et du classement du club…';
+ const scope='club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team),ws=q=>cpRead(s,'coachpro_workspace?'+scope+'&'+q+EC_WS_FIELDS,100);
+ try{const [cal,matches,pri]=await Promise.all([ws('workspace_key=eq.calendrier'),cpRead(s,'matches?'+scope+'&is_archived=eq.false&'+spRange(p,'match_date')+'&select=id,club_id,team_id,match_name,match_date,round_number,quarter_scores,is_archived',2000).catch(()=>null),ws('owner_id=eq.'+encodeURIComponent(c.uid)+'&workspace_key=eq.principal').catch(()=>null)]);
+ if(!cpValid(s))return;const w=cpWorkspace(cal,c),pr=pri?.filter(r=>r?.club_id===c.club&&r.team_id===c.team&&r.owner_id===c.uid&&r.workspace_key==='principal'),extras=pr?.length===1?pr[0].workspace_data?.matchExtras||{}:{};
+ s.model=cpCollect({...w.data,matches:(matches||[]).filter(m=>m?.club_id===c.club&&m.team_id===c.team&&m.is_archived===false&&spIn(p,m.match_date)),extras},i,p,ldToday());s.w=w;s.partial=matches===null;s.loading=false;
+ if(s.partial)s.model.checks.push('Feuilles de match indisponibles : résultats du calendrier et du championnat uniquement.');
+ if(!w.versions)s.model.checks.push('Aucun calendrier sauvegardé pour cette équipe.');
+ if(w.versions>1)s.model.checks.push(w.versions+' versions disponibles : la plus récente est utilisée, sans fusion ni modification.');
+ $('#cpOpponent').innerHTML='<option value="">Tous les adversaires</option>'+[...s.model.teams].filter(([key])=>key!==i.key).sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([key,name])=>'<option value="'+esc(key)+'">'+esc(name)+'</option>').join('');
+ cpRender(s);
+ }catch(e){if(cpValid(s)){$('#cpStatus').textContent='Lecture non confirmée : '+String(e.message||'réessaye après actualisation');s.loading=false;}}finally{if(cpValid(s))$('#cpRefresh').disabled=false;}
+}
+function cpScore(f,i){if(!f.score)return '—';const ix=f.pair.indexOf(i.key);return ix>=0?f.score[ix]+' – '+f.score[1-ix]:f.score.join(' – ');}
+function cpOutcome(f,i){if(!f.played)return f.date&&f.date<ldToday()?'À confirmer':'À jouer';if(f.pair.includes(i.key))return f.forfait===i.key?'Forfait':f.winner===i.key?'Victoire':'Défaite';return f.forfait?'Forfait '+f.names[f.pair.indexOf(f.forfait)]:'Jouée';}
+function cpOwn(model,rank){return rank.find(e=>e.key===model.i.key);}
+function cpRender(s){
+ if(!cpValid(s)||!s.model||!$('#view-champcenter')?.classList.contains('active'))return;
+ cpResetFile();const m=s.model,i=m.i,chosen=cpInt($('#cpTeams').value,2,14),n=chosen||14,target=cpInt($('#cpTarget').value,-99,200),rank=cpRank(m),own=cpOwn(m,rank),played=m.fixtures.filter(f=>f.played),mine=m.fixtures.filter(f=>f.pair.includes(i.key)),expected=n*(n-1),limit=2*(n-1),sc=chosen===null?{text:'Indique un nombre d’équipes entre 2 et 14.'}:s.partial?{text:'Simulation suspendue : les feuilles de match n’ont pas pu être vérifiées.'}:cpScenario(m,own,n,target),opp=$('#cpOpponent').value,filter=$('#cpFilter').value;
+ const phase=(f)=>f.j<=n-1?'Aller':f.j<=limit?'Retour':'Hors format';
+ const checks=[...m.checks];if(chosen===null)checks.push('Format invalide : affichage provisoire pour 14 équipes.');if(m.teams.size>n)checks.push('Plus d’équipes identifiées que le format choisi.');if(m.fixtures.some(f=>f.j>limit))checks.push('Des journées dépassent le format aller-retour choisi.');
+ const noScore=played.filter(f=>!f.score).length;if(noScore)checks.push(noScore+' match(s) sans score précis : points marqués et encaissés partiels.');
+ const complete=played.length===expected&&m.teams.size===n&&!m.blocked&&!s.partial&&!noScore&&rank.every(e=>e.j===limit);
+ $('#cpStatus').textContent=i.name+' · Saison '+s.p.start.slice(0,4)+'–'+s.p.end.slice(0,4)+' · '+(complete?'Résultats complets selon le format choisi.':'Classement calculé provisoire — résultats disponibles uniquement.')+' Aucune saisie modifiée.';
+ $('#cpBody').classList.remove('hidden');$('#cpPreview').disabled=$('#cpDownload').disabled=false;
+ $('#cpKpis').innerHTML=[['Rang calculé',own.j?String(own.rank)+' / '+rank.length:'—','Non officiel'],['Points',own.j?own.pts:'—','Barème 2 / 1 / 0 / −1'],['Bilan',own.g+' V · '+own.p+' D',own.forfaits+' forfait(s) propre(s)'],['Journées',own.j+' / '+limit,'Format théorique'],['Couverture',played.length+' / '+expected,'Résultats de toute la ligue'],['À vérifier',m.blocked,m.duplicates+' doublon(s) rapproché(s)']].map(x=>lmKpi(...x)).join('');
+ const rankRows=rank.map(e=>[e.rank,e.equipe+(e.key===i.key?' •':''),e.j,e.g,e.p,e.forfaits,e.penalites,e.pf,e.pc,e.diff,e.pts,e.scoreN+'/'+e.j]);
+ $('#cpRank').innerHTML=spTable(['#','Équipe','J','V','D','F','Pén.','PF','PC','Diff.','Pts','Scores connus'],rankRows)+'<p class="hint">V : 2 pts · D : 1 pt · F : 0 pt · pénalité : −1 pt par unité. Départage indicatif par différentiel général, puis points marqués ; règlement officiel à confirmer.</p>';
+ const phaseRows=['Aller','Retour'].map(name=>{const e=cpOwn(m,cpRank(m,40,f=>phase(f)===name));return [name,e.j,e.g,e.p,e.forfaits,e.pts,e.scoreN?spFmt(e.pf/e.scoreN):'—',e.scoreN?spFmt(e.pc/e.scoreN):'—',e.scoreN+'/'+e.j];});
+ $('#cpPhase').innerHTML=spTable(['Phase','J','V','D','F','Pts','PF/m','PC/m','Scores'],phaseRows,'sp-match-table');
+ const rounds=[...new Set(played.map(f=>f.j))].sort((a,b)=>a-b),trendRows=rounds.map(j=>{const a=cpOwn(m,cpRank(m,j));return ['J'+j,a.j,a.j?a.rank:'—',a.pts,played.filter(f=>f.j===j).length+' / '+Math.floor(n/2)];});
+ $('#cpTrend').innerHTML=trendRows.length?spTable(['Journée','J jouées (club)','Rang calculé','Pts cumulés','Résultats saisis'],trendRows,'sp-match-table')+'<p class="hint">Reconstitution par numéro de journée, pas le classement officiel de l’époque ; matchs en retard inclus à leur journée.</p>':'<p class="hint">Aucun résultat retenu.</p>';
+ $('#cpScenario').textContent=sc.text;
+ const opponents=[...m.teams].filter(([key])=>key!==i.key&&(opp===''||opp===key)).sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([key,name])=>{const games=mine.filter(f=>f.pair.includes(key)),won=games.filter(f=>f.played&&f.winner===i.key).length,lost=games.filter(f=>f.played&&f.winner!==i.key).length,other=rank.find(e=>e.key===key);return [name,other.j,other.pts,won+' – '+lost,games.filter(f=>f.played).map(f=>'J'+f.j+' '+cpScore(f,i)).join(' · ')||'—',games.filter(f=>!f.played).map(f=>'J'+f.j+(f.date?' '+fr(f.date):'')).join(' · ')||'—'];});
+ $('#cpOpp').innerHTML=opponents.length?spTable(['Adversaire','J','Pts','Face-à-face V–D','Scores club / adversaire','À jouer'],opponents):'<p class="hint">Aucun adversaire identifié.</p>';
+ const fixtureRows=m.fixtures.filter(f=>(filter==='all'||filter==='club'&&f.pair.includes(i.key)||filter==='played'&&f.played||filter==='pending'&&!f.played||filter==='aller'&&phase(f)==='Aller'||filter==='retour'&&phase(f)==='Retour')&&(!opp||f.pair.includes(opp)&&f.pair.includes(i.key))).map(f=>[f.j,phase(f),f.date?fr(f.date):'—',f.names[0],f.score?f.score.join(' – '):'—',f.names[1],f.played?(f.forfait?'Forfait '+f.names[f.pair.indexOf(f.forfait)]:'Jouée'):'À jouer',f.pen?.value?'−'+f.pen.value+' '+f.names[f.pair.indexOf(f.pen.target)]:'—',f.sources.join(' + ')]);
+ $('#cpFixtures').innerHTML=spTable(['J','Phase','Date','Équipe','Score','Équipe','État','Pénalité','Sources'],fixtureRows);
+ $('#cpChecks').innerHTML=checks.length?checks.map(x=>'<div class="sp-check">'+esc(x)+'</div>').join(''):'<p class="hint">Aucune incohérence détectée dans les données lues. Le classement reste indicatif jusqu’à confirmation officielle.</p>';
+ s.report={title:CP_TITLE,club:i.name,season:s.season,date:ldToday(),sections:[{title:'Synthèse',lines:[$('#cpStatus').textContent,'Bilan : '+own.g+' V / '+own.p+' D / '+own.forfaits+' F ; '+own.pts+' pts ; '+own.j+'/'+limit+' matchs.',played.length+'/'+expected+' résultats enregistrés. '+m.duplicates+' doublon(s) rapproché(s).','Barème 2 / 1 / 0 / −1. Points et rang indicatifs ; départage général non officiel.']},{title:'Classement calculé',lines:rankRows.map(r=>r[0]+'. '+r[1]+' | J '+r[2]+' | V '+r[3]+' D '+r[4]+' F '+r[5]+' | Pén. '+r[6]+' | PF/PC '+r[7]+'/'+r[8]+' | Diff. '+r[9]+' | Pts '+r[10]+' | Scores '+r[11])},{title:'Aller / retour',lines:phaseRows.map(r=>r[0]+' · '+r[1]+' J · '+r[2]+' V / '+r[3]+' D / '+r[4]+' F · '+r[5]+' pts · PF/PC moy. '+r[6]+'/'+r[7]+' ('+r[8]+')')},{title:'Objectif de fin de saison',lines:[sc.text]},{title:'Évolution par journée',lines:trendRows.map(r=>r.join(' | '))},{title:'Adversaires (filtre affiché)',lines:opponents.map(r=>r.join(' | '))},{title:'Rencontres (filtre affiché)',lines:fixtureRows.map(r=>r.join(' | '))},{title:'Points de contrôle',lines:checks.length?checks:['Aucune incohérence détectée dans les données lues.']}]};
+}
+function cpPreview(){const s=cpCurrent();if(s?.report&&!s.loading)try{imprimer(CP_TITLE,s.report.sections.map(x=>'<h2>'+esc(x.title)+'</h2>'+spLines(x.lines)).join(''),false);}catch{toast('Aperçu indisponible.',true);}}
+function cpDownload(){const s=cpCurrent();if(!s?.report||s.loading)return;try{const b=rtPdfBlob(s.report);cpResetFile();cpFileUrl=URL.createObjectURL(b);$('#cpFileOpen').href=cpFileUrl;$('#cpFileMsg').textContent='PDF prêt. Sur iPhone : ouvrir puis Partager → Enregistrer dans Fichiers.';$('#cpFile').classList.remove('hidden');const a=document.createElement('a');a.href=cpFileUrl;a.download='CoachPro-championnat-'+s.p.start.slice(0,4)+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}}catch{toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}}
+$('#cpRefresh')?.addEventListener('click',cpLoad);$('#cpPreview')?.addEventListener('click',cpPreview);$('#cpDownload')?.addEventListener('click',cpDownload);
+for(const id of ['cpTeams','cpTarget','cpOpponent','cpFilter'])$('#'+id)?.addEventListener('change',()=>{const s=cpCurrent();if(s)cpRender(s);});
+$('#cpFileOpen')?.addEventListener('click',e=>{if(!cpCurrent()||!cpFileUrl){e.preventDefault();cpClear();}});
+
 function renderPlanning() {
   renderPlanPro();
   // Ne jamais republier automatiquement le planning local à chaque affichage :
@@ -6307,7 +6473,7 @@ function nomEquipeCanonique(nom) {
   const brut = String(nom || '').trim().replace(/\s+/g, ' ');
   if (!brut) return '';
   if (equipeNormalisee(brut) === 'GSC') return 'GSC';
-  if (equipeEstLaMienne(brut)) return 'USMA';
+  if (equipeEstLaMienne(brut)) return nomEquipeCourante();
   return brut;
 }
 function adversaireNormalise(nom) {
@@ -9406,16 +9572,8 @@ async function centralAttribuerAdmin() {
     btn.disabled = false;
   }
 }
-function nomEquipeCourante() {
-  const club = String(organisationCourante.clubName || '').trim();
-  if (equipeNormalisee(club) === 'USMA') return 'USMA';
-  return organisationCourante.teamName || club || 'Mon équipe';
-}
-function equipeEstLaMienne(nom) {
-  const n = equipeNormalisee(nom);
-  return !!n && [organisationCourante.teamName, organisationCourante.clubName, 'USMA'].filter(Boolean)
-    .some(x => equipeNormalisee(x) === n || (equipeNormalisee(x) === 'USMA' && n === 'USMA'));
-}
+function nomEquipeCourante() { return cpIdentity(organisationCourante).name; }
+function equipeEstLaMienne(nom) { return cpIdentity(organisationCourante).keys.has(equipeNormalisee(nom)); }
 /* Image décorative locale : pas de modification de l'original dans Storage. */
 let revisionIdentiteClub=0,revisionFondClub=0,fondClubSource='',fondClubScope='',fondClubBlob='';
 function effacerFondClub() {
@@ -9425,6 +9583,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  cpClear();
   spClear();
   pmClear();
   lmClear();
@@ -9722,12 +9881,13 @@ function appliquerDroits() {
   const dbLm=$('#dashboardMatchLive');if(dbLm)dbLm.style.display=joueuse||attente?'none':'';
   const dbPm=$('#dashboardPostMatch');if(dbPm)dbPm.style.display=joueuse||attente?'none':'';
   const dbSp=$('#dashboardSeasonPilot');if(dbSp)dbSp.style.display=joueuse||attente?'none':'';
-  if(joueuse||attente){spClear();pmClear();lmClear();ecClear();rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
+  const dbCp=$('#dashboardChampCenter');if(dbCp)dbCp.style.display=joueuse||attente?'none':'';
+  if(joueuse||attente){cpClear();spClear();pmClear();lmClear();ecClear();rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
   if (attente) { afficherEcranCompteAttente(); return; }
   const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
   const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
+  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
   const interditsResponsable = ['admin', 'donnees', 'medical'];
@@ -10344,7 +10504,7 @@ function masquerCollectifPourJoueuse() {
    on la ramène à sa propre vue. */
 function garderPerimetreJoueuse() {
   if (typeof estJoueuse !== 'function' || !estJoueuse()) return;
-  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
+  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
                    'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
   const vues = document.querySelectorAll('.view');
   let accueil = null;
@@ -11910,19 +12070,9 @@ function renderClassement() {
   if (matchesChampionnatComplet().length) {
     db.classement = calcClassementAuto();
   }
-  let classementProvisoire = false;
-  let sourceClassement = db.classement.slice();
-  // En attendant les résultats des autres rencontres du championnat,
-  // afficher au moins le bilan de l'équipe courante déjà présent dans le calendrier.
-  if (!matchesChampionnat().length) {
-    const bilan = calStats();
-    if (bilan.j > 0 && (!sourceClassement.length || sourceClassement.every(e => equipeEstLaMienne(e.equipe)))) {
-      sourceClassement = [{ id: 'equipe-calendrier-provisoire', equipe: nomEquipeCourante(),
-        j: bilan.j, g: bilan.g, p: bilan.p, n: 0, forfaits: 0, penalites: 0,
-        pf: bilan.pf, pc: bilan.pc, diff: bilan.diff, pts: bilan.pts }];
-      classementProvisoire = true;
-    }
-  }
+  const controle = cpLegacy();
+  const classementProvisoire = !matchesChampionnat().length;
+  const sourceClassement = db.classement.slice();
   const lignes = sourceClassement.slice().sort((a, b) =>
     num(b.pts) - num(a.pts) || num(b.diff) - num(a.diff) || num(b.pf) - num(a.pf));
 
@@ -11949,13 +12099,9 @@ function renderClassement() {
   zone.innerHTML = h + '</tbody>';
 
   const info = document.getElementById('classInfo');
-  if (info) info.textContent = classementProvisoire
-    ? 'Bilan provisoire USMA uniquement — ajoute les résultats des autres rencontres pour obtenir le classement complet.'
-    : lignes.length
-      ? (classementProvisoire
-          ? 'Classement provisoire : USMA uniquement. Ajoute les autres résultats du championnat pour classer toutes les équipes.'
-          : lignes.length + ' équipe(s) — classement trié aux points, puis au différentiel')
-      : 'Aucune équipe enregistrée';
+  if (info) info.textContent = controle.blocked
+    ? controle.blocked+' incohérence(s) : classement précédent conservé. Consulte Championnat pro pour les vérifier.'
+    : lignes.length ? 'Classement calculé provisoire · '+lignes.length+' équipe(s) · points, puis différentiel général.' : 'Aucune équipe enregistrée';
 
   const barre = document.getElementById('calClassActions');
   if (!barre) {
@@ -12033,17 +12179,12 @@ async function calChargerProgramme() {
 
 /* Met la ligne USMA du classement en accord avec les résultats saisis. */
 function calMajUsma() {
-  const s = calStats();
-  if (!Array.isArray(db.classement)) db.classement = [];
-  let usma = db.classement.find(e => String(e.equipe || '').toUpperCase().indexOf('USMA') !== -1);
-  if (!usma) {
-    usma = { id: 'cl' + Date.now().toString(36), equipe: 'USMA' };
-    db.classement.push(usma);
-  }
-  usma.j = s.j; usma.g = s.g; usma.p = s.p; usma.n = 0;
-  usma.pf = s.pf; usma.pc = s.pc; usma.diff = s.diff; usma.pts = s.pts;
-  save(); renderClassement(); calProgrammerSync();
-  toast('USMA mise à jour : ' + s.g + 'V-' + s.p + 'D, ' + s.pts + ' points.');
+  const m=cpLegacy();
+  if(m.blocked)return toast('Résultats contradictoires : ouvre Championnat pro avant de recalculer.',true);
+  if(!m.fixtures.some(f=>f.played))return toast('Aucun résultat confirmé.',true);
+  db.classement=cpLegacyRows(m);
+  save();renderClassement();calProgrammerSync();
+  toast(nomEquipeCourante()+' : classement recalculé.');
 }
 
 function initCalendrierUI() {
@@ -12094,8 +12235,10 @@ function initCalendrierUI() {
       return;
     }
     if (ev.target.closest('#chRecalculer')) {
-      if (!matchesChampionnat().length) return toast('Aucune rencontre à prendre en compte.', true);
-      db.classement = calcClassementAuto();
+      const controle=cpLegacy();
+      if(controle.blocked)return toast('Incohérences à vérifier dans Championnat pro.',true);
+      if(!controle.fixtures.some(f=>f.played))return toast('Aucun résultat confirmé.',true);
+      db.classement = cpLegacyRows(controle);
       save(); calProgrammerSync(); renderClassement(); renderChampionnat();
       toast('Classement recalculé depuis les rencontres.');
       return;
@@ -12278,8 +12421,8 @@ async function calSyncCharger(silencieux) {
           // où l'ancien écran calendrier a laissé 0-0 alors que le match est déjà enregistré.
           const scoreMatchSaisi = num(lie.nous) > 0 || num(lie.eux) > 0;
           const scoreCalSaisi = num(c.nous) > 0 || num(c.eux) > 0;
-          const nous = scoreMatchSaisi ? num(lie.nous) : (c.nous === undefined ? num(lie.nous) : num(c.nous));
-          const eux = scoreMatchSaisi ? num(lie.eux) : (c.eux === undefined ? num(lie.eux) : num(c.eux));
+          const nous = scoreMatchSaisi && !scoreCalSaisi ? num(lie.nous) : (c.nous === undefined ? num(lie.nous) : num(c.nous));
+          const eux = scoreMatchSaisi && !scoreCalSaisi ? num(lie.eux) : (c.eux === undefined ? num(lie.eux) : num(c.eux));
           if (num(c.nous) !== nous || num(c.eux) !== eux || !c.matchId) calendrierAReparer = true;
           return Object.assign({}, c, { matchId: lie.supabaseId || lie.id,
             j: num(c.j) || num(lie.journee), nous: nous, eux: eux, lieu: c.lieu || lie.lieu });
@@ -12319,7 +12462,7 @@ async function calSyncCharger(silencieux) {
       if (c) {
         if (c.matchId !== mid) { c.matchId = mid; calendrierModifie = true; }
         if (!num(c.j) && num(m.journee)) { c.j = num(m.journee); calendrierModifie = true; }
-        if (num(m.nous) || num(m.eux)) {
+        if ((num(m.nous) || num(m.eux)) && !num(c.nous) && !num(c.eux) && c.statut!=='Forfait') {
           if (num(c.nous) !== num(m.nous) || num(c.eux) !== num(m.eux)) {
             c.nous = num(m.nous); c.eux = num(m.eux); calendrierModifie = true;
           }
@@ -12336,10 +12479,7 @@ async function calSyncCharger(silencieux) {
     if (Array.isArray(d.classement) && d.classement.length) db.classement = d.classement;
     if (Array.isArray(d.championnat)) {
       db.championnat = d.championnat;
-      // Toute correction d'alias (GCS -> GSC, nom équipe -> USMA) est persistée.
-      const avantAlias = JSON.stringify(db.championnat);
-      matchesChampionnat();
-      if (JSON.stringify(db.championnat) !== avantAlias) calendrierModifie = true;
+      // Les alias sont normalisés au calcul et à l’affichage, sans réécrire les résultats.
     }
     if (Array.isArray(d.planning)) db.planning = d.planning;
     if (matchesChampionnatComplet().length) {
@@ -12392,54 +12532,9 @@ const BAREME = { V: 2, D: 1, F: 0, P: -1 };
 
 function matchesChampionnat() {
   if (!Array.isArray(db.championnat)) db.championnat = [];
-  // Réécriture en mémoire des alias historiques : GCS n'est pas une équipe.
-  db.championnat.forEach(m => {
-    if (!m || typeof m !== 'object') return;
-    if (m.a) m.a = nomEquipeCanonique(m.a);
-    if (m.b) m.b = nomEquipeCanonique(m.b);
-  });
   return db.championnat;
 }
-function matchesChampionnatComplet() {
-  // Dédupliquer les anciennes saisies répétées d'une même rencontre (même journée + mêmes équipes).
-  // Si une ligne "Jouée" et une ligne "Non jouée" coexistent, conserver le résultat joué.
-  const uniques = new Map();
-  matchesChampionnat().forEach(m => {
-    const a = adversaireNormalise(m.a), b = adversaireNormalise(m.b);
-    const equipes = [a, b].sort().join('|');
-    const cle = (num(m.j) || 0) + '|' + equipes;
-    const precedent = uniques.get(cle);
-    const jouee = x => !!x && x.statut !== 'Non jouée' && x.statut !== 'À jouer';
-    if (!precedent || (jouee(m) && !jouee(precedent)) ||
-        (jouee(m) === jouee(precedent) && (num(m.sa) + num(m.sb) > num(precedent.sa) + num(precedent.sb)))) {
-      uniques.set(cle, Object.assign({}, m));
-    }
-  });
-  const lignes = Array.from(uniques.values());
-  calDuSaison().forEach(c => {
-    if (!calJouee(c) || !String(c.adv || '').trim()) return;
-    c.adv = nomEquipeCanonique(c.adv);
-    const round = num(c.j);
-    const adv = adversaireNormalise(c.adv);
-    const dateCalendrier = String(c.date || '').trim();
-    const dejaSaisi = lignes.some(m => {
-      const a = adversaireNormalise(m.a), b = adversaireNormalise(m.b);
-      const estUsma = equipeEstLaMienne(m.a) || equipeEstLaMienne(m.b);
-      const autre = equipeEstLaMienne(m.a) ? b : equipeEstLaMienne(m.b) ? a : '';
-      const roundMatch = round > 0 && num(m.j) > 0 && num(m.j) === round;
-      const dateMatch = dateCalendrier && String(m.date || '').trim() === dateCalendrier;
-      // Ne pas dédupliquer seulement sur l'adversaire : USMA peut le jouer
-      // à plusieurs journées. Priorité à la journée, sinon date + adversaire.
-      return estUsma && autre === adv && (roundMatch || (!round && dateMatch));
-    });
-    if (!dejaSaisi) lignes.push({
-      id: 'auto-usma-' + String(c.id || round), j: round || 0,
-      a: nomEquipeCourante(), b: c.adv, sa: num(c.nous), sb: num(c.eux),
-      forfait: '', penalite: 0, source_calendrier: true
-    });
-  });
-  return lignes;
-}
+function matchesChampionnatComplet() { const m=cpLegacy();return m.blocked?[]:m.fixtures.filter(f=>f.played); }
 
 /* Ajoute une rencontre : journée, équipe A, équipe B, scores. */
 function champAjouter(journee, a, b, sa, sb, forfait, statut) {
@@ -12453,56 +12548,7 @@ function champAjouter(journee, a, b, sa, sb, forfait, statut) {
 }
 
 /* Recalcule le classement entier depuis les rencontres saisies. */
-function calcClassementAuto() {
-  const equipes = {};
-  const assurer = nom => {
-    const n = String(nom || '').trim().replace(/\s+/g, ' ');
-    const cle = equipeNormalisee(n);
-    if (!cle) return null;
-    // Les alias "USMA" et "USMA Senior Dames 2026/2027" désignent une seule équipe.
-    const nomCanonique = nomEquipeCanonique(n);
-    const cleCanonique = equipeNormalisee(nomCanonique);
-    if (!equipes[cleCanonique]) equipes[cleCanonique] = { equipe: nomCanonique, j: 0, g: 0, p: 0, n: 0, pf: 0, pc: 0, forfaits: 0, penalites: 0 };
-    return equipes[cleCanonique];
-  };
-  matchesChampionnatComplet().forEach(m => {
-    if (m.statut === 'Non jouée' || m.statut === 'À jouer') return;
-    const A = assurer(m.a), B = assurer(m.b);
-    const sa = num(m.sa), sb = num(m.sb);
-    if (A) { A.pf += sa; A.pc += sb; }
-    if (B) { B.pf += sb; B.pc += sa; }
-
-    if (m.forfait === 'A' || m.forfait === 'B') {
-      // forfait : l'équipe qui déclare forfait perd, 0 point, l'adversaire gagne 2 points
-      const perdant = m.forfait === 'A' ? A : B;
-      const gagnant = m.forfait === 'A' ? B : A;
-      // Forfait = 0 point : ne pas compter cette défaite comme une défaite sportive à 1 point.
-      if (perdant) { perdant.j++; perdant.forfaits++; }
-      if (gagnant) { gagnant.j++; gagnant.g++; }
-    } else {
-      if (A) A.j++; if (B) B.j++;
-      if (sa > sb) { if (A) A.g++; if (B) B.p++; }
-      else if (sa < sb) { if (B) B.g++; if (A) A.p++; }
-      else { if (A) A.n++; if (B) B.n++; }
-    }
-    // pénalité éventuelle portée sur la rencontre
-    if (num(m.penalite)) {
-      const cible = m.penalite_cible === 'B' ? B : A;
-      if (cible) cible.penalites += Math.abs(num(m.penalite));
-    }
-  });
-  // les équipes déjà présentes mais sans rencontre conservent leur ligne
-  (Array.isArray(db.classement) ? db.classement : []).forEach(e => {
-    if (e.equipe && String(e.equipe).trim() && !equipes[equipeNormalisee(e.equipe)]) assurer(e.equipe);
-  });
-  Object.values(equipes).forEach(e => {
-    e.diff = e.pf - e.pc;
-    e.pts = e.g * BAREME.V + e.p * BAREME.D + e.forfaits * BAREME.F - e.penalites * Math.abs(BAREME.P);
-    e.id = 'cl' + Math.abs(hash(e.equipe));
-  });
-  return Object.values(equipes).sort((a, b) =>
-    b.pts - a.pts || b.diff - a.diff || b.pf - a.pf || a.equipe.localeCompare(b.equipe));
-}
+function calcClassementAuto() { return cpLegacyRows(); }
 
 /* Applique le classement calculé à l'affichage. */
 function renderClassementAuto() {
@@ -12546,19 +12592,19 @@ function renderChampionnat() {
       + 'Ajoute ici les autres matchs du championnat pour obtenir le classement complet.</div>';
   } else {
     h += '<div class="table-wrap"><table class="data-table"><thead><tr><th>J.</th><th>Équipe A</th><th>A</th>'
-      + '<th>B</th><th>Équipe B</th><th>Statut</th><th>Forfait</th><th>Pénalité</th><th></th></tr></thead><tbody>';
+      + '<th>B</th><th>Équipe B</th><th>Statut</th><th>Forfait</th><th>Pénalité / cible</th><th></th></tr></thead><tbody>';
     liste.forEach(m => {
       h += '<tr>'
         + '<td class="num">' + num(m.j) + '</td>'
-        + '<td><input data-ch="a" data-id="' + esc(m.id) + '" value="' + esc(m.a || '') + '" style="min-width:110px"></td>'
+        + '<td><input data-ch="a" data-id="' + esc(m.id) + '" value="' + esc(nomEquipeCanonique(m.a)) + '" style="min-width:110px"></td>'
         + '<td class="num"><input type="number" min="0" data-ch="sa" data-id="' + esc(m.id) + '" value="' + num(m.sa) + '" style="width:60px"></td>'
         + '<td class="num"><input type="number" min="0" data-ch="sb" data-id="' + esc(m.id) + '" value="' + num(m.sb) + '" style="width:60px"></td>'
-        + '<td><input data-ch="b" data-id="' + esc(m.id) + '" value="' + esc(m.b || '') + '" style="min-width:110px"></td>'
+        + '<td><input data-ch="b" data-id="' + esc(m.id) + '" value="' + esc(nomEquipeCanonique(m.b)) + '" style="min-width:110px"></td>'
         + '<td><select data-ch="statut" data-id="' + esc(m.id) + '">' + ['Jouée','Non jouée'].map(v=>'<option value="'+v+'"'+((m.statut||'Jouée')===v?' selected':'')+'>'+v+'</option>').join('') + '</select></td>'
         + '<td><select data-ch="forfait" data-id="' + esc(m.id) + '">'
         + ['', 'A', 'B'].map(v => '<option value="' + v + '"' + (m.forfait === v ? ' selected' : '') + '>'
           + (v === '' ? 'non' : 'équipe ' + v) + '</option>').join('') + '</select></td>'
-        + '<td class="num"><input type="number" min="0" data-ch="penalite" data-id="' + esc(m.id) + '" value="' + num(m.penalite) + '" style="width:58px"></td>'
+        + '<td class="num"><input type="number" min="0" data-ch="penalite" data-id="' + esc(m.id) + '" value="' + num(m.penalite) + '" style="width:58px"><select aria-label="Équipe pénalisée" data-ch="penalite_cible" data-id="' + esc(m.id) + '"><option value="A"'+(m.penalite_cible!=='B'?' selected':'')+'>A</option><option value="B"'+(m.penalite_cible==='B'?' selected':'')+'>B</option></select></td>'
         + '<td class="actions"><button class="icon-btn" data-chDel="' + esc(m.id) + '">✕</button></td>'
         + '</tr>';
     });
@@ -12585,7 +12631,7 @@ function pdfCalendrier() {
   const s = calStats();
   if (!liste.length) return toast("Aucune journée au programme : clique d'abord sur « Ajouter une journée ».", true);
 
-  let h = '<p><b>USMA — Saison ' + esc(db.saison || '2026-2027') + '</b><br>Document généré le ' + frLong(todayISO()) + '</p>';
+  let h = '<p><b>' + esc(nomEquipeCourante()) + ' — Saison ' + esc(db.saison || '2026-2027') + '</b><br>Document généré le ' + frLong(todayISO()) + '</p>';
   h += kpiHTML([[s.g + '-' + s.p, 'Bilan de la saison'],
     [s.pts, 'Points au classement'],
     [s.pf + ' / ' + s.pc, 'Points marqués / encaissés'],
@@ -12622,23 +12668,18 @@ function pdfCalendrier() {
       ]));
   }
 
-  // Always show a current USMA line in the PDF, based on the match results above.
-  let cl = (Array.isArray(db.classement) ? db.classement : []).map(e => Object.assign({}, e));
-  const usma = { id: 'usma-pdf', equipe: 'USMA', j: s.j, g: s.g, p: s.p, n: 0,
-    forfaits: 0, penalites: 0, pf: s.pf, pc: s.pc, diff: s.diff, pts: s.pts };
-  const indexUsma = cl.findIndex(e => String(e.equipe || '').toUpperCase().includes('USMA'));
-  if (indexUsma >= 0) cl[indexUsma] = Object.assign(cl[indexUsma], usma);
-  else cl.push(usma);
-  cl.sort((a, b) => num(b.pts) - num(a.pts) || num(b.diff) - num(a.diff) || num(b.pf) - num(a.pf));
+  const controle=cpLegacy(),cl=cpLegacyRows(controle);
+  if(controle.blocked)h+='<p>Résultats contradictoires : classement précédent conservé.</p>';
+  cl.sort((a,b)=>num(b.pts)-num(a.pts)||num(b.diff)-num(a.diff)||num(b.pf)-num(a.pf));
   h += '<h2>' + (ch.length ? '4.' : '3.') + ' Classement du championnat</h2>';
   h += tabHTML(['#', 'Équipe', 'J', 'G', 'P', 'Forfaits', 'Pénalités', 'Pf', 'Pc', 'Diff', 'Pts'],
     cl.map((e, i) => {
       const nom = String(e.equipe || '—');
       const ligne = [i + 1, esc(nom), num(e.j), num(e.g), num(e.p), num(e.forfaits), num(e.penalites),
         num(e.pf), num(e.pc), (num(e.diff) > 0 ? '+' : '') + num(e.diff), num(e.pts)];
-      return ligne.map((v, k) => (nom.toUpperCase().includes('USMA') && k === 1) ? '<b>' + v + '</b>' : v);
+      return ligne.map((v, k) => (equipeEstLaMienne(nom) && k === 1) ? '<b>' + v + '</b>' : v);
     }));
-  h += "<p class=\"hint\">Barème utilisé pour l'équipe USMA : victoire 2 points · défaite 1 point. "
+  h += "<p class=\"hint\">Barème : victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point. "
     + 'Le classement des autres équipes dépend des rencontres du championnat saisies.</p>';
   h += "<p class=\"hint\">Document généré depuis Coach Toug Basketball Suite. Pour conserver le PDF : dans la fenêtre d'impression, choisis « Enregistrer au format PDF » comme destination.</p>";
   imprimer('Calendrier, résultats et classement — saison ' + (db.saison || ''), h);

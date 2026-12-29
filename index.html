@@ -693,6 +693,14 @@ body{isolation:isolate}
 .pm-subtitle{font-size:14px;margin:14px 0 6px;color:var(--txt,#e7ecf4)}
 @media(max-width:600px){#view-postmatch .panel-head{align-items:flex-start;flex-wrap:wrap}.pm-q{gap:5px}.pm-score-head{font-size:13px}.pm-source{padding:9px}}
 
+#view-staffcenter,#view-staffcenter .panel{max-width:100%;min-width:0;box-sizing:border-box}
+#view-staffcenter .sf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin-bottom:14px}
+.sf-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.sf-shortcuts button{flex:1 1 140px;min-width:0}
+.sf-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sf-form-grid label,.sf-notes{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}.sf-form-grid input,.sf-form-grid select,.sf-notes textarea{width:100%;min-width:0;box-sizing:border-box}.sf-notes{margin:12px 0}
+.sf-list{display:grid;gap:10px;margin-top:14px;min-width:0}.sf-entry{background:rgba(127,140,160,.07);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}.sf-entry.sf-late{border-left:3px solid #f2a269}.sf-entry-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.sf-entry-title{font-size:15px;font-weight:700;line-height:1.4;min-width:0;overflow-wrap:anywhere}.sf-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sf-tag{padding:4px 8px;border-radius:999px;font-size:11px;background:rgba(127,140,160,.17);color:var(--txt)}.sf-tag.sf-alert{background:rgba(242,123,33,.15);color:#f6b777}.sf-entry p{margin:6px 0;white-space:pre-wrap;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.sf-entry .lm-actions{margin-top:8px;flex-wrap:wrap}.sf-entry .lm-actions button{white-space:normal}
+#view-staffcenter .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){#view-staffcenter .panel-head{flex-wrap:wrap;align-items:flex-start}#view-staffcenter .lm-actions{flex-wrap:wrap;max-width:100%}.sf-form-grid{grid-template-columns:minmax(0,1fr)}.sf-shortcuts button{flex:1 1 120px}}
+
 #view-champcenter,#view-champcenter .panel{max-width:100%;min-width:0;box-sizing:border-box}
 #view-champcenter .cp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin-bottom:14px}
 #view-champcenter .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -776,7 +784,7 @@ body{isolation:isolate}
     </header>
     <div class="main-navigation">
     <nav id="nav">
-      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button>
+      <button class="nav-item active dashboard-nav-home" data-view="dashboard">📊 Tableau de bord</button><button class="nav-item" data-view="seasonpilot">📈 Pilotage saison</button><button class="nav-item" data-view="champcenter">🏆 Championnat pro</button><button class="nav-item" data-view="staffcenter">👥 Staff technique</button>
       <div class="nav-group"><div class="nav-group-title">ÉQUIPE</div><button class="nav-item" data-view="effectif">👥 Effectif</button><button class="nav-item" data-view="presences">✅ Présences</button><button class="nav-item" data-view="objectifs">🎯 Objectifs individuels</button></div>
       <div class="nav-group"><div class="nav-group-title">PERFORMANCE</div><button class="nav-item" data-view="matchs">🏀 Matchs &amp; Marque</button><button class="nav-item" data-view="stats">📈 Statistiques</button><button class="nav-item" data-view="performanceadv">🎯 Performance avancée</button><button class="nav-item" data-view="physicalload">💪 Charge &amp; récupération</button><button class="nav-item" data-view="rotations">🔄 Rotations &amp; temps de jeu</button><button class="nav-item" data-view="collective">📊 Efficacité collective</button><button class="nav-item" data-view="matchlive">⏱️ Feuille en direct</button><button class="nav-item" data-view="postmatch">📋 Bilan automatique</button><button class="nav-item" data-view="pct">🎯 Calculateur %</button><button class="nav-item" data-view="tactique">🗺️ Tableau tactique</button><button class="nav-item" data-view="seances">📋 Bibliothèque de séances</button><button class="nav-item" data-view="notes">📝 Notes &amp; Scouting</button><button class="nav-item" data-view="scouting">🔎 Scouting adversaires</button><button class="nav-item" data-view="videoanalysis">🎬 Analyse vidéo</button></div>
       <div class="nav-group"><div class="nav-group-title">ORGANISATION</div><button class="nav-item" data-view="planning">📅 Planning</button><button class="nav-item" data-view="decision">🧭 Aide à la décision</button><button class="nav-item" data-view="matchbrief">📋 Avant / après-match</button><button class="nav-item" data-view="medical">🩺 Suivi médical</button><button class="nav-item" data-view="rapports">📄 Rapports PDF</button></div>
@@ -805,7 +813,7 @@ body{isolation:isolate}
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
 
-        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
+        <div class="dashboard-pilotage panel"><div class="panel-head"><h2>🎛️ PILOTAGE</h2><span class="hint">Accès direct aux informations prioritaires</span></div><div class="dashboard-pilotage-grid"><button data-goto="seasonpilot" id="dashboardSeasonPilot">📈<span>Pilotage saison</span><small>Tendances et suivi</small></button><button data-goto="champcenter" id="dashboardChampCenter">🏆<span>Championnat pro</span><small>Classement et objectifs</small></button><button data-goto="staffcenter" id="dashboardStaffCenter">👥<span>Staff technique</span><small>Missions et décisions</small></button><button data-goto="alertes">🔔<span>Centre des alertes</span><small>Points à traiter</small></button><button data-goto="calendrier">🗓️<span>Calendrier &amp; classement</span><small>Échéances et compétition</small></button><button data-goto="decision" id="dashboardDecision">🧭<span>Aide à la décision</span><small>Préparer les convocations</small></button><button data-goto="matchbrief" id="dashboardBrief">📋<span>Avant / après-match</span><small>Plan de jeu et bilan</small></button><button data-goto="scouting" id="dashboardScout">🔎<span>Scouting adversaires</span><small>Historique et stratégie</small></button><button data-goto="videoanalysis" id="dashboardVideo">🎬<span>Analyse vidéo</span><small>Séquences et corrections</small></button><button data-goto="performanceadv" id="dashboardPerformanceAdv">🎯<span>Performance avancée</span><small>Tirs et progression</small></button><button data-goto="physicalload" id="dashboardPhysicalLoad">💪<span>Charge &amp; récupération</span><small>RPE et ressenti</small></button><button data-goto="rotations" id="dashboardRotations">🔄<span>Rotations &amp; temps de jeu</span><small>Cinq et remplacements</small></button><button data-goto="collective" id="dashboardCollective">📊<span>Efficacité collective</span><small>Plus/minus et ratings</small></button><button data-goto="matchlive" id="dashboardMatchLive">⏱️<span>Feuille en direct</span><small>Score et actions</small></button><button data-goto="postmatch" id="dashboardPostMatch">📋<span>Bilan automatique</span><small>Synthèse après-match</small></button></div></div>
         <div class="cards">
           <div class="kpi"><span>Joueurs</span><strong id="kpiJoueurs">0</strong><small id="kpiJoueursSub">dans l'effectif</small></div>
           <div class="kpi"><span>Bilan</span><strong id="kpiBilan">0-0</strong><small id="kpiBilanSub">0 match joué</small></div>
@@ -1536,6 +1544,44 @@ body{isolation:isolate}
           <div class="panel"><div class="panel-head"><h2>Analyse des adversaires</h2><button class="ghost sm" type="button" data-goto="scouting">Centre de scouting</button></div><div class="sp-filters"><label>Adversaire<select id="cpOpponent"><option value="">Tous les adversaires</option></select></label></div><div id="cpOpp"></div></div>
           <div class="panel"><div class="panel-head"><h2>Rencontres du championnat</h2></div><div class="sp-filters"><label>Afficher<select id="cpFilter"><option value="all">Toutes les rencontres</option><option value="club">Mon équipe</option><option value="played">Résultats retenus</option><option value="pending">À jouer / à confirmer</option><option value="aller">Phase aller</option><option value="retour">Phase retour</option></select></label></div><div id="cpFixtures"></div></div>
           <div class="panel"><div class="panel-head"><h2>Contrôle des données</h2><button class="ghost sm" type="button" data-goto="matchs">Matchs &amp; marque</button></div><div id="cpChecks"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ STAFF TECHNIQUE ============ -->
+      <section class="view" id="view-staffcenter">
+        <div class="panel">
+          <div class="panel-head"><h2>Centre professionnel du staff</h2><div class="lm-actions"><button class="ghost sm" type="button" id="sfRefresh">Actualiser</button><button class="ghost sm" type="button" id="sfPreview" disabled>Aperçu PDF</button><button class="primary sm" type="button" id="sfDownload" disabled>Télécharger PDF</button></div></div>
+          <p class="hint">Espace de travail partagé uniquement avec le staff autorisé de l’équipe. Les responsabilités définies ici ne modifient aucun droit d’accès.</p>
+          <div id="sfStatus" class="lm-notice" role="status"></div><div id="sfFile" class="lm-notice hidden"><span id="sfFileMsg"></span> <a id="sfFileOpen" class="ghost sm" target="_blank" rel="noopener">Ouvrir / partager</a></div>
+        </div>
+        <div id="sfBody" class="hidden">
+          <div id="sfKpis" class="lm-kpis sf-kpis"></div>
+          <div class="panel"><div class="panel-head"><h2>Organisation et coordination</h2></div><div class="sf-shortcuts">
+            <button type="button" class="ghost" data-sf-new="role">＋ Responsabilité</button>
+            <button type="button" class="ghost" data-sf-new="mission">＋ Mission</button>
+            <button type="button" class="ghost" data-sf-new="meeting">＋ Réunion</button>
+            <button type="button" class="primary" data-sf-new="decision">＋ Décision</button>
+          </div><div class="sp-filters"><label>Type<select id="sfFilterKind"><option value="all">Tous les dossiers</option><option value="role">Responsabilités</option><option value="mission">Missions</option><option value="meeting">Réunions</option><option value="decision">Décisions</option></select></label><label>Domaine<select id="sfFilterDomain"><option value="all">Tous</option><option value="technique">Technique</option><option value="tactique">Tactique</option><option value="physique">Préparation physique</option><option value="video">Vidéo</option><option value="scouting">Scouting</option><option value="organisation">Organisation</option><option value="autre">Autre</option></select></label><label>État<select id="sfFilterStatus"><option value="current">Non archivés</option><option value="open">À traiter</option><option value="late">En retard</option><option value="done">Terminés</option><option value="archived">Archivés</option><option value="all">Tous</option></select></label><label>Rechercher<input id="sfSearch" type="search" maxlength="100" placeholder="Mission, responsable…"></label></div>
+          <div class="lm-actions"><button class="ghost sm" type="button" data-goto="planning">Planning des séances</button><button class="ghost sm" type="button" data-goto="physicalload">Charge &amp; récupération</button></div><div id="sfList" class="sf-list"></div></div>
+          <div id="sfEditor" class="panel hidden">
+            <div class="panel-head"><h2 id="sfEditorTitle">Nouveau dossier</h2><button type="button" class="ghost sm" id="sfCancel">Fermer</button></div>
+            <form id="sfForm" autocomplete="off">
+              <div class="sf-form-grid">
+                <label>Type<select id="sfKind"><option value="role">Responsabilité</option><option value="mission">Mission</option><option value="meeting">Réunion</option><option value="decision">Décision</option></select></label>
+                <label>Intitulé<input id="sfTitle" required maxlength="150" placeholder="Ex. Préparation défensive"></label>
+                <label id="sfAssigneeLabel">Responsable / participants<input id="sfAssignee" maxlength="100" list="sfNames" placeholder="Nom ou fonction"><datalist id="sfNames"></datalist></label>
+                <label>Domaine<select id="sfDomain"><option value="technique">Technique</option><option value="tactique">Tactique</option><option value="physique">Préparation physique</option><option value="video">Vidéo</option><option value="scouting">Scouting</option><option value="organisation">Organisation</option><option value="autre">Autre</option></select></label>
+                <label id="sfDateLabel">Date / échéance<input id="sfDate" type="date" min="2000-01-01" max="2100-12-31"></label>
+                <label>Priorité<select id="sfPriority"><option value="normal">Normale</option><option value="high">Haute</option><option value="low">Basse</option></select></label>
+                <label>État<select id="sfStateField"></select></label>
+                <label id="sfParentLabel">Dossier lié<select id="sfParent"><option value="">Aucun</option></select></label>
+              </div>
+              <label class="sf-notes">Missions, ordre du jour ou décision<textarea id="sfDetails" maxlength="2500" rows="4" placeholder="Consignes, objectifs et actions attendues"></textarea></label>
+              <label class="sf-notes">Compte rendu / résultat<textarea id="sfOutcome" maxlength="2500" rows="4" placeholder="Avancement, conclusions, points à revoir"></textarea></label>
+              <div class="lm-actions"><button class="primary" type="submit" id="sfSave">Enregistrer la version</button></div><div id="sfEditStatus" class="lm-notice" role="status"></div>
+            </form>
+          </div>
+          <div id="sfHistoryPanel" class="panel hidden"><div class="panel-head"><h2>Historique des versions</h2><button type="button" class="ghost sm" id="sfHistoryClose">Fermer</button></div><div id="sfHistory"></div></div>
         </div>
       </section>
 
@@ -2434,9 +2480,11 @@ const TITRES = {
   tactique: 'Tableau tactique', seances: 'Bibliothèque de séances', notes: 'Notes & Scouting',
   rapports: 'Rapports PDF', donnees: 'Données',
   moi: 'Ma fiche & mes absences', equipe: 'Résultats de mon équipe',
-  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel'
+  admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique'
 };
 function show(view) {
+  if(view!=='staffcenter'&&$('#view-staffcenter')?.classList.contains('active')&&sfCurrent()&&!sfConfirmLeave())return;
+  if(view!=='staffcenter'&&$('#view-staffcenter')?.classList.contains('active'))sfClear();
   if (view === 'clubs' && !plateformeAdmin) view = 'dashboard';
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
@@ -2468,6 +2516,7 @@ function show(view) {
   if (view === 'postmatch') pmLoad();
   if (view === 'seasonpilot') spLoad();
   if (view === 'champcenter') cpLoad();
+  if (view === 'staffcenter') sfLoad();
   if (view === 'objectifs') renderObjectifs();
   if (view === 'clubs') centralChargerClubs();
   if (view === 'stats') renderStats();
@@ -6339,6 +6388,173 @@ $('#cpRefresh')?.addEventListener('click',cpLoad);$('#cpPreview')?.addEventListe
 for(const id of ['cpTeams','cpTarget','cpOpponent','cpFilter'])$('#'+id)?.addEventListener('change',()=>{const s=cpCurrent();if(s)cpRender(s);});
 $('#cpFileOpen')?.addEventListener('click',e=>{if(!cpCurrent()||!cpFileUrl){e.preventDefault();cpClear();}});
 
+/* Staff technique : journal partagé, uniquement des INSERT de nouvelles versions.
+   Aucun changement d'accès, ni modification des données des autres modules. */
+const SF_TABLE='coachpro_staff_revisions',SF_TITLE='Coordination du staff technique';
+const SF_KIND={role:'Responsabilité',mission:'Mission',meeting:'Réunion',decision:'Décision'};
+const SF_DOMAIN={technique:'Technique',tactique:'Tactique',physique:'Préparation physique',video:'Vidéo',scouting:'Scouting',organisation:'Organisation',autre:'Autre'};
+const SF_PRIORITY={low:'Basse',normal:'Normale',high:'Haute'};
+const SF_STATUS={active:'Active',inactive:'Inactive',planned:'À faire / prévue',in_progress:'En cours',done:'Terminée / validée',cancelled:'Annulée',archived:'Archivée'};
+const SF_FIELDS=['kind','title','assignee','domain','priority','due_date','status','details','outcome','parent_id'];
+const SF_IDS=['sfKind','sfTitle','sfAssignee','sfDomain','sfDate','sfPriority','sfStateField','sfParent','sfDetails','sfOutcome'];
+let sfState=null,sfFileUrl=null;
+function sfCurrent(){return sfState&&planProValid(sfState.ctx)?sfState:null;}
+function sfValid(s){return !!s&&sfCurrent()===s;}
+function sfStates(kind){return kind==='role'?['active','inactive','archived']:kind==='meeting'?['planned','done','cancelled','archived']:['planned','in_progress','done','cancelled','archived'];}
+function sfOpen(r){return r.kind!=='role'&&['planned','in_progress'].includes(r.status);}
+function sfLate(r,today=ldToday()){return sfOpen(r)&&!!r.due_date&&r.due_date<today;}
+function sfClean(d){
+ const text=(v,max)=>{const t=String(v??'').trim();if(t.length>max)throw Error('Texte trop long (maximum '+max+' caractères).');return t;};
+ const kind=String(d.kind),title=text(d.title,150),assignee=text(d.assignee,100),domain=String(d.domain),priority=String(d.priority),status=String(d.status),date=d.due_date||null,details=text(d.details,2500),outcome=text(d.outcome,2500),parent=d.parent_id||null;
+ if(!Object.hasOwn(SF_KIND,kind)||!Object.hasOwn(SF_DOMAIN,domain)||!Object.hasOwn(SF_PRIORITY,priority)||!sfStates(kind).includes(status))throw Error('Type, domaine, priorité ou état invalide.');
+ if(!title||(kind!=='meeting'&&!assignee))throw Error('Renseigne l’intitulé et le responsable.');
+ if((kind!=='role'&&!date)||(date&&(!planProDateOk(date)||date<'2000-01-01'||date>'2100-12-31')))throw Error('Indique une date ou échéance valide.');
+ if(kind==='meeting'&&status==='done'&&!outcome)throw Error('Ajoute le compte rendu avant de clôturer la réunion.');
+ if(parent&&(!ldUuid(parent)||!['mission','decision'].includes(kind)))throw Error('Dossier lié invalide.');
+ return {kind,title,assignee,domain,priority,due_date:date,status,details,outcome,parent_id:parent};
+}
+function sfPayload(c,entry,revision,data){
+ if(!ldUuid(c.club)||!ldUuid(c.team)||!ldUuid(entry)||!Number.isInteger(revision)||revision<1||revision>10000)throw Error('Version ou équipe invalide.');
+ const clean=sfClean(data);if(clean.parent_id===entry)throw Error('Un dossier ne peut pas être lié à lui-même.');
+ return {club_id:c.club,team_id:c.team,entry_id:entry,revision,...clean};
+}
+function sfLatest(rows,c){
+ const map=new Map();
+ for(const row of rows){
+  if(!row||row.club_id!==c.club||row.team_id!==c.team||!ldUuid(row.id)||!ldUuid(row.entry_id)||!ldUuid(row.created_by)||!Number.isInteger(row.revision)||row.revision<1||row.revision>10000||!Number.isFinite(Date.parse(row.created_at)))throw Error('Une version ne correspond pas à l’équipe ou au format attendu.');
+  const d=sfClean(row);if(d.parent_id===row.entry_id)throw Error('Lien de dossier incohérent.');
+  const list=map.get(row.entry_id)||[];list.push({...row,...d});map.set(row.entry_id,list);
+ }
+ const latest=[];
+ for(const list of map.values()){
+  list.sort((a,b)=>a.revision-b.revision);
+  if(list.some((r,i)=>r.revision!==i+1||r.kind!==list[0].kind))throw Error('Historique incomplet ou doublon de version. Actualise avant de modifier.');
+  latest.push(list[list.length-1]);
+ }
+ for(const row of latest)if(row.parent_id){const parent=map.get(row.parent_id)?.[0];if(!parent||row.kind==='decision'&&parent.kind!=='meeting'||row.kind==='mission'&&!['meeting','decision'].includes(parent.kind))throw Error('Lien de dossier non confirmé.');}
+ return {map,latest};
+}
+function sfSummary(rows,today=ldToday()){
+ return {roles:rows.filter(r=>r.kind==='role'&&r.status==='active').length,missions:rows.filter(r=>r.kind==='mission'&&sfOpen(r)).length,late:rows.filter(r=>sfLate(r,today)).length,meetings:rows.filter(r=>r.kind==='meeting'&&sfOpen(r)&&r.due_date>=today).length,decisions:rows.filter(r=>r.kind==='decision'&&sfOpen(r)).length};
+}
+function sfFiltered(rows,kind='all',domain='all',state='current',search='',today=ldToday()){
+ const q=String(search||'').trim().toLocaleLowerCase('fr');
+ return rows.filter(r=>(kind==='all'||r.kind===kind)&&(domain==='all'||r.domain===domain)&&(state==='all'||state==='current'&&r.status!=='archived'||state==='open'&&sfOpen(r)||state==='late'&&sfLate(r,today)||state==='done'&&r.status==='done'||state==='archived'&&r.status==='archived')&&(!q||[r.title,r.assignee,r.details,r.outcome,SF_DOMAIN[r.domain]].join(' ').toLocaleLowerCase('fr').includes(q))).sort((a,b)=>Number(sfLate(b,today))-Number(sfLate(a,today))||Number(sfOpen(b))-Number(sfOpen(a))||Number(b.priority==='high')-Number(a.priority==='high')||String(a.due_date||'9999').localeCompare(String(b.due_date||'9999'))||b.created_at.localeCompare(a.created_at));
+}
+function sfResetPdf(){if(sfFileUrl){URL.revokeObjectURL(sfFileUrl);sfFileUrl=null;}$('#sfFile')?.classList.add('hidden');$('#sfFileOpen')?.removeAttribute('href');if($('#sfFileMsg'))$('#sfFileMsg').textContent='';}
+function sfClear(){
+ sfState=null;sfResetPdf();$('#sfBody')?.classList.add('hidden');$('#sfEditor')?.classList.add('hidden');$('#sfHistoryPanel')?.classList.add('hidden');
+ for(const id of ['sfList','sfKpis','sfStatus','sfEditStatus','sfHistory','sfNames']){const e=$('#'+id);if(e){e.textContent='';e.innerHTML='';}}
+ $('#sfForm')?.reset();for(const id of SF_IDS){const e=$('#'+id);if(e)e.disabled=false;}
+ if($('#sfParent'))$('#sfParent').innerHTML='<option value="">Aucun</option>';if($('#sfStateField'))$('#sfStateField').innerHTML='';
+ for(const id of ['sfFilterKind','sfFilterDomain','sfFilterStatus','sfSearch'])if($('#'+id))$('#'+id).value=id==='sfFilterStatus'?'current':id==='sfSearch'?'':'all';
+ for(const id of ['sfRefresh','sfPreview','sfDownload','sfSave'])if($('#'+id))$('#'+id).disabled=id!=='sfRefresh';
+}
+function sfConfirmLeave(){const s=sfCurrent();if(s?.saving){toast('Enregistrement en cours, patiente quelques instants.');return false;}return !s?.dirty||confirm('Abandonner les modifications non enregistrées du staff ?');}
+function sfScope(c){return 'club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team);}
+function sfUrl(s,query=''){return '/rest/v1/'+SF_TABLE+'?'+sfScope(s.ctx)+(query?'&'+query:'');}
+async function sfGet(s,query=''){
+ if(!sfValid(s))throw Error('Contexte modifié.');
+ const opts={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(15000);
+ const rows=await sbAuth(sfUrl(s,query),opts,true);
+ if(!sfValid(s)||!Array.isArray(rows))throw Error('Lecture non confirmée.');
+ return rows;
+}
+async function sfAccess(s){
+ if(!sfValid(s))throw Error('Contexte modifié.');
+ const opts={method:'POST',headers:authHeaders(),body:JSON.stringify({p_club_id:s.ctx.club,p_team_id:s.ctx.team})};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(15000);
+ const allowed=await sbAuth('/rest/v1/rpc/can_manage_club_records',opts,true);if(!sfValid(s)||allowed!==true)throw Error('Accès staff non autorisé pour cette équipe.');
+}
+async function sfRead(s){
+ const rows=[];for(let offset=0;offset<=8000;offset+=500){const a=await sfGet(s,'select=*&order=created_at.asc,id.asc&limit=500&offset='+offset);if(a.length>500)throw Error('Lecture non confirmée.');rows.push(...a);if(rows.length>8000)throw Error('Historique trop volumineux : aucun dossier n’a été modifié.');if(a.length<500)return rows;}
+ throw Error('Lecture incomplète.');
+}
+async function sfLoad(){
+ if(!sfConfirmLeave())return;
+ sfClear();const c=planProScope();if(!c||!ldUuid(c.club)||!ldUuid(c.team)||!ldUuid(c.uid)){$('#sfStatus').textContent='Accès réservé au staff connecté à une équipe.';return;}
+ const s={ctx:c,club:organisationCourante.clubName||'Mon club',team:organisationCourante.teamName||'Mon équipe',season:organisationCourante.season||'',loading:true,saving:false,dirty:false,form:null,history:'',rows:[],model:null};sfState=s;$('#sfStatus').textContent='Chargement des dossiers partagés du staff…';$('#sfRefresh').disabled=true;
+ try{await sfAccess(s);const rows=await sfRead(s);if(!sfValid(s))return;s.rows=rows;s.model=sfLatest(rows,c);s.loading=false;sfRender(s);}
+ catch(e){if(sfValid(s)){$('#sfStatus').textContent='Lecture impossible : '+String(e.message||'actualise pour réessayer.');s.loading=false;}}
+ finally{if(sfValid(s))$('#sfRefresh').disabled=false;}
+}
+function sfRender(s){
+ if(!sfValid(s)||!s.model||!$('#view-staffcenter')?.classList.contains('active'))return;
+ const rows=s.model.latest,k=sfSummary(rows),filtered=sfFiltered(rows,$('#sfFilterKind').value,$('#sfFilterDomain').value,$('#sfFilterStatus').value,$('#sfSearch').value);sfResetPdf();
+ $('#sfBody').classList.remove('hidden');$('#sfStatus').textContent=s.club+' · '+s.team+(s.season?' · '+s.season:'')+' · '+rows.length+' dossier(s), '+s.rows.length+' version(s) enregistrée(s).';
+ $('#sfPreview').disabled=$('#sfDownload').disabled=false;
+ $('#sfKpis').innerHTML=[['Responsabilités',k.roles,'Actives'],['Missions',k.missions,'À traiter'],['Échéances dépassées',k.late,'À revoir'],['Réunions',k.meetings,'À venir'],['Décisions',k.decisions,'À suivre']].map(x=>lmKpi(...x)).join('');
+ const names=new Map(rows.map(r=>[r.entry_id,r.title]));
+ $('#sfList').innerHTML=filtered.length?filtered.map(r=>{
+   const tags=[SF_KIND[r.kind],SF_DOMAIN[r.domain],SF_STATUS[r.status],r.priority==='high'?'Priorité haute':'',sfLate(r)?'En retard':''].filter(Boolean);
+   return '<article class="sf-entry'+(sfLate(r)?' sf-late':'')+'"><div class="sf-entry-header"><div class="sf-entry-title">'+esc(r.title)+'</div><div class="sf-tags">'+tags.map(t=>'<span class="sf-tag'+(t==='En retard'||t==='Priorité haute'?' sf-alert':'')+'">'+esc(t)+'</span>').join('')+'</div></div><p class="hint">'+esc((r.assignee||'Participants non renseignés')+(r.due_date?' · '+fr(r.due_date):'')+' · Version '+r.revision+(r.parent_id?' · Lié à '+(names.get(r.parent_id)||'Dossier lié'):''))+'</p>'+(r.details?'<p>'+esc(r.details)+'</p>':'')+(r.outcome?'<p><b>Compte rendu / résultat :</b> '+esc(r.outcome)+'</p>':'')+'<div class="lm-actions"><button type="button" class="ghost sm" data-sf-edit="'+esc(r.entry_id)+'">Modifier / état</button><button type="button" class="ghost sm" data-sf-history="'+esc(r.entry_id)+'">Historique</button>'+(['meeting','decision'].includes(r.kind)&&r.status!=='archived'?'<button type="button" class="ghost sm" data-sf-follow="'+esc(r.entry_id)+'">Créer une mission liée</button>':'')+'</div></article>';
+ }).join(''):'<div class="empty">'+(rows.length?'Aucun dossier ne correspond à ces filtres.':'Aucun dossier enregistré. Ajoute une responsabilité, une mission, une réunion ou une décision.')+'</div>';
+ $('#sfNames').innerHTML=[...new Set(rows.filter(r=>r.kind==='role'&&r.status==='active').map(r=>r.assignee).filter(Boolean))].sort().map(n=>'<option value="'+esc(n)+'"></option>').join('');
+ if(s.history)sfHistory(s,s.history,false);
+}
+function sfEntryId(){if(typeof crypto==='undefined'||typeof crypto.randomUUID!=='function')throw Error('Création indisponible : utilise une connexion sécurisée.');return crypto.randomUUID();}
+function sfFormOptions(s,kind,status,parent){
+ $('#sfStateField').innerHTML=sfStates(kind).map(k=>'<option value="'+k+'">'+esc(SF_STATUS[k])+'</option>').join('');$('#sfStateField').value=sfStates(kind).includes(status)?status:sfStates(kind)[0];
+ const allowed=kind==='decision'?['meeting']:kind==='mission'?['meeting','decision']:[];
+ $('#sfParent').innerHTML='<option value="">Aucun</option>'+s.model.latest.filter(r=>allowed.includes(r.kind)&&r.entry_id!==s.form.entry&&(r.status!=='archived'||r.entry_id===parent)).map(r=>'<option value="'+esc(r.entry_id)+'">'+esc(SF_KIND[r.kind]+' · '+r.title)+'</option>').join('');
+ $('#sfParent').value=parent||'';if(!allowed.length)$('#sfParent').value='';$('#sfParentLabel').style.display=allowed.length?'':'none';
+ $('#sfDate').required=kind!=='role';$('#sfAssignee').required=kind!=='meeting';$('#sfDateLabel').firstChild.textContent=kind==='meeting'?'Date de réunion':kind==='role'?'Date de prise de fonction (facultative)':'Échéance';
+}
+function sfEdit(s,kind,entry='',linked=''){
+ if(!sfValid(s)||!s.model||s.loading||s.saving||!sfConfirmLeave())return;
+ const old=entry?s.model.latest.find(r=>r.entry_id===entry):null,source=linked?s.model.latest.find(r=>r.entry_id===linked):null;
+ if(entry&&!old)return;
+ try{s.form={entry:old?.entry_id||sfEntryId(),revision:old?old.revision+1:1,existing:!!old};}catch(e){toast(e.message,true);return;}
+ const d=old||{kind,title:source?'Suivi : '+source.title.slice(0,140):'',assignee:source?.assignee||'',domain:source?.domain||'technique',priority:'normal',due_date:kind==='role'?'':source?.due_date&&source.due_date>=ldToday()?source.due_date:ldToday(),status:sfStates(kind)[0],details:'',outcome:'',parent_id:source?.entry_id||''};
+ $('#sfForm').reset();$('#sfKind').value=d.kind;$('#sfKind').disabled=!!old;$('#sfTitle').value=d.title;$('#sfAssignee').value=d.assignee;$('#sfDomain').value=d.domain;$('#sfPriority').value=d.priority;$('#sfDate').value=d.due_date||'';$('#sfDetails').value=d.details;$('#sfOutcome').value=d.outcome;sfFormOptions(s,d.kind,d.status,d.parent_id);
+ $('#sfEditorTitle').textContent=old?'Modifier · '+SF_KIND[d.kind]:'Nouveau dossier · '+SF_KIND[d.kind];$('#sfEditStatus').textContent=old?'Une nouvelle version sera ajoutée ; les précédentes resteront consultables.':'Enregistre le dossier pour le partager avec le staff autorisé.';
+ $('#sfEditor').classList.remove('hidden');$('#sfSave').disabled=false;s.dirty=false;$('#sfEditor').scrollIntoView?.({behavior:'smooth',block:'start'});
+}
+function sfFormValues(){return {kind:$('#sfKind').value,title:$('#sfTitle').value,assignee:$('#sfAssignee').value,domain:$('#sfDomain').value,priority:$('#sfPriority').value,due_date:$('#sfDate').value||null,status:$('#sfStateField').value,details:$('#sfDetails').value,outcome:$('#sfOutcome').value,parent_id:$('#sfParent').value||null};}
+function sfMatchSaved(row,payload,c){return !!row&&row.club_id===c.club&&row.team_id===c.team&&row.entry_id===payload.entry_id&&row.revision===payload.revision&&row.created_by===c.uid&&SF_FIELDS.every(k=>row[k]===payload[k]);}
+function sfLock(s,locked){
+ if(!sfValid(s))return;s.saving=locked;for(const id of SF_IDS)$('#'+id).disabled=locked||id==='sfKind'&&!!s.form?.existing;
+ for(const id of ['sfCancel','sfSave','sfRefresh'])$('#'+id).disabled=locked;
+}
+async function sfSave(){
+ const s=sfCurrent();if(!s?.form||!s.model||s.saving)return;let payload;
+ try{payload=sfPayload(s.ctx,s.form.entry,s.form.revision,sfFormValues());if(payload.parent_id){const p=s.model.latest.find(r=>r.entry_id===payload.parent_id);if(!p||payload.kind==='decision'&&p.kind!=='meeting'||payload.kind==='mission'&&!['meeting','decision'].includes(p.kind))throw Error('Le dossier lié n’est pas confirmé.');}}
+ catch(e){$('#sfEditStatus').textContent=e.message;return;}
+ sfLock(s,true);$('#sfEditStatus').textContent='Enregistrement de la nouvelle version…';let saved=null,error='';
+ try{const h={...authHeaders(),Prefer:'return=representation'},opts={method:'POST',headers:h,body:JSON.stringify(payload)};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(15000);const result=await sbAuth('/rest/v1/'+SF_TABLE,opts,true);if(!sfValid(s))return;if(Array.isArray(result)&&result.length===1&&sfMatchSaved(result[0],payload,s.ctx))saved=result[0];else error='Écriture non confirmée.';}
+ catch(e){error=String(e.message||'Écriture non confirmée.');}
+ if(!sfValid(s))return;
+ // Relecture idempotente : une coupure réseau ne crée jamais deux dossiers.
+ if(!saved)try{const r=await sfGet(s,'entry_id=eq.'+encodeURIComponent(payload.entry_id)+'&revision=eq.'+payload.revision+'&select=*&limit=1');if(r.length===1&&sfMatchSaved(r[0],payload,s.ctx))saved=r[0];else if(r.length===1)error='Une autre version a été enregistrée. Copie ton brouillon puis actualise.';}catch{}
+ if(!sfValid(s))return;
+ sfLock(s,false);
+ if(!saved){s.dirty=true;$('#sfEditStatus').textContent='Non confirmé : '+error+' Le formulaire reste ouvert ; aucun écrasement.';return;}
+ // Relecture globale, car un collègue a pu ajouter un dossier entre-temps.
+ s.dirty=false;s.form=null;s.loading=true;$('#sfPreview').disabled=$('#sfDownload').disabled=$('#sfRefresh').disabled=true;$('#sfEditor').classList.add('hidden');$('#sfHistoryPanel').classList.add('hidden');s.history='';sfResetPdf();
+ try{const rows=await sfRead(s);if(!sfValid(s))return;s.rows=rows;s.model=sfLatest(rows,s.ctx);s.loading=false;sfRender(s);toast('Version enregistrée et historique conservé.');}
+ catch(e){if(sfValid(s)){s.rows=[];s.model=null;s.loading=false;$('#sfBody').classList.add('hidden');$('#sfStatus').textContent='Version enregistrée. Actualise pour recharger le staff.';$('#sfPreview').disabled=$('#sfDownload').disabled=true;}}finally{if(sfValid(s))$('#sfRefresh').disabled=false;}
+}
+function sfHistory(s,entry,scroll=true){
+ if(!sfValid(s)||!s.model)return;const history=s.model.map.get(entry);if(!history)return;s.history=entry;
+ $('#sfHistoryPanel').classList.remove('hidden');$('#sfHistory').innerHTML='<div class="sf-list">'+history.slice().reverse().map(r=>'<article class="sf-entry"><div class="sf-entry-title">Version '+r.revision+' · '+esc(new Date(r.created_at).toLocaleString('fr-FR'))+'</div><p class="hint">'+(r.created_by===s.ctx.uid?'Enregistré par toi':'Membre du staff · '+esc(r.created_by.slice(-6)))+'</p><p><b>'+esc(r.title)+'</b> · '+esc(SF_STATUS[r.status])+' · '+esc(SF_DOMAIN[r.domain])+' · Priorité '+esc(SF_PRIORITY[r.priority])+' · '+esc(r.assignee||'—')+(r.due_date?' · '+esc(fr(r.due_date)):'')+'</p><p>'+esc(r.details||'—')+'</p><p><b>Résultat :</b> '+esc(r.outcome||'—')+'</p></article>').join('')+'</div>';if(scroll)$('#sfHistoryPanel').scrollIntoView?.({behavior:'smooth'});
+}
+function sfReport(s){
+ const rows=sfFiltered(s.model.latest,$('#sfFilterKind').value,$('#sfFilterDomain').value,$('#sfFilterStatus').value,$('#sfSearch').value),k=sfSummary(s.model.latest),names=new Map(s.model.latest.map(r=>[r.entry_id,r.title]));
+ const sections=[{title:'Synthèse du staff',lines:[s.team+' · '+s.model.latest.length+' dossiers et '+s.rows.length+' versions.','Responsabilités actives : '+k.roles+' · Missions ouvertes : '+k.missions+' · Retards : '+k.late+' · Réunions à venir : '+k.meetings+' · Décisions à suivre : '+k.decisions,rows.length+' dossier(s) correspondant aux filtres affichés.']}];
+ for(const kind of Object.keys(SF_KIND)){const list=rows.filter(r=>r.kind===kind);if(!list.length)continue;const lines=[];for(const r of list){lines.push(r.title+' · '+SF_STATUS[r.status]+' · '+SF_DOMAIN[r.domain]+' · Priorité '+SF_PRIORITY[r.priority]+' · Version '+r.revision,'Responsable / participants : '+(r.assignee||'—')+' · Date : '+(r.due_date?fr(r.due_date):'—'));if(r.parent_id)lines.push('Lié à : '+(names.get(r.parent_id)||'Dossier lié'));if(r.details)lines.push('Consignes : '+r.details);if(r.outcome)lines.push('Compte rendu : '+r.outcome);}sections.push({title:SF_KIND[kind],lines});}
+ return {title:SF_TITLE,club:s.club,season:s.season,date:ldToday(),sections};
+}
+function sfPreview(){const s=sfCurrent();if(!s?.model||s.loading||s.saving)return;try{const r=sfReport(s);imprimer(SF_TITLE,r.sections.map(x=>'<h2>'+esc(x.title)+'</h2>'+spLines(x.lines)).join(''),false);}catch{toast('Aperçu PDF indisponible.',true);}}
+function sfDownload(){const s=sfCurrent();if(!s?.model||s.loading||s.saving)return;try{const b=rtPdfBlob(sfReport(s));sfResetPdf();sfFileUrl=URL.createObjectURL(b);$('#sfFileOpen').href=sfFileUrl;$('#sfFileMsg').textContent='PDF prêt. Sur iPhone : ouvrir puis Partager → Enregistrer dans Fichiers.';$('#sfFile').classList.remove('hidden');const a=document.createElement('a');a.href=sfFileUrl;a.download='CoachPro-staff-'+ldToday()+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}}catch{toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}}
+$('#sfRefresh')?.addEventListener('click',sfLoad);$('#sfPreview')?.addEventListener('click',sfPreview);$('#sfDownload')?.addEventListener('click',sfDownload);
+for(const id of ['sfFilterKind','sfFilterDomain','sfFilterStatus','sfSearch'])$('#'+id)?.addEventListener(id==='sfSearch'?'input':'change',()=>{const s=sfCurrent();if(s)sfRender(s);});
+$('#sfForm')?.addEventListener('submit',e=>{e.preventDefault();sfSave();});
+$('#sfForm')?.addEventListener('input',()=>{const s=sfCurrent();if(s?.form&&!s.saving){s.dirty=true;$('#sfEditStatus').textContent='Modifications non enregistrées.';}});
+$('#sfKind')?.addEventListener('change',()=>{const s=sfCurrent();if(s?.form&&!s.form.existing){sfFormOptions(s,$('#sfKind').value,'','');s.dirty=true;}});
+$('#sfCancel')?.addEventListener('click',()=>{const s=sfCurrent();if(s&&sfConfirmLeave()){s.form=null;s.dirty=false;$('#sfEditor').classList.add('hidden');$('#sfForm').reset();}});
+$('#sfHistoryClose')?.addEventListener('click',()=>{const s=sfCurrent();if(s)s.history='';$('#sfHistoryPanel').classList.add('hidden');$('#sfHistory').innerHTML='';});
+$('#view-staffcenter')?.addEventListener('click',e=>{const s=sfCurrent();if(!s?.model||s.loading||s.saving)return;const b=e.target.closest('[data-sf-new],[data-sf-edit],[data-sf-history],[data-sf-follow]');if(!b)return;if(b.dataset.sfNew&&Object.hasOwn(SF_KIND,b.dataset.sfNew))sfEdit(s,b.dataset.sfNew);if(b.dataset.sfEdit)sfEdit(s,'',b.dataset.sfEdit);if(b.dataset.sfHistory)sfHistory(s,b.dataset.sfHistory);if(b.dataset.sfFollow)sfEdit(s,'mission','',b.dataset.sfFollow);});
+$('#sfFileOpen')?.addEventListener('click',e=>{if(!sfCurrent()||!sfFileUrl){e.preventDefault();sfResetPdf();}});
+
 function renderPlanning() {
   renderPlanPro();
   // Ne jamais republier automatiquement le planning local à chaque affichage :
@@ -9583,6 +9799,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  sfClear();
   cpClear();
   spClear();
   pmClear();
@@ -9882,15 +10099,17 @@ function appliquerDroits() {
   const dbPm=$('#dashboardPostMatch');if(dbPm)dbPm.style.display=joueuse||attente?'none':'';
   const dbSp=$('#dashboardSeasonPilot');if(dbSp)dbSp.style.display=joueuse||attente?'none':'';
   const dbCp=$('#dashboardChampCenter');if(dbCp)dbCp.style.display=joueuse||attente?'none':'';
+  const dbSf=$('#dashboardStaffCenter');if(dbSf)dbSf.style.display=joueuse||attente||responsable?'none':'';
+  if(joueuse||attente||responsable)sfClear();
   if(joueuse||attente){cpClear();spClear();pmClear();lmClear();ecClear();rtClear();ldClear();paClear();vaClear();scoutClear();briefClear();}
   if (attente) { afficherEcranCompteAttente(); return; }
   const navPrincipal = document.getElementById('nav'); if (navPrincipal) navPrincipal.style.display = '';
   const pied = document.querySelector('.side-foot'); if (pied) pied.style.display = '';
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
-  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
+  const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'tactique', 'seances', 'notes',
                      'medical', 'rapports', 'donnees', 'admin'];
-  const interditsResponsable = ['admin', 'donnees', 'medical'];
+  const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter'];
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
@@ -10504,7 +10723,7 @@ function masquerCollectifPourJoueuse() {
    on la ramène à sa propre vue. */
 function garderPerimetreJoueuse() {
   if (typeof estJoueuse !== 'function' || !estJoueuse()) return;
-  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
+  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
                    'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
   const vues = document.querySelectorAll('.view');
   let accueil = null;

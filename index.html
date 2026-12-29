@@ -877,6 +877,7 @@ body{isolation:isolate}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/medical-pro.css?v=1">
 </head>
 <body>
 <div id="clubAppBackdrop" aria-hidden="true"><img id="clubHeroPhoto" alt="" decoding="async" referrerpolicy="no-referrer"></div>
@@ -1117,7 +1118,7 @@ body{isolation:isolate}
         <div class="panel"><div class="panel-head"><h2>Justificatifs transmis par les joueuses</h2><span class="hint">À examiner et valider</span></div><div id="coachJustifsZone"></div></div>
       </section>
 
-      <section class="view" id="view-medical"><div class="panel"><div class="panel-head"><h2>Suivi médical des joueuses</h2><span class="hint">Données confidentielles · espace coach</span></div><div class="form-row"><select id="medPlayer" class="w220"><option value="">Choisir une joueuse</option></select><input id="medInjury" class="grow" placeholder="Blessure / motif médical"><input type="date" id="medDate"><input type="date" id="medReturn" title="Retour prévu"><select id="medCert"><option value="non_fourni">Certificat non fourni / en attente</option><option value="recu">Certificat reçu</option><option value="a_renouveler">À renouveler</option><option value="non_requis">Non requis</option></select></div><textarea id="medNotes" rows="3" placeholder="Notes coach confidentielles"></textarea><button class="primary" id="btnMedSave">Enregistrer le suivi</button></div><div class="panel"><div class="panel-head"><h2>Dossiers médicaux existants</h2></div><div class="table-wrap"><table class="data-table" id="tableMedical"></table></div></div></section>
+      <section class="view" id="view-medical"><div id="medicalProRoot"></div></section>
 
       <!-- ============ PLANNING ============ -->
       <section class="view" id="view-planning">
@@ -2345,6 +2346,7 @@ body{isolation:isolate}
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
 <script src="/backup-center.js?v=1"></script>
+<script src="/medical-pro.js?v=1"></script>
 <script>
 /* =========================================================
    VALIDATION DES FICHIERS IMPORTÉS
@@ -2642,6 +2644,7 @@ function load() {
 }
 let saveTimer = null;
 function save(silent) {
+  if(typeof estKine==='function'&&estKine())return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
@@ -2720,6 +2723,9 @@ const TITRES = {
   admin: 'Comptes & accès', clubs: 'Gestion des clubs', objectifs: 'Objectifs individuels', help: 'Guide & assistance', decision: 'Aide à la décision', matchbrief: 'Avant / après-match', scouting: 'Scouting adversaires', videoanalysis: 'Analyse vidéo', performanceadv: 'Performance avancée', physicalload: 'Charge & récupération', rotations: 'Rotations & temps de jeu', collective: 'Efficacité collective', matchlive: 'Feuille intelligente en direct', postmatch: 'Bilan automatique d’après-match', seasonpilot: 'Pilotage intelligent de la saison', champcenter: 'Championnat professionnel', staffcenter: 'Staff technique', commcenter: 'Communication interne', notifications: 'Notifications et rappels', offline: 'Hors connexion'
 };
 function show(view) {
+  if(typeof estKine==='function'&&estKine())view='medical';
+  if(view!=='medical'&&medicalPro?.active()){if(!medicalPro.confirmLeave())return;medicalPro.clear();}
+  if(view==='medical'&&estResponsableEquipe()&&!estKine())view='dashboard';
   if(backupCenter?.isRestoring()&&view!=='donnees'){toast('Restauration en cours : attends la confirmation.');return;}
   if(view!=='donnees'&&backupCenter?.active())backupCenter.reset();
   if(view==='donnees'&&typeof estResponsableEquipe==='function'&&estResponsableEquipe())view='dashboard';
@@ -2731,7 +2737,7 @@ function show(view) {
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
   if (typeof estJoueuse === 'function' && estJoueuse() &&
-      !['moi', 'equipe', 'help', 'commcenter', 'notifications', 'offline', 'tactique'].includes(view)) {
+      !['moi', 'equipe', 'help', 'commcenter', 'notifications', 'offline', 'tactique', 'medical'].includes(view)) {
     view = 'moi';
   }
   if(view==='offline'&&!ofScope())view=estJoueuse()?'moi':'dashboard';
@@ -2808,6 +2814,7 @@ function show(view) {
   }
   if (view === 'moi') renderMoi();
   if (view === 'equipe') renderEquipeResultats();
+  if(['dashboard','alertes','effectif','matchs'].includes(view))void medicalRefreshSports(view);
   if (typeof garderPerimetreJoueuse === 'function') garderPerimetreJoueuse();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -2881,7 +2888,7 @@ function renderEffectif() {
       <td><select data-f="poste">${['Meneur', 'Arrière', 'Ailier', 'Ailier fort', 'Pivot'].map(p => `<option${p === j.poste ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
       <td class="num"><input data-f="taille" type="number" value="${j.taille || ''}" style="width:64px"></td>
       <td><input data-f="naissance" type="date" value="${j.naissance || ''}"></td>
-      <td class="num"><input data-f="dispo" type="checkbox" ${j.dispo !== false ? 'checked' : ''}></td>
+      <td class="num"><input data-f="dispo" type="checkbox" ${j.dispo !== false ? 'checked' : ''} ${j.indispo ? 'disabled title="Indisponibilité suivie par le kiné"' : ''}></td>
       <td class="num"><input data-f="actif" type="checkbox" ${j.actif !== false ? 'checked' : ''} title="Joueuse active dans l'effectif"></td>
       <td><input data-f="note" value="${esc(j.note || '')}" placeholder="ex : capitaine" style="min-width:110px"></td>
       <td class="actions"><button class="icon-btn" data-del title="Archiver la joueuse">⤓</button></td>
@@ -2914,6 +2921,7 @@ async function onEffectifEdit(e) {
   const j = db.joueurs.find(x => x.id === tr.dataset.id); if (!j) return;
   const f = e.target.dataset.f;
   if (f) {
+    if(f==='dispo'&&j.indispo){e.target.checked=false;toast('La disponibilité médicale est gérée par le kiné.',true);return;}
     if (f === 'dispo' || f === 'actif') j[f] = e.target.checked;
     else if (f === 'photo_url') { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL photo invalide (http/https).',true);e.target.value=j.photo_url||'';return;} j.photo_url=u; }
     else if (f === 'num' || f === 'taille') j[f] = e.target.value === '' ? 0 : parseInt(e.target.value, 10);
@@ -3198,53 +3206,43 @@ function saveAttendanceSoft() {
   save(true);
 }
 
-async function renderMedical(){
-  const sel=$('#medPlayer');if(!sel)return;
-  sel.innerHTML='<option value="">Choisir une joueuse</option>'+db.joueurs.filter(j=>j.actif!==false).map(j=>'<option value="'+esc(j.nom)+'">'+esc(j.nom)+'</option>').join('');
-  $('#tableMedical').innerHTML='<tbody><tr><td>Chargement…</td></tr></tbody>';
-  try{
-    const rows=await sbAuth('/rest/v1/medical_records?club_id=eq.'+CLUB_ID+'&select=id,player_id,injury,injury_date,expected_return,actual_return,certificate_status,notes&order=injury_date.desc',{headers:authHeaders()});
-    const ids=[...new Set((rows||[]).map(r=>r.player_id))];
-    let ps=[];if(ids.length)ps=await sbAuth('/rest/v1/players?id=in.('+ids.join(',')+')&select=id,full_name',{headers:authHeaders()});
-    const nm={};(ps||[]).forEach(p=>nm[p.id]=p.full_name);
-    let h='<thead><tr><th>Joueuse</th><th>Motif</th><th>Date</th><th>Retour prévu</th><th>Certificat</th><th>Notes</th><th>Disponibilité</th><th>Action</th></tr></thead><tbody>';
-    for(const r of rows||[]){
-      const active=!r.actual_return;
-      h+='<tr><td>'+esc(nm[r.player_id]||'—')+'</td>'+
-        '<td><input data-mi="'+esc(r.id)+'" value="'+esc(r.injury||'')+'"></td>'+
-        '<td><input type="date" data-md="'+esc(r.id)+'" value="'+esc(r.injury_date||'')+'"></td>'+
-        '<td><input type="date" data-mr="'+esc(r.id)+'" value="'+esc(r.expected_return||'')+'"></td>'+
-        '<td><select data-mc="'+esc(r.id)+'"><option value="non_fourni" '+(r.certificate_status==='non_fourni'?'selected':'')+'>Non fourni / en attente</option><option value="recu" '+(r.certificate_status==='recu'?'selected':'')+'>Reçu</option><option value="a_renouveler" '+(r.certificate_status==='a_renouveler'?'selected':'')+'>À renouveler</option><option value="non_requis" '+(r.certificate_status==='non_requis'?'selected':'')+'>Non requis</option></select></td>'+
-        '<td><textarea data-mn="'+esc(r.id)+'">'+esc(r.notes||'')+'</textarea></td>'+
-        '<td><span class="player-tag '+(active?'bad':'good')+'">'+(active?'Indisponible':'Disponible')+'</span>'+(r.actual_return?'<div class="hint">Retour effectif : '+esc(fr(r.actual_return))+'</div>':'')+'</td>'+
-        '<td><button class="ghost sm" data-ms="'+esc(r.id)+'">Modifier</button>'+(active?'<button class="primary sm" data-mavail="'+esc(r.player_id)+'">✓ Marquer disponible</button>':'')+'</td></tr>';
-    }
-    $('#tableMedical').innerHTML=h+'</tbody>';
-    $$('[data-ms]').forEach(btn=>btn.onclick=async()=>{
-      const id=btn.dataset.ms;
-      try{
-        await sbAuth('/rest/v1/medical_records?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify({injury:$('[data-mi="'+id+'"]').value,injury_date:$('[data-md="'+id+'"]').value||null,expected_return:$('[data-mr="'+id+'"]').value||null,certificate_status:$('[data-mc="'+id+'"]').value,notes:$('[data-mn="'+id+'"]').value.trim(),updated_by:maSession.user.id})});
-        toast('Historique médical modifié.');await chargerPrincipal();await renderMedical();await renderAlerts();
-      }catch(e){toast('Modification refusée : '+e.message,true);}
-    });
-    $$('[data-mavail]').forEach(btn=>btn.onclick=async()=>{
-      const playerId=btn.dataset.mavail;
-      if(!confirm('Confirmer le retour à la disponibilité ? Tous les dossiers médicaux encore ouverts de cette joueuse seront clôturés, sans supprimer son historique.'))return;
-      btn.disabled=true;btn.textContent='Mise à jour…';
-      try{
-        const openRows=await sbAuth('/rest/v1/medical_records?club_id=eq.'+encodeURIComponent(CLUB_ID)+'&player_id=eq.'+encodeURIComponent(playerId)+'&actual_return=is.null&select=id',{headers:authHeaders()});
-        if(!openRows||!openRows.length)throw new Error('Aucun dossier médical ouvert trouvé. Actualise la page puis réessaie.');
-        const idsOpen=openRows.map(x=>x.id);
-        await sbAuth('/rest/v1/medical_records?id=in.('+idsOpen.map(encodeURIComponent).join(',')+')&club_id=eq.'+encodeURIComponent(CLUB_ID),{method:'PATCH',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify({actual_return:todayISO(),updated_by:maSession.user.id})});
-        const verify=await sbAuth('/rest/v1/medical_records?id=in.('+idsOpen.map(encodeURIComponent).join(',')+')&select=id,actual_return',{headers:authHeaders()});
-        if(!verify||verify.length!==idsOpen.length||verify.some(x=>!x.actual_return))throw new Error('La base n’a pas confirmé la clôture de tous les dossiers. Aucun succès ne peut être annoncé.');
-        await chargerPrincipal();await renderMedical();await renderAlerts();
-        toast('Retour à la disponibilité confirmé. L’historique médical est conservé.');
-      }catch(e){toast('Impossible de confirmer la disponibilité : '+e.message,true);btn.disabled=false;btn.textContent='✓ Marquer disponible';}
-    });
-  }catch(e){$('#tableMedical').innerHTML='<tbody><tr><td>Erreur lecture médicale : '+esc(e.message)+'</td></tr></tbody>';}
+let medicalContext=null, medicalPro=null;
+function estKine(){return !!medicalContext&&!!estConnecte()&&profil?.role==='pending';}
+function medicalRpc(action,args={}){return sbAuth('/rest/v1/rpc/coachpro_medical',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_action:action,p_args:args})});}
+function medicalScope(){try{if(!estConnecte())return null;if(estKine())return {uid:maSession.user.id,club:medicalContext.club,team:medicalContext.team,mode:'kin'};if(profil?.role==='pending'||estResponsableEquipe()||!CLUB_ID||!TEAM_ID)return null;return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID,mode:estJoueuse()?'player':'coach'};}catch{return null;}}
+function medicalReset(){medicalPro?.clear();medicalContext=null;}
+function initMedicalPro(){if(!globalThis.CoachMedicalPro||!$('#medicalProRoot'))return;medicalPro=CoachMedicalPro.create({scope:medicalScope,scopeLabel:()=>estKine()?[medicalContext.club_name,medicalContext.team_name,medicalContext.season].filter(Boolean).join(' · '):[organisationCourante.clubName,organisationCourante.teamName,organisationCourante.season].filter(Boolean).join(' · '),rpc:medicalRpc},$('#medicalProRoot'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&estKine())medicalPro?.clear();else if(!document.hidden&&estKine())void medicalCheckAccess(true);});
+setInterval(()=>{if(!document.hidden&&estKine())void medicalCheckAccess(false);},60000);
+
 }
-$('#btnMedSave').addEventListener('click',async()=>{const name=$('#medPlayer').value,injury=$('#medInjury').value.trim();if(!name||!injury)return toast('Choisis une joueuse et indique le motif.',true);try{const ps=await sbAuth('/rest/v1/players?club_id=eq.'+CLUB_ID+'&full_name=eq.'+encodeURIComponent(name)+'&select=id&limit=2',{headers:authHeaders()});if(!ps||ps.length!==1)throw new Error('Profil Supabase non trouvé de façon unique.');await sbAuth('/rest/v1/medical_records',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify([{player_id:ps[0].id,club_id:CLUB_ID,injury,injury_date:$('#medDate').value||todayISO(),expected_return:$('#medReturn').value||null,certificate_status:$('#medCert').value,notes:$('#medNotes').value.trim(),updated_by:maSession.user.id}])});$('#medInjury').value='';$('#medNotes').value='';toast('Suivi médical enregistré.');renderMedical();}catch(e){toast('Enregistrement refusé : '+e.message,true);}});
+async function renderMedical(){if(!medicalPro)return;await medicalPro.open();}
+async function medicalCheckAccess(reopen){
+  if(!estKine())return;const uid=maSession.user.id,ctx=medicalContext;
+  try{const current=await medicalRpc('context');if(maSession?.user?.id!==uid||medicalContext!==ctx)return;
+  if(!current||current.club!==ctx.club||current.team!==ctx.team){medicalReset();majBandeauRole();afficherEcranCompteAttente();toast('Accès médical retiré ou modifié. Reconnecte-toi.');return;}
+  if(reopen)await renderMedical();
+  }catch(e){if(maSession?.user?.id===uid&&medicalContext===ctx){medicalPro?.clear();$('#medicalProRoot').textContent='Accès médical non vérifié. Reconnexion ou réseau requis.';}}
+}
+let medicalSportsRequest=0;
+async function medicalRefreshSports(view){
+ const ctx=medicalScope();if(!ctx||ctx.mode!=='coach')return;const call=++medicalSportsRequest;
+ try{const rows=await medicalRpc('status',{club:ctx.club,team:ctx.team});if(call!==medicalSportsRequest||!CoachMedicalPro.same(ctx,medicalScope())||!Array.isArray(rows))return;
+ const by=new Map(rows.map(r=>[r.id,r]));for(const j of db.joueurs){const r=by.get(j.id);if(!r)continue;const previous=!!j.indispo;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;if(open)j.dispo=false;else if(previous)j.dispo=true;}
+ if(!$('#view-'+view)?.classList.contains('active'))return;
+ if(view==='dashboard')renderDashboard();else if(view==='alertes')void renderAlerts();else if(view==='effectif')renderEffectif();else if(view==='matchs'&&typeof renderConvocation==='function')renderConvocation();
+ }catch{/* Keep previous availability if the server cannot be checked. */}
+}
+
+function ouvrirEspaceKine(){
+ const nav=document.getElementById('nav');if(nav)nav.style.display='';
+ document.querySelectorAll('.nav-item').forEach(n=>{n.style.display=n.dataset.view==='medical'?'':'none';if(n.dataset.view==='medical')n.textContent='🩺 Espace kinésithérapeute';});
+ document.querySelectorAll('.nav-group').forEach(g=>{g.style.display=[...g.querySelectorAll('.nav-item')].some(n=>n.dataset.view==='medical')?'':'none';});
+ const foot=document.querySelector('.side-foot');if(foot)foot.style.display='none';
+ ['btnSauver','btnCloud'].forEach(id=>{const n=document.getElementById(id);if(n)n.style.display='none';});
+ ['clubName','season'].forEach(id=>{const n=document.getElementById(id);if(n){n.disabled=true;n.value=id==='clubName'?medicalContext.club_name||'':medicalContext.season||'';}});
+ show('medical');
+}
 
 /* =========================================================
    PLANNING
@@ -10213,6 +10211,15 @@ async function chargerProfil() {
       plateformeAdmin = check === true || !!(check && check.is_platform_admin === true);
     } catch (e) { /* accès central refusé par défaut si la vérification n'est pas concluante */ }
   }
+  medicalReset();
+  if(profil.role==='pending'){
+    let ctx=null;try{ctx=await medicalRpc('context');}catch(e){/* no clinical access unless explicitly confirmed */}
+    if(ctx&&ldUuid(ctx.club)&&ldUuid(ctx.team)){
+      reinitialiserIdentiteClub();CLUB_ID=null;TEAM_ID=null;roleDansClub=null;plateformeAdmin=false;
+      espaceCompteActiver(maSession.user.id);medicalContext=ctx;
+      globalThis.CoachOffline?.clear();return profil;
+    }
+  }
   await chargerContexteOrganisation();
   if (profil.role === 'pending' && ['club_admin','manager','coach'].includes(roleDansClub)) profil.role = 'coach';
   const navClubs = document.getElementById('navGestionClubs');
@@ -10460,6 +10467,7 @@ function effacerFondClub() {
   if(ph){ph.classList.remove('is-visible');ph.removeAttribute('src');ph.removeAttribute('data-mode');ph.onerror=null;}
 }
 function reinitialiserIdentiteClub() {
+  medicalReset();
   backupCenter?.reset();
   ofReset();
   ntClear();
@@ -10708,7 +10716,7 @@ function majEcranAuth() {
     form.classList.add('hidden');
     usr.classList.remove('hidden');
     qui.textContent = (profil && profil.full_name) || (maSession.user && maSession.user.email) || '';
-    info.textContent = (profil && profil.role === 'pending'
+    info.textContent = (estKine() ? 'Kinésithérapeute — accès médical confidentiel de ton équipe.' : profil && profil.role === 'pending'
       ? 'Compte créé — en attente de validation et d’attribution des accès.'
       : profil && profil.role === 'player'
         ? 'Compte joueuse — accès à la fiche qui lui est attribuée.'
@@ -10739,7 +10747,7 @@ function majBandeauRole() {
   if (estConnecte()) {
     b.className = 'bandeau on';
     b.innerHTML = '👤 ' + esc((profil && profil.full_name) || maSession.user.email) +
-      ' <span class="tag ' + (profil && profil.role === 'pending' ? 'info' : estJoueuse() ? 'loss' : 'win') + '">' + (profil && profil.role === 'pending' ? 'compte en attente' : estJoueuse() ? 'joueuse — lecture seule' : plateformeAdmin ? 'administrateur central' : estResponsableEquipe() ? 'responsable du club' : 'entraîneur') + '</span>' +
+      ' <span class="tag ' + (profil && profil.role === 'pending' ? 'info' : estJoueuse() ? 'loss' : 'win') + '">' + (estKine() ? 'kinésithérapeute' : profil && profil.role === 'pending' ? 'compte en attente' : estJoueuse() ? 'joueuse — lecture seule' : plateformeAdmin ? 'administrateur central' : estResponsableEquipe() ? 'responsable du club' : 'entraîneur') + '</span>' +
       (estJoueuse() ? ' <span class="hint">Tu vois tes présences, tes statistiques et les résultats de ton équipe.</span>' : '') +
       ' <button class="ghost sm" id="bandeauAuth">Gérer le compte</button>';
   } else {
@@ -10754,6 +10762,7 @@ function majBandeauRole() {
 
 /* --- application des droits à l'interface --- */
 function appliquerDroits() {
+  if(estKine()){ouvrirEspaceKine();return;}
   const joueuse = estJoueuse();
   const responsable = estResponsableEquipe();
   const attente = !!(profil && profil.role === 'pending');
@@ -10782,11 +10791,12 @@ function appliquerDroits() {
   // Onglets interdits à une joueuse : tout ce qui concerne les coéquipières ou la gestion.
   const interdits = ['dashboard', 'alertes', 'decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs',
                      'stats', 'calendrier', 'pct', 'seances', 'notes',
-                     'medical', 'rapports', 'donnees', 'admin'];
+                     'rapports', 'donnees', 'admin'];
   const interditsResponsable = ['admin', 'donnees', 'medical', 'staffcenter', 'commcenter', 'notifications', 'offline'];
   // Les objectifs sont consultés et proposés uniquement depuis la fiche personnelle.
   document.querySelectorAll('.nav-item').forEach(n => {
     const v = n.dataset.view;
+    if(v==='medical')n.textContent=joueuse?'🩺 Ma disponibilité':'🩺 Suivi médical';
     n.style.display = (v === 'clubs' && !plateformeAdmin) ||
       (joueuse && (interdits.indexOf(v) !== -1 || v === 'clubs')) ||
       (responsable && interditsResponsable.indexOf(v) !== -1) ? 'none' : '';
@@ -11276,7 +11286,8 @@ function initAuthUI() {
       if (typeof majBandeauRole === 'function') majBandeauRole();
       if (typeof appliquerDroits === 'function') appliquerDroits();
       toast('Bienvenue ' + ((profil && profil.full_name) || e));
-      if (profil && profil.role === 'pending') {
+      if(estKine()){ouvrirEspaceKine();}
+      else if (profil && profil.role === 'pending') {
         modeJoueuse = false;
         afficherEcranCompteAttente();
       } else if (estJoueuse()) {
@@ -11346,7 +11357,8 @@ async function initAuth() {
     modeJoueuse = !!(profil && profil.role === 'player');
     fermerEcranAuth();
     if (typeof majBandeauRole === 'function') majBandeauRole();
-    if (profil && profil.role === 'pending') {
+    if(estKine()){appliquerDroits();}
+    else if (profil && profil.role === 'pending') {
       afficherEcranCompteAttente();
     } else {
       if (typeof appliquerDroits === 'function') appliquerDroits();
@@ -11582,6 +11594,7 @@ function principalProgrammer() {
 }
 
 async function principalSauver(silencieux) {
+  if(estKine())return false;
   if(backupCenter?.isRestoring()){principalProgrammer();return false;}
   if (principalEnChargement || !estConnecte() || estJoueuse()) return false;
   try {
@@ -11607,6 +11620,7 @@ async function principalSauver(silencieux) {
    LECTURE : on tire l'état du club depuis Supabase
    ========================================================= */
 async function syncChargerTout() {
+  if(estKine())return false;
   if(backupCenter?.isRestoring())return false;
   if (typeof estConnecte !== 'function' || !estConnecte()) return false;
   majEtatSync('Chargement depuis le club…');
@@ -11630,7 +11644,7 @@ async function syncChargerTout() {
       sbTable('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late'),
       sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
       sbTable('match_player_stats?club_id=eq.' + CLUB_ID + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
-      sbTable('medical_records?club_id=eq.' + CLUB_ID + '&select=player_id,injury,injury_date,expected_return,actual_return,certificate_status,notes'),
+      sbTable('medical_records?club_id=eq.' + CLUB_ID + '&select=player_id,injury_date,expected_return,actual_return,certificate_status'),
       sbTable('coachpro_workspace?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID +
         '&owner_id=eq.' + maSession.user.id + '&workspace_key=eq.principal&select=workspace_data,updated_at').catch(() => [])
     ]);
@@ -11961,6 +11975,7 @@ async function syncArchiverMatch(matchId, supabaseIdFourni) {
    REPRISE DE LA FILE D'ATTENTE
    ========================================================= */
 async function syncViderFile(manuel) {
+  if(estKine())return;
   if (typeof estConnecte !== 'function' || !estConnecte()) {
     if (manuel) toast('Connecte-toi pour envoyer les données au club.', true);
     return;
@@ -12014,8 +12029,8 @@ function initSyncUI() {
       '<p class="hint mb">L\'application n\'utilise plus la table <b>coachpro_etat</b>. ' +
       'Elle écrit directement dans <b>players</b>, <b>sessions</b>, <b>attendance</b>, <b>matches</b> et ' +
       '<b>match_player_stats</b>, avec les règles de sécurité (RLS) de ton projet.</p>' +
-      '<p class="hint">Le motif médical n\'est plus stocké ni affiché dans l\'application : seul un indicateur ' +
-      '« indisponible jusqu\'au … » apparaît, et le détail reste dans <b>medical_records</b>, accessible à l\'entraîneur uniquement.</p>' +
+      '<p class="hint">Le motif clinique ne fait pas partie des données de travail du coach : seul un indicateur ' +
+      '« indisponible jusqu\'au … » apparaît, et le détail clinique est réservé à l’espace kinésithérapeute.</p>' +
       '<div class="row-btns"><button class="ghost" data-close>Fermer</button></div>');
   });
   majEtatSync();
@@ -13596,6 +13611,7 @@ function pdfCalendrier() {
 
   renderAll();
   if (typeof initBackupCenter === 'function') initBackupCenter();
+  if(typeof initMedicalPro==='function')initMedicalPro();
   if (typeof initCloudUI === 'function') initCloudUI();
   if (typeof initAuth === 'function') initAuth();
   if (typeof initSyncUI === 'function') initSyncUI();

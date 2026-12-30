@@ -10204,6 +10204,12 @@ let plateformeAdmin = false; // présence dans platform_admins, indépendante du
 let modeJoueuse = false;   // true : interface en lecture seule sur ses données
 
 /* --- requêtes Supabase avec le jeton de l'utilisateur connecté --- */
+function canonicalMatchName(value){
+  if(typeof value!=='string')return value;
+  const parts=value.split('—');
+  if(parts[0].trim().toUpperCase()==='GCS')parts[0]='GSC'+(parts.length>1?' ':'');
+  return parts.join('—');
+}
 async function sbAuth(chemin, options, sansSecondEssai) {
   // Garde-fou : les previews Vercel ne doivent jamais lire/écrire dans Supabase production.
   if (location.hostname !== 'hafidtougbasket.vercel.app') {
@@ -10236,6 +10242,9 @@ async function sbAuth(chemin, options, sansSecondEssai) {
       }
     }
     throw new Error(msg);
+  }
+  if((!options?.method||String(options.method).toUpperCase()==='GET')&&/^\/rest\/v1\/matches(?:\?|$)/.test(chemin)&&Array.isArray(data)){
+    return data.map(row=>row&&typeof row.match_name==='string'?{...row,match_name:canonicalMatchName(row.match_name)}:row);
   }
   return data;
 }
@@ -11983,7 +11992,7 @@ async function syncChargerTout() {
       const local = dejaLa[m.id];
       return { id: m.id, supabaseId: m.id, date: m.match_date,
                journee: num(m.round_number) || 0,
-               adv: String(m.match_name || '').split('—')[0].trim(),
+               adv: canonicalMatchName(String(m.match_name || '').split('—')[0].trim()),
                lieu: local ? local.lieu : 'Domicile', comp: local ? local.comp : 'Championnat',
                nous: nous, eux: eux, stats: st, supabase: true,
                selection: local ? local.selection : undefined };
@@ -12209,9 +12218,21 @@ async function syncEnregistrerJoueuse(j, silencieux, options={}) {
 /* =========================================================
    ÉCRITURE : match et statistiques
    ========================================================= */
+function matchScorePatch(oldValue,nous,eux){
+  let old=oldValue;if(typeof old==='string'){try{old=JSON.parse(old);}catch(e){throw Error('Détail des scores illisible : conservation du match.');}}
+  if(old!=null&&!Array.isArray(old))throw Error('Détail des scores illisible : conservation du match.');
+  if(Array.isArray(old)&&old.length){
+    const a=old.reduce((n,q)=>n+num(q.usma),0),b=old.reduce((n,q)=>n+num(q.opponent),0);
+    if(a===num(nous)&&b===num(eux))return undefined;
+    if(old.length>1||num(old[0].quarter)!==1)throw Error('Le match possède des scores par quart-temps. Corrige le détail des quarts avant de changer le total.');
+    return JSON.stringify([{...old[0],usma:num(nous),opponent:num(eux),quarter:1}]);
+  }
+  return JSON.stringify([{usma:num(nous),opponent:num(eux),quarter:1}]);
+}
 async function syncEnregistrerMatch(m, silencieux, options={}) {
   const c=options.scope||syncWriteScope(),orig=m;
-  m=JSON.parse(JSON.stringify(m));
+  m=JSON.parse(JSON.stringify(m));m.adv=canonicalMatchName(m.adv);
+  const opponentFilter=String(m.adv).trim().toUpperCase()==='GSC'?'&or=(match_name.eq.GSC,match_name.eq.GCS)':'&match_name=eq.'+encodeURIComponent(m.adv);
   let pending;try{pending=queuePrepare({type:'match',match:m},c,options);}catch(e){return {erreur:e.message};}
   if(pending.hold)return {local:true};
   syncEnCours=true;
@@ -12222,9 +12243,10 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
     if (!mid) {
       try {
         const deja = await syncScopedTable(c,'matches?team_id=eq.' + c.team +
-          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&is_archived=eq.false&select=id');
+          '&match_date=eq.' + m.date + opponentFilter + '&is_archived=eq.false&select=id');
+        if(deja?.length>1)throw Error('Plusieurs rencontres correspondent : choisir la fiche existante.');
         if (deja && deja.length) mid = deja[0].id;
-      } catch (e) { /* si la recherche échoue, on tentera la création */ }
+      } catch (e) { throw e; }
     }
     if (!mid) {
       try {
@@ -12238,20 +12260,21 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
       } catch (err) {
         // le match vient d'être créé ailleurs, ou la contrainte d'unicité a joué : on le relit
         const deja2 = await syncScopedTable(c,'matches?team_id=eq.' + c.team +
-          '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&is_archived=eq.false&select=id');
+          '&match_date=eq.' + m.date + opponentFilter + '&is_archived=eq.false&select=id');
+        if(deja2?.length>1)throw Error('Plusieurs rencontres correspondent : choisir la fiche existante.');
         if (deja2 && deja2.length) mid = deja2[0].id;
         else throw err;
       }
     }
     if (mid) {
-      const scoped=await syncScopedTable(c,'matches?id=eq.'+mid+'&club_id=eq.'+c.club+'&team_id=eq.'+c.team+'&select=id');
+      const scoped=await syncScopedTable(c,'matches?id=eq.'+mid+'&club_id=eq.'+c.club+'&team_id=eq.'+c.team+'&select=id,quarter_scores,is_archived');
       if(!Array.isArray(scoped)||scoped.length!==1)throw Error('Match non trouvé dans cette équipe.');
-      await syncScopedTable(c,'matches?id=eq.' + mid + '&club_id=eq.'+c.club+'&team_id=eq.'+c.team, {
-        method: 'PATCH',
-        body: JSON.stringify({ match_name: m.adv, match_date: m.date, round_number: num(m.journee) || null,
-          quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
-          club_id: c.club, team_id: c.team, is_archived: false })
-      });
+      if(scoped[0].is_archived)throw Error('Cette rencontre est archivée : sélectionner ou restaurer la fiche correcte avant toute modification.');
+      const payload={match_name:m.adv,match_date:m.date,round_number:num(m.journee)||null};
+      const scores=matchScorePatch(scoped[0].quarter_scores,m.nous,m.eux);
+      if(scores!==undefined)payload.quarter_scores=scores;
+      const result=await syncScopedTable(c,'matches?id=eq.'+mid+'&club_id=eq.'+c.club+'&team_id=eq.'+c.team+'&is_archived=eq.false',{method:'PATCH',body:JSON.stringify(payload)});
+      if(!Array.isArray(result)||result.length!==1)throw Error('Modification du match non confirmée.');
     }
     const lignes = Object.keys(m.stats || {}).map(pid => {
       const s = m.stats[pid] || {};
@@ -12275,11 +12298,12 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
           .some(k => s[k] !== undefined && s[k] !== null && num(s[k]) > 0);
       return aDesDonnees ? ligne : null;
     }).filter(Boolean);
-    if (lignes.length) await syncScopedTable(c,'match_player_stats?on_conflict=match_id,player_id', {
-      method: 'POST',
-      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
-      body: JSON.stringify(lignes)
-    });
+    if(lignes.length){
+      const result=await syncScopedTable(c,'match_player_stats?on_conflict=match_id,player_id',{
+        method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates,return=representation'},authHeaders()),body:JSON.stringify(lignes)
+      });
+      if(!Array.isArray(result)||result.length!==lignes.length||lignes.some(line=>!result.some(r=>r.match_id===line.match_id&&r.player_id===line.player_id&&r.club_id===line.club_id&&Number(r.points)===Number(line.points))))throw Error('Statistiques individuelles non confirmées par le serveur.');
+    }
     m.supabaseId=mid;orig.supabaseId=mid;
     const localMatch=db.matchs.find(x=>x.id===m.id);if(localMatch)localMatch.supabaseId=mid;
     if (!silencieux) majEtatSync('Match enregistré dans le club.');
@@ -13226,6 +13250,7 @@ let calGraphique = null;
 /* --- état : le calendrier vit dans db.calendrier --- */
 function calDuSaison() {
   if (!Array.isArray(db.calendrier)) db.calendrier = [];
+  for(const c of db.calendrier)if(c&&typeof c.adv==='string')c.adv=canonicalMatchName(c.adv);
   return db.calendrier;
 }
 function calTrier() {
@@ -13605,82 +13630,81 @@ function initCalendrierUI() {
    ========================================================= */
 const WS_CLE = 'calendrier';
 
-let calSyncTimer = null;
-
-/* --- écriture différée : on regroupe les frappes --- */
-function calProgrammerSync() {
-  try { localStorage.setItem('coachpro_cal_maj', new Date().toISOString()); } catch (e) { }
-  if (typeof estConnecte !== 'function' || !estConnecte()) {
-    try { localStorage.setItem('coachpro_cal_pending', '1'); } catch (e) {}
-    return;
-  }
-  clearTimeout(calSyncTimer);
-  calSyncTimer = setTimeout(calSyncPousser, 2500);
+let calSyncTimer = null,calEditRevision=0;
+function calVersionKey(c){return 'coachpro_cal_version_'+c.uid+'_'+c.club+'_'+c.team;}
+function calSelectRow(rows,c,player){
+  if(!Array.isArray(rows))throw Error('Calendrier serveur illisible.');
+  const sorted=rows.slice().sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))||String(a.id||'').localeCompare(String(b.id||'')));
+  return (!player&&sorted.find(r=>r.owner_id===c.uid))||sorted[0]||null;
 }
-
-async function calSyncPousser(silencieux) {
-  if (typeof estConnecte !== 'function' || !estConnecte()) {
-    if (!silencieux) toast('Connecte-toi pour envoyer le calendrier au club.', true);
-    try { localStorage.setItem('coachpro_cal_pending', '1'); } catch (e) {}
-    return false;
-  }
-  const donnees = {
-    calendrier: calDuSaison(),
-    classement: Array.isArray(db.classement) ? db.classement : [],
-    championnat: matchesChampionnat(),
-    planning: Array.isArray(db.planning) ? db.planning : [],
-    maj: new Date().toISOString()
-  };
-  try {
-    const filtre = 'club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID +
-      '&owner_id=eq.' + encodeURIComponent(maSession.user.id) + '&workspace_key=eq.' + WS_CLE;
-    const existantes = await sbTable('coachpro_workspace?' + filtre + '&select=id,workspace_data,updated_at');
-    const distante = existantes && existantes[0] ? (existantes[0].workspace_data || {}) : {};
-    const calDistant = Array.isArray(distante.calendrier) ? distante.calendrier : [];
-    // Une panne de chargement ne doit jamais remplacer un calendrier distant par un tableau vide.
-    if (!donnees.calendrier.length && calDistant.length) {
-      if (!silencieux) toast('Envoi bloqué : le calendrier local est vide alors que le club contient ' + calDistant.length + ' journées. Recharge depuis le club.', true);
-      return false;
+function calProgrammerSync(){
+  if(estJoueuse()||estKine())return;
+  calEditRevision++;
+  try{localStorage.setItem('coachpro_cal_pending','1');localStorage.setItem('coachpro_cal_maj',new Date().toISOString());}catch(e){}
+  const c=syncWriteScope();if(!c)return;
+  clearTimeout(calSyncTimer);
+  calSyncTimer=setTimeout(()=>{if(syncReadCurrent(c))calSyncPousser(true);},2500);
+}
+async function calSyncPousser(silencieux){
+  if(estJoueuse()||estKine())return false;
+  const c=syncWriteScope(),revision=calEditRevision;
+  try{localStorage.setItem('coachpro_cal_pending','1');}catch(e){}
+  if(!c){if(!silencieux)toast('Connecte-toi pour envoyer le calendrier au club.',true);return false;}
+  const donnees=JSON.parse(JSON.stringify({calendrier:calDuSaison(),classement:Array.isArray(db.classement)?db.classement:[],championnat:matchesChampionnat(),planning:Array.isArray(db.planning)?db.planning:[],maj:new Date().toISOString()}));
+  const signaler=msg=>{if(syncReadCurrent(c)){const e=document.getElementById('calSyncEtat');if(e)e.textContent=msg;if(!silencieux)toast(msg,true);}};
+  try{
+    const filtre='club_id=eq.'+c.club+'&team_id=eq.'+c.team+'&owner_id=eq.'+c.uid+'&workspace_key=eq.'+WS_CLE;
+    const rows=await syncScopedTable(c,'coachpro_workspace?'+filtre+'&select=id,owner_id,workspace_data,updated_at');
+    if(!Array.isArray(rows)||rows.length>1)throw Error('Calendrier serveur ambigu.');
+    const existante=rows[0],version=existante?.updated_at||'none',base=localStorage.getItem(calVersionKey(c));
+    if(existante&&base!==version)throw Error('Une autre version du calendrier existe. Les saisies locales sont conservées ; recharge ou compare avant de réessayer.');
+    if(!donnees.calendrier.length&&existante?.workspace_data?.calendrier?.length)throw Error('Envoi bloqué : un calendrier distant non vide ne peut pas être écrasé.');
+    let result;
+    if(existante){
+      result=await syncScopedTable(c,'coachpro_workspace?id=eq.'+existante.id+'&'+filtre+'&updated_at=eq.'+encodeURIComponent(version),{method:'PATCH',body:JSON.stringify({workspace_data:donnees,updated_at:new Date().toISOString()})});
+    }else{
+      result=await syncScopedTable(c,'coachpro_workspace',{method:'POST',body:JSON.stringify([{club_id:c.club,team_id:c.team,owner_id:c.uid,workspace_key:WS_CLE,workspace_data:donnees}])});
     }
-    if (existantes && existantes.length) {
-      await sbTable('coachpro_workspace?id=eq.' + existantes[0].id, {
-        method: 'PATCH',
-        body: JSON.stringify({ workspace_data: donnees, updated_at: new Date().toISOString() })
-      });
-    } else {
-      await sbTable('coachpro_workspace', {
-        method: 'POST',
-        body: JSON.stringify([{
-          club_id: CLUB_ID, team_id: TEAM_ID, owner_id: maSession.user.id,
-          workspace_key: WS_CLE, workspace_data: donnees
-        }])
-      });
-    }
-    try { localStorage.setItem('coachpro_cal_maj', new Date().toISOString()); localStorage.removeItem('coachpro_cal_pending'); } catch (e) { }
-    if (!silencieux) toast('Calendrier et classement enregistrés dans le club.');
-    return true;
-  } catch (e) {
-    if (!silencieux) toast('Envoi impossible : ' + e.message, true);
-    return false;
-  }
+    if(!Array.isArray(result)||result.length!==1||!result[0].updated_at)throw Error('Enregistrement non confirmé : conserve les saisies locales.');
+    localStorage.setItem(calVersionKey(c),result[0].updated_at);
+    if(calEditRevision===revision){localStorage.setItem('coachpro_cal_maj',new Date().toISOString());localStorage.removeItem('coachpro_cal_pending');}
+    const el=document.getElementById('calSyncEtat');if(el)el.textContent='Calendrier et classement confirmés.';
+    if(!silencieux)toast('Calendrier et classement enregistrés dans le club.');return true;
+  }catch(e){signaler(e.message);return false;}
 }
 
 /* --- lecture : le serveur est prioritaire lorsqu'il contient le programme.
    Un ancien drapeau local "pending" ne doit jamais écraser 9 journées par []. --- */
 async function calSyncCharger(silencieux) {
-  if (typeof estConnecte !== 'function' || !estConnecte()) return false;
+  const c=syncReadScope();if(!c||estKine())return false;
+  const player=estJoueuse();
   try {
-    const filtre = 'club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID + '&workspace_key=eq.' + WS_CLE;
-    const lignes = await sbTable('coachpro_workspace?' + filtre + '&select=workspace_data,updated_at');
-    const d = lignes && lignes[0] ? (lignes[0].workspace_data || {}) : {};
+    const filtre='club_id=eq.'+c.club+'&team_id=eq.'+c.team+'&workspace_key=eq.'+WS_CLE;
+    const lignes=await syncScopedTable(c,'coachpro_workspace?'+filtre+'&select=id,owner_id,workspace_data,updated_at&order=updated_at.desc,id');
+    if(!syncReadCurrent(c))return false;
+    const row=calSelectRow(lignes,c,player),own=!!row&&row.owner_id===c.uid,base=localStorage.getItem(calVersionKey(c));
+    const d=row?.workspace_data||{};
     const calendrierDistant = Array.isArray(d.calendrier) ? d.calendrier : [];
     const calendrierLocal = Array.isArray(db.calendrier) ? db.calendrier : [];
-    const pending = localStorage.getItem('coachpro_cal_pending') === '1';
+    const pending = !player&&localStorage.getItem('coachpro_cal_pending')==='1';
     const dateLocale = Date.parse(localStorage.getItem('coachpro_cal_maj') || '') || 0;
-    const dateDistante = Date.parse((lignes && lignes[0] && lignes[0].updated_at) || '') || 0;
+    const dateDistante=Date.parse(row?.updated_at||'')||0;
+    const version=own?row.updated_at:'none';
+    const localComparable={calendrier:calendrierLocal,classement:db.classement||[],championnat:db.championnat||[],planning:db.planning||[]};
+    const remoteComparable={calendrier:calendrierDistant,classement:d.classement||[],championnat:d.championnat||[],planning:d.planning||[]};
+    if(pending&&row&&(!own||base!==version)&&JSON.stringify(localComparable)!==JSON.stringify(remoteComparable)){
+      const msg='Calendrier local en attente et version serveur différente. Saisies conservées : compare les données avant de recharger.';
+      const el=document.getElementById('calSyncEtat');if(el)el.textContent=msg;
+      if(!silencieux)toast(msg,true);return false;
+    }
+    if(!player)localStorage.setItem(calVersionKey(c),version);
+    const autoWrite=!player&&(own||!row);
+    const canPush=()=>autoWrite&&syncReadCurrent(c);
+    let calNeedPush=false;
+
 
     if (calendrierDistant.length) {
-      if (pending && calendrierLocal.length && dateLocale > dateDistante) {
+      if (pending && calendrierLocal.length && (base===version||dateLocale>dateDistante)) {
         // Fusion sans perte : les journées distantes absentes du cache local restent présentes.
         const fusion = new Map();
         const cle = c => c.matchId ? 'match:' + c.matchId :
@@ -13688,10 +13712,11 @@ async function calSyncCharger(silencieux) {
         calendrierDistant.forEach(c => fusion.set(cle(c), Object.assign({}, c)));
         calendrierLocal.forEach(c => fusion.set(cle(c), Object.assign({}, fusion.get(cle(c)) || {}, c)));
         db.calendrier = Array.from(fusion.values());
-        await calSyncPousser(true);
+        calNeedPush=true;
       } else {
         let calendrierAReparer = false;
-        db.calendrier = calendrierDistant.map(c => {
+        db.calendrier = calendrierDistant.map(raw => {
+          const c={...raw,adv:canonicalMatchName(raw.adv)};
           const lie = (c.matchId && db.matchs.find(m => m.id === c.matchId || m.supabaseId === c.matchId))
             || db.matchs.find(m => m.date === c.date && adversaireNormalise(m.adv) === adversaireNormalise(c.adv));
           if (!lie) return c;
@@ -13705,13 +13730,13 @@ async function calSyncCharger(silencieux) {
           return Object.assign({}, c, { matchId: lie.supabaseId || lie.id,
             j: num(c.j) || num(lie.journee), nous: nous, eux: eux, lieu: c.lieu || lie.lieu });
         });
-        try { localStorage.removeItem('coachpro_cal_pending'); } catch (e) {}
-        if (calendrierAReparer) await calSyncPousser(true);
-        try { localStorage.setItem('coachpro_cal_maj', lignes[0].updated_at || new Date().toISOString()); } catch (e) {}
+        if(!player&&(!pending||JSON.stringify(localComparable)===JSON.stringify(remoteComparable)))try{localStorage.removeItem('coachpro_cal_pending');}catch(e){}
+        if(calendrierAReparer)calNeedPush=true;
+        try { if(!player)localStorage.setItem('coachpro_cal_maj',row?.updated_at||new Date().toISOString()); } catch (e) {}
       }
     } else if (calendrierLocal.length) {
       // Si la base ne possède pas encore de calendrier, sauvegarder le cache local existant.
-      await calSyncPousser(true);
+      calNeedPush=true;
     } else if (matchsUniques().length) {
       // Première ouverture : construire le programme à partir des vrais matchs déjà présents.
       db.calendrier = matchsUniques().map(m => ({
@@ -13719,12 +13744,13 @@ async function calSyncCharger(silencieux) {
         adv: m.adv, lieu: m.lieu || 'Domicile', nous: num(m.nous), eux: num(m.eux),
         matchId: m.supabaseId || m.id
       }));
-      await calSyncPousser(true);
+      calNeedPush=true;
     } else {
       if (!silencieux) toast('Aucun calendrier distant ni match à importer.', true);
       return false;
     }
 
+    if(!syncReadCurrent(c))return false;
     // Réconcilier le calendrier avec TOUS les matchs actifs déjà chargés depuis
     // la table matches. L'ancien code ne complétait le calendrier que s'il était vide,
     // ce qui laissait les dernières journées absentes après une saison déjà commencée.
@@ -13754,21 +13780,25 @@ async function calSyncCharger(silencieux) {
         calendrierModifie = true;
       }
     });
-    if (Array.isArray(d.classement) && d.classement.length) db.classement = d.classement;
-    if (Array.isArray(d.championnat)) {
+    if(!syncReadCurrent(c))return false;
+    if (!pending&&Array.isArray(d.classement) && d.classement.length) db.classement = d.classement;
+    if (!pending&&Array.isArray(d.championnat)) {
       db.championnat = d.championnat;
       // Les alias sont normalisés au calcul et à l’affichage, sans réécrire les résultats.
     }
-    if (Array.isArray(d.planning)) db.planning = d.planning;
+    if (!pending&&Array.isArray(d.planning)) db.planning = d.planning;
     if (matchesChampionnatComplet().length) {
       const ancienClassement = JSON.stringify(db.classement || []);
       db.classement = calcClassementAuto();
       if (JSON.stringify(db.classement) !== ancienClassement) calendrierModifie = true;
     }
-    if (calendrierModifie) await calSyncPousser(true);
+    // Tout l'état est reconstruit avant le seul envoi éventuel.
+    if ((calendrierModifie||calNeedPush)&&canPush())await calSyncPousser(true);
+    if(!syncReadCurrent(c))return false;
     if (typeof save === 'function') save(true);
     if (typeof estJoueuse === 'function' && estJoueuse()) await renderMoi();
-    else if (typeof estJoueuse === 'function' && !estJoueuse()) await calSyncPousser(true);
+
+    if(!syncReadCurrent(c))return false;
     renderCalendrier();
     if (typeof renderChampionnat === 'function') renderChampionnat();
     if (!silencieux) toast(db.calendrier.length + ' journée(s) chargée(s) depuis le club.');
@@ -13991,7 +14021,7 @@ function pdfCalendrier() {
 })();
 
 </script>
-<script src="/help.js?v=2"></script>
+<script src="/help.js?v=3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
 

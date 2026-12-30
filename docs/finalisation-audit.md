@@ -18,7 +18,7 @@
 | Hors connexion / synchronisation | Coffre par compte, périmètre équipe, conservation avant envoi, reprise ordonnée, confirmation des présences et statut, guide FR/AR | Partiel : tests hors ligne appareil et conflits inter-appareils à faire |
 | Dashboard | Vérifier agrégats et chargement complet | À auditer |
 | Matchs / convocations / feuilles | Licence présente sur PDF, vérifier NJ/NPJ, cohérence quart-temps et résultats | Partiel |
-| Classement / calendrier | Vérifier corrections GSC, nom USMA, doublons et persistance | À auditer |
+| Classement / calendrier | Alias GCS→GSC ; sélection par propriétaire et contrôle version ; protection des scores par quart-temps et tests | Partiel : contrôle complet des calculs et conflits sur appareils réels |
 | Objectifs et progression | Vérifier proposition joueur, validation coach, export et historique | À auditer |
 | Tactique 2D/3D | Tests existants géométrie, édition, annotation, export/lecture, cloisonnement | Partiel |
 | Séances, exercices et planning | Vérifier filtres, semaines, stockage, heures multiples | À auditer |
@@ -59,3 +59,10 @@
 
 ## Vérification de l'intégrité après les lots 1 à 3
 - Production READY aux trois commits successifs ; après les publications, les comptages SQL sont strictement identiques à l'inventaire initial, y compris USMA 18 licences / 1183 présences et les clubs MCA/Test. Aucun changement de schéma ni de données métier.
+
+## Lot 5 : qualité des relations et calendrier
+- RLS : 40 SECURITY DEFINER publics, dont 25 exécutables par authenticated mais aucun par anon ; toutes les fonctions definer contrôlées ont un search_path fixé. Tests SQL en transactions READ ONLY : administrateur central voit les trois clubs, coach Test voit uniquement Test, administrateur MCA uniquement MCA ; une joueuse voit une seule fiche, ses 70 pointages (70/70 propres), ses stats et aucun principal coach ; compte non affecté voit zéro donnée. Aucun coach USMA distinct de l'admin central ni manager affecté n'a été trouvé pour la recette réelle. Aucune identité ou donnée clinique n'a été copiée.
+- Contrôle des relations : 0 incohérence club/équipe pour sessions, présences, affectations et workspace ; aucun doublon normalisé de licence ni séance à même date/heure/type. 17 statistiques USMA (72 points) du match EIA Annaba J7 du 06/11/2026 sont rattachées à une fiche Test alors que la fiche USMA de même rencontre est archivée et sans statistiques. RLS masque ces 17 lignes (101 visibles sur 118). Réparation des données réelles en attente d'autorisation spécifique : conserver le match Test, sauvegarder les lignes intégrales et la fiche USMA, rattacher les 17 lignes à la fiche USMA puis réactiver. Ne rien modifier sans accord.
+- Calendrier : Test a deux lignes calendrier (propriétaires différents). L'ancienne lecture prenait arbitrairement la première et réécrivait au chargement. Sélection déterministe : propriétaire courant pour staff s'il existe, sinon dernière version partagée, pas de copie automatique d'une autre version. Lecture/écriture bornée au périmètre, écriture conditionnelle sur updated_at, pending conservé en cas de conflit. Les joueurs ne publient rien. Pas de sauvegarde automatique avant reconstruction intégrale des données.
+- Alias GCS corrigé sur la projection des rencontres et calendrier, sans toucher aux données réelles. À l'enregistrement, recherche des deux variantes pour éviter la création d'un doublon. Les scores par quart-temps existants ne sont pas aplatis ; un changement de total contradictoire est refusé. Les statistiques écrites doivent être confirmées par le serveur.
+- Guide FR/AR complété. 56/56 tests avec 6 nouveaux contrôles ciblés. Limite : les cas de conflit demandent encore une revue humaine des deux versions ; audit de toutes les formules et recette multi-appareils restent à faire.

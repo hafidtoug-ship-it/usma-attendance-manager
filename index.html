@@ -1168,7 +1168,7 @@ body.auth-open .app{visibility:hidden}
             <select id="pType"><option>Séance</option><option>Match</option><option>Physique</option><option>Vidéo</option><option>Tournoi</option></select>
             <input id="pLieu" placeholder="Lieu / salle" class="w180">
             <input id="pNote" placeholder="Note (thème, adversaire…)" class="grow">
-            <button class="primary" id="btnAddPlan">+ Ajouter</button>
+            <button class="primary" id="btnAddPlan">+ Ajouter</button><button class="ghost sm" id="btnRetryPlanning">Vérifier / publier les créneaux récents</button>
           </div>
         </div>
         <div class="panel" id="planningHebdoPanel">
@@ -3030,13 +3030,25 @@ async function modifierLicenceJoueur(j,input) {
   }catch(e){if(licenceSameScope(c)){restore();toast('Licence non modifiée : '+e.message,true);}}
   finally{if(licenceSameScope(c))input.disabled=false;}
 }
+async function modifierDisponibiliteJoueur(j,input){
+ const c=syncWriteScope(),desired=input.checked,previous=j.declaredAvailability??null;
+ if(!c||!j.supabase||!ldUuid(j.id)||j.indispo){input.checked=j.dispo!==false;toast('Synchronise la fiche ; les restrictions médicales relèvent du kiné.',true);return;}
+ input.disabled=true;
+ try{const membership=await syncScopedTable(c,'team_members?team_id=eq.'+c.team+'&player_id=eq.'+j.id+'&member_role=eq.player&select=id');
+ if(!Array.isArray(membership)||membership.length!==1)throw Error('Fiche non liée à cette équipe.');
+ const filter=previous===null?'is.null':'eq.'+previous;
+ const rows=await syncScopedTable(c,'players?id=eq.'+j.id+'&club_id=eq.'+c.club+'&is_available='+filter+'&select=id,is_available',{method:'PATCH',body:JSON.stringify({is_available:desired})});
+ if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==j.id||rows[0].is_available!==desired)throw Error('Disponibilité non confirmée. Actualise la fiche.');
+ j.declaredAvailability=desired;j.dispo=desired&&!j.indispo;input.checked=j.dispo;save(true);renderDashboard();toast('Disponibilité confirmée.');
+ }catch(e){if(syncReadCurrent(c)){input.checked=j.dispo!==false;toast(e.message,true);}}finally{if(syncReadCurrent(c))input.disabled=!!j.indispo;}
+}
 async function onEffectifEdit(e) {
   const tr = e.target.closest('tr'); if (!tr) return;
   const j = db.joueurs.find(x => x.id === tr.dataset.id); if (!j) return;
   const f = e.target.dataset.f;
   if (f) {
     if(f==='license_number'){ await modifierLicenceJoueur(j,e.target); return; }
-    if(f==='dispo'&&j.indispo){e.target.checked=false;toast('La disponibilité médicale est gérée par le kiné.',true);return;}
+    if(f==='dispo'){await modifierDisponibiliteJoueur(j,e.target);return;}
     if (f === 'dispo' || f === 'actif') j[f] = e.target.checked;
     else if (f === 'photo_url') { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL photo invalide (http/https).',true);e.target.value=j.photo_url||'';return;} j.photo_url=u; }
     else if (f === 'num' || f === 'taille') j[f] = e.target.value === '' ? 0 : parseInt(e.target.value, 10);
@@ -3346,7 +3358,7 @@ async function medicalCheckAccess(reopen){
   }catch(e){if(maSession?.user?.id===uid&&medicalContext===ctx){medicalPro?.clear();$('#medicalProRoot').textContent='Accès médical non vérifié. Reconnexion ou réseau requis.';}}
 }
 function medicalApplySportsRows(rows){
- if(!Array.isArray(rows))return;const by=new Map(rows.map(r=>[r.id,r]));for(const j of db.joueurs){const r=by.get(j.id);if(!r)continue;const previous=!!j.indispo;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;if(open)j.dispo=false;else if(previous)j.dispo=true;}
+ if(!Array.isArray(rows))return;const by=new Map(rows.map(r=>[r.id,r]));for(const j of db.joueurs){const r=by.get(j.id);if(!r)continue;const previous=!!j.indispo;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;if(open)j.dispo=false;else if(previous)j.dispo=j.declaredAvailability!==false;}
 }
 let medicalSportsRequest=0;
 async function medicalRefreshSports(view){
@@ -3382,57 +3394,59 @@ $('#btnClearWeekDays').addEventListener('click', () => {
   $$('#pWeekDays [data-weekday]').forEach(x => { x.checked = false; });
   majCompteurJoursPlanning();
 });
-$('#btnGenerateWeek').addEventListener('click', async () => {
-  const start = $('#pWeekStart').value;
-  const weeks = Math.max(1, Math.min(12, num($('#pWeekCount').value, 1)));
-  const days = $$('#pWeekDays [data-weekday]:checked').map(x => Number(x.value));
-  if (!start) return toast('Choisis la date de début.', true);
-  if (!days.length) return toast('Sélectionne les jours d’entraînement.', true);
-  const [yy, mm, dd] = start.split('-').map(Number);
-  const first = Date.UTC(yy, mm - 1, dd);
-  const planned = [];
-  for (let offset = 0; offset < weeks * 7; offset++) {
-    const date = new Date(first + offset * 86400000);
-    if (!days.includes(date.getUTCDay())) continue;
-    const iso = date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-' + String(date.getUTCDate()).padStart(2, '0');
-    const heure = $('#pWeekTime').value || '';
-    const duplicate = db.planning.some(p => p.date === iso && String(p.heure || '') === heure && String(p.type || '') === 'Séance');
-    if (duplicate) continue;
-    const item = { id: uid(), date: iso, heure, type: 'Séance', lieu: $('#pWeekPlace').value.trim(), note: $('#pWeekTheme').value.trim() };
-    db.planning.push(item); planned.push(item);
-  }
-  if (!planned.length) return toast('Aucune nouvelle séance : ces dates et horaires existent déjà.', true);
-  save(); renderPlanning(); renderDashboard();
-  if (estConnecte()) {
-    try { await calSyncPousser(true); } catch (e) { toast('Planning local créé, synchronisation du calendrier à vérifier : ' + e.message, true); }
-    if (!estJoueuse()) for (const item of planned) await synchroniserSeancePlanning(item, true);
-  }
-  toast(planned.length + ' entraînement(s) programmé(s) sur ' + weeks + ' semaine(s).');
+function planningKey(p){return [p.date,String(p.heure||'').slice(0,5),String(p.type||'').trim()].join('|');}
+function planningNewId(){return crypto.randomUUID();}
+function planningWeekItems(existing,start,weeks,days,heure,lieu,note,newId=planningNewId){
+ if(!planProDateOk(start)||!Number.isInteger(weeks)||weeks<1||weeks>12||!Array.isArray(days)||!days.length||days.some(d=>!Number.isInteger(d)||d<0||d>6))throw Error('Choisis une date de début, 1 à 12 semaines et les jours souhaités.');
+ const keys=new Set(existing.map(planningKey)),items=[];
+ for(let off=0;off<weeks*7;off++){const date=planProAddDays(start,off);if(!days.includes(new Date(date+'T00:00:00Z').getUTCDay()))continue;const item={id:newId(),date,heure,type:'Séance',lieu,note};const key=planningKey(item);if(keys.has(key))continue;keys.add(key);items.push(item);}
+ return items;
+}
+async function publishPlanningItems(items,scope){
+ if(!scope||!syncReadCurrent(scope))return {calendar:false,confirmed:0,total:items.length};
+ clearTimeout(calSyncTimer);const calendar=await calSyncPousser(true);let confirmed=0;
+ if(!syncReadCurrent(scope))return {calendar:false,confirmed,total:items.length};
+ if(!calendar)return {calendar:false,confirmed,total:items.length};
+ for(const item of items){if(!syncReadCurrent(scope))break;if(await synchroniserSeancePlanning(item,true,scope))confirmed++;}
+ return {calendar,confirmed,total:items.length};
+}
+function reportPlanningPublication(r){return r.calendar&&r.confirmed===r.total?'Planning et '+r.confirmed+' séance(s) confirmés.':'Planning conservé localement ; publication '+r.confirmed+'/'+r.total+' séance(s). Vérifie la synchronisation avant de réessayer.';}
+$('#btnGenerateWeek').addEventListener('click',async()=>{
+ const button=$('#btnGenerateWeek'),scope=syncWriteScope();if(estJoueuse()||estKine())return;
+ let planned;try{planned=planningWeekItems(db.planning,$('#pWeekStart').value,Number($('#pWeekCount').value),$$('#pWeekDays [data-weekday]:checked').map(x=>Number(x.value)),$('#pWeekTime').value||'',$('#pWeekPlace').value.trim(),$('#pWeekTheme').value.trim());}catch(e){toast(e.message,true);return;}
+ if(!planned.length){toast('Aucune nouvelle séance : ces dates et horaires existent déjà.',true);return;}
+ button.disabled=true;db.planning.push(...planned);save();calProgrammerSync();renderPlanning();renderDashboard();
+ try{const r=await publishPlanningItems(planned,scope);if(!scope||syncReadCurrent(scope))toast(reportPlanningPublication(r),!r.calendar||r.confirmed!==r.total);}finally{button.disabled=false;}
 });
 majCompteurJoursPlanning();
-$('#btnAddPlan').addEventListener('click', () => {
-  const d = $('#pDate').value;
-  if (!d) return toast('Choisis une date.', true);
-  const item = { id: uid(), date: d, heure: $('#pHeure').value || '', type: $('#pType').value, lieu: $('#pLieu').value.trim(), note: $('#pNote').value.trim() };
-  db.planning.push(item);
-  if (estConnecte()) calSyncPousser(true);
-  $('#pHeure').value = ''; $('#pLieu').value = ''; $('#pNote').value = '';
-  save(); renderPlanning(); renderDashboard();
-  toast('Ajouté au planning.');
-  // Publie aussi la séance dans Supabase pour qu'elle soit sélectionnable
-  // par les joueuses lors de l'envoi d'un justificatif.
-  if (estConnecte() && !estJoueuse()) synchroniserSeancePlanning(item);
+$('#btnAddPlan').addEventListener('click',async()=>{
+ const scope=syncWriteScope(),button=$('#btnAddPlan');if(estJoueuse()||estKine())return;
+ const d=$('#pDate').value;if(!planProDateOk(d))return toast('Choisis une date valide.',true);
+ const item={id:planningNewId(),date:d,heure:$('#pHeure').value||'',type:$('#pType').value,lieu:$('#pLieu').value.trim(),note:$('#pNote').value.trim()};
+ if(db.planning.some(p=>planningKey(p)===planningKey(item)))return toast('Un événement de ce type existe déjà à cette date et à cette heure. Ouvre le planning.',true);
+ button.disabled=true;db.planning.push(item);save();calProgrammerSync();$('#pHeure').value='';$('#pLieu').value='';$('#pNote').value='';renderPlanning();renderDashboard();
+ try{const r=await publishPlanningItems([item],scope);if(!scope||syncReadCurrent(scope))toast(reportPlanningPublication(r),!r.calendar||r.confirmed!==r.total);}finally{button.disabled=false;}
 });
-async function synchroniserSeancePlanning(item,silent=false){
+$('#btnRetryPlanning')?.addEventListener('click',async()=>{
+ const scope=syncWriteScope(),button=$('#btnRetryPlanning');if(!scope)return toast('Connecte-toi pour publier les créneaux.',true);
+ const items=db.planning.filter(p=>ldUuid(p.id)&&p.date>=todayISO());if(!items.length)return toast('Aucun créneau récent à vérifier.',true);
+ if(!confirm('Vérifier et publier '+items.length+' créneau(x) futur(s) ? Les séances existantes ne seront pas modifiées.'))return;
+ button.disabled=true;try{const r=await publishPlanningItems(items,scope);if(syncReadCurrent(scope))toast(reportPlanningPublication(r),!r.calendar||r.confirmed!==r.total);}finally{button.disabled=false;}
+});
+async function synchroniserSeancePlanning(item,silent=false,scope=syncWriteScope()){
+ if(!scope||!syncReadCurrent(scope)||!planProDateOk(item.date))return false;
  try{
-  const date=item.date,heure=item.heure||null,type=item.type||'Entraînement';
-  const q='/rest/v1/sessions?team_id=eq.'+TEAM_ID+'&session_date=eq.'+date+'&select=id,session_time,session_type';
-  const found=await sbAuth(q,{headers:authHeaders()});
-  const duplicate=(found||[]).some(x=>String(x.session_time||'').slice(0,5)===String(heure||'').slice(0,5)&&String(x.session_type||'')===type);
-  if(duplicate){if(!silent)toast('Séance déjà synchronisée pour les joueuses.');return;}
-  await sbAuth('/rest/v1/sessions',{method:'POST',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify([{club_id:CLUB_ID,team_id:TEAM_ID,session_date:date,session_time:heure,session_type:type,session_location:item.lieu||null,schedule_note:item.note||null,created_by:maSession.user.id}])});
-  if(!silent)toast('Séance publiée pour les joueuses et les justificatifs.');
- }catch(e){toast('Planning local enregistré, mais publication Supabase échouée : '+e.message,true);}
+  const date=item.date,heure=item.heure||null,type=item.type||'Entraînement',filter='club_id=eq.'+scope.club+'&team_id=eq.'+scope.team+'&session_date=eq.'+date;
+  const load=()=>syncScopedTable(scope,'sessions?'+filter+'&select=id,club_id,team_id,session_date,session_time,session_type');
+  const same=rows=>{if(!Array.isArray(rows))throw Error('Lecture de séance non confirmée.');return rows.filter(x=>x.club_id===scope.club&&x.team_id===scope.team&&planningKey({date:x.session_date,heure:x.session_time,type:x.session_type})===planningKey({...item,type}));};
+  let duplicates=same(await load());if(duplicates.length>1)throw Error('Créneaux serveur ambigus : aucune modification.');
+  if(duplicates.length===1)return true;
+  const id=ldUuid(item.id)?item.id:null;if(!id)throw Error('Ancien créneau sans identifiant stable : ouvrir la feuille de présence ou vérifier le planning.');
+  try{const rows=await syncScopedTable(scope,'sessions',{method:'POST',body:JSON.stringify([{id,club_id:scope.club,team_id:scope.team,session_date:date,session_time:heure,session_type:type,session_location:item.lieu||null,schedule_note:item.note||null,created_by:scope.uid}])});duplicates=same(rows);}
+  catch(e){if(!syncReadCurrent(scope))return false;duplicates=same(await load());if(duplicates.length!==1)throw e;}
+  if(duplicates.length!==1)throw Error('Publication de séance non confirmée.');
+  if(!silent)toast('Séance publiée pour les joueuses et les justificatifs.');return true;
+ }catch(e){if(syncReadCurrent(scope)&&!silent)toast('Planning conservé, publication non confirmée : '+e.message,true);return false;}
 }
 /* Fiches de préparation : workspace dédié par séance, club, équipe et propriétaire.
    Aucune écriture du planning, calendrier, présence ou statistiques existants. */
@@ -7439,25 +7453,25 @@ function renderPlanning() {
       <div class="tl-item t-${/Vidéo/.test(p.type) ? 'Vidéo' : p.type}${past ? ' past' : ''}">
         <div class="tl-when">${fr(p.date)}${p.heure ? ' · ' + p.heure : ''}</div>
         <div class="tl-what"><b>${esc(p.type)}</b> ${p.lieu ? '· ' + esc(p.lieu) : ''}${p.note ? '<br><small class="hint">' + esc(p.note) + '</small>' : ''}</div>
-        <button class="icon-btn" data-delplan="${p.id}" title="Supprimer">✕</button>
+        <button class="icon-btn" data-delplan="${esc(p.id)}" title="Retirer du calendrier" aria-label="Retirer du calendrier"${past?' disabled':''}>✕</button>
       </div>`).join('');
   };
   $('#planList').innerHTML = bloc(futurs, 'À venir', false) + bloc(passes, 'Historique', true);
 }
-$('#planList').addEventListener('click', async e => {
-  const b = e.target.closest('[data-delplan]'); if (!b) return;
-  const item = db.planning.find(p => String(p.id) === String(b.dataset.delplan)); if (!item) return;
-  if (!confirm('Retirer cette séance du planning ? Les pointages, justificatifs et l’historique d’assiduité seront conservés dans le club.')) return;
-  b.disabled = true;
-  try {
-    // Ne pas supprimer la séance relationnelle ni ses pointages de Supabase :
-    // ils constituent l'historique de présence, même si l'entrée du planning est retirée.
-    db.planning=db.planning.filter(p=>String(p.id)!==String(b.dataset.delplan));
-    if(estConnecte()) await calSyncPousser(true);
-    save(); renderPlanning(); toast('Séance retirée du planning. L’historique des présences est conservé.');
-  } catch(err) { b.disabled=false; toast('Suppression refusée : '+err.message,true); }
+$('#planList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-delplan]');if(!b||estJoueuse()||estKine())return;
+ const item=db.planning.find(p=>String(p.id)===String(b.dataset.delplan));if(!item||item.date<todayISO())return toast('L’historique de planning est conservé.',true);
+ const scope=syncWriteScope();if(!scope)return toast('Connecte-toi pour vérifier que le créneau n’est pas déjà publié.',true);
+ b.disabled=true;
+ try{
+  const rows=await syncScopedTable(scope,'sessions?club_id=eq.'+scope.club+'&team_id=eq.'+scope.team+'&session_date=eq.'+item.date+'&select=id,session_date,session_type,session_time');
+  if(!Array.isArray(rows)||rows.some(x=>planningKey({date:x.session_date,heure:x.session_time,type:x.session_type})===planningKey(item)))return toast('Créneau déjà publié : retrait bloqué pour conserver la séance et les justificatifs. L’annulation doit être gérée sans supprimer l’historique.',true);
+  if(!confirm('Retirer uniquement cette entrée non publiée du calendrier ?'))return;
+  if(!syncReadCurrent(scope))return;
+  db.planning=db.planning.filter(p=>String(p.id)!==String(item.id));save();calProgrammerSync();renderPlanning();
+  clearTimeout(calSyncTimer);const ok=await calSyncPousser(true);if(syncReadCurrent(scope))toast(ok?'Entrée retirée du calendrier.':'Retrait local non confirmé ; vérifie la synchronisation.',!ok);
+ }catch(err){if(syncReadCurrent(scope))toast('Retrait refusé : '+err.message,true);}finally{b.disabled=false;}
 });
-
 /* =========================================================
    MATCHS + FEUILLE DE MARQUE
    ========================================================= */
@@ -7475,16 +7489,10 @@ $('#btnAddMatch').addEventListener('click', async () => {
   else if (r && r.local) toast('Match créé localement ; synchronisation à la reconnexion.');
   else toast('Match créé localement, synchronisation impossible : ' + ((r && r.erreur) || 'erreur'), true);
 });
-$('#btnResetLive').addEventListener('click', async () => {
-  const m = matchActif(); if (!m) return;
-  if (!confirm('Remettre ce match à zéro ? Les lignes historiques seront conservées et remises à zéro, sans suppression.')) return;
-  m.nous = 0; m.eux = 0;
-  m.stats = {};
-  db.joueurs.forEach(j => { m.stats[j.id] = { tirs2r:0,tirs2t:0,tirs3r:0,tirs3t:0,lfr:0,lft:0,rebO:0,rebD:0,pd:0,int:0,ctr:0,bp:0,fp:0,min:0 }; });
-  save(); renderLive(); renderMatchs(); renderStats();
-  const r = await syncEnregistrerMatch(m, true);
-  if (r && r.ok) toast('Match remis à zéro et synchronisé.');
-  else toast('Match remis à zéro localement ; synchronisation à vérifier.', true);
+function matchCanReset(m){return !!m&&num(m.nous)===0&&num(m.eux)===0&&!Object.values(m.stats||{}).some(x=>matchHasStatValues(x)||x?.statut==='J'||x?.statut==='NJ'||x?.ligneExistante||x?.boxscoreSaisi);}
+$('#btnResetLive').addEventListener('click',()=>{
+ const m=matchActif();if(!matchCanReset(m)){toast('Réinitialisation interdite : cette fiche contient des résultats ou un historique. Corrige uniquement les champs nécessaires.',true);return;}
+ toast('Cette rencontre ne contient aucune statistique à réinitialiser.');renderLive();
 });
 $('#btnSwap').addEventListener('click', async () => {
   const m = matchActif(); if (!m) return;
@@ -10183,7 +10191,7 @@ function rapUnMatch(idMatch, discret) {
 
   const horsFeuille = aSel ? db.joueurs.filter(j => selM.convoquees.indexOf(j.id) === -1) : [];
   if (horsFeuille.length) {
-    h += '<h2>3. Présentes mais non convoquées</h2><p>'
+    h += '<h2>3. Non convoquées</h2><p>'
       + horsFeuille.length + ' joueuse(s) ne figurent pas sur la feuille de match : '
       + esc(horsFeuille.map(j => j.nom).join(', ')) + '. Elles n\'ont donc pas de statistiques pour cette rencontre.</p>';
   }
@@ -12009,7 +12017,7 @@ async function syncChargerTout() {
     });
     principalEnChargement = true;
     const [joueurs, seances, presences, matchs, stats, blessures, principalRows, managerMedical] = await Promise.all([
-      read('players?club_id=eq.' + c.club + '&select=id,player_number,full_name,position,is_active,auth_user_id,license_number','player_number,id'),
+      read('players?club_id=eq.' + c.club + '&select=id,player_number,full_name,position,is_active,is_available,auth_user_id,license_number','player_number,id'),
       read('sessions?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&select=id,session_date,session_type,session_time','session_date,id'),
       read('attendance?club_id=eq.' + c.club + '&select=session_id,player_id,status,minutes_late','session_id,player_id'),
       read('matches?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number','match_date,id'),
@@ -12026,7 +12034,7 @@ async function syncChargerTout() {
     const idsJoueursEquipe = new Set((membresJoueurs || []).map(x => x.player_id));
     db.joueurs = (joueurs || []).filter(j => idsJoueursEquipe.has(j.id)).map(j => ({
       id: j.id, nom: j.full_name, num: j.player_number, license_number: j.license_number ?? null, poste: j.position || '',
-      taille: 0, naissance: '', dispo: true, actif: j.is_active !== false, note: '', supabase: true
+      taille: 0, naissance: '', declaredAvailability:j.is_available??null, dispo:j.is_available!==false, actif: j.is_active !== false, note: '', supabase: true
     }));
 
     const parSeance = {};
@@ -12114,8 +12122,8 @@ async function syncChargerTout() {
     }));
     const parJoueur = {};
     db.blessures.forEach(b => { if (!b.clos) parJoueur[b.playerId] = b; });
-    db.joueurs.forEach(j => { j.indispo = parJoueur[j.id] ? (parJoueur[j.id].retour || 'en cours') : null; j.dispo = !j.indispo; });
-    if(managerMedical){const by=new Map(managerMedical.map(r=>[r.id,r]));db.joueurs.forEach(j=>{const r=by.get(j.id);if(!r)return;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;j.dispo=!open;});}
+    db.joueurs.forEach(j => { j.indispo = parJoueur[j.id] ? (parJoueur[j.id].retour || 'en cours') : null; j.dispo = !j.indispo&&j.declaredAvailability!==false; });
+    if(managerMedical){const by=new Map(managerMedical.map(r=>[r.id,r]));db.joueurs.forEach(j=>{const r=by.get(j.id);if(!r)return;const open=['unavailable','adapted','training'].includes(r.status);j.medicalStatus=r.status;j.indispo=open?(r.expected_return||'en cours'):null;j.dispo=!open&&j.declaredAvailability!==false;});}
 
     syncDispo = true;
     principalEnChargement = false;
@@ -13107,6 +13115,7 @@ function estConvoquee(m, jid) { return selectionDuMatch(m).convoquees.indexOf(ji
 function basculerConvocation(m, jid) {
   const sel = selectionDuMatch(m);
   const i = sel.convoquees.indexOf(jid);
+  if(i===-1&&!db.joueurs.some(j=>j.id===jid&&j.actif!==false&&j.dispo!==false)){toast('Joueuse archivée ou indisponible : sélection impossible.',true);return false;}
   if (i === -1) {
     if (sel.convoquees.length >= NB_CONVOQUES) {
       toast('La feuille de match accepte ' + NB_CONVOQUES + ' joueuses au maximum. Décoche-en une d\'abord.', true);
@@ -13125,7 +13134,7 @@ function apercuJoueuse(jid) {
   const c = typeof compteAssiduite === 'function' ? compteAssiduite(jid) : { presence: 0, total: 0, taux: 0, injustifiee: 0 };
   const agg = typeof aggStats === 'function' ? aggStats()[jid] : null;
   return {
-    taux: c.total ? Math.round(c.presence / c.total * 1000) / 10 : 0,
+    taux: c.total ? Math.round(c.presence / c.total * 1000) / 10 : null,
     presence: c.presence, total: c.total, injustifiee: c.injustifiee || 0,
     pointsParMatch: agg && agg.mj ? moy(agg.pts, agg.mj) : 0,
     matchs: agg ? agg.mj : 0,
@@ -13141,7 +13150,7 @@ function renderConvocation() {
   if (!m) { zone.innerHTML = '<div class="empty">Choisis d\'abord un match dans la liste ci-dessus.</div>'; return; }
   const sel = selectionDuMatch(m);
   const convoquees = db.joueurs.filter(j => sel.convoquees.indexOf(j.id) !== -1);
-  const autres = db.joueurs.filter(j => sel.convoquees.indexOf(j.id) === -1);
+  const autres = db.joueurs.filter(j => j.actif!==false&&sel.convoquees.indexOf(j.id) === -1);
   const restant = NB_CONVOQUES - convoquees.length;
 
   let h = '<div class="panel-head" style="margin-bottom:10px">'
@@ -13165,7 +13174,7 @@ function renderConvocation() {
     h += '<div class="conv-liste">' + convoquees.map(j => carteConvocation(m, j, true)).join('') + '</div>';
   }
 
-  h += '<h3 style="margin:18px 0 8px">Présentes mais non convoquées (' + autres.length + ')</h3>';
+  h += '<h3 style="margin:18px 0 8px">Non convoquées (' + autres.length + ')</h3>';
   if (!autres.length) {
     h += '<div class="empty">Toutes les joueuses de l\'effectif sont sur la feuille.</div>';
   } else {
@@ -13179,7 +13188,7 @@ function renderConvocation() {
     + '</div>';
 
   h += '<p class="hint">La règle est de ' + NB_CONVOQUES + ' joueuses inscrites sur la feuille de match. '
-    + 'Les autres restent dans l\'effectif : elles sont présentes mais ne participent pas à la rencontre. '
+    + 'Les autres restent dans l\'effectif : non convoquée ne signifie pas présente ni NPJ. '
     + 'Le motif n\'est pas une justification officielle, c\'est ta note de coach, conservée pour la saison.</p>';
 
   zone.innerHTML = h;
@@ -13193,7 +13202,7 @@ function carteConvocation(m, j, convoquee) {
     + '<div class="conv-tete">'
     + '<button class="conv-btn" data-bascule="' + esc(j.id) + '">' + (convoquee ? '✓' : '+') + '</button>'
     + '<span class="conv-nom"><b>' + esc(j.nom) + '</b><br><small class="hint">n°' + (j.num || '—') + ' · ' + esc(j.poste || '—') + '<br>Licence : ' + esc(j.license_number || '—') + '</small></span>'
-    + '<span class="conv-stats">Présence <b class="' + (a.taux >= 80 ? 'ok' : a.taux >= 60 ? 'mid' : 'ko') + '">' + nb(a.taux) + '%</b>'
+    + '<span class="conv-stats">Présence <b class="' + (a.taux >= 80 ? 'ok' : a.taux >= 60 ? 'mid' : 'ko') + '">' + (a.taux===null?'—':nb(a.taux)+'%') + '</b>'
     + (a.matchs ? ' · <b>' + nb(a.pointsParMatch) + '</b> pts/m · <b>' + nb(a.fautesParMatch) + '</b> f/m' : '') + '</span>'
     + '</div>'
     + '<div class="conv-motifs">'
@@ -13208,6 +13217,7 @@ function carteConvocation(m, j, convoquee) {
 }
 
 /* --- actions de la feuille de match --- */
+function convocationCandidates(players,summary){return players.filter(j=>j.actif!==false&&j.dispo!==false).map(j=>({j,a:summary(j.id)})).filter(x=>x.a.total>0&&Number.isFinite(x.a.taux)).sort((x,y)=>y.a.taux-x.a.taux||y.a.total-x.a.total||String(x.j.id).localeCompare(String(y.j.id))).map(x=>x.j);}
 function initConvocationUI() {
   const zone = document.getElementById('convocCorps');
   if (!zone) return;
@@ -13228,11 +13238,13 @@ function initConvocationUI() {
     }
     if (ev.target.closest('#convAuto')) {
       const m = typeof matchActif === 'function' ? matchActif() : null; if (!m) return;
-      const classe = db.joueurs.slice().sort((a, b) => apercuJoueuse(b.id).taux - apercuJoueuse(a.id).taux);
       const sel = selectionDuMatch(m);
-      sel.convoquees = classe.slice(0, NB_CONVOQUES).map(j => j.id);
+      if(sel.convoquees.length&&!confirm('Remplacer la sélection actuelle par les joueuses éligibles ayant un historique d’assiduité ?'))return;
+      const classe=convocationCandidates(db.joueurs,apercuJoueuse);
+      if(!classe.length)return toast('Aucune joueuse disponible avec pointage renseigné.',true);
+      sel.convoquees=classe.slice(0,NB_CONVOQUES).map(j=>j.id);
       save(true); renderConvocation(); renderMatchs();
-      toast('Les ' + NB_CONVOQUES + ' joueuses les plus assidues ont été sélectionnées. Corrige ce que tu veux.');
+      toast(sel.convoquees.length+' joueuse(s) éligible(s) sélectionnée(s) selon les pointages renseignés. Vérifie la liste.');
       return;
     }
     if (ev.target.closest('#convPdf')) { pdfFeuilleDeMatch(); return; }
@@ -13308,7 +13320,7 @@ function pdfFeuilleDeMatch() {
         '<span class="num">' + (a.matchs ? nb(a.pointsParMatch) : '—') + '</span>',
         esc(sel.motifs[j.id] || '—')];
     }));
-  h += '<h2>3. Présentes mais non convoquées</h2>';
+  h += '<h2>3. Non convoquées</h2>';
   if (autres.length) {
     h += tabHTML(['N°', 'Joueuse', 'N° de licence', 'Poste', 'Présence', 'Motif'],
       autres.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {

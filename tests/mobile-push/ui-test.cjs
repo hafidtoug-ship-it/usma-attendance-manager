@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
-const html=fs.readFileSync(require('path').join(__dirname,'../../index.html'),'utf8'),start=html.indexOf('const NT_CATEGORIES='),end=html.indexOf('\nfunction renderPlanning()',start);
+const html=fs.readFileSync(require('path').join(__dirname,'../../index.html'),'utf8'),start=html.indexOf('const NT_CATEGORIES='),end=html.indexOf('/* Offline copy:',start);
 assert(start>0&&end>start);
 const elements=new Map(),storage=new Map(),events=new Map();let sub=null,registered=false,test=false,localAlert=0,registerCalls=0,disableCalls=0,subscriptionCalls=0,recordedScope,failConfig=false,iOS=false,standalone=false;const uid=randomUUID(),club=randomUUID(),team=randomUUID(),otherUid=randomUUID();
 function el(id){if(!elements.has(id)){let cl=new Set();elements.set(id,{value:'',textContent:'',innerHTML:'',hidden:false,disabled:false,classList:{add:x=>cl.add(x),remove:x=>cl.delete(x),contains:x=>cl.has(x),toggle:(x,v)=>v?cl.add(x):cl.delete(x)},setAttribute(){},addEventListener(){}})}return elements.get(id);}
@@ -31,6 +31,6 @@ const settle=()=>new Promise(r=>setImmediate(r));
  standalone=true;await run('ntRefresh()');await settle();assert(!el('#ntPushEnable').disabled);await run('ntPushEnable()');assert.equal(registerCalls,2);
  c.maSession.user.id=otherUid;run('ntClear()');await run('ntRefresh()');await settle();assert.equal(sub,null);assert.equal(registerCalls,2);
  failConfig=true;await run('ntRefresh()');await settle();assert(el('#ntPushEnable').disabled);assert(el('#ntPushStatus').textContent.includes('pas confirmé'));
- failConfig=false;await run('ntRefresh()');await settle();await run('ntPushEnable()');assert.equal(registerCalls,3);run('ntPushSignOut()');await settle();assert.equal(sub,null);assert.equal(disableCalls,2);
+ failConfig=false;await run('ntRefresh()');await settle();await run('ntPushEnable()');assert.equal(registerCalls,3);run('ntPushSignOut()');c.maSession.user.id=uid;run('ntClear()');await run('ntRefresh()');await settle();assert.equal(sub,null);assert.equal(disableCalls,2);assert.equal(registerCalls,3);assert.equal(el('#ntPushEnable').disabled,false);await run('ntPushEnable()');assert.equal(registerCalls,4);assert(sub);
  console.log('PASS opt-in only; Android subscription; test; iPhone installed-mode guard; no duplicate local alert; separate account; offline failure; logout/disable.');
 })().catch(e=>{console.error(e);process.exit(1)});

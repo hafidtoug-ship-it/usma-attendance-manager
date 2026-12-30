@@ -4483,7 +4483,7 @@ function briefClear(){
   if($('#apercuTitre')?.textContent==='Dossier avant / après-match'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
 }
 function briefText(v,max=2000){return planProLinkString(v,max);}
-function briefInt(v,max=250){if(v===''||v===null||v===undefined)return null;if(typeof v==='boolean'||!Number.isInteger(Number(v))||Number(v)<0||Number(v)>max)throw new Error('Valeur numérique invalide (0 à '+max+').');return Number(v);}
+function briefInt(v,max=250){if(v===null||v===undefined||(typeof v==='string'&&v.trim()===''))return null;if(typeof v==='boolean'||!Number.isInteger(Number(v))||Number(v)<0||Number(v)>max)throw new Error('Valeur numérique invalide (0 à '+max+').');return Number(v);}
 function briefResult(v){if(typeof v!=='string'||!Object.prototype.hasOwnProperty.call(BRIEF_RESULTS,v))throw new Error('Évaluation non reconnue.');return v;}
 function briefKey(date,adv){return decisionMatchKey(date,adv);}
 function briefEmpty(event){
@@ -5141,7 +5141,7 @@ function vaUrl(v){
   const raw=vaText(v,1800).trim();if(!raw)throw new Error('Indique un lien vidéo HTTPS.');
   if(/[\u0000-\u001f\u007f]/.test(raw))throw new Error('Lien vidéo invalide.');let u;try{u=new URL(raw);}catch{throw new Error('Lien vidéo invalide.');}
   if(u.protocol!=='https:'||u.username||u.password||!u.hostname)throw new Error('Utilise un lien HTTPS sans identifiants.');
-  if([...u.searchParams.keys()].some(k=>/^(token|access_token|refresh_token|auth|authorization|signature|sig|x-amz-.+|x-goog-.+|password|secret|credential|key|api_key)$/i.test(k)))throw new Error('Lien avec accès privé ou signature : utilise un fichier local ou un lien stable sans jeton.');
+  if([...u.searchParams.keys(),...new URLSearchParams(u.hash.slice(1).replace(/^\?/,'')).keys()].some(k=>/^(token|access_token|refresh_token|id_token|jwt|auth|authorization|signature|sig|x-amz-.+|x-goog-.+|password|secret|credential|key|api_key|session_id|session_token|code)$/i.test(k)))throw new Error('Lien avec accès privé ou signature : utilise un fichier local ou un lien stable sans jeton.');
   return raw;
 }
 function vaDirectUrl(v){try{return /\.(mp4|webm|ogv|ogg|mov|m4v)$/i.test(new URL(vaUrl(v)).pathname);}catch{return false;}}
@@ -5795,7 +5795,7 @@ function ldApplyRequest(s,req,initial=false){if(!ldValid(s)||!s.data||s.saving||
   ldRender(s);
 }
 function ldRecords(s,k,player=s.player){if(!s.recordsReady)return [];return [...s.records.values()].map(r=>r.workspace_data).filter(d=>d.kind===k&&d.playerId===player&&ldInPeriod(s,d.date));}
-function ldCharge(d){return d?.kind==='load'&&!d.voided&&d.confirmed===true&&d.minutes!==null&&d.rpe!==null?d.minutes*d.rpe:null;}
+function ldCharge(d){return d?.kind==='load'&&!d.voided&&d.confirmed===true&&Number.isFinite(d.minutes)&&Number.isFinite(d.rpe)?d.minutes*d.rpe:null;}
 function ldLoadGroups(rows){const groups=new Map();for(const d of rows.filter(x=>!x.voided)){const k=ldGroup(d),a=groups.get(k)||[];a.push(d);groups.set(k,a);}const valid=[],ambiguous=[];for(const a of groups.values()){if(a.length===1)valid.push(a[0]);else ambiguous.push(...a);}return {valid,ambiguous};}
 function ldSummary(s,player=s.player){const raw=ldRecords(s,'load',player),grouped=ldLoadGroups(raw),valid=grouped.valid,loads=valid.filter(d=>ldCharge(d)!==null),minutes=valid.filter(d=>d.minutes!==null),rpes=valid.filter(d=>d.rpe!==null),recovery=ldRecords(s,'recovery',player).filter(d=>!d.voided).sort((a,b)=>b.date.localeCompare(a.date)),period=ldPeriod(s),days=[];
   const presentGroups=new Set();if(s.data.attendance){for(const m of ldSessions(s)){if(['present','late'].includes(ldAttendance(s,m.id,player)))presentGroups.add(ldGroup(ldSessionSnap(m)));}}
@@ -7263,6 +7263,7 @@ ntInstallText();
 function ntPushPossible(){return ntDeviceSupported()&&'PushManager' in window&&(!ntAppleMobile()||ntStandalone());}
 function ntPushScopeKey(s){return [s.ctx.uid,s.ctx.club,s.ctx.team,s.ctx.player?'p':'c'].join(':');}
 const NT_PUSH_BINDING='coachpro-push-binding-v1';
+let ntPushCleanup=Promise.resolve();
 function ntPushBinding(){try{return localStorage.getItem(NT_PUSH_BINDING)||'';}catch{return '';}}
 function ntPushSaveBinding(v){try{if(v)localStorage.setItem(NT_PUSH_BINDING,v);else localStorage.removeItem(NT_PUSH_BINDING);}catch{}}
 function ntPushKey(s){
@@ -7301,6 +7302,7 @@ async function ntPushPrepare(s){
  if(!ntValid(s)||!ntPushPossible()||s.push?.busy){if(ntValid(s))ntDeviceUI(s);return;}
  const p=s.push||(s.push={});p.busy=true;ntDeviceUI(s);
  try{
+  await ntPushCleanup;if(!ntValid(s))return;
   const [config,reg]=await Promise.all([ntRequest(s,'/rest/v1/rpc/coachpro_push_config',{method:'POST',body:'{}'}),navigator.serviceWorker.getRegistration()]);
   if(!ntValid(s))return;
   p.config=config;p.registration=reg;p.error=false;
@@ -7355,12 +7357,18 @@ async function ntPushTest(){
  finally{if(ntValid(s)){p.busy=false;ntDeviceUI(s);}}
 }
 function ntPushSignOut(){
- // Capture the current authorization before the existing logout clears it.
- // Browser unsubscribe prevents any queued delivery even without internet.
- const s=ntState,sub=s?.push?.subscription;
+ // Keep teardown bound to the old subscription; preparation for the next
+ // account waits for this operation before acquiring a new subscription.
+ const s=ntState,sub=s?.push?.subscription,binding=ntPushBinding();
  if(ntValid(s)&&sub)void ntPushRPC(s,'disable',sub).catch(()=>{});
- ntPushSaveBinding('');
- if('serviceWorker' in navigator)void navigator.serviceWorker.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(x=>x?.unsubscribe()).catch(()=>{});
+ ntPushCleanup=ntPushCleanup.catch(()=>{}).then(async()=>{
+  try{
+   const old=sub||('serviceWorker' in navigator?await (await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription():null);
+   if(old){const removed=await old.unsubscribe();if(!removed)return;}
+   if(ntPushBinding()===binding)ntPushSaveBinding('');
+  }catch{/* Keep old binding for next explicit account preparation. */}
+ });
+ return ntPushCleanup;
 }
 ntEl('ntPushEnable')?.addEventListener('click',()=>void ntPushEnable());
 ntEl('ntPushDisable')?.addEventListener('click',()=>void ntPushDisable());
@@ -11095,13 +11103,14 @@ function playerJustificationChoices(sessions,pres,demands,today){
  const absence=new Set(pres.filter(p=>['absent_unjustified','absent_under_review'].includes(p.status)).map(p=>p.session_id));
  const marked=new Set(pres.map(p=>p.session_id));
  const submitted=new Set(demands.filter(d=>['pending','approved'].includes(d.status)).map(d=>d.session_id));
- return sessions.filter(s=>(absence.has(s.id)||(s.session_date>=today&&!marked.has(s.id)))&&!submitted.has(s.id)).slice().sort((a,b)=>(b.session_date+' '+(b.session_time||'')).localeCompare(a.session_date+' '+(a.session_time||'')));
+ return sessions.filter(s=>!/(réunion|reunion|staff)/i.test(String(s.session_type||''))&&(absence.has(s.id)||(s.session_date>=today&&!marked.has(s.id)))&&!submitted.has(s.id)).slice().sort((a,b)=>(b.session_date+' '+(b.session_time||'')).localeCompare(a.session_date+' '+(a.session_time||'')));
 }
 function playerAgenda(sessions,matchs,published,today){
- const items=sessions.filter(x=>x.session_date>=today).map(x=>({id:x.id,date:x.session_date,heure:String(x.session_time||'').slice(0,5),type:x.session_type||'Séance',lieu:x.session_location||'',note:x.schedule_note||''}));
+ const publicEvent=type=>!/(réunion|reunion|staff)/i.test(String(type||''));
+ const items=sessions.filter(x=>x.session_date>=today&&publicEvent(x.session_type)).map(x=>({id:x.id,date:x.session_date,heure:String(x.session_time||'').slice(0,5),type:x.session_type||'Séance',lieu:x.session_location||'',note:x.schedule_note||''}));
  const key=x=>[x.date,x.heure||'',String(x.type||'').trim().toLowerCase()].join('|');
  const seen=new Set(items.map(key));
- for(const x of published||[]){if(!x||!x.date||x.date<today)continue;const k=key(x);if(!seen.has(k)){seen.add(k);items.push({date:x.date,heure:x.heure||'',type:x.type||'Événement',lieu:x.lieu||'',note:x.note||''});}}
+ for(const x of published||[]){if(!x||!x.date||x.date<today||!publicEvent(x.type))continue;const k=key(x);if(!seen.has(k)){seen.add(k);items.push({date:x.date,heure:x.heure||'',type:x.type||'Événement',lieu:x.lieu||'',note:x.note||''});}}
  for(const m of matchs){if(m.match_date<today||totalScoreMatch(m).joue)continue;const name=String(m.match_name||'').split('—')[0].trim();if(items.some(x=>x.date===m.match_date&&/match/i.test(x.type)&&String(x.type+' '+x.note).toLowerCase().includes(name.toLowerCase())))continue;items.push({id:m.id,date:m.match_date,heure:'',type:'Match · '+name,lieu:'',note:''});}
  return items.sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure));
 }

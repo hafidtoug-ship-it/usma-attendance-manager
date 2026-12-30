@@ -22,7 +22,7 @@ test('player progression includes exact scope and prior player update, rejects u
  assert.throws(()=>ctx.playerProgressPayload(scope,moi,{...goal,club_id:'other'},[],1,''));assert.throws(()=>ctx.playerProgressPayload(scope,moi,{...goal,proposal_status:'pending'},[],1,''));assert.throws(()=>ctx.playerProgressPayload(scope,moi,goal,[],Infinity,''));
 });
 test('published agenda retains server sessions, shared planning and future fixtures, avoids duplicate session',()=>{
- const s=[{id:'s',session_date:'2027-01-02',session_type:'Entraînement',session_time:'15:00:00'}],p=[{date:'2027-01-02',heure:'15:00',type:'Entraînement'},{date:'2027-01-03',type:'Réunion'}],m=[{match_date:'2027-01-04',match_name:'MCA'},{match_date:'2027-01-05',match_name:'Test',played:true}];const r=ctx.playerAgenda(s,m,p,'2027-01-01');assert.equal(r.length,3);assert.ok(r.some(x=>x.type==='Match · MCA'));assert.ok(r.some(x=>x.type==='Réunion'));
+ const s=[{id:'s',session_date:'2027-01-02',session_type:'Entraînement',session_time:'15:00:00'}],p=[{date:'2027-01-02',heure:'15:00',type:'Entraînement'},{date:'2027-01-03',type:'Vidéo collective'}],m=[{match_date:'2027-01-04',match_name:'MCA'},{match_date:'2027-01-05',match_name:'Test',played:true}];const r=ctx.playerAgenda(s,m,p,'2027-01-01');assert.equal(r.length,3);assert.ok(r.some(x=>x.type==='Match · MCA'));assert.ok(r.some(x=>x.type==='Vidéo collective'));
 });
 test('coach publishes measurable goal without touching private history; direction and validation correct',()=>{
  const r=ctx.coachGoalPayload(scope,'p','Réduire les pertes','Tactique','5','2','par match','2027-01-01','2026-12-30');assert.equal(r.direction,'decrease');assert.equal(r.origin,'coach');assert.equal(r.proposal_status,'approved');assert.equal(r.created_by,'u');assert.throws(()=>ctx.coachGoalPayload(scope,'p','Objectif','Technique','','2','','','2026-12-30'));assert.throws(()=>ctx.coachGoalPayload(scope,'p','Objectif','Technique','2','2','','','2026-12-30'));
@@ -37,4 +37,9 @@ test('lost response reconciles same generated UUID without second insertion',asy
  ctx.crypto={randomUUID:()=> 'unique'};ctx.authHeaders=()=>({});let saved=null,posts=0;
  const v={c:scope,current:()=>true,req:async(path,options)=>{if(options.method==='POST'){posts++;saved=JSON.parse(options.body)[0];throw Error('network lost after commit');}return saved?[saved]:[];}};
  const row=await ctx.scopedInsertOnce(v,'player_development_goals',{club_id:'c',team_id:'t',player_id:'p',title:'Fictif'});assert.equal(row[0].id,'unique');assert.equal(posts,1);
+});
+test('player agenda and justification omit staff-only meeting even from shared calendar',()=>{
+ const session={id:'staff',session_date:'2027-01-01',session_type:'Réunion staff',session_time:'16:00'};
+ const r=ctx.playerAgenda([session],[],[{date:'2027-01-01',heure:'16:00',type:'Réunion staff'}],'2026-12-30');assert.equal(r.length,0);
+ assert.equal(ctx.playerJustificationChoices([session],[],[],'2026-12-30').length,0);
 });

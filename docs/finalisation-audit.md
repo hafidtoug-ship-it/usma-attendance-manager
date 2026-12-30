@@ -15,7 +15,7 @@
 | Présences / statistiques / chargement | Pagination stable et contrôle de contexte, 1183 lignes simulées, échec réseau et changement d'équipe testés | Correction technique testée ; validation utilisateur réelle à faire |
 | Auth / Google / comptes | Retry jeton frais, huit appels concurrents, déconnexion pendant renouvellement, preview isolée | Partiel : Google et comptes réels à vérifier |
 | Clubs / équipes / RLS | 3 clubs présents, 35/35 RLS ; politique et RPC à tester par rôle | Audit partiel |
-| Hors connexion / synchronisation | File générique non cloisonnée par équipe, effacement possible au changement de compte ; reprise et cache à sécuriser | Défaut identifié, à corriger |
+| Hors connexion / synchronisation | Coffre par compte, périmètre équipe, conservation avant envoi, reprise ordonnée, confirmation des présences et statut, guide FR/AR | Partiel : tests hors ligne appareil et conflits inter-appareils à faire |
 | Dashboard | Vérifier agrégats et chargement complet | À auditer |
 | Matchs / convocations / feuilles | Licence présente sur PDF, vérifier NJ/NPJ, cohérence quart-temps et résultats | Partiel |
 | Classement / calendrier | Vérifier corrections GSC, nom USMA, doublons et persistance | À auditer |
@@ -43,3 +43,10 @@
 - Correction : un renouvellement partagé par session, utilisation du nouveau jeton à la reprise, garde de génération et identité, exclusion des endpoints de connexion/déconnexion/renouvellement de la relance automatique, arrêt du minuteur à la déconnexion.
 - Recette automatisée : 40/40 tests, dont cinq tests auth (retry avec en-têtes, concurrence, déconnexion pendant refresh, rejet de réponse d'un autre compte, preview sans production).
 - Limites : authentification Google et connexion sur appareil réel non encore vérifiées. Aucun changement de configuration Auth ni de données Supabase.
+
+## Lot 3 : conservation et cloisonnement des écritures
+- Défauts : la file des matchs et présences pouvait être effacée au changement de compte, rejouée dans une autre équipe ou réutiliser des variables globales pendant les requêtes. La confirmation des présences vérifiait les identifiants mais pas le statut et les minutes de retard.
+- Correction : stockage par compte de toutes les actions et indicateurs de synchronisation ; chaque nouvelle écriture conserve une copie indépendante, équipe/club/auteur, avant le premier appel réseau. Les écritures de match/présence/archivage contrôlent le contexte à chaque étape. Les anciens brouillons sans équipe ne partent que sur confirmation ; sans propriétaire établi ils sont conservés séparément. Les échecs antérieurs d'une même rencontre/séance bloquent l'envoi des actions plus récentes de cette même fiche.
+- Interface : bouton Réessayer les saisies en attente dans Sauvegardes & données ; liste des saisies actives, avertissement pour anciennes saisies et autres équipes ; guide dépannage FR/AR mis à jour.
+- 47/47 tests, 7 nouveaux tests de file/reprise : changement compte, retour à l'auteur, réponse tardive, confirmation legacy, ordre, confirmation statut/retard et conservation de file non attribuée.
+- Limites : tests de navigateur connectés et conflits entre plusieurs appareils encore nécessaires ; les historiques cliniques n'ont pas été modifiés. Revue séparée des séances multiples, quarts-temps et de la sauvegarde des espaces de travail à poursuivre.

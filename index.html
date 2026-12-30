@@ -2294,6 +2294,8 @@ body{isolation:isolate}
           <div class="row-btns" id="envoiGroupe" style="margin-top:12px"></div>
           <div class="cloud-etat" id="syncEtat">Mode local</div>
           <div class="hint">Modifications en attente : <b id="syncNb">0</b></div>
+          <button class="ghost sm" type="button" id="btnCloudPush">Réessayer les saisies en attente</button>
+          <div class="hint" id="syncPendingDetails" style="white-space:pre-line"></div>
         </div>
 
         <div class="panel">
@@ -7596,7 +7598,8 @@ $('#tableMatchs').addEventListener('click', async e => {
   if (d) {
     if (!confirm('Archiver ce match ? Les statistiques restent conservées dans Supabase et aucune ligne ne sera supprimée.')) return;
     const id = d.dataset.delmatch;
-    const r = await syncArchiverMatch(id);
+    const ctx=syncReadScope();const r = await syncArchiverMatch(id);
+    if(ctx&&!syncReadCurrent(ctx))return;
     db.matchs = db.matchs.filter(m => m.id !== id);
     save(); renderMatchs(); renderStats(); renderCalendrier();
     if (r && r.ok) toast('Match archivé. Statistiques historiques conservées.');
@@ -11604,14 +11607,23 @@ function espaceCompteActiver(userId) {
   backupCenter?.reset();
   const uidCompte = String(userId), actif = localStorage.getItem('coachpro_active_user');
   if (actif === uidCompte) return;
+  if(queueIllisible)throw Error('Les saisies locales doivent être sauvegardées avant de changer de compte.');
   tacticIdentityReset();
   if (actif) {
-    try { localStorage.setItem('coachpro_basket_v1_user_' + actif, JSON.stringify(db)); localStorage.setItem('coachpro_player_pending_'+actif,JSON.stringify(fileAttente.filter(a=>a.type==='joueuse'))); } catch (e) {}
+    // Ne changer d'identité qu'après avoir conservé toutes les saisies et les indicateurs.
+    localStorage.setItem('coachpro_basket_v1_user_'+actif,JSON.stringify(db));
+    queuePersistOwner(actif,fileAttente);
+    localStorage.setItem('coachpro_sync_flags_'+actif,JSON.stringify(Object.fromEntries(SYNC_FLAG_KEYS.map(k=>[k,localStorage.getItem(k)]))));
+
   } else {
     try {
       localStorage.setItem('coachpro_basket_v1_legacy_backup', JSON.stringify(db));
       if (uidCompte === '06133d49-8193-431d-b715-3fa3ae270ba3') localStorage.setItem('coachpro_basket_v1_user_' + uidCompte, JSON.stringify(db));
     } catch (e) {}
+  }
+  if(!actif&&fileAttente.length){
+    const history=queueMerge(queueRead('coachpro_pending_unassigned'),fileAttente);
+    localStorage.setItem('coachpro_pending_unassigned',JSON.stringify(history));
   }
   clearTimeout(saveTimer); clearTimeout(principalTimer); clearTimeout(calSyncTimer);
   let cache = null;
@@ -11619,32 +11631,75 @@ function espaceCompteActiver(userId) {
   db = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), cache && typeof cache === 'object' ? cache : {});
   localStorage.setItem('coachpro_basket_v1', JSON.stringify(db));
   localStorage.setItem('coachpro_active_user', uidCompte);
-  ['coachpro_cal_pending','coachpro_cal_maj','coachpro_principal_pending','coachpro_maj',FILE_ATTENTE].forEach(k => localStorage.removeItem(k));
-  try{fileAttente=JSON.parse(localStorage.getItem('coachpro_player_pending_'+uidCompte)||'[]');}catch(e){fileAttente=[];}
-  if(!Array.isArray(fileAttente))fileAttente=[];
-  localStorage.setItem(FILE_ATTENTE,JSON.stringify(fileAttente));
+  let flags={};try{flags=JSON.parse(localStorage.getItem('coachpro_sync_flags_'+uidCompte)||'{}')||{};}catch(e){}
+  SYNC_FLAG_KEYS.forEach(k=>flags[k]!=null?localStorage.setItem(k,flags[k]):localStorage.removeItem(k));
+  fileAttente=queueLoadOwner(uidCompte);
+  sauverFile();
   joueurBrouillon=null;
   syncDispo=false;principalEnChargement=false;
 }
 
 const FILE_ATTENTE = 'coachpro_file_attente';
-
-let syncDispo = false;        // connecté ET réseau disponible
+const SYNC_FLAG_KEYS=['coachpro_cal_pending','coachpro_cal_maj','coachpro_principal_pending','coachpro_maj'];
+let syncDispo = false;
 let syncEnCours = false;
 let principalTimer = null;
 let principalEnChargement = false;
-
-/* La lecture de la file se fait sans dépendre d'une fonction déclarée plus loin. */
-let fileAttente = (function () {
-  try { return JSON.parse(localStorage.getItem(FILE_ATTENTE) || '[]'); } catch (e) { return []; }
-})();
-function sauverFile() {
-  try { localStorage.setItem(FILE_ATTENTE, JSON.stringify(fileAttente)); const owner=localStorage.getItem('coachpro_active_user');if(owner)localStorage.setItem('coachpro_player_pending_'+owner,JSON.stringify(fileAttente.filter(a=>a.type==='joueuse'))); } catch (e) { }
-  majEtatSync();
+function queueRead(key){
+  const raw=localStorage.getItem(key);if(!raw)return [];
+  const data=JSON.parse(raw);
+  if(!Array.isArray(data))throw Error('File locale invalide : sauvegarde nécessaire avant changement de compte.');
+  return data.filter(x=>x&&typeof x==='object');
 }
-function mettreEnFile(action) {
-  fileAttente.push(Object.assign({ ts: Date.now() }, action));
-  sauverFile();
+function queueMerge(...lists){
+  const map=new Map();
+  for(const list of lists)for(const a of list){
+    const signature=JSON.stringify(a);if(!map.has(signature))map.set(signature,a);
+  }
+  return [...map.values()].sort((a,b)=>(a.ts||0)-(b.ts||0));
+}
+function queueLoadOwner(uid){
+  if(!uid)return queueRead(FILE_ATTENTE);
+  return queueMerge(queueRead('coachpro_pending_v2_'+uid),queueRead('coachpro_player_pending_'+uid));
+}
+function queuePersistOwner(uid,items){
+  if(!uid)return;
+  // Écriture primaire avant la copie de compatibilité des fiches joueurs.
+  localStorage.setItem('coachpro_pending_v2_'+uid,JSON.stringify(items));
+  localStorage.setItem('coachpro_player_pending_'+uid,JSON.stringify(items.filter(a=>a.type==='joueuse')));
+}
+let queueIllisible=false;
+let fileAttente=(function(){
+  try{const owner=localStorage.getItem('coachpro_active_user');return queueMerge(queueRead(FILE_ATTENTE),owner?queueLoadOwner(owner):[]);}
+  catch(e){queueIllisible=true;console.warn('File locale illisible : aucune reprise automatique.',e);return [];}
+})();
+function sauverFile(){
+  if(queueIllisible){toast('File locale illisible : conserve les données et contacte l’assistance.',true);return false;}
+  try{
+    const owner=localStorage.getItem('coachpro_active_user');
+    if(owner)queuePersistOwner(owner,fileAttente);
+    localStorage.setItem(FILE_ATTENTE,JSON.stringify(fileAttente));
+  }catch(e){toast('Impossible de sécuriser les saisies locales. Libère de l’espace avant de changer de compte.',true);return false;}
+  majEtatSync();return true;
+}
+function queueScope(c){return c?{uid:c.uid,club:c.club,team:c.team}:null;}
+function queueSameScope(a,b){return !!a&&!!b&&a.uid===b.uid&&a.club===b.club&&a.team===b.team;}
+function queueStoreAction(action,scope){
+  if(queueIllisible)throw Error('File locale illisible : envoi bloqué pour protéger les anciennes saisies.');
+  const item=Object.assign({},JSON.parse(JSON.stringify(action)),{ts:Date.now(),scope:queueScope(scope)});
+  const owner=localStorage.getItem('coachpro_active_user');
+  // Une écriture qui échoue après une déconnexion reste dans le coffre de son auteur.
+  if(scope&&scope.uid!==owner){
+    const pending=queueLoadOwner(scope.uid);pending.push(item);queuePersistOwner(scope.uid,pending);return item;
+  }
+  const key=x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k])=>k!=='ts')));
+  const existing=fileAttente.find(a=>key(a)===key(item));
+  if(!existing)fileAttente.push(item);
+  if(!sauverFile())throw Error('Stockage local indisponible : saisie non sécurisée.');
+  return existing||item;
+}
+function mettreEnFile(action,scope=syncReadScope()){
+  return queueStoreAction(action,scope);
 }
 function joueurScope(){
   try{const c=licenceScope();return c&&!estResponsableEquipe()?c:null;}catch(e){return null;}
@@ -11663,6 +11718,11 @@ function joueursEnAttenteScope(c){
 function mettreJoueurEnAttente(j,c){
   // Persist a copy, not a mutable reference to the roster.
   const oldId=j.id;
+  if(c&&localStorage.getItem('coachpro_active_user')!==c.uid){
+    const items=queueLoadOwner(c.uid).filter(a=>!(a.type==='joueuse'&&a.joueuse?.id===oldId&&joueurSameScope(a.scope,c)));
+    items.push({type:'joueuse',joueuse:{...j},scope:{...c},ts:Date.now()});
+    queuePersistOwner(c.uid,items);return;
+  }
   fileAttente=fileAttente.filter(a=>!(a.type==='joueuse'&&a.joueuse?.id===oldId&&(a.scope?joueurSameScope(a.scope,c):joueurLegacyAutorise(c))));
   fileAttente.push({type:'joueuse',joueuse:{...j},scope:{...c},ts:Date.now()});sauverFile();
 }
@@ -11688,7 +11748,18 @@ function majEtatSync(texte) {
     el.className = 'cloud-etat' + (syncDispo ? ' on' : '') + (fileAttente.length ? ' wait' : '');
   }
   const n = document.getElementById('syncNb');
-  if (n) n.textContent = fileAttente.length ? '(' + fileAttente.length + ')' : '';
+  if (n) n.textContent = String(fileAttente.length);
+  const details=document.getElementById('syncPendingDetails'),button=document.getElementById('btnCloudPush');
+  if(button)button.disabled=!fileAttente.length||queueIllisible;
+  if(details){
+    const g=syncWriteScope(),own=fileAttente.filter(a=>a.type!=='joueuse'&&queueSameScope(a.scope,g)),legacy=fileAttente.filter(a=>a.type!=='joueuse'&&!a.scope);
+    const describe=a=>a.type==='feuille'?'Présences · '+String(a.date||''):a.type==='match'?'Match · '+String(a.match?.date||'')+' · '+String(a.match?.adv||''):a.type==='archiver_match'?'Archivage de match':'Autre saisie';
+    details.textContent=queueIllisible?'File locale illisible : aucune reprise automatique.':[
+      ...own.slice(0,20).map(describe),own.length>20?'… '+(own.length-20)+' autres saisies':'',
+      legacy.length?legacy.length+' ancienne(s) saisie(s) : confirmer l’équipe avant tout envoi.':'',
+      fileAttente.some(a=>a.scope&&!queueSameScope(a.scope,g))?'Des saisies d’une autre équipe sont conservées séparément.':''
+    ].filter(Boolean).join('\n');
+  }
 }
 
 /* --- requêtes REST sur les vraies tables --- */
@@ -11930,16 +12001,49 @@ async function syncChargerTout() {
 /* =========================================================
    ÉCRITURE : feuille de présence vers sessions + attendance
    ========================================================= */
-async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux, sessionTime) {
-  if (typeof estConnecte !== 'function' || !estConnecte()) {
-    mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes, sessionTime: sessionTime });
-    return { local: true };
-  }
+function syncWriteScope(){return estJoueuse()||estKine()?null:syncReadScope();}
+function queueEntityKey(a){
+  if(a.type==='feuille')return 'feuille:'+a.date+':'+String(a.sessionTime||'').slice(0,5)+':'+String(a.label||'');
+  if(a.type==='match')return 'match:'+String(a.match?.id||a.match?.supabaseId||((a.match?.date||'')+':'+(a.match?.adv||'')));
+  if(a.type==='archiver_match')return 'match:'+String(a.matchId||a.supabaseId);
+  return String(a.type||'');
+}
+function queuePrepare(action,c,options){
+  if(options.retry)return {item:null,hold:!c||!syncReadCurrent(c)};
+  const item=mettreEnFile(action,c);
+  if(!c||!syncReadCurrent(c))return {item,hold:true};
+  const before=fileAttente.slice(0,fileAttente.indexOf(item)).some(a=>a.type!=='joueuse'&&queueSameScope(a.scope,c));
+  const hold=before||syncEnCours||vidageFileEnCours;
+  if(hold&&!syncEnCours&&!vidageFileEnCours)setTimeout(()=>{if(syncReadCurrent(c))syncViderFile(false);},0);
+  return {item,hold};
+}
+function queueComplete(item,c){
+  if(!item||!syncReadCurrent(c))return;
+  fileAttente=fileAttente.filter(a=>a!==item);sauverFile();
+  if(fileAttente.some(a=>a.type!=='joueuse'&&queueSameScope(a.scope,c)))setTimeout(()=>{if(syncReadCurrent(c))syncViderFile(false);},0);
+}
+
+async function syncScopedTable(c,path,options){
+  if(!syncReadCurrent(c))throw Error('Équipe ou session modifiée : envoi interrompu.');
+  const result=await sbTable(path,options);
+  if(!syncReadCurrent(c))throw Error('Équipe ou session modifiée après envoi : vérifie la confirmation.');
+  return result;
+}
+function syncAttendanceConfirmed(expected,actual){
+  const by=new Map((actual||[]).map(x=>[String(x.player_id),x]));
+  return expected.every(x=>{const row=by.get(String(x.player_id));return row&&row.status===x.status&&Number(row.minutes_late||0)===Number(x.minutes_late||0);});
+}
+async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux, sessionTime, options={}) {
+  const c=options.scope||syncWriteScope();
+  const action={type:'feuille',date,label,statuts:JSON.parse(JSON.stringify(statuts||{})),minutes:JSON.parse(JSON.stringify(minutes||{})),sessionTime};
+  statuts=action.statuts;minutes=action.minutes;
+  let pending;try{pending=queuePrepare(action,c,options);}catch(e){return {erreur:e.message};}
+  if(pending.hold)return {local:true};
   syncEnCours = true; majEtatSync('Envoi de la feuille…');
   try {
     // 1. la séance existe-t-elle déjà ?
     // Recherche dans le périmètre exact club + équipe + date (une séance du planning peut avoir été supprimée).
-    let seances = await sbTable('sessions?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID + '&session_date=eq.' + date + '&select=id,session_time,session_type');
+    let seances = await syncScopedTable(c,'sessions?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&session_date=eq.' + date + '&select=id,session_time,session_type');
     let sid;
     if (seances && seances.length) {
       // Choisir la séance correspondant à l'heure/thème saisis si possible.
@@ -11947,17 +12051,17 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
         (!sessionTime || String(x.session_time || '').slice(0,5) === String(sessionTime).slice(0,5)) &&
         (!label || String(x.session_type || '') === String(label))) || seances[0];
       sid = cible.id;
-      if (sessionTime || label) await sbTable('sessions?id=eq.' + sid, { method: 'PATCH', body: JSON.stringify({ session_time: sessionTime || null, session_type: label || 'Entraînement' }) });
+      if (sessionTime || label) await syncScopedTable(c,'sessions?id=eq.' + sid + '&club_id=eq.'+c.club+'&team_id=eq.'+c.team, { method: 'PATCH', body: JSON.stringify({ session_time: sessionTime || null, session_type: label || 'Entraînement' }) });
     } else {
-      const cree = await sbTable('sessions', {
+      const cree = await syncScopedTable(c,'sessions', {
         method: 'POST',
         body: JSON.stringify([{ session_date: date, session_type: label || 'Entraînement', session_time: sessionTime || null,
-                                created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
+                                created_by: c.uid, club_id: c.club, team_id: c.team }])
       });
       sid = cree && cree[0] && cree[0].id;
       // Si la réponse de création ne contient pas l'ID, relire la séance créée.
       if (!sid) {
-        const relue = await sbTable('sessions?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID + '&session_date=eq.' + date + '&select=id,session_time,session_type');
+        const relue = await syncScopedTable(c,'sessions?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&session_date=eq.' + date + '&select=id,session_time,session_type');
         const cible = (relue || []).find(x => String(x.session_time || '').slice(0,5) === String(sessionTime || '').slice(0,5) && String(x.session_type || '') === String(label || 'Entraînement'));
         sid = cible && cible.id;
       }
@@ -11968,34 +12072,30 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
                   excusee: 'absent_justified', injustifiee: 'absent_unjustified', examinee: 'absent_justified' };
     const lignes = Object.keys(statuts || {}).map(pid => ({
       session_id: sid, player_id: pid, status: REV[statuts[pid]] || 'absent_unjustified',
-      minutes_late: num((minutes || {})[pid], 0), club_id: CLUB_ID
+      minutes_late: num((minutes || {})[pid], 0), club_id: c.club
     }));
     if (lignes.length) {
-      const ecrites = await sbTable('attendance?on_conflict=session_id,player_id', {
+      const ecrites = await syncScopedTable(c,'attendance?on_conflict=session_id,player_id', {
         method: 'POST',
         headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
         body: JSON.stringify(lignes)
       });
       // Vérification serveur : ne jamais afficher « enregistré » sans confirmer les pointages.
       if (!Array.isArray(ecrites) || ecrites.length < lignes.length) {
-        const verif = await sbTable('attendance?club_id=eq.' + CLUB_ID + '&session_id=eq.' + sid + '&select=player_id,status');
-        const ids = new Set((verif || []).map(x => String(x.player_id)));
-        const manquants = lignes.filter(x => !ids.has(String(x.player_id)));
-        if (manquants.length) throw new Error('Pointages non confirmés par Supabase (' + manquants.length + ' joueuse(s)). Vérifie les droits/table attendance.');
+        const verif = await syncScopedTable(c,'attendance?club_id=eq.' + c.club + '&session_id=eq.' + sid + '&select=player_id,status,minutes_late');
+        if(!syncAttendanceConfirmed(lignes,verif))throw Error('Pointages non confirmés par Supabase.');
       }
     }
     // Relecture finale pour confirmer que la feuille existe bien en base.
-    const confirmation = await sbTable('attendance?club_id=eq.' + CLUB_ID + '&session_id=eq.' + sid + '&select=player_id,status');
-    const idsConf = new Set((confirmation || []).map(x => String(x.player_id)));
-    const nonConf = lignes.filter(x => !idsConf.has(String(x.player_id)));
-    if (nonConf.length) throw new Error('Enregistrement incomplet : ' + nonConf.length + ' pointage(s) absent(s) en base.');
+    const confirmation = await syncScopedTable(c,'attendance?club_id=eq.' + c.club + '&session_id=eq.' + sid + '&select=player_id,status,minutes_late');
+    if(!syncAttendanceConfirmed(lignes,confirmation))throw Error('Enregistrement incomplet : état ou retard différent en base.');
     syncDispo = true;
     if (!silencieux) majEtatSync('Feuille du ' + date + ' enregistrée dans le club.');
+    queueComplete(pending.item,c);
     return { ok: true, id: sid };
   } catch (e) {
-    syncDispo = false;
-    mettreEnFile({ type: 'feuille', date: date, label: label, statuts: statuts, minutes: minutes, sessionTime: sessionTime });
-    if (!silencieux) majEtatSync('Envoi impossible, mis en attente : ' + e.message);
+    if(syncReadCurrent(c))syncDispo=false;
+    if (syncReadCurrent(c)&&!silencieux) majEtatSync('Envoi impossible, mis en attente : ' + e.message);
     return { erreur: e.message };
   } finally { syncEnCours = false; }
 }
@@ -12069,43 +12169,48 @@ async function syncEnregistrerJoueuse(j, silencieux, options={}) {
 /* =========================================================
    ÉCRITURE : match et statistiques
    ========================================================= */
-async function syncEnregistrerMatch(m, silencieux) {
-  if (typeof estConnecte !== 'function' || !estConnecte()) { mettreEnFile({ type: 'match', match: m }); return { local: true }; }
-  syncEnvoi = true;
+async function syncEnregistrerMatch(m, silencieux, options={}) {
+  const c=options.scope||syncWriteScope(),orig=m;
+  m=JSON.parse(JSON.stringify(m));
+  let pending;try{pending=queuePrepare({type:'match',match:m},c,options);}catch(e){return {erreur:e.message};}
+  if(pending.hold)return {local:true};
+  syncEnCours=true;
   try {
     let mid = m.supabaseId;
     // La table matches interdit deux rencontres au même nom et à la même date :
     // on cherche donc d'abord si le match existe déjà, pour le mettre à jour au lieu de le créer en double.
     if (!mid) {
       try {
-        const deja = await sbTable('matches?team_id=eq.' + TEAM_ID +
+        const deja = await syncScopedTable(c,'matches?team_id=eq.' + c.team +
           '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&is_archived=eq.false&select=id');
         if (deja && deja.length) mid = deja[0].id;
       } catch (e) { /* si la recherche échoue, on tentera la création */ }
     }
     if (!mid) {
       try {
-        const cree = await sbTable('matches', {
+        const cree = await syncScopedTable(c,'matches', {
           method: 'POST',
           body: JSON.stringify([{ match_name: m.adv, match_date: m.date, round_number: num(m.journee) || null, is_archived: false,
                                   quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
-                                  created_by: maSession.user.id, club_id: CLUB_ID, team_id: TEAM_ID }])
+                                  created_by: c.uid, club_id: c.club, team_id: c.team }])
         });
         mid = cree[0].id;
       } catch (err) {
         // le match vient d'être créé ailleurs, ou la contrainte d'unicité a joué : on le relit
-        const deja2 = await sbTable('matches?team_id=eq.' + TEAM_ID +
+        const deja2 = await syncScopedTable(c,'matches?team_id=eq.' + c.team +
           '&match_date=eq.' + m.date + '&match_name=eq.' + encodeURIComponent(m.adv) + '&is_archived=eq.false&select=id');
         if (deja2 && deja2.length) mid = deja2[0].id;
         else throw err;
       }
     }
     if (mid) {
-      await sbTable('matches?id=eq.' + mid, {
+      const scoped=await syncScopedTable(c,'matches?id=eq.'+mid+'&club_id=eq.'+c.club+'&team_id=eq.'+c.team+'&select=id');
+      if(!Array.isArray(scoped)||scoped.length!==1)throw Error('Match non trouvé dans cette équipe.');
+      await syncScopedTable(c,'matches?id=eq.' + mid + '&club_id=eq.'+c.club+'&team_id=eq.'+c.team, {
         method: 'PATCH',
         body: JSON.stringify({ match_name: m.adv, match_date: m.date, round_number: num(m.journee) || null,
           quarter_scores: JSON.stringify([{ usma: m.nous, opponent: m.eux, quarter: 1 }]),
-          club_id: CLUB_ID, team_id: TEAM_ID, is_archived: false })
+          club_id: c.club, team_id: c.team, is_archived: false })
       });
     }
     const lignes = Object.keys(m.stats || {}).map(pid => {
@@ -12123,40 +12228,45 @@ async function syncEnregistrerMatch(m, silencieux) {
         free_throw_attempted: detailsTirsSaisis ? num(s.lft) : null,
         offensive_rebounds: num(s.rebO), defensive_rebounds: num(s.rebD),
         blocks: num(s.ctr), minutes_played: num(s.min),
-        updated_by: maSession.user.id, club_id: CLUB_ID
+        updated_by: c.uid, club_id: c.club
       };
       const aDesDonnees = s.ligneExistante === true || s.saisieManuelle === true || s.boxscoreSaisi === true ||
         ['ptsDirect','fp','rebO','rebD','pd','int','ctr','bp','min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft']
           .some(k => s[k] !== undefined && s[k] !== null && num(s[k]) > 0);
       return aDesDonnees ? ligne : null;
     }).filter(Boolean);
-    if (lignes.length) await sbTable('match_player_stats?on_conflict=match_id,player_id', {
+    if (lignes.length) await syncScopedTable(c,'match_player_stats?on_conflict=match_id,player_id', {
       method: 'POST',
       headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=representation' }, authHeaders()),
       body: JSON.stringify(lignes)
     });
-    m.supabaseId = mid;
+    m.supabaseId=mid;orig.supabaseId=mid;
+    const localMatch=db.matchs.find(x=>x.id===m.id);if(localMatch)localMatch.supabaseId=mid;
     if (!silencieux) majEtatSync('Match enregistré dans le club.');
+    queueComplete(pending.item,c);
     return { ok: true, id: mid };
   } catch (e) {
-    mettreEnFile({ type: 'match', match: m });
-    if (!silencieux) majEtatSync('Match mis en attente : ' + e.message);
+    if (syncReadCurrent(c)&&!silencieux) majEtatSync('Match mis en attente : ' + e.message);
     return { erreur: e.message };
-  }
+  }finally{syncEnCours=false;}
 }
 
-async function syncArchiverMatch(matchId, supabaseIdFourni) {
+async function syncArchiverMatch(matchId, supabaseIdFourni, options={}) {
+  const c=options.scope||syncWriteScope();
   const m = db.matchs.find(x => x.id === matchId);
   const supabaseId = supabaseIdFourni || (m && (m.supabaseId || (m.supabase ? m.id : null)));
   if (!supabaseId) return { ok: true, local: true };
-  if (!estConnecte()) { mettreEnFile({ type: 'archiver_match', matchId, supabaseId }); return { local: true }; }
+  let pending;try{pending=queuePrepare({type:'archiver_match',matchId,supabaseId},c,options);}catch(e){return {erreur:e.message};}
+  if(pending.hold)return {local:true};
+  syncEnCours=true;
   try {
-    await sbTable('matches?id=eq.' + supabaseId, { method: 'PATCH', body: JSON.stringify({ is_archived: true }) });
+    const rows=await syncScopedTable(c,'matches?id=eq.'+supabaseId+'&club_id=eq.'+c.club+'&team_id=eq.'+c.team,{method:'PATCH',body:JSON.stringify({is_archived:true})});
+    if(!Array.isArray(rows)||rows.length!==1||rows[0].is_archived!==true)throw Error('Archivage non confirmé pour cette équipe.');
+    queueComplete(pending.item,c);
     return { ok: true };
   } catch (e) {
-    mettreEnFile({ type: 'archiver_match', matchId, supabaseId });
     return { erreur: e.message };
-  }
+  }finally{syncEnCours=false;}
 }
 
 /* =========================================================
@@ -12164,11 +12274,11 @@ async function syncArchiverMatch(matchId, supabaseIdFourni) {
    ========================================================= */
 let vidageFileEnCours=false;
 async function syncViderFile(manuel,joueursSeulement=false){
-  if(estKine()||estJoueuse()||vidageFileEnCours)return;
+  if(estKine()||estJoueuse()||vidageFileEnCours||syncEnCours||queueIllisible)return;
   if(!estConnecte()){if(manuel)toast('Connecte-toi pour envoyer les données au club.',true);return;}
   if(!fileAttente.length){if(manuel)toast('Rien à envoyer : tout est à jour.');return;}
   const c=joueurScope(),owner=maSession.user.id;
-  vidageFileEnCours=true;let ok=0;const errors=[];
+  vidageFileEnCours=true;let ok=0,genericOk=0;const errors=[];
   try{
     const pending=joueursEnAttenteScope(c),legacy=pending.filter(a=>!a.scope);
     const autoriserLegacy=manuel&&legacy.length&&joueurLegacyAutorise(c)&&confirm('Synchroniser '+legacy.length+' ancienne(s) fiche(s) dans '+(organisationCourante.teamName||organisationCourante.clubName||'l’équipe active')+' ? Vérifie le club avant de confirmer.');
@@ -12178,21 +12288,28 @@ async function syncViderFile(manuel,joueursSeulement=false){
       const r=await syncEnregistrerJoueuse({...a.joueuse},true,{scope:c});
       if(r?.ok)ok++;else if(r?.erreur)errors.push(r.erreur);
     }
-    if(!joueursSeulement){
-      const snapshot=fileAttente.filter(a=>a.type!=='joueuse');
+    if(!joueursSeulement&&maSession?.user?.id===owner){
+      const g=syncWriteScope();
+      const legacyActions=fileAttente.filter(a=>a.type!=='joueuse'&&!a.scope);
+      const legacyOk=!!(g&&manuel&&legacyActions.length&&localStorage.getItem('coachpro_active_user')===g.uid&&confirm('Anciennes saisies sans équipe confirmée : envoyer '+legacyActions.length+' élément(s) uniquement vers '+(organisationCourante.teamName||organisationCourante.clubName||'l’équipe active')+' ? Vérifie leurs données et le club avant de confirmer.\n'+legacyActions.slice(0,20).map(a=>(a.type==='feuille'?'Présences '+(a.date||''):a.type==='match'?'Match '+(a.match?.date||'')+' '+(a.match?.adv||''):'Archivage match')).join('\n')));
+      const snapshot=g?fileAttente.filter(a=>a.type!=='joueuse'&&(queueSameScope(a.scope,g)||(!a.scope&&legacyOk))):[];
+      const blocked=new Set();
       for(const a of snapshot){
-        if(!estConnecte()||maSession.user.id!==owner)break;
+        if(!syncReadCurrent(g))break;
+        const entity=queueEntityKey(a);if(blocked.has(entity))continue;
+        if(!a.scope){a.scope=queueScope(g);sauverFile();}
+        const opts={scope:g,retry:true};
         try{
-          let r;const avant=new Set(fileAttente);
-          if(a.type==='feuille')r=await syncEnregistrerFeuille(a.date,a.label,a.statuts,a.minutes,true,a.sessionTime);
-          else if(a.type==='match')r=await syncEnregistrerMatch(a.match,true);
-          else if(a.type==='archiver_match')r=await syncArchiverMatch(a.matchId,a.supabaseId);
-          if(maSession?.user?.id===owner){
-            if(r?.ok){ok++;fileAttente=fileAttente.filter(x=>x!==a);}
-            else {const comparable=x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k])=>k!=='ts')));fileAttente=fileAttente.filter(x=>avant.has(x)||comparable(x)!==comparable(a));}
-          }
-        }catch(e){}
+          let r;
+          if(a.type==='feuille')r=await syncEnregistrerFeuille(a.date,a.label,a.statuts,a.minutes,true,a.sessionTime,opts);
+          else if(a.type==='match')r=await syncEnregistrerMatch(a.match,true,opts);
+          else if(a.type==='archiver_match')r=await syncArchiverMatch(a.matchId,a.supabaseId,opts);
+          if(!syncReadCurrent(g))break;
+          if(r?.ok){ok++;genericOk++;fileAttente=fileAttente.filter(x=>x!==a);sauverFile();}
+          else {blocked.add(entity);if(r?.erreur)errors.push(r.erreur);}
+        }catch(e){blocked.add(entity);errors.push(e.message);}
       }
+      if(genericOk&&syncReadCurrent(g))await syncChargerTout();
     }
     if(maSession?.user?.id===owner){
       sauverFile();renderJoueursEnAttente();
@@ -12208,7 +12325,7 @@ window.addEventListener('offline', () => { syncDispo = false; majEtatSync('Hors 
 
 /* --- boutons de l'onglet Données --- */
 function initSyncUI() {
-  const pousser = null;
+  const pousser = document.getElementById('btnCloudPush');
   const tirer = document.getElementById('btnCloudPull');
   const sql = null;
   if (pousser) pousser.addEventListener('click', async () => {
@@ -12249,6 +12366,7 @@ async function syncToutEnvoyer() {
   if (typeof estConnecte !== 'function' || !estConnecte()) {
     return toast('Connecte-toi avec ton compte entraîneur pour envoyer au club.', true);
   }
+  const scope=syncWriteScope();if(!scope)return toast('Aucune équipe autorisée.',true);
   const zone = document.getElementById('envoiProgres') || document.getElementById('envoiGroupe');
   const dire = t => { if (zone) zone.innerHTML = t; };
 
@@ -12264,23 +12382,26 @@ async function syncToutEnvoyer() {
   dire('<b>Envoi en cours…</b>');
 
   for (let i = 0; i < matchs.length; i++) {
+    if(!syncReadCurrent(scope))return;
     dire('<b>Matchs :</b> ' + (i + 1) + ' / ' + matchs.length + ' — ' + esc(matchs[i].adv || ''));
-    const r = await syncEnregistrerMatch(matchs[i], true);
+    const r = await syncEnregistrerMatch(matchs[i], true,{scope});
     if (r && r.ok) okM++; else err++;
     await new Promise(res => setTimeout(res, 250));
   }
   for (let i = 0; i < feuilles.length; i++) {
+    if(!syncReadCurrent(scope))return;
     const f = feuilles[i];
     dire('<b>Feuilles de présence :</b> ' + (i + 1) + ' / ' + feuilles.length + ' — ' + fr(f.date));
-    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true, f.sessionTime);
+    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true, f.sessionTime,{scope});
     if (r && r.ok) okF++; else err++;
     await new Promise(res => setTimeout(res, 250));
   }
 
+  if(!syncReadCurrent(scope))return;
   dire('<b>Terminé.</b> ' + okM + ' match(s) et ' + okF + ' feuille(s) envoyés au club' +
     (err ? ' · <span style="color:#ef5b5b">' + err + ' échec(s)</span>' : '') + '.');
   toast(err ? (okM + okF) + ' élément(s) envoyé(s), ' + err + ' en échec.' : 'Tout est envoyé au club.');
-  if (typeof syncChargerTout === 'function') setTimeout(syncChargerTout, 800);
+  if (typeof syncChargerTout === 'function') setTimeout(()=>{if(syncReadCurrent(scope))syncChargerTout();},800);
 }
 
 /* Interface du bouton, dans l'onglet Données. */
@@ -13830,7 +13951,7 @@ function pdfCalendrier() {
 })();
 
 </script>
-<script src="/help.js?v=1"></script>
+<script src="/help.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
 

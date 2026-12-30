@@ -13,7 +13,7 @@
 |---|---|---|
 | Effectif / licences | 18 licences renseignées DB ; création atomique, retry et RLS déjà testés ; tests licence/ajout | Validé partiellement ; photo, appareil et rôles restent à vérifier |
 | Présences / statistiques / chargement | Pagination stable et contrôle de contexte, 1183 lignes simulées, échec réseau et changement d'équipe testés | Correction technique testée ; validation utilisateur réelle à faire |
-| Auth / Google / comptes | Examiner renouvellement/retry et changement de rôle/compte | À auditer |
+| Auth / Google / comptes | Retry jeton frais, huit appels concurrents, déconnexion pendant renouvellement, preview isolée | Partiel : Google et comptes réels à vérifier |
 | Clubs / équipes / RLS | 3 clubs présents, 35/35 RLS ; politique et RPC à tester par rôle | Audit partiel |
 | Hors connexion / synchronisation | File générique non cloisonnée par équipe, effacement possible au changement de compte ; reprise et cache à sécuriser | Défaut identifié, à corriger |
 | Dashboard | Vérifier agrégats et chargement complet | À auditer |
@@ -37,3 +37,9 @@
 - Les résultats tardifs ne remplacent pas le cache d'un autre compte/club/équipe ; une lecture dépassant la limite de sécurité échoue explicitement au lieu d'afficher des données partielles.
 - 35/35 tests Node passent, dont 4 nouveaux tests ciblés ; aucun changement Supabase.
 - Limites : pas encore de recette connectée sur iPhone/Android ; la file hors ligne et les écritures restent des lots distincts. Ne pas déclarer la mission terminée.
+
+## Lot 2 : renouvellement de session
+- Défaut : les appels REST avec en-tête Authorization explicite réutilisaient le jeton expiré lors de la seconde tentative ; les renouvellements simultanés risquaient de faire tourner plusieurs jetons, et une réponse tardive pouvait rétablir une session déconnectée.
+- Correction : un renouvellement partagé par session, utilisation du nouveau jeton à la reprise, garde de génération et identité, exclusion des endpoints de connexion/déconnexion/renouvellement de la relance automatique, arrêt du minuteur à la déconnexion.
+- Recette automatisée : 40/40 tests, dont cinq tests auth (retry avec en-têtes, concurrence, déconnexion pendant refresh, rejet de réponse d'un autre compte, preview sans production).
+- Limites : authentification Google et connexion sur appareil réel non encore vérifiées. Aucun changement de configuration Auth ni de données Supabase.

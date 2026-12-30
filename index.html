@@ -10159,6 +10159,7 @@ function rapTousLesMatchs() {
    ========================================================= */
 const AUTH_STORAGE = 'coachpro_session';
 let maSession = null;        // { access_token, user: {...} }
+let authGeneration=0; // invalidée à chaque ouverture ou fermeture de session
 let profil = null;         // ligne de la table profiles
 let plateformeAdmin = false; // présence dans platform_admins, indépendante du rôle coach/player
 let modeJoueuse = false;   // true : interface en lecture seule sur ses données
@@ -10169,6 +10170,7 @@ async function sbAuth(chemin, options, sansSecondEssai) {
   if (location.hostname !== 'hafidtougbasket.vercel.app') {
     throw new Error('Environnement de test isolé : aucune connexion aux données USMA de production.');
   }
+  const generation=authGeneration,requestToken=maSession?.access_token,requestUser=maSession?.user?.id;
   const r = await fetch(SUPABASE_URL + chemin, Object.assign({
     headers: Object.assign({
       'apikey': SUPABASE_KEY,
@@ -10181,9 +10183,18 @@ async function sbAuth(chemin, options, sansSecondEssai) {
   if (!r.ok) {
     const msg = (data && (data.error_description || data.msg || data.message || data.hint)) || ('Erreur ' + r.status);
     // Jeton expiré : on renouvelle la session et on relance la requête une fois.
-    if (!sansSecondEssai && /jwt expired|invalid claim|token is expired|401/i.test(msg)) {
-      const ok = await authRenouveler(true);
-      if (ok) return await sbAuth(chemin, options, true);
+    if (!sansSecondEssai && requestToken && !/^\/auth\/v1\/(?:token|logout|signup)(?:[?\/]|$)/.test(chemin) &&
+        (r.status===401 || /jwt expired|invalid claim|token is expired|401/i.test(msg))) {
+      const sameSession=()=>generation===authGeneration&&!!maSession&&(requestUser==null||maSession.user?.id===requestUser);
+      if(!sameSession())throw Error('Session modifiée : requête interrompue.');
+      // Plusieurs requêtes peuvent échouer en parallèle ; ne pas faire tourner
+      // un second jeton si la première a déjà renouvelé la session.
+      const ok=maSession.access_token!==requestToken||await authRenouveler(true);
+      if(ok&&sameSession()){
+        const headers=new Headers(options?.headers||authHeaders());
+        headers.set('Authorization','Bearer '+maSession.access_token);
+        return await sbAuth(chemin,Object.assign({},options||{},{headers}),true);
+      }
     }
     throw new Error(msg);
   }
@@ -10251,9 +10262,11 @@ function authLireRetourOAuth() {
 
 /* --- connexion --- */
 async function authConnexion(email, pwd) {
+  const generation=++authGeneration;
   const data = await sbAuth('/auth/v1/token?grant_type=password', {
     method: 'POST', body: JSON.stringify({ email: email, password: pwd })
   });
+  if(generation!==authGeneration)throw Error('Connexion remplacée par une autre session.');
   maSession = data;
   localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user }));
   await chargerProfil();
@@ -10692,13 +10705,15 @@ async function authRestaurer() {
   if(navigator.onLine===false)return false;
   const brut = localStorage.getItem(AUTH_STORAGE);
   if (!brut) return false;
+  const generation=++authGeneration;
   try {
     const s = JSON.parse(brut);
     if (!s.access_token) return false;
     maSession = s;
     // vérifie que le jeton est encore valide
     try {
-      const u = await sbAuth('/auth/v1/user', { headers: authHeaders() });
+      const u = await sbAuth('/auth/v1/user', { headers: authHeaders() },true);
+      if(generation!==authGeneration)return false;
       if (u && u.id) { maSession.user = u; }
     } catch (e) {
       if(ofNetworkFailure(e))throw e;
@@ -10710,18 +10725,13 @@ async function authRestaurer() {
         if (typeof authSurveiller === 'function') authSurveiller();
         return true;
       }
-      if (s.refresh_token) {
-        const d = await sbAuth('/auth/v1/token?grant_type=refresh_token', {
-          method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token })
-        });
-        maSession = d;
-        localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user }));
-      } else { throw e; }
+      throw e;
     }
     await chargerProfil();
     if (typeof authSurveiller === 'function') authSurveiller();
     return true;
   } catch (e) {
+    if(generation!==authGeneration)return false;
     if(!ofNetworkFailure(e))localStorage.removeItem(AUTH_STORAGE);
     maSession = null; profil=null; plateformeAdmin=false; modeJoueuse=false;
     reinitialiserIdentiteClub();
@@ -10730,6 +10740,8 @@ async function authRestaurer() {
 }
 
 function authDeconnexion() {
+  ++authGeneration;
+  clearInterval(authMinuteur);
   tacticIdentityReset();
   ofSignOut();
   ntPushSignOut();
@@ -11397,6 +11409,7 @@ function initAuthUI() {
     try {
       const resultat = await authInscription(e, p);
       if (resultat && resultat.access_token && resultat.user) {
+        ++authGeneration;
         maSession = resultat;
         localStorage.setItem(AUTH_STORAGE, JSON.stringify({ access_token: resultat.access_token, refresh_token: resultat.refresh_token, user: resultat.user }));
         await chargerProfil();
@@ -11527,26 +11540,36 @@ async function classementJoueuse() {
    ========================================================= */
 let authMinuteur = null;
 
+let authRefreshEnCours=null;
 async function authRenouveler(silencieux) {
   const brut = localStorage.getItem(AUTH_STORAGE);
-  if (!brut) return false;
+  if (!brut||!maSession) return false;
   let stocke = null;
   try { stocke = JSON.parse(brut); } catch (e) { return false; }
-  if (!stocke || !stocke.refresh_token) return false;
-  try {
-    const d = await sbAuth('/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST', body: JSON.stringify({ refresh_token: stocke.refresh_token })
-    });
-    if (!d || !d.access_token) return false;
-    maSession = d;
-    localStorage.setItem(AUTH_STORAGE,
-      JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user }));
-    if (!silencieux) toast('Session prolongée.');
-    return true;
-  } catch (e) {
-    if (!silencieux) toast('Session expirée : reconnecte-toi.', true);
-    return false;
-  }
+  if (!stocke?.refresh_token||stocke.refresh_token!==maSession.refresh_token) return false;
+  const generation=authGeneration,uid=maSession.user?.id;
+  if(authRefreshEnCours?.generation===generation&&authRefreshEnCours.token===stocke.refresh_token)return await authRefreshEnCours.promise;
+  const state={generation,token:stocke.refresh_token,promise:null};
+  state.promise=(async()=>{
+    try {
+      const d = await sbAuth('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', body: JSON.stringify({ refresh_token: stocke.refresh_token })
+      },true);
+      // Après déconnexion ou changement d'identité, ne jamais ressusciter
+      // une ancienne session ni la recopier dans le stockage.
+      if(generation!==authGeneration||!maSession||maSession.refresh_token!==state.token)return false;
+      if(!d?.access_token||!d.refresh_token||!d.user?.id||(uid&&d.user.id!==uid))return false;
+      localStorage.setItem(AUTH_STORAGE,JSON.stringify({access_token:d.access_token,refresh_token:d.refresh_token,user:d.user}));
+      maSession=d;
+      if(!silencieux)toast('Session prolongée.');
+      return true;
+    }catch(e){
+      if(generation===authGeneration&&!silencieux)toast('Session expirée : reconnecte-toi.',true);
+      return false;
+    }
+  })();
+  authRefreshEnCours=state;
+  try{return await state.promise;}finally{if(authRefreshEnCours===state)authRefreshEnCours=null;}
 }
 
 /* Relance le jeton toutes les 40 minutes, tant que l'application est ouverte. */

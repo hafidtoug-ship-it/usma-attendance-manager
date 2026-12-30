@@ -29,7 +29,7 @@
 | Staff / communication / notifications push | Vérifier ciblage, droits et livraison sans envoi réel | À auditer |
 | PDF / impression | Contrôler chaque rendu et format | À auditer |
 | Sauvegardes / récupération | Archives et planning USMA vérifiés ; tester restauration isolée et couverture autres clubs | Partiel |
-| Interface iPhone, Android, tablette, bureau | Audit responsive et test navigateur sur environnement isolé | À auditer |
+| Interface iPhone, Android, tablette, bureau | Écran connexion testé dans Chrome 1363×936 ; formulaire effectif adaptatif, labels, login modal et contrôle statique | Partiel : recette sur iPhone/Android/tablette nécessaire |
 | Guide FR/AR | 37 chapitres présents ; actualiser à la fin de chaque lot | Partiel |
 
 ## Lot 1 : fiabilité du chargement
@@ -50,3 +50,12 @@
 - Interface : bouton Réessayer les saisies en attente dans Sauvegardes & données ; liste des saisies actives, avertissement pour anciennes saisies et autres équipes ; guide dépannage FR/AR mis à jour.
 - 47/47 tests, 7 nouveaux tests de file/reprise : changement compte, retour à l'auteur, réponse tardive, confirmation legacy, ordre, confirmation statut/retard et conservation de file non attribuée.
 - Limites : tests de navigateur connectés et conflits entre plusieurs appareils encore nécessaires ; les historiques cliniques n'ont pas été modifiés. Revue séparée des séances multiples, quarts-temps et de la sauvegarde des espaces de travail à poursuivre.
+
+## Lot 4 : ergonomie et accessibilité
+- La production a été ouverte dans Chrome : formulaire de connexion affiché, bascule création de compte / connexion et validation de champs vides réussies sans inscription ni login ; aucune erreur JavaScript de l'application signalée lors du contrôle public. L'arrière-plan était encore accessible au lecteur d'écran malgré l'écran de connexion ; correction par inert, rôle modal et blocage du défilement de fond.
+- Le formulaire Effectif affiche les libellés explicites, dont le numéro de licence et la date de naissance, avec grille responsive, champs mobile 16 px (éviter zoom iOS à la mise au point) et cibles tactiles 44 px. Tableau effectif défilant avec libellé accessible. Rangée saison et bandeau ajustés.
+- Tests automatisés : 50/50 ; trois nouveaux tests d'interface, labels et confinement de l'écran de connexion. Vérification syntaxique des scripts.
+- Limite : la recette publique sur navigateur de bureau ne remplace pas la vérification de l'effectif connecté sur iPhone/Android/tablette. Aucun compte ni joueur fictif créé dans la production.
+
+## Vérification de l'intégrité après les lots 1 à 3
+- Production READY aux trois commits successifs ; après les publications, les comptages SQL sont strictement identiques à l'inventaire initial, y compris USMA 18 licences / 1183 présences et les clubs MCA/Test. Aucun changement de schéma ni de données métier.

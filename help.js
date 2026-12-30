@@ -74,7 +74,9 @@
         ]},
         {id:'objectifs',icon:'🎯',title:'12. Objectifs et progression',roles:['player','coach','admin'],items:[
           ['Pour le joueur','Consultez « Ma fiche » et les objectifs visibles. Vous pouvez proposer un objectif si cette fonction est activée. Décrivez clairement le résultat visé et la manière de le mesurer.'],
-          ['Pour l’entraîneur','Consultez les propositions, validez-les ou demandez une modification, puis ajoutez des observations et suivez les progrès.'],
+          ['Pour l’entraîneur','Dans Objectifs, choisissez une joueuse, un titre et une catégorie, puis une valeur de départ, cible et unité. Publier à la joueuse rend l’objectif visible dans sa fiche. Le suivi privé précédent reste distinct et intact. Validez les propositions, demandez une correction ou refusez-les ; ajoutez les observations datées.'],
+          ['Progression et correction','Dans Ma fiche, transmettez votre progression sur un objectif actif validé. Si le coach demande une modification, corrigez et renvoyez votre proposition ; le coach doit à nouveau la valider.'],
+          ['Justificatifs','Dans Ma fiche, choisissez une absence passée injustifiée ou examinée, ou une séance future non pointée ; ajoutez un PDF ou une photo. Une demande déjà acceptée ou en attente ne peut pas être renvoyée. Le coach traite les demandes dans Présences.'],
           ['Mesurer un objectif','Utilisez une valeur de départ, une cible et des mises à jour datées. La progression dépend des valeurs renseignées et du sens de l’objectif.']
         ]},
         {id:'medical',icon:'🩺',title:'13. Suivi médical',roles:['coach','admin','player'],items:[
@@ -168,7 +170,9 @@
         ]},
         {id:'objectifs',icon:'🎯',title:'12. الأهداف والتطور',roles:['player','coach','admin'],items:[
           ['بالنسبة للاعب','راجع «بطاقتي» والأهداف الظاهرة. يمكنك اقتراح هدف إذا كانت هذه الوظيفة مفعلة. اشرح النتيجة المطلوبة وكيفية قياسها.'],
-          ['بالنسبة للمدرب','راجع الاقتراحات، وافق عليها أو اطلب تعديلها، ثم أضف الملاحظات وتابع التقدم.'],
+          ['بالنسبة للمدرب','اختر اللاعبة والعنوان والفئة وقيمة البداية والهدف والوحدة، ثم انشر الهدف ليظهر في بطاقتها. يبقى السجل الخاص السابق منفصلاً ومحفوظاً. اقبل الاقتراح أو اطلب تعديله أو ارفضه وأضف ملاحظات مؤرخة.'],
+          ['التقدم والتصحيح','أرسل تقدمك من بطاقتك ضمن هدف نشط ومقبول. إذا طلب المدرب تعديلاً فصحح الاقتراح وأعد إرساله للموافقة من جديد.'],
+          ['مبررات الغياب','اختر غياباً سابقاً غير مبرر أو قيد الدراسة أو حصة مستقبلية غير مسجلة وأرفق صورة أو ملف PDF. لا تعِد إرسال طلب قيد الدراسة أو مقبول. يعالج المدرب الطلبات في قسم الحضور.'],
           ['قياس الهدف','استعمل قيمة البداية والهدف والتحديثات المؤرخة. يعتمد التقدم على القيم المدخلة واتجاه الهدف.']
         ]},
         {id:'medical',icon:'🩺',title:'13. المتابعة الطبية',roles:['coach','admin','player'],items:[

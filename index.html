@@ -1060,6 +1060,7 @@ body{isolation:isolate}
           <div class="form-row">
             <input id="jNom" placeholder="Nom et prénom">
             <input id="jNum" type="number" placeholder="N°" min="0" max="99" class="w70">
+            <input id="jLicence" type="text" placeholder="N° de licence (facultatif)" aria-label="Numéro de licence" maxlength="128" class="w220" autocomplete="off">
             <select id="jPoste"><option>Meneur</option><option>Arrière</option><option>Ailier</option><option>Ailier fort</option><option>Pivot</option></select>
             <input id="jTaille" type="number" placeholder="Taille (cm)" class="w110">
             <input id="jNaissance" type="date" class="w160">
@@ -2861,13 +2862,14 @@ $('#btnAddJoueur').addEventListener('click', async () => {
   const numero = Math.max(1, parseInt($('#jNum').value || '0', 10) || 0);
   if (!numero) return toast('Indique un numéro de maillot.', true);
   if (db.joueurs.some(j => num(j.num) === numero)) return toast('Ce numéro est déjà utilisé dans cet effectif, y compris les fiches archivées.', true);
+  let license; try { license = licenceTexte($('#jLicence').value); } catch(e) { return toast(e.message, true); }
   const j = {
-    id: uid(), nom, num: numero, poste: $('#jPoste').value,
+    id: uid(), nom, num: numero, license_number: license, poste: $('#jPoste').value,
     taille: num($('#jTaille').value, 0), naissance: $('#jNaissance').value,
     email: email || '', dispo: true, actif: true, note: ''
   };
   db.joueurs.push(j);
-  $('#jNom').value = ''; $('#jNum').value = ''; $('#jTaille').value = ''; $('#jNaissance').value = ''; if ($('#jEmail')) $('#jEmail').value = '';
+  $('#jNom').value = ''; $('#jNum').value = ''; $('#jLicence').value = ''; $('#jTaille').value = ''; $('#jNaissance').value = ''; if ($('#jEmail')) $('#jEmail').value = '';
   save(); renderEffectif(); renderDashboard();
   const r = await syncEnregistrerJoueuse(j, true);
   if (r && r.ok) { renderEffectif(); toast('Joueuse ajoutée et enregistrée dans Supabase.'); }
@@ -2883,18 +2885,19 @@ document.getElementById('brandingTeamPhoto')?.addEventListener('change', e => { 
 
 function renderEffectif() {
   const f = $('#filtreEffectif').value.toLowerCase().trim();
-  const list = db.joueurs.filter(j => !f || j.nom.toLowerCase().includes(f) || j.poste.toLowerCase().includes(f) || String(j.num).includes(f));
+  const list = db.joueurs.filter(j => !f || j.nom.toLowerCase().includes(f) || j.poste.toLowerCase().includes(f) || String(j.num).includes(f) || String(j.license_number ?? '').toLowerCase().includes(f));
   $('#effectifCount').textContent = db.joueurs.length + ' joueur(s) au total';
   if (!db.joueurs.length) {
     $('#tableEffectif').innerHTML = '<tbody><tr><td><div class="empty">Aucun joueur. Ajoute ton effectif ci-dessus — ou charge le « modèle de départ » dans l\'onglet Données.</div></td></tr></tbody>';
     return;
   }
-  let h = '<thead><tr><th>Photo</th><th>#</th><th>Nom</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
+  let h = '<thead><tr><th>Photo</th><th># Maillot</th><th>Nom</th><th>N° de licence</th><th>Poste</th><th>Taille</th><th>Naissance</th><th>Dispo</th><th>Active</th><th>Note</th><th></th></tr></thead><tbody>';
   list.forEach(j => {
     h += `<tr data-id="${j.id}">
       <td><div style="display:flex;align-items:center;gap:6px"><img src="${esc(j.photo_url || '')}" alt="Photo ${esc(j.nom)}" onerror="this.style.display='none'" style="width:52px;height:62px;object-fit:cover;border-radius:8px;${j.photo_url ? '' : 'display:none;'}"><label class="ghost sm" style="display:inline-block;cursor:pointer;max-width:110px">📷 Choisir photo<input data-player-photo="${esc(j.id)}" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100px;font-size:11px"></label></div></td>
       <td class="num"><input data-f="num" type="number" value="${j.num}" style="width:56px"></td>
       <td class="bold"><input data-f="nom" value="${esc(j.nom)}" style="width:100%;min-width:130px"></td>
+      <td><input data-f="license_number" type="text" value="${esc(j.license_number ?? '')}" aria-label="Numéro de licence de ${esc(j.nom)}" placeholder="${j.supabase && Object.prototype.hasOwnProperty.call(j, 'license_number') ? 'Non renseigné' : 'Synchroniser la fiche'}" maxlength="128" autocomplete="off" style="min-width:140px;width:100%" ${j.supabase && Object.prototype.hasOwnProperty.call(j, 'license_number') ? '' : 'disabled'}></td>
       <td><select data-f="poste">${['Meneur', 'Arrière', 'Ailier', 'Ailier fort', 'Pivot'].map(p => `<option${p === j.poste ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
       <td class="num"><input data-f="taille" type="number" value="${j.taille || ''}" style="width:64px"></td>
       <td><input data-f="naissance" type="date" value="${j.naissance || ''}"></td>
@@ -2926,11 +2929,54 @@ $('#tableEffectif').addEventListener('change', async e => {
  }catch(err){toast('Téléchargement photo : '+err.message,true);}finally{input.disabled=false;input.value='';}
 });
 $('#tableEffectif').addEventListener('change', onEffectifEdit);
+function licenceTexte(v) {
+  const s=String(v??'').trim();
+  if(s.length>128 || /[\u0000-\u001f\u007f]/.test(s)) throw Error('Numéro de licence invalide (128 caractères maximum).');
+  return s || null;
+}
+function licenceScope() {
+  if(!estConnecte()||estJoueuse()||estKine()||profil?.role==='pending'||!ldUuid(CLUB_ID)||!ldUuid(TEAM_ID)||!ldUuid(maSession?.user?.id)) return null;
+  return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID};
+}
+function licenceSameScope(c) { const now=licenceScope();return !!now&&now.uid===c.uid&&now.club===c.club&&now.team===c.team; }
+async function modifierLicenceJoueur(j,input) {
+  const ancien=j.license_number;
+  const restore=()=>{input.value=ancien??'';};
+  const c=licenceScope();
+  if(!c||!j.supabase||!ldUuid(j.id)||!Object.prototype.hasOwnProperty.call(j,'license_number')){
+    restore();return toast('Synchronise d’abord la fiche avec le club pour modifier sa licence.',true);
+  }
+  let valeur;
+  try{valeur=licenceTexte(input.value);}catch(e){restore();return toast(e.message,true);}
+  const previous=ancien??null;
+  if(valeur===previous){restore();return;}
+  if(valeur===null&&previous!==null&&!confirm('Retirer le numéro de licence de '+j.nom+' ? La fiche et les historiques restent conservés.')){restore();return;}
+  input.disabled=true;
+  try{
+    const membership=await sbTable('team_members?team_id=eq.'+c.team+'&player_id=eq.'+j.id+'&member_role=eq.player&select=id&limit=1');
+    if(!licenceSameScope(c))return;
+    if(!Array.isArray(membership)||membership.length!==1)throw Error('Fiche non liée à cette équipe.');
+    // Condition sur l'ancienne valeur : évite d'écraser une modification faite sur un autre appareil.
+    const ancienFiltre=previous===null?'is.null':'eq.'+previous;
+    const result=await sbTable('players?id=eq.'+j.id+'&club_id=eq.'+c.club+'&license_number='+encodeURIComponent(ancienFiltre)+'&select=id,license_number',{
+      method:'PATCH',body:JSON.stringify({license_number:valeur})
+    });
+    if(!licenceSameScope(c))return;
+    if(!Array.isArray(result)||result.length!==1||result[0].id!==j.id||result[0].license_number!==valeur)throw Error('Modification non confirmée : actualise l’effectif et réessaie.');
+    const current=db.joueurs.find(x=>x.id===j.id);
+    if(current)current.license_number=valeur;
+    input.value=valeur??'';
+    save(true);
+    toast('Numéro de licence confirmé par le club.');
+  }catch(e){if(licenceSameScope(c)){restore();toast('Licence non modifiée : '+e.message,true);}}
+  finally{if(licenceSameScope(c))input.disabled=false;}
+}
 async function onEffectifEdit(e) {
   const tr = e.target.closest('tr'); if (!tr) return;
   const j = db.joueurs.find(x => x.id === tr.dataset.id); if (!j) return;
   const f = e.target.dataset.f;
   if (f) {
+    if(f==='license_number'){ await modifierLicenceJoueur(j,e.target); return; }
     if(f==='dispo'&&j.indispo){e.target.checked=false;toast('La disponibilité médicale est gérée par le kiné.',true);return;}
     if (f === 'dispo' || f === 'actif') j[f] = e.target.checked;
     else if (f === 'photo_url') { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL photo invalide (http/https).',true);e.target.value=j.photo_url||'';return;} j.photo_url=u; }
@@ -10859,7 +10905,7 @@ async function maFicheJoueuse() {
   if (!estConnecte()) return null;
   try {
     const l = await sbAuth('/rest/v1/players?auth_user_id=eq.' + maSession.user.id +
-      '&select=id,player_number,full_name,position,club_id,email', { headers: authHeaders() });
+      '&select=id,player_number,full_name,position,club_id,email,license_number', { headers: authHeaders() });
     const joueuse = (l && l[0]) || null;
     if (!joueuse) return null;
     // L'appartenance d'équipe est stockée dans team_members, pas dans players.
@@ -10990,7 +11036,7 @@ async function renderMoi() {
 
   let h = '<div class="player-hero"><div class="ph-left"><div class="player-avatar">' + (moiPhoto ? '<img src="' + esc(moiPhoto) + '" alt="Photo de profil" onerror="this.parentNode.textContent=\'🏀\'" style="width:100%;height:100%;object-fit:cover;border-radius:16px">' : '🏀') + '</div><div><h2>' +
     esc(moi.full_name || profil?.full_name || 'Mon espace') + '</h2><p>Mon espace personnel · Saison ' +
-    esc(db.saison || '2026-2027') + ' · Tes informations privées</p></div></div><div class="player-number">N° ' +
+    esc(db.saison || '2026-2027') + ' · Tes informations privées</p><p>Licence : ' + esc(moi.license_number || '—') + '</p></div></div><div class="player-number">N° ' +
     esc(moi.player_number || '—') + '</div></div>';
   h += '<div class=\"panel\" style=\"padding:12px;margin:10px 0\"><b>Ma photo de profil</b><p class=\"hint\">Tu peux modifier ta photo personnelle (JPG, PNG ou WEBP · 5 Mo maximum). Elle sera visible dans ta fiche joueuse.</p><input id=\"joueusePhotoProfil\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\"><button class=\"primary sm\" id=\"btnJoueusePhotoProfil\" style=\"margin-top:8px\">Changer ma photo</button><div id=\"joueusePhotoEtat\" class=\"hint\" style=\"margin-top:6px\"></div></div>';
   h += playerKpis([
@@ -11652,7 +11698,7 @@ async function syncChargerTout() {
     });
     principalEnChargement = true;
     const [joueurs, seances, presences, matchs, stats, blessures, principalRows, managerMedical] = await Promise.all([
-      sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id&order=player_number'),
+      sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id,license_number&order=player_number'),
       sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type,session_time&order=session_date'),
       sbTable('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late'),
       sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
@@ -11666,7 +11712,7 @@ async function syncChargerTout() {
     const membresJoueurs = await sbTable('team_members?team_id=eq.' + TEAM_ID + '&member_role=eq.player&select=player_id');
     const idsJoueursEquipe = new Set((membresJoueurs || []).map(x => x.player_id));
     db.joueurs = (joueurs || []).filter(j => idsJoueursEquipe.has(j.id)).map(j => ({
-      id: j.id, nom: j.full_name, num: j.player_number, poste: j.position || '',
+      id: j.id, nom: j.full_name, num: j.player_number, license_number: j.license_number ?? null, poste: j.position || '',
       taille: 0, naissance: '', dispo: true, actif: j.is_active !== false, note: '', supabase: true
     }));
 
@@ -11738,7 +11784,7 @@ async function syncChargerTout() {
      'joueursExtras', 'matchExtras'].forEach(k => { delete donneesPrincipales[k]; });
     Object.assign(db, donneesPrincipales);
     if ($('#teamPhotoUrl')) { $('#teamPhotoUrl').value = db.teamPhotoUrl || ''; $('#teamPhotoPreview').src = db.teamPhotoUrl || ''; $('#teamPhotoPreview').style.display = db.teamPhotoUrl ? 'block' : 'none'; }
-    db.joueurs.forEach(j => { if (joueursExtras[j.id]) Object.assign(j, joueursExtras[j.id]); });
+    db.joueurs.forEach(j => { if (joueursExtras[j.id]) { const license=j.license_number; Object.assign(j, joueursExtras[j.id]); j.license_number=license; } });
     db.matchs.forEach(m => {
       const ex = matchExtras[m.supabaseId || m.id];
       if (ex) Object.assign(m, ex);
@@ -11865,6 +11911,8 @@ async function syncEnregistrerJoueuse(j, silencieux) {
     if (pid) {
       await sbTable('players?id=eq.' + pid, { method: 'PATCH', body: JSON.stringify(payload) });
     } else {
+      // La licence est incluse uniquement à la création. Les modifications des autres champs ne l'écrasent jamais.
+      payload.license_number = licenceTexte(j.license_number);
       const created = await sbTable('players', { method: 'POST', body: JSON.stringify([payload]) });
       if (!created || !created[0] || !created[0].id) throw new Error('Supabase n’a pas retourné l’identifiant de la joueuse.');
       pid = created[0].id;
@@ -12729,7 +12777,7 @@ function carteConvocation(m, j, convoquee) {
   return '<div class="conv-carte ' + (convoquee ? 'ok' : '') + '" data-jid="' + esc(j.id) + '">'
     + '<div class="conv-tete">'
     + '<button class="conv-btn" data-bascule="' + esc(j.id) + '">' + (convoquee ? '✓' : '+') + '</button>'
-    + '<span class="conv-nom"><b>' + esc(j.nom) + '</b><br><small class="hint">n°' + (j.num || '—') + ' · ' + esc(j.poste || '—') + '</small></span>'
+    + '<span class="conv-nom"><b>' + esc(j.nom) + '</b><br><small class="hint">n°' + (j.num || '—') + ' · ' + esc(j.poste || '—') + '<br>Licence : ' + esc(j.license_number || '—') + '</small></span>'
     + '<span class="conv-stats">Présence <b class="' + (a.taux >= 80 ? 'ok' : a.taux >= 60 ? 'mid' : 'ko') + '">' + nb(a.taux) + '%</b>'
     + (a.matchs ? ' · <b>' + nb(a.pointsParMatch) + '</b> pts/m · <b>' + nb(a.fautesParMatch) + '</b> f/m' : '') + '</span>'
     + '</div>'
@@ -12837,20 +12885,20 @@ function pdfFeuilleDeMatch() {
     ['Lieu', esc(m.lieu || '—')], ['Compétition', esc(m.comp || '—')],
     ['Score', (m.nous || m.eux) ? '<b>' + m.nous + ' – ' + m.eux + '</b>' : 'à jouer']]);
   h += '<h2>2. Joueuses convoquées</h2>';
-  h += tabHTML(['N°', 'Joueuse', 'Poste', 'Présence', 'Pts/m', 'Motif de la convocation'],
+  h += tabHTML(['N°', 'Joueuse', 'N° de licence', 'Poste', 'Présence', 'Pts/m', 'Motif de la convocation'],
     convoquees.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {
       const a = apercuJoueuse(j.id);
-      return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.poste || '—'),
+      return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.license_number || '—'), esc(j.poste || '—'),
         '<span class="num">' + nb(a.taux) + ' %</span>',
         '<span class="num">' + (a.matchs ? nb(a.pointsParMatch) : '—') + '</span>',
         esc(sel.motifs[j.id] || '—')];
     }));
   h += '<h2>3. Présentes mais non convoquées</h2>';
   if (autres.length) {
-    h += tabHTML(['N°', 'Joueuse', 'Poste', 'Présence', 'Motif'],
+    h += tabHTML(['N°', 'Joueuse', 'N° de licence', 'Poste', 'Présence', 'Motif'],
       autres.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {
         const a = apercuJoueuse(j.id);
-        return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.poste || '—'),
+        return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.license_number || '—'), esc(j.poste || '—'),
           '<span class="num">' + nb(a.taux) + ' %</span>', esc(sel.motifs[j.id] || '—')];
       }));
     h += '<p>Ces ' + autres.length + ' joueuse(s) font partie de l\'effectif mais ne sont pas inscrites sur la '

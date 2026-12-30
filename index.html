@@ -7565,7 +7565,7 @@ function adversaireNormalise(nom) {
 function cleMatch(m) {
   const comp = /championnat/i.test(String(m.comp || '')) ? 'championnat' : String(m.comp || '').trim().toLowerCase();
   const j = num(m.journee || m.round_number);
-  if (j > 0) return comp + '|J' + j;
+  if (j > 0) return comp + '|J' + j + '|' + adversaireNormalise(m.adv || m.match_name);
   return comp + '|' + String(m.date || '') + '|' + adversaireNormalise(m.adv || m.match_name);
 }
 function richesseMatch(m) {
@@ -7743,6 +7743,7 @@ function renderLive() {
 function majTotaux(m) {
   let t = { pts: 0, r2: 0, t2: 0, r3: 0, t3: 0, lfr: 0, lft: 0, ro: 0, rd: 0, pd: 0, int: 0, ctr: 0, bp: 0, fp: 0 };
   Object.values(m.stats || {}).forEach(s => {
+    if(!s||s.statut==='NJ')return;
     const v = k => num(s && s[k], 0);
     const p = { pts: pts(s || {}), r2: v('tirs2r'), t2: v('tirs2t'), r3: v('tirs3r'), t3: v('tirs3t'), lfr: v('lfr'), lft: v('lft'), ro: v('rebO'), rd: v('rebD'), pd: v('pd'), int: v('int'), ctr: v('ctr'), bp: v('bp'), fp: v('fp') };
     Object.keys(t).forEach(k => t[k] += num(p[k], 0));
@@ -7763,11 +7764,8 @@ $('#tableLive').addEventListener('change', e => {
   const m = matchActif(); if (!m) return;
   const j = db.joueurs.find(x => x.id === statut.dataset.id); if (!j) return;
   const s = ligneStats(m, j);
-  s.statut = statut.value === 'NJ' ? 'NJ' : 'J';
-  if (s.statut === 'NJ') {
-    ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','fp','rebO','rebD','pd','int','ctr','bp','ptsDirect'].forEach(k => { s[k] = 0; });
-    s.boxscoreSaisi = false; s.saisieManuelle = false;
-  }
+  if(statut.value==='NJ'&&matchHasStatValues(s)){statut.value=s.statut==='NJ'?'NJ':'J';return toast('NPJ impossible : cette fiche contient des statistiques. Aucune donnée effacée. Vérifie la fiche avant correction.',true);}
+  s.statut=statut.value==='NJ'?'NJ':'J';
   save(true); renderLive(); renderStats();
 });
 $('#tableLive').addEventListener('input', e => {
@@ -7775,7 +7773,9 @@ $('#tableLive').addEventListener('input', e => {
   const m = matchActif(); if (!m) return;
   const j = db.joueurs.find(x => x.id === inp.dataset.id); if (!j) return;
   const s = ligneStats(m, j);
+  if(s.statut==='NJ'){inp.value=s[inp.dataset.k]||0;return toast('Joueuse NPJ : confirme sa participation avant la saisie.',true);}
   if (['tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft'].includes(inp.dataset.k)) {
+    if(!s.boxscoreSaisi&&s.ptsDirect!=null&&num(s.ptsDirect)>0&&!confirm('Cette fiche contient '+num(s.ptsDirect)+' points historiques sans détail des tirs. Passer à la saisie détaillée ? Complète tous les tirs et vérifie que le nouveau total correspond avant enregistrement.')){inp.value=s[inp.dataset.k]||0;return;}
     s.boxscoreSaisi = true;
     delete s.ptsDirect;
   }
@@ -7790,8 +7790,27 @@ $('#tableLive').addEventListener('input', e => {
 /* =========================================================
    STATISTIQUES
    ========================================================= */
-function performanceRenseignee(s) {
-  return !!s && s.statut !== 'NJ' && ((!s.boxscoreSaisi && num(s.ptsDirect)>0) || ['min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k=>num(s[k])>0));
+function matchHasStatValues(s){return !!s&&['ptsDirect','min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k=>num(s[k])>0);}
+function performanceRenseignee(s) {return !!s&&s.statut!=='NJ'&&matchHasStatValues(s);}
+function matchParticipationLabel(s){return s?.statut==='NJ'?'NPJ':performanceRenseignee(s)?'MJ':'Non renseigné';}
+function matchStatsConfirmed(expected,actual){
+ if(!Array.isArray(actual)||actual.length!==expected.length)return false;
+ const byId=new Map(actual.map(r=>[String(r.player_id),r]));
+ return expected.every(row=>{
+  const record=byId.get(String(row.player_id));
+  if(!record)return false;
+  return Object.entries(row).every(([key,value])=>value===null?record[key]===null:typeof value==='number'?(record[key]!==null&&record[key]!==undefined&&Number(record[key])===value):record[key]===value);
+ });
+}
+function validateMatchStats(m){
+ for(const [id,s] of Object.entries(m.stats||{})){
+  if(!s)continue;
+  if(s.statut==='NJ'&&matchHasStatValues(s))throw Error('Une fiche NPJ contient des statistiques : corriger le statut sans effacer les données.');
+  for(const [r,t] of [['tirs2r','tirs2t'],['tirs3r','tirs3t'],['lfr','lft']]){
+   if(num(s[r])<0||num(s[t])<0||num(s[r])>num(s[t]))throw Error('Tirs incohérents : les réussites ne peuvent pas dépasser les tentatives.');
+  }
+ }
+ return true;
 }
 function derniersMatchsPerformance(id, matchs) {
   return matchs.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(m=>performanceRenseignee(m.stats && m.stats[id])).slice(-5);
@@ -7823,23 +7842,22 @@ function aggStats(source) {
 /* Totaux cumulés de l'équipe sur tous les matchs enregistrés.
    Utilisée par le rapport général et le bilan par joueur. */
 function totauxEquipe() {
-  const t = { points: 0, encaisses: 0, t2r: 0, t2t: 0, t3r: 0, t3t: 0, lfr: 0, lft: 0,
-              ro: 0, rd: 0, pd: 0, inter: 0, ctr: 0, bp: 0, fp: 0, mj: 0, v: 0, n: 0, defaites: 0 };
-  matchsUniques().forEach(m => {
-    let tr = 0, tt = 0;
-    Object.values(m.stats || {}).forEach(s => {
-      const t2r = num(s.tirs2r), t2t = num(s.tirs2t);
-      tr += t2r + num(s.tirs3r); tt += t2t + num(s.tirs3t);
-      t.points += pts(s);
-      t.ro += num(s.rebO); t.rd += num(s.rebD); t.pd += num(s.pd);
-      t.inter += num(s.int); t.ctr += num(s.ctr); t.bp += num(s.bp); t.fp += num(s.fp);
+  const t = { points:0,pointsSaisis:0, encaisses:0, t2r:0,t2t:0,t3r:0,t3t:0,lfr:0,lft:0,
+    ro:0,rd:0,pd:0,inter:0,ctr:0,bp:0,fp:0,mj:0,v:0,n:0,defaites:0,matchsAvecStats:0,ecarts:0 };
+  matchsUniques().forEach(m=>{
+    if(!num(m.nous)&&!num(m.eux))return;
+    t.mj++;t.points+=num(m.nous);t.encaisses+=num(m.eux);
+    if(num(m.nous)>num(m.eux))t.v++;else if(num(m.nous)<num(m.eux))t.defaites++;else t.n++;
+    const rows=Object.values(m.stats||{}).filter(performanceRenseignee);
+    if(!rows.length){if(num(m.nous))t.ecarts++;return;}
+    t.matchsAvecStats++;let points=0;
+    rows.forEach(s=>{
+      points+=pts(s);
+      t.t2r+=num(s.tirs2r);t.t2t+=num(s.tirs2t);t.t3r+=num(s.tirs3r);t.t3t+=num(s.tirs3t);
+      t.lfr+=num(s.lfr);t.lft+=num(s.lft);t.ro+=num(s.rebO);t.rd+=num(s.rebD);
+      t.pd+=num(s.pd);t.inter+=num(s.int);t.ctr+=num(s.ctr);t.bp+=num(s.bp);t.fp+=num(s.fp);
     });
-    t.t2r += tr; t.t2t += tt;
-    Object.values(m.stats || {}).forEach(s => { t.t3r += num(s.tirs3r); t.t3t += num(s.tirs3t); t.lfr += num(s.lfr); t.lft += num(s.lft); });
-    if (m.nous || m.eux) {
-      t.mj++; t.encaisses += num(m.eux);
-      if (m.nous > m.eux) t.v++; else if (m.nous < m.eux) t.defaites++; else t.n++;
-    }
+    t.pointsSaisis+=points;if(points!==num(m.nous))t.ecarts++;
   });
   return t;
 }
@@ -9037,7 +9055,7 @@ function renderDashboard() {
   $('#kpiPpmSub').textContent = (joues.length ? Math.round(enc / joues.length) : 0) + ' encaissé';
   // % global
   let r = 0, t = 0;
-  matchsAffiches.forEach(m => Object.values(m.stats || {}).forEach(s => {
+  joues.forEach(m => Object.values(m.stats || {}).filter(performanceRenseignee).forEach(s => {
     r += num(s.tirs2r) + num(s.tirs3r);
     t += num(s.tirs2t) + num(s.tirs3t);
   }));
@@ -9361,16 +9379,15 @@ function rapGeneral() {
   let h = kpiHTML([
     [t.v + '-' + t.defaites, 'Bilan victoires/défaites'],
     [String(moy(t.points, t.mj || 1)), 'Points marqués par match'],
-    [nb(pct(tire, tent)) + ' %', 'Réussite aux tirs'],
+    [pctSimple(tire,tent)===null?'non suivi':nb(pctSimple(tire,tent))+' %', 'Réussite aux tirs'],
     [nb(tauxPres) + ' %', 'Présence effective aux séances']
   ]);
   h += '<h2>1. L\'essentiel</h2><p>Sur ' + t.mj + ' match(s) joué(s), l\'équipe affiche un bilan de ' + t.v +
     ' victoire(s), ' + t.defaites + ' défaite(s)' + (t.n ? ' et ' + t.n + ' match(s) nul(s)' : '') +
     ', avec ' + nb(moy(t.points, t.mj || 1)) + ' points marqués par rencontre pour ' + nb(moy(t.encaisses, t.mj || 1)) +
     ' points encaissés, soit un différentiel de ' + nb(moy(t.points - t.encaisses, t.mj || 1)) + ' point(s) par match. ' +
-    'Le total de ' + t.points + ' points inscrits repose sur ' + tire + ' tirs réussis sur ' + tent + ' tentés (' +
-    nb(pct(tire, tent)) + ' %), dont ' + t.t3r + ' tirs à 3 points sur ' + t.t3t + ' tentés (' + nb(pct(t.t3r, t.t3t)) +
-    ' %), et ' + t.lfr + ' lancers francs sur ' + t.lft + ' tentés (' + nb(pct(t.lfr, t.lft)) + ' %). ' +
+    'Les scores officiels totalisent ' + t.points + ' points ; les fiches individuelles renseignées en totalisent ' + t.pointsSaisis + ' sur ' + t.matchsAvecStats + ' rencontre(s). ' + (t.ecarts ? t.ecarts + ' rencontre(s) avec un écart ou des statistiques manquantes. ' : '') +
+    'Tirs suivis : ' + tire + '/' + tent + ' (' + pctTxt(tire,tent) + '), dont ' + t.t3r + '/' + t.t3t + ' à 3 points (' + pctTxt(t.t3r,t.t3t) + '), lancers francs ' + t.lfr + '/' + t.lft + ' (' + pctTxt(t.lfr,t.lft) + '). ' +
     'Collectivement, l\'équipe délivre ' + nb(moy(t.pd, t.mj || 1)) + ' passes décisives par match, capte ' +
     nb(moy(t.ro + t.rd, t.mj || 1)) + ' rebonds dont ' + nb(moy(t.ro, t.mj || 1)) + ' offensifs, et perd ' +
     nb(moy(t.bp, t.mj || 1)) + ' ballons par rencontre.</p>';
@@ -9383,7 +9400,7 @@ function rapGeneral() {
   h += tabHTML(['Poste', 'Effectif', 'Taille moyenne', 'Production cumulée', 'Points/match'],
     Object.keys(postes).sort((a, b) => postes[b].length - postes[a].length).map(p => {
       const js = postes[p];
-      const ptsTot = js.reduce((s, j) => s + agg[j.id].points, 0);
+      const ptsTot = js.reduce((s, j) => s + agg[j.id].pts, 0);
       const mj = js.reduce((s, j) => s + agg[j.id].mj, 0);
       return ['<b>' + esc(p) + '</b>', String(js.length),
         Math.round(js.reduce((s, j) => s + num(j.taille), 0) / js.length) + ' cm',
@@ -9422,11 +9439,12 @@ function rapGeneral() {
   h += '<h2>4. Statistiques d\'équipe</h2>';
   h += tabHTML(['Indicateur', 'Valeur', 'Lecture'], [
     ['Matchs joués', '<span class="num">' + t.mj + '</span>', 'Dont ' + t.v + ' victoire(s) et ' + t.defaites + ' défaite(s)'],
-    ['Points marqués', '<span class="num">' + t.points + '</span>', 'Moyenne de ' + nb(moy(t.points, t.mj || 1)) + ' par match'],
+    ['Points marqués (scores)', '<span class="num">' + t.points + '</span>', 'Moyenne de ' + nb(moy(t.points, t.mj || 1)) + ' par match'],
+    ['Points des fiches individuelles', '<span class="num">' + t.pointsSaisis + '</span>', t.matchsAvecStats+' match(s) renseigné(s), '+t.ecarts+' écart(s) ou fiches manquantes'],
     ['Points encaissés', '<span class="num">' + t.encaisses + '</span>', 'Moyenne de ' + nb(moy(t.encaisses, t.mj || 1)) + ' par match — score type ' + moy(t.points, t.mj || 1) + '-' + moy(t.encaisses, t.mj || 1)],
-    ['Tirs (2 et 3 points)', '<span class="num">' + tire + '/' + tent + '</span>', nb(pct(tire, tent)) + ' % de réussite'],
-    ['Tirs à 3 points', '<span class="num">' + t.t3r + '/' + t.t3t + '</span>', nb(pct(t.t3r, t.t3t)) + ' % — ' + (tent ? Math.round(t.t3t / tent * 100) : 0) + ' % des tentatives viennent de loin'],
-    ['Lancers francs', '<span class="num">' + t.lfr + '/' + t.lft + '</span>', nb(pct(t.lfr, t.lft)) + ' % de réussite'],
+    ['Tirs (2 et 3 points)', '<span class="num">' + tire + '/' + tent + '</span>', pctTxt(tire,tent)],
+    ['Tirs à 3 points', '<span class="num">' + t.t3r + '/' + t.t3t + '</span>', pctTxt(t.t3r,t.t3t) + (tent?' — '+Math.round(t.t3t/tent*100)+' % des tentatives suivies':'')],
+    ['Lancers francs', '<span class="num">' + t.lfr + '/' + t.lft + '</span>', pctTxt(t.lfr,t.lft)],
     ['Rebonds', '<span class="num">' + (t.ro + t.rd) + '</span>', 'Dont ' + t.ro + ' offensifs (' + nb(moy(t.ro, t.mj || 1)) + ' par match)'],
     ['Passes décisives', '<span class="num">' + t.pd + '</span>', nb(moy(t.pd, t.mj || 1)) + ' par match — ratio passes/pertes de ' + (t.bp ? Math.round(t.pd / t.bp * 100) / 100 : '—')],
     ['Interceptions / contres', '<span class="num">' + t.inter + ' / ' + t.ctr + '</span>', 'Activité défensive cumulée'],
@@ -9442,7 +9460,7 @@ function rapGeneral() {
     axes.push('Les lancers francs (' + nb(pct(t.lfr, t.lft)) + ' %) coûtent des points gratuits : ajouter dix minutes de routine de lancer en fin de séance, sous fatigue.');
   if (t.bp / (t.mj || 1) > 12)
     axes.push('Le nombre de balles perdues (' + nb(moy(t.bp, t.mj || 1)) + ' par match) est le premier poste de points offerts à l\'adversaire : insister sur les passes courtes et le contrôle en début de possession.');
-  if (tauxPres < 85)
+  if (presPos&&tauxPres < 85)
     axes.push('Le taux de présence de ' + nb(tauxPres) + ' % fragilise la préparation collective : formaliser une règle d\'équipe en début de saison.');
   if (!axes.length) axes.push('Aucun point faible marquant sur les indicateurs suivis : poursuivre le plan de jeu actuel et augmenter progressivement l\'intensité défensive.');
   h += '<div class="box">' + axes.map((a, i) => '<p style="margin:0 0 6px"><b>' + (i + 1) + '.</b> ' + esc(a) + '</p>').join('') + '</div>';
@@ -9582,8 +9600,7 @@ function rapParMatch() {
         lignes.push(['<b>' + esc(j.nom) + '</b>', '<b>NPJ</b>', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—']);
         return;
       }
-      const vide = ['min', 'tirs2t', 'tirs3t', 'lft', 'rebO', 'rebD', 'pd', 'bp', 'fp', 'int', 'ctr'].every(k => !num(s[k]));
-      if (vide && !s.tirs2r && !s.tirs3r && !s.lfr) return;
+      if(!performanceRenseignee(s))return;
       const t2r = num(s.tirs2r), t2t = num(s.tirs2t);
       tot.p += pts(s); tot.tr += t2r + num(s.tirs3r); tot.tt += t2t + num(s.tirs3t);
       tot.r3 += s.tirs3r; tot.t3 += s.tirs3t; tot.lr += s.lfr; tot.lt += s.lft;
@@ -10068,7 +10085,7 @@ function rapUnMatch(idMatch, discret) {
   const st = {};
   Object.keys(m.stats || {}).forEach(pid => {
     const s = m.stats[pid];
-    if (s && Object.values(s).some(v => num(v))) st[pid] = s;
+    if(performanceRenseignee(s))st[pid]=s;
   });
 
   // Comme pour la saisie : si une feuille de match existe, le rapport ne porte que sur les convoquées.
@@ -10105,19 +10122,19 @@ function rapUnMatch(idMatch, discret) {
 
   h += '<h2>2. Feuille de marque détaillée</h2>';
   // Comme sur la feuille FABB : toutes les joueuses convoquées restent dans le même tableau.
-  // Celles sans participation sont identifiées directement dans la colonne Min par NPJ.
+  // Distinguer un statut NPJ explicite d’une fiche sans données.
   const nonSaisies = perimetre.filter(j => !st[j.id]);
-  h += tabHTML(['Joueuse', 'N°', 'Min', '2 pts', '3 pts', 'LF', 'Pts', 'Fautes', 'RO', 'RD', 'PD', 'Int', 'Ctr', 'BP'],
+  h += tabHTML(['Joueuse', 'N°', 'Licence', 'Min', '2 pts', '3 pts', 'LF', 'Pts', 'Fautes', 'RO', 'RD', 'PD', 'Int', 'Ctr', 'BP'],
     perimetre.slice().sort((a, b) => {
       const pa = st[a.id] ? pts(st[a.id]) : -1;
       const pb = st[b.id] ? pts(st[b.id]) : -1;
       return pb - pa || String(a.nom || '').localeCompare(String(b.nom || ''));
     }).map(j => {
       const s = st[j.id];
-      if (!s) return ['<b>' + esc(j.nom) + '</b>', j.num || '—', '<b>NPJ</b>',
+      if (!s) return ['<b>' + esc(j.nom) + '</b>', j.num || '—', esc(j.license_number||'—'), '<b>'+matchParticipationLabel(m.stats?.[j.id])+'</b>',
         '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—'];
       const r2 = num(s.tirs2r), t2b = num(s.tirs2t);
-      return ['<b>' + esc(j.nom) + '</b>', j.num || '—', '<span class="num">' + num(s.min) + '</span>',
+      return ['<b>' + esc(j.nom) + '</b>', j.num || '—', esc(j.license_number||'—'), '<span class="num">' + num(s.min) + '</span>',
         '<span class="num">' + r2 + '/' + t2b + '</span>',
         '<span class="num">' + num(s.tirs3r) + '/' + num(s.tirs3t) + '</span>',
         '<span class="num">' + num(s.lfr) + '/' + num(s.lft) + '</span>',
@@ -10138,9 +10155,9 @@ function rapUnMatch(idMatch, discret) {
   }
   h += '<h2>' + (horsFeuille.length ? '4' : '3') + '. Lecture du match</h2>';
   const lecture = [];
-  if (tp && Math.abs(m.nous - tp) > 2) {
+  if (num(m.nous)!==tp) {
     lecture.push('Le score enregistré (' + m.nous + ') diffère du total des points des joueuses (' + tp + '). '
-      + 'L\'écart de ' + Math.abs(m.nous - tp) + ' point(s) vient d\'une saisie incomplète : corrige le score ou la feuille.');
+      + 'L\'écart de ' + Math.abs(m.nous - tp) + ' point(s) peut correspondre à une saisie incomplète : vérifier sans modifier automatiquement le score ni la feuille.');
   } else if (tp) {
     lecture.push('Le score enregistré correspond au total des points des joueuses : la feuille est cohérente.');
   }
@@ -12234,7 +12251,7 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
   const c=options.scope||syncWriteScope(),orig=m;
   m=JSON.parse(JSON.stringify(m));m.adv=canonicalMatchName(m.adv);
   const opponentFilter=String(m.adv).trim().toUpperCase()==='GSC'?'&or=(match_name.eq.GSC,match_name.eq.GCS)':'&match_name=eq.'+encodeURIComponent(m.adv);
-  let pending;try{pending=queuePrepare({type:'match',match:m},c,options);}catch(e){return {erreur:e.message};}
+  let pending;try{validateMatchStats(m);pending=queuePrepare({type:'match',match:m},c,options);}catch(e){return {erreur:e.message};}
   if(pending.hold)return {local:true};
   syncEnCours=true;
   try {
@@ -12279,6 +12296,7 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
     }
     const lignes = Object.keys(m.stats || {}).map(pid => {
       const s = m.stats[pid] || {};
+      if(s.statut==='NJ')return null; // Ne jamais remplacer une fiche enregistrée par des zéros.
       const detailsTirsSaisis = s.boxscoreSaisi === true || (s.ptsDirect == null && ['tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft'].some(k => num(s[k]) > 0));
       const ligne = {
         match_id: mid, player_id: pid,
@@ -12303,7 +12321,7 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
       const result=await syncScopedTable(c,'match_player_stats?on_conflict=match_id,player_id',{
         method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates,return=representation'},authHeaders()),body:JSON.stringify(lignes)
       });
-      if(!Array.isArray(result)||result.length!==lignes.length||lignes.some(line=>!result.some(r=>r.match_id===line.match_id&&r.player_id===line.player_id&&r.club_id===line.club_id&&Number(r.points)===Number(line.points))))throw Error('Statistiques individuelles non confirmées par le serveur.');
+      if(!matchStatsConfirmed(lignes,result))throw Error('Statistiques individuelles non confirmées par le serveur : vérifie les valeurs avant de réessayer.');
     }
     m.supabaseId=mid;orig.supabaseId=mid;
     const localMatch=db.matchs.find(x=>x.id===m.id);if(localMatch)localMatch.supabaseId=mid;

@@ -45,13 +45,13 @@
         {id:'matchs',icon:'🏀',title:'6. Matchs et feuille de marque',roles:['coach','manager','admin'],items:[
           ['Créer une rencontre','Ouvrez « Matchs & Marque », ajoutez la rencontre et renseignez l’adversaire, la compétition, la date, l’heure et le lieu.'],
           ['Saisir le résultat','Après le match, saisissez les points de chaque équipe et vérifiez le score final avant de valider.'],
-          ['Feuille de match','Complétez les joueuses/joueurs convoqués et les informations de match proposées par la feuille. Vérifiez les numéros et les noms avant impression.']
+          ['Feuille de match','Complétez les joueuses/joueurs convoqués et les informations de match proposées par la feuille. Vérifiez les noms, les numéros de maillot et de licence avant impression.']
         ]},
         {id:'stats',icon:'📈',title:'7. Statistiques et calculs',roles:['coach','manager','admin'],items:[
           ['Statistiques individuelles','Ouvrez « Statistiques » et sélectionnez le match ou le joueur. Saisissez les valeurs réellement observées : points, tirs, rebonds, passes, interceptions, contres, pertes de balle, fautes et temps de jeu selon les champs disponibles.'],
           ['Pourcentage de réussite','Pourcentage = (tirs réussis ÷ tirs tentés) × 100. Exemple : 6 tirs réussis sur 10 tentés donnent 60 %. Si le nombre de tirs tentés est zéro, le pourcentage n’est pas calculable.'],
           ['Lancers francs et tirs à trois points','Appliquez la même formule séparément à chaque catégorie : réussites ÷ tentatives × 100. Vérifiez que les tentatives sont bien renseignées.'],
-          ['Vérifier les données','Une statistique manquante ou erronée fausse les moyennes et les bilans. Corrigez la saisie à la source puis contrôlez le total du match.']
+          ['Vérifier les données','Les scores officiels et les points des fiches individuelles sont distincts. Vérifiez les écarts avant toute correction. Un NPJ explicite est distinct d’une fiche non renseignée ; sélectionner NPJ n’efface aucune statistique. Une conversion de points directs en tirs détaillés exige une confirmation. Les réussites ne doivent pas dépasser les tentatives.']
         ]},
         {id:'pct',icon:'🎯',title:'8. Calculateur de pourcentage',roles:['coach','admin'],items:[
           ['Utilisation','Ouvrez « Calculateur % », saisissez les tirs réussis et les tirs tentés dans la zone correspondante. Le résultat est calculé automatiquement.'],
@@ -139,13 +139,13 @@
         {id:'matchs',icon:'🏀',title:'6. المباريات وورقة التسجيل',roles:['coach','manager','admin'],items:[
           ['إضافة مباراة','افتح «المباريات والتسجيل»، أضف مباراة وأدخل المنافس والمنافسة والتاريخ والوقت والمكان.'],
           ['إدخال النتيجة','بعد المباراة، أدخل نقاط الفريقين وتحقق من النتيجة النهائية قبل التأكيد.'],
-          ['ورقة المباراة','أكمل قائمة اللاعبين المستدعين ومعلومات المباراة المتاحة. تحقق من الأسماء والأرقام قبل الطباعة.']
+          ['ورقة المباراة','أكمل قائمة اللاعبين المستدعين ومعلومات المباراة المتاحة. تحقق من الأسماء وأرقام القمصان والرخص قبل الطباعة.']
         ]},
         {id:'stats',icon:'📈',title:'7. الإحصائيات والحسابات',roles:['coach','manager','admin'],items:[
           ['الإحصائيات الفردية','افتح «الإحصائيات» واختر المباراة أو اللاعب. أدخل القيم الصحيحة مثل النقاط والتسديدات والمتابعات والتمريرات والافتكاكات والصدات والكرات الضائعة والأخطاء ووقت اللعب حسب الخانات المتاحة.'],
           ['نسبة نجاح التسديد','النسبة = (عدد التسديدات الناجحة ÷ عدد التسديدات المحاولة) × 100. مثال: 6 تسديدات ناجحة من أصل 10 تعطي 60%. إذا كان عدد المحاولات صفراً فلا يمكن حساب النسبة.'],
           ['الرميات الحرة والثلاثيات','استعمل نفس الصيغة لكل نوع على حدة: الناجحة ÷ المحاولات × 100. تحقق من إدخال عدد المحاولات.'],
-          ['مراجعة البيانات','أي إحصائية ناقصة أو خاطئة تؤثر على المعدلات والتقارير. صحح المعلومة في مصدرها ثم راجع مجموع المباراة.']
+          ['مراجعة البيانات','النتائج الرسمية ومجموع النقاط الفردية منفصلان. تحقق من أي فرق قبل التصحيح. عدم المشاركة المؤكد يختلف عن غياب البيانات؛ اختيار عدم المشاركة لا يحذف الإحصائيات. تحويل النقاط المباشرة إلى تسديدات مفصلة يتطلب التأكيد. لا يجوز أن يتجاوز الناجح عدد المحاولات.']
         ]},
         {id:'pct',icon:'🎯',title:'8. حاسبة النسب المئوية',roles:['coach','admin'],items:[
           ['طريقة الاستعمال','افتح «حاسبة %»، أدخل عدد التسديدات الناجحة وعدد المحاولات في الخانة المناسبة. يتم حساب النتيجة تلقائياً.'],

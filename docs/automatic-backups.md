@@ -4,3 +4,6 @@
 - Budgets: 60 sports automatic archives and 40 MB per account/team, 100 MB across sports automatic archives, 60 MB across private medical archives, 16 MB per clinical snapshot. A capacity or error status is visible in the backup center; no automatic deletion. Existing manual archives remain available.
 - Scheduled backups run even when the user is disconnected. The existing manual encrypted export remains available. Offsite automatic storage and clinical export/restore are not included; archives remain in the same Supabase project. Photos are references rather than binary copies in sports archives. The safe restore scope remains unchanged.
 - Administrators/coaches may enable or pause the exact active scope. The cron function and clinical snapshots are not available to authenticated/anonymous callers. The public status API returns metadata only.
+
+## Contrôle de finalisation
+- Programmation active pour les quatre périmètres administrateur-équipe existants : USMA (1), MCA (1), Test (2). Simulation en transaction annulée avant activation et exécution contrôlée du planificateur. Six archives sportives vérifiées (USMA 3, MCA 1, Test 2) et trois archives cliniques privées vérifiées (une par club). Les archives précédentes sont préservées. Aucun compte supplémentaire ni droit ajouté.

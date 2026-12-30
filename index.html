@@ -2787,7 +2787,7 @@ function show(view) {
   // Barrière d'interface : une joueuse ne peut ouvrir que son espace personnel
   // et les résultats de son équipe, même via un bouton ou un appel direct à show().
   if (typeof estJoueuse === 'function' && estJoueuse() &&
-      !['moi', 'equipe', 'help', 'commcenter', 'notifications', 'offline', 'tactique', 'medical'].includes(view)) {
+      !joueuseVueAutorisee(view)) {
     view = 'moi';
   }
   if(view==='offline'&&!ofScope())view=estJoueuse()?'moi':'dashboard';
@@ -9373,6 +9373,7 @@ function imprimer(titre, corps, paysage) {
     '.chk{display:inline-block;width:11px;height:11px;border:1.2px solid #6B7280;border-radius:2px}' +
     '.pied{border-top:1px solid #D6DAE0;margin-top:18px;padding-top:6px;font-size:8pt;color:#6B7280;display:flex;justify-content:space-between}' +
     '.cadre{background:#fff;color:#1F2937}' +
+    '@media print{thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}.kpis,.box{break-inside:avoid}td,th{overflow-wrap:anywhere}}' +
     '</style>';
 
   const html = style +
@@ -11626,23 +11627,11 @@ async function initAuth() {
 }
 
 
-/* Une joueuse consulte et ne modifie rien : tout champ de saisie est désactivé. */
-function verrouillerPourJoueuse() {
-  if (!estJoueuse()) return;
-  document.querySelectorAll('input:not([type=checkbox]), select, textarea').forEach(el => {
-    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications') || el.closest('#view-offline')) return; // les réponses et filtres de communication restent accessibles
-    el.disabled = true;
-    el.title = 'Consultation seule : demande à ton entraîneur pour toute modification.';
-  });
-  document.querySelectorAll('button:not(.auth-card button)').forEach(el => {
-    if (el.closest('.auth') || el.closest('#view-commcenter') || el.closest('#view-notifications') || el.closest('#view-offline')) return;
-    const txt = (el.textContent || '').toLowerCase();
-    if (/(ajouter|créer|enregistrer|supprimer|générer|vider|réinitialiser|envoyer|importer|effacer|modifier)/.test(txt)) {
-      el.style.display = 'none';
-    }
-  });
+/* Les modules personnels gèrent leurs propres droits d’écriture ; aucun verrou
+   global ne doit désactiver les formulaires autorisés ni survivre au changement de compte. */
+function joueuseVueAutorisee(view) {
+  return ['moi','equipe','help','commcenter','notifications','offline','tactique','medical'].includes(view);
 }
-
 
 /* Une joueuse ne voit jamais les absences de ses coéquipières : on masque tout
    affichage collectif dans sa vue, et on rappelle que seule sa fiche est ouverte. */
@@ -11659,16 +11648,14 @@ function masquerCollectifPourJoueuse() {
    on la ramène à sa propre vue. */
 function garderPerimetreJoueuse() {
   if (typeof estJoueuse !== 'function' || !estJoueuse()) return;
-  const gestion = ['decision', 'matchbrief', 'scouting', 'videoanalysis', 'performanceadv', 'physicalload', 'rotations', 'collective', 'matchlive', 'postmatch', 'seasonpilot', 'champcenter', 'staffcenter', 'effectif', 'objectifs', 'presences', 'planning', 'matchs', 'stats', 'calendrier', 'pct',
-                   'tactique', 'seances', 'rapports', 'notes', 'donnees', 'admin'];
   const vues = document.querySelectorAll('.view');
   let accueil = null;
   vues.forEach(v => {
     const nom = (v.id || '').replace('view-', '');
-    if (gestion.indexOf(nom) !== -1) v.classList.remove('active');
+    if (!joueuseVueAutorisee(nom)) v.classList.remove('active');
     if (v.classList.contains('active')) accueil = nom;
   });
-  if (!accueil || gestion.indexOf(accueil) !== -1) show('moi');
+  if (!accueil) show('moi');
 }
 
 
@@ -13172,7 +13159,7 @@ function renderConvocation() {
 
   h += '<div class="conv-legende">'
     + '<span class="pill s-present">Convoquée</span>'
-    + '<span class="pill s-excusee">Présente mais non convoquée</span>'
+    + '<span class="pill s-excusee">Non convoquée</span>'
     + '<span class="hint">Clique sur une joueuse pour la convoquer ou la retirer. Le motif sert à garder une trace de ton choix.</span>'
     + '</div>';
 
@@ -13310,11 +13297,11 @@ function pdfFeuilleDeMatch() {
   if (!m) return toast('Choisis d\'abord un match.', true);
   const sel = selectionDuMatch(m);
   const convoquees = db.joueurs.filter(j => sel.convoquees.indexOf(j.id) !== -1);
-  const autres = db.joueurs.filter(j => sel.convoquees.indexOf(j.id) === -1);
+  const autres = db.joueurs.filter(j => j.actif!==false && sel.convoquees.indexOf(j.id) === -1);
   if (!convoquees.length) return toast('Aucune joueuse convoquée : coche au moins une joueuse.', true);
 
   let h = kpiHTML([[convoquees.length + '/' + NB_CONVOQUES, 'Joueuses sur la feuille'],
-    [autres.length, 'Présentes non convoquées'], [db.joueurs.length, 'Effectif total']]);
+    [autres.length, 'Non convoquées'], [convoquees.length+autres.length, 'Effectif concerné']]);
   h += '<h2>1. La rencontre</h2>';
   h += tabHTML(['Élément', 'Valeur'], [
     ['Adversaire', '<b>' + esc(m.adv) + '</b>'], ['Date', frLong(m.date)],
@@ -13325,7 +13312,7 @@ function pdfFeuilleDeMatch() {
     convoquees.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {
       const a = apercuJoueuse(j.id);
       return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.license_number || '—'), esc(j.poste || '—'),
-        '<span class="num">' + nb(a.taux) + ' %</span>',
+        '<span class="num">' + (a.taux===null?'—':nb(a.taux)+' %') + '</span>',
         '<span class="num">' + (a.matchs ? nb(a.pointsParMatch) : '—') + '</span>',
         esc(sel.motifs[j.id] || '—')];
     }));
@@ -13335,11 +13322,11 @@ function pdfFeuilleDeMatch() {
       autres.slice().sort((a, b) => (a.num || 99) - (b.num || 99)).map(j => {
         const a = apercuJoueuse(j.id);
         return [j.num || '—', '<b>' + esc(j.nom) + '</b>', esc(j.license_number || '—'), esc(j.poste || '—'),
-          '<span class="num">' + nb(a.taux) + ' %</span>', esc(sel.motifs[j.id] || '—')];
+          '<span class="num">' + (a.taux===null?'—':nb(a.taux)+' %') + '</span>', esc(sel.motifs[j.id] || '—')];
       }));
     h += '<p>Ces ' + autres.length + ' joueuse(s) font partie de l\'effectif mais ne sont pas inscrites sur la '
-      + 'feuille de match, qui en accepte ' + NB_CONVOQUES + ' au maximum. Elles peuvent être présentes à la '
-      + 'rencontre sans y participer.</p>';
+      + 'feuille de match, qui en accepte ' + NB_CONVOQUES + ' au maximum. Leur présence réelle à la '
+      + 'rencontre reste à confirmer séparément.</p>';
   } else {
     h += '<p>Toutes les joueuses de l\'effectif figurent sur la feuille.</p>';
   }
@@ -13368,28 +13355,36 @@ function calDuSaison() {
 function calTrier() {
   return calDuSaison().slice().sort((a, b) => num(a.j)-num(b.j) || String(a.date || '').localeCompare(String(b.date || '')) || String(a.adv || '').localeCompare(String(b.adv || '')));
 }
-function calJouee(j) { return !!j && (['Remportée','Perdue','Forfait'].includes(j.statut) || j.statut==='Jouée' || (j.statut!=='Non jouée' && (num(j.nous) || num(j.eux)))); }
-function calResultat(j) {
-  if (!calJouee(j)) return null;
-  if (j.statut==='Remportée') return 'V'; if (j.statut==='Perdue') return 'D'; if (j.statut==='Forfait') return 'F';
-  const n = num(j.nous), e = num(j.eux);
-  if (n > e) return 'V';
-  if (n < e) return 'D';
-  return null;   // au basket, un score égal signifie match non joué
+function calScore(j) {
+  if(!j||j.statut==='Non jouée'||j.statut==='Forfait')return null;
+  const raw=[j.nous,j.eux];
+  if(raw.some(v=>v==null||String(v).trim()===''||!/^\d+$/.test(String(v).trim())))return null;
+  const [n,e]=raw.map(Number);
+  return Number.isSafeInteger(n)&&Number.isSafeInteger(e)&&n!==e?[n,e]:null;
 }
+function calResultat(j) {
+  if(!j||j.statut==='Non jouée')return null;
+  if(j.statut==='Forfait')return 'F';
+  const declared=j.statut==='Remportée'?'V':j.statut==='Perdue'?'D':null,score=calScore(j);
+  const measured=score?(score[0]>score[1]?'V':'D'):null;
+  if(declared&&measured&&declared!==measured)return null;
+  // Une égalité positive n'est pas un résultat final, même avec statut déclaré.
+  if(!measured&&num(j.nous)>0&&num(j.nous)===num(j.eux))return null;
+  return declared||measured;
+}
+function calJouee(j) { return calResultat(j)!==null; }
 
 /* --- statistiques pour le classement --- */
 function calStats() {
-  const s = { j: 0, g: 0, p: 0, pf: 0, pc: 0, pts: 0, forfaits: 0, penalites: 0 };
+  const s = { j: 0, g: 0, p: 0, pf: 0, pc: 0, pts: 0, forfaits: 0, penalites: 0, scoreN:0 };
   calDuSaison().forEach(j => {
-    if (!calJouee(j)) return;
+    const r=calResultat(j);if(!r)return;
     s.j++;
-    const n = num(j.nous), e = num(j.eux);
-    s.pf += n; s.pc += e;
-    if (j.statut==='Forfait') { s.forfaits++; }
-    else if (n > e || j.statut==='Remportée') { s.g++; s.pts += 2; }
-    else if (n < e || j.statut==='Perdue') { s.p++; s.pts += 1; }
-    // score égal : rencontre non comptabilisée, un match de basket ne finit pas à égalité
+    const score=calScore(j);
+    if(score){s.pf+=score[0];s.pc+=score[1];s.scoreN++;}
+    if(r==='F')s.forfaits++;
+    else if(r==='V'){s.g++;s.pts+=2;}
+    else if(r==='D'){s.p++;s.pts++;}
   });
   s.diff = s.pf - s.pc;
   return s;
@@ -13418,7 +13413,7 @@ function renderCalendrier() {
       const r = calResultat(j);
       const badge = r === 'V' ? '<span class="tag win">Victoire</span>' : r === 'D' ? '<span class="tag loss">Défaite</span>' : r === 'F' ? '<span class="tag loss">Forfait</span>' : '<span class="tag">à jouer</span>';
       const stat=j.statut||((num(j.nous)||num(j.eux))?'Jouée':'Non jouée');
-      const marge = r ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
+      const marge = r&&calScore(j) ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
       h += '<tr>'
         + '<td class="num"><input type="number" min="1" max="40" data-cal="j" data-id="' + esc(j.id) + '"' + lien + ' value="' + (num(j.j) || (i + 1)) + '" style="width:54px" title="Numéro de journée"></td>'
         + '<td><input type="date" data-cal="date" data-id="' + esc(j.id) + '"' + lien + ' value="' + esc(j.date || '') + '"></td>'
@@ -13444,14 +13439,14 @@ function renderCalendrier() {
       bil.innerHTML = '<div class="empty">Aucun match joué pour l\'instant.</div>';
     } else {
       bil.innerHTML = kpiHTML([[s.g + '-' + s.p, 'Bilan'],
-        [s.pts, 'Points au classement'], [nb(moy(s.pf, s.j)) + ' / ' + nb(moy(s.pc, s.j)), 'Marqués / encaissés par match'],
+        [s.pts, 'Points au classement'], [(s.scoreN?nb(moy(s.pf,s.scoreN))+' / '+nb(moy(s.pc,s.scoreN)):'—'), 'Marqués / encaissés par match'],
         [(s.diff > 0 ? '+' : '') + s.diff, 'Différentiel de points']])
         + tabHTML(['Indicateur', 'Valeur', 'Lecture'], [
           ['Journées jouées', '<span class="num">' + s.j + '</span>', 'sur ' + calDuSaison().length + ' au programme'],
           ['Victoires', '<span class="num">' + s.g + '</span>', (s.j ? nb(pct(s.g, s.j)) : 0) + ' % des rencontres'],
           ['Défaites', '<span class="num">' + s.p + '</span>', 'à travailler : ' + (s.p || 0) + ' match(s)'],
-          ['Points marqués', '<span class="num">' + s.pf + '</span>', nb(moy(s.pf, s.j)) + ' par match'],
-          ['Points encaissés', '<span class="num">' + s.pc + '</span>', nb(moy(s.pc, s.j)) + ' par match'],
+          ['Points marqués', '<span class="num">' + s.pf + '</span>', (s.scoreN?nb(moy(s.pf,s.scoreN))+' par match avec score':'—')],
+          ['Points encaissés', '<span class="num">' + s.pc + '</span>', (s.scoreN?nb(moy(s.pc,s.scoreN))+' par match avec score':'—')],
           ['Domicile', '<span class="num">' + calDep(s, 'Domicile') + '</span>', 'bilan à la maison'],
           ['Extérieur', '<span class="num">' + calDep(s, 'Extérieur') + '</span>', 'bilan en déplacement'],
         ]);
@@ -13469,8 +13464,7 @@ function calDep(s, lieu) {
   let g = 0, p = 0;
   calDuSaison().forEach(j => {
     if ((j.lieu || 'Domicile') !== lieu || !calJouee(j)) return;
-    const a = num(j.nous), b = num(j.eux);
-    if (a > b) g++; else if (a < b) p++;
+    const r=calResultat(j);if(r==='V')g++;else if(r==='D')p++;
   });
   return g + 'V-' + p + 'D';
 }
@@ -13535,7 +13529,7 @@ function renderClassement() {
 function renderCalGraphique() {
   const zone = document.getElementById('calGraph');
   if (!zone) return;
-  const liste = calTrier().filter(calJouee);
+  const liste = calTrier().filter(j=>calJouee(j)&&calScore(j));
   if (!liste.length) { zone.innerHTML = '<div class="empty">Aucun résultat saisi : le graphique apparaîtra après ta première journée.</div>'; return; }
   const max = Math.max(1, ...liste.map(j => Math.max(num(j.nous), num(j.eux))));
   zone.innerHTML = liste.map((j, i) => {
@@ -14063,9 +14057,9 @@ function pdfCalendrier() {
   h += tabHTML(['Journée', 'Date', 'Adversaire', 'Lieu', 'Score', 'Résultat', 'Écart'],
     liste.map((j, i) => {
       const r = calResultat(j);
-      const lbl = r === 'V' ? 'Victoire' : r === 'D' ? 'Défaite' : 'À jouer';
-      const marge = r ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
-      const score = r ? num(j.nous) + ' – ' + num(j.eux) : '—';
+      const lbl = r === 'V' ? 'Victoire' : r === 'D' ? 'Défaite' : r === 'F' ? 'Forfait' : 'À confirmer / à jouer';
+      const marge = r&&calScore(j) ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
+      const score = r&&calScore(j) ? calScore(j).join(' – ') : '—';
       return [num(j.j) || (i + 1), fr(j.date), esc(j.adv || '—'), esc(j.lieu || '—'), score, lbl, marge];
     }));
 
@@ -14120,7 +14114,7 @@ function pdfCalendrier() {
   if (typeof initCloudUI === 'function') initCloudUI();
   if (typeof initAuth === 'function') initAuth();
   if (typeof initSyncUI === 'function') initSyncUI();
-  if (typeof initConvocationUI === 'function') initConvocationUI(); if (typeof verrouillerPourJoueuse === 'function') verrouillerPourJoueuse();
+  if (typeof initConvocationUI === 'function') initConvocationUI();
   if (typeof initCalendrierUI === 'function') initCalendrierUI();
   if (typeof initEnvoiGroupe === 'function') initEnvoiGroupe();
   // Les chargements Supabase démarrent après la restauration de la session dans initAuth().
@@ -14133,7 +14127,7 @@ function pdfCalendrier() {
 })();
 
 </script>
-<script src="/help.js?v=3"></script>
+<script src="/help.js?v=4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
 

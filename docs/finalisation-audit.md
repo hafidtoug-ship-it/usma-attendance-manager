@@ -1,4 +1,4 @@
-# Coach TOUG Pro — audit de finalisation (en cours)
+# Coach TOUG Pro — audit de finalisation — bilan technique, recette utilisateur restante
 
 ## Règles et référence
 - Mission du 30 décembre 2026 : ne pas toucher à TOUG Academy Pro ; préserver les clubs USMA, MCA et Test ; pas de suppression, écrasement d'historique ou dépense supplémentaire.
@@ -8,29 +8,31 @@
 - Les nombres sont un instantané, pas une cible à écraser. Ne pas rétablir artificiellement les chiffres des anciennes versions.
 - Régression initiale : 31/31 tests Node.
 
-## Rapport de contrôle progressif
-| Domaine | Contrôles et preuves | État |
+## Bilan de contrôle par domaine (après lot 12)
+| Domaine | Preuves principales | Recette restante |
 |---|---|---|
-| Effectif / licences | 18 licences renseignées DB ; création atomique, retry et RLS déjà testés ; tests licence/ajout | Validé partiellement ; photo, appareil et rôles restent à vérifier |
-| Présences / statistiques / chargement | Pagination stable et contrôle de contexte, 1183 lignes simulées, échec réseau et changement d'équipe testés | Correction technique testée ; validation utilisateur réelle à faire |
-| Auth / Google / comptes | Retry jeton frais, huit appels concurrents, déconnexion pendant renouvellement, preview isolée | Partiel : Google et comptes réels à vérifier |
-| Clubs / équipes / RLS | 3 clubs présents, 35/35 RLS ; politique et RPC à tester par rôle | Audit partiel |
-| Hors connexion / synchronisation | Coffre par compte, périmètre équipe, conservation avant envoi, reprise ordonnée, confirmation des présences et statut, guide FR/AR | Partiel : tests hors ligne appareil et conflits inter-appareils à faire |
-| Dashboard | Vérifier agrégats et chargement complet | À auditer |
-| Matchs / convocations / feuilles | Licence présente sur PDF, vérifier NJ/NPJ, cohérence quart-temps et résultats | Partiel |
-| Classement / calendrier | Alias GCS→GSC ; sélection par propriétaire et contrôle version ; protection des scores par quart-temps et tests | Partiel : contrôle complet des calculs et conflits sur appareils réels |
-| Objectifs et progression | Vérifier proposition joueur, validation coach, export et historique | À auditer |
-| Tactique 2D/3D | Tests existants géométrie, édition, annotation, export/lecture, cloisonnement | Partiel |
-| Séances, exercices et planning | Vérifier filtres, semaines, stockage, heures multiples | À auditer |
-| Rotations / temps de jeu / live | Vérifier chronomètre et conservation des quarts-temps | À auditer |
-| Vidéo / scouting | Vérifier visibilité et droits média | À auditer |
-| Préparation physique / récupération | Vérifier saisie, calculs et périmètre | À auditer |
-| Médical / kiné | Tests existants de projection, historique,-clinique privée et rôles | Partiel |
-| Staff / communication / notifications push | Vérifier ciblage, droits et livraison sans envoi réel | À auditer |
-| PDF / impression | Contrôler chaque rendu et format | À auditer |
-| Sauvegardes / récupération | Archives et planning USMA vérifiés ; tester restauration isolée et couverture autres clubs | Partiel |
-| Interface iPhone, Android, tablette, bureau | Écran connexion testé dans Chrome 1363×936 ; formulaire effectif adaptatif, labels, login modal et contrôle statique | Partiel : recette sur iPhone/Android/tablette nécessaire |
-| Guide FR/AR | 37 chapitres présents ; actualiser à la fin de chaque lot | Partiel |
+| Effectif, photos, licences | 18/18 licences USMA, création atomique et contrôle RLS sous données fictives, formulaire responsive, références médias | Ajouter/revoir une fiche depuis iPhone et Android en club Test ; photo de fichier réelle |
+| Présences, retards, absences | Pagination, feuilles idempotentes par identifiant, statuts examinés/justifiés distincts et tests ROLLBACK | Contrôle interactif connecté |
+| Dashboard, statistiques | 10V–2D, 790/571 selon les résultats actifs enregistrés, 118 fiches statistiques ; calculs tirs, points et taux connus, MJ/NPJ explicites | Comparer les chiffres affichés après reconnexion |
+| Comptes, Google, permissions | Rafraîchissement concurrent, cloisonnement par compte, SQL RLS central / MCA / coach Test / joueur / non affecté | OAuth Google et appareil réel, manager et kiné en session réelle |
+| Clubs / équipes / RLS | 35/35 tables RLS, 41 fonctions SECURITY DEFINER à search_path fixé, 0 exécutable par anon, 0 relation statistiques interclub incohérente | Navigation connectée multi-club |
+| Hors connexion / synchronisation | File par compte, garde équipe, copie offline lecture seule à expiration, réconciliation et tests du SW | Mode avion, reconnexion et conflit réel multi-appareils |
+| Matchs / convocations | Licence, sélection, protection des scores officiels, quarts-temps, statuts MJ/NPJ, exclusion des non-renseignés | Chronomètre, feuille et convocation en rencontre réelle |
+| Calendrier / classement | Alias GCS→GSC, versions, conflits, forfaits, résultats à confirmer hors moyennes | Concordance source championnat et résultats officiels saisis |
+| Objectifs | Proposition, progression, révision et validation testées SQL ROLLBACK | Parcours interactif coach/joueur |
+| Tactique 2D/3D | Tests géométrie, annotation, copie, export, partage scope | Manipulation tactile et affichage 3D de terrain réel |
+| Séances / exercices / planning | Copie isolée des sources, durée/charge, planification, uniques date/heure/type | Calendrier mobile ; annulation des séances publiées non implémentée |
+| Rotations / temps de jeu | Tests changements, chronomètre, 5 joueurs, prolongation et cohérence | Chronomètre réel/tactile |
+| Vidéo / scouting | HTTPS, repères, confidentialité, scores et valeurs manquantes testés | Lecture de fichier réel sur appareil |
+| Physique / récupération | Charge durée × RPE, contrôles des valeurs, agrégats | Saisie terrain et suivi réel |
+| Médical / kiné | Tests de modèle, droits, historique et restauration privée antérieurs | Rôle kiné et interface connectés, sans utiliser de dossier réel |
+| Staff / communication / push | Versions staff immuables, ciblage et isolation, crypto Web Push indépendante, cron réussi | Notification réellement reçue iOS/Android et droits connectés |
+| PDF | Tests HTML, échappement, A4, feuille de match et PDF binaire deux pages ouvert dans MuPDF | Rendu visuel de tous les rapports et impression réelle |
+| Sauvegardes / récupération | 6 archives sportives et 3 cliniques vérifiées, 4 planifications actives ; tests restauration sélective et chiffrement | Export local utilisateur ; restauration relationnelle/clinique contrôlée seulement |
+| Interface | Écran connexion testé dans Chrome de bureau ; grille responsive et accessibilité statiques | iPhone/Android/tablette, parcours connecté, tous boutons |
+| Guide et assistance | Français/arabe, recherche, impression et rôles testés, toutes corrections documentées | Retour utilisateur |
+  
+**État : travaux techniques et publication par lots vérifiés, mais recette finale sur comptes et appareils réels non certifiée.**
 
 ## Lot 1 : fiabilité du chargement
 - L'ancienne lecture REST ne paginait pas les présences, risque concret de troncature à partir de 1000 lignes (1183 présentes dans la DB). Toutes les grandes lectures du chargement principal sont paginées, ordre stable sur clés uniques, et protégées contre changement de contexte. Une erreur de lecture du principal n'est plus assimilée à une ligne inexistante.
@@ -113,3 +115,12 @@
 - Rappels et copie hors connexion omettaient les matchs futurs à 0–0. Les deux RPC conservant leurs signatures reconnaissent désormais score vide ou zéro des deux côtés. Une réunion (type réunion/reunion/staff, par défaut réservée au staff) ne remonte plus dans l'agenda joueur ni en rappel. La politique de lecture du planning joueur vérifie le club et exclut ces types ; les règles de lecture de pointages propres et du staff restent intactes. Les données de calendrier partagé restent des données partagées : ne pas y placer de notes confidentielles du staff ; utiliser le centre staff privé.
 - Archive privée de sécurité `before_notifications_schedule_20261230` avec empreinte vérifiée des deux définitions RPC et policies séances préexistantes. Test SQL sous coach Test et compte joueur fictif dans ROLLBACK : nouveau créneau visible, réunion staff invisible, rappel et programme offline 0–0 présent, score joué exclu, aucun contenu de note exporté. Après test : zéro utilisateur/joueur/séance fictifs, 72 séances conservées, aucune table publique sans RLS et aucun droit anon sur les deux RPC. Aucune publication réelle de communication ou alerte de test.
 - Suite élargie : 102/102 tests Node (inclut les tests historiques initialement non présents dans la copie de travail) + test autonome de chiffrement Web Push indépendant réussi. Guide FR/AR actualisé. La copie offline sécurisée reste limitée à 15 jours de programme, expiration 24 h, lecture seule ; la file historique est distincte. Réception sur iPhone/Android physiques, Google OAuth et export PDF visuel connectés restent non vérifiés.
+
+## Lot 12 : PDF, calendrier, bibliothèque, staff et sauvegardes
+- La feuille de convocation et son PDF n'assimilent plus non convocation et présence ; taux inconnu affiché « — », taux 0 réellement mesuré conservé. Les joueuses archivées non convoquées ne sont plus comptées dans la liste active, les anciennes convocations conservent identité et licence. Impression A4 portrait/paysage, répétition des en-têtes et contrôle des coupures de lignes. Test HTML isolé ; génération binaire PDF à partir de deux JPEG synthétiques, vérification ouverture/décodage et dimensions A4 dans MuPDF. Le moteur Chrome local est absent : pas de vérification visuelle connectée de tous les PDF.
+- La garde du périmètre joueur et show() utilisent la même liste, ce qui rétablit l'accès au tableau tactique partagé autorisé. Suppression de l'ancien verrou global qui pouvait désactiver les formulaires personnels ou persister au changement de compte ; contrôles d'écriture par module et RLS conservés.
+- Calendrier : 0–0 ou égalité non confirmée exclu du bilan sauf décision explicite sans score ; contradiction score/décision exclue, forfait séparé, moyennes sur scores renseignés seulement. Aucune modification des résultats en base. Tests des copies de bibliothèque, durée/charge réalisée, versions staff consécutives et scope sans mutation de source.
+- Sauvegardes automatiques : avant intervention, 2 archives USMA vérifiées, aucune MCA/Test ; planification uniquement USMA. Test ROLLBACK de l'activation des trois périmètres administrateur-équipe MCA/Test existants et capture par le planificateur, puis exécution commit avec contrôles d'intégrité. Après : USMA 3 archives sportives, MCA 1, Test 2, toutes empreintes SHA-256 valides ; 1 archive clinique privée vérifiée par club. Quatre programmations actives, planificateur quotidien 02 h Alger, dernière exécution cron réussie. Aucun changement des droits. Aucun effacement d'archive. Stockage dans le projet Supabase existant, plafonds préexistants, pas de service payant ajouté. Les archives ne sont ni une copie externe ni une sauvegarde binaire des médias.
+- Comptages de clôture SQL : USMA 18 fiches / 18 licences / 72 séances / 1183 pointages / 14 rencontres (1 archivée) / 118 statistiques ; MCA 1 équipe ; Test 1 équipe / 1 rencontre. 35 tables publiques protégées RLS, 41 SECURITY DEFINER, toutes à search_path fixé et aucune exécutable anon ; 0 relation statistique interclub incohérente. Les chiffres sont un instantané.
+- Suite : 108/108 tests Node et vérification indépendante crypto Web Push, PDF binaire A4 deux pages, contrôles syntaxiques. Guide FR/AR actualisé.
+- Limites restantes : connexion OAuth Google et parcours authentifiés sur appareils physiques, notification réellement reçue, vérification visuelle de tous les PDF, annulation réversible de séances déjà publiées, restauration intégrale relationnelle/clinique et fichiers médias. Ne pas déclarer l'application intégralement certifiée ni publier de prétendue recette réelle. TOUG Academy Pro n'a pas été touchée.

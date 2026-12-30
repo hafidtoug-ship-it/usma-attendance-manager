@@ -25,3 +25,19 @@ test('communication validates recipient scope and explicit reply; teammate or st
  const event={...target,id:ids[5],actor_id:c.uid,action:'read',created_at:'2026-12-30T01:00:00Z'};
  const model=ctx.cmModel(who,[post],[target],[event],[]);assert.equal(model.length,1);assert.equal(ctx.cmPlayerStatus(model[0],ids[3],c.uid).response,'');assert.equal(ctx.cmPending(model[0],who),true);assert.equal(ctx.cmStats(model[0]).waiting,1);assert.equal(ctx.cmModel({...who,player:ids[5]},[post],[target],[event],[]).length,0);assert.throws(()=>ctx.cmModel(who,[{...post,club_id:ids[5]}],[target],[],[]));
 });
+vm.runInContext(part("const PLAN_PRO_PREFIX=", "function planProLinkSummary")+part('function planProMatchesEntry','function planProMatchOptions')+part('const SF_TABLE=', 'function sfResetPdf'),ctx);
+test('training library copies plans and exercises without mutating source, rejects invalid coordinates or duplicate links',()=>{
+ const e={id:'ex',sourceId:'original',nom:'Tir',cat:'Technique',duree:20,desc:'Série'},s={id:'sys',sourceId:'source',nom:'Pick',mode:'2D',pieces:[{id:'p',piece:'1',x:30,y:45}],frames:[]};
+ const copies=ctx.planProLinkCopies([e],[s]);copies.exercises[0].nom='Modifié';copies.systems[0].pieces[0].x=70;assert.equal(e.nom,'Tir');assert.equal(s.pieces[0].x,30);
+ assert.throws(()=>ctx.planProLinkCopies([e,e],[s]));assert.throws(()=>ctx.planProLinkCopies([e],[{...s,pieces:[{...s.pieces[0],x:101}]}]));
+ const p={id:'session',date:'2026-12-30',heure:'16:00',type:'Séance'},m={planningId:p.id,date:p.date,heure:p.heure,type:p.type,duration:90,intensity:6,status:'completed',actualDuration:80,actualIntensity:7};
+ assert.equal(ctx.planProCharge(p,m),540);assert.equal(ctx.planProCharge(p,m,true),560);assert.equal(ctx.planProCharge(p,{...m,status:'cancelled'},true),null);
+ assert.equal(ctx.planProAggregate([p],new Map([[ctx.planProKey(p),{workspace_data:m}]])).actualLoad,560);
+});
+test('staff requires completed meeting report and immutable consecutive revisions in the correct team',()=>{
+ const data={kind:'meeting',title:'Réunion',assignee:'',domain:'technique',priority:'normal',due_date:'2026-12-30',status:'planned',details:'Préparation',outcome:'',parent_id:null};
+ const row={...ctx.sfPayload(c,ids[3],1,data),id:ids[4],created_by:c.uid,created_at:'2026-12-30T00:00:00Z'};
+ const row2={...row,id:ids[5],revision:2,status:'done',outcome:'Compte rendu'};
+ assert.equal(ctx.sfLatest([row2,row],c).latest[0].outcome,'Compte rendu');assert.equal(row.status,'planned');
+ assert.throws(()=>ctx.sfClean({...data,status:'done'}));assert.throws(()=>ctx.sfLatest([row2],c));assert.throws(()=>ctx.sfLatest([row,row],c));assert.throws(()=>ctx.sfLatest([row,{...row2,team_id:ids[5]}],c));
+});

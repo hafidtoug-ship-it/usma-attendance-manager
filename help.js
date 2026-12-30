@@ -33,7 +33,7 @@
         {id:'presences',icon:'✅',title:'4. Séances et pointage des présences',roles:['coach','manager','admin'],items:[
           ['Créer une séance','Dans Présences, choisissez la date puis la séance dans la liste (heure et thème). Nouvelle séance prépare un brouillon séparé : les autres feuilles de la journée restent intactes. Renseignez l’heure et le thème, puis enregistrez.'],
           ['Faire le pointage','Ouvrez la feuille de la séance et sélectionnez pour chaque joueur le statut correspondant : présent, retard, blessé, excusé, injustifié ou autre statut proposé dans l’application.'],
-          ['Justificatif et commentaire','Ajoutez une observation et le justificatif lorsqu’un champ est disponible. Vérifiez le statut de chaque joueur avant d’enregistrer la feuille.'],
+          ['Justificatif et commentaire','Ajoutez une observation et le justificatif lorsqu’un champ est disponible. Vérifiez le statut de chaque joueur avant d’enregistrer la feuille. « Absence examinée » reste distincte de « Absence excusée » et « Absence injustifiée » après synchronisation.'],
           ['Vérifier après enregistrement','Attendez le message de confirmation, puis actualisez ou rouvrez la séance. Le nombre de présences doit rester cohérent avec la feuille enregistrée. En cas d’écart, ne ressaisissez pas immédiatement : vérifiez d’abord l’historique.'],
           ['Taux de présence','Seuls les pointages renseignés entrent dans le taux : (présences + retards) ÷ pointages renseignés × 100. Une joueuse sans pointage n’est pas déclarée absente. Le bouton Ouvrir de l’historique permet de revoir la séance sans la supprimer. En cas de conflit d’heure et de thème, ouvrez la feuille existante.']
         ]},
@@ -51,7 +51,7 @@
           ['Statistiques individuelles','Ouvrez « Statistiques » et sélectionnez le match ou le joueur. Saisissez les valeurs réellement observées : points, tirs, rebonds, passes, interceptions, contres, pertes de balle, fautes et temps de jeu selon les champs disponibles.'],
           ['Pourcentage de réussite','Pourcentage = (tirs réussis ÷ tirs tentés) × 100. Exemple : 6 tirs réussis sur 10 tentés donnent 60 %. Si le nombre de tirs tentés est zéro, le pourcentage n’est pas calculable.'],
           ['Lancers francs et tirs à trois points','Appliquez la même formule séparément à chaque catégorie : réussites ÷ tentatives × 100. Vérifiez que les tentatives sont bien renseignées.'],
-          ['Vérifier les données','Les scores officiels et les points des fiches individuelles sont distincts. Vérifiez les écarts avant toute correction. Un NPJ explicite est distinct d’une fiche non renseignée ; sélectionner NPJ n’efface aucune statistique. Une conversion de points directs en tirs détaillés exige une confirmation. Les réussites ne doivent pas dépasser les tentatives.']
+          ['Vérifier les données','Les scores officiels et les points des fiches individuelles sont distincts. Vérifiez les écarts avant toute correction. Sélectionnez MJ (joué) ou NPJ (non joué) dans la feuille de marque, puis enregistrez. Les deux statuts restent enregistrés après reconnexion, y compris MJ à zéro point. « Non renseigné » signifie qu’aucune participation n’est confirmée. Sélectionner NPJ sur une fiche contenant des statistiques est interdit. Une conversion de points directs en tirs détaillés exige une confirmation. Les réussites ne doivent pas dépasser les tentatives.']
         ]},
         {id:'pct',icon:'🎯',title:'8. Calculateur de pourcentage',roles:['coach','admin'],items:[
           ['Utilisation','Ouvrez « Calculateur % », saisissez les tirs réussis et les tirs tentés dans la zone correspondante. Le résultat est calculé automatiquement.'],
@@ -127,7 +127,7 @@
         {id:'presences',icon:'✅',title:'4. الحصص وتسجيل الحضور',roles:['coach','manager','admin'],items:[
           ['إنشاء حصة','في الحضور اختر التاريخ ثم الحصة من القائمة حسب الساعة والموضوع. زر حصة جديدة ينشئ مسودة منفصلة ويحافظ على باقي حصص اليوم. حدد الساعة والموضوع ثم احفظ.'],
           ['تسجيل الحضور','افتح قائمة الحصة وحدد حالة كل لاعب: حاضر، متأخر، مصاب، غائب بعذر، غائب دون عذر أو أي حالة أخرى متاحة في التطبيق.'],
-          ['التبرير والملاحظة','أضف ملاحظة أو وثيقة تبرير عندما تكون الخانة متاحة. راجع حالات جميع اللاعبين قبل حفظ القائمة.'],
+          ['التبرير والملاحظة','أضف ملاحظة أو وثيقة تبرير عندما تكون الخانة متاحة. راجع حالات جميع اللاعبين قبل حفظ القائمة. حالة الغياب قيد الدراسة تبقى منفصلة عن الغياب بعذر أو دون عذر بعد المزامنة.'],
           ['التحقق بعد الحفظ','انتظر رسالة تأكيد الحفظ ثم أعد فتح الحصة. يجب أن يبقى عدد الحاضرين مطابقاً للقائمة المحفوظة. عند وجود اختلاف، تحقق من السجل قبل إعادة التسجيل.'],
           ['نسبة الحضور','تحتسب النسبة من الحالات المسجلة فقط: (الحضور والتأخر ÷ مجموع الحالات المسجلة) × 100. اللاعب دون تسجيل لا يعتبر غائباً. زر فتح السجل يتيح مراجعة الحصة دون حذفها. عند تعارض الساعة والموضوع، افتح الحصة الموجودة.']
         ]},
@@ -145,7 +145,7 @@
           ['الإحصائيات الفردية','افتح «الإحصائيات» واختر المباراة أو اللاعب. أدخل القيم الصحيحة مثل النقاط والتسديدات والمتابعات والتمريرات والافتكاكات والصدات والكرات الضائعة والأخطاء ووقت اللعب حسب الخانات المتاحة.'],
           ['نسبة نجاح التسديد','النسبة = (عدد التسديدات الناجحة ÷ عدد التسديدات المحاولة) × 100. مثال: 6 تسديدات ناجحة من أصل 10 تعطي 60%. إذا كان عدد المحاولات صفراً فلا يمكن حساب النسبة.'],
           ['الرميات الحرة والثلاثيات','استعمل نفس الصيغة لكل نوع على حدة: الناجحة ÷ المحاولات × 100. تحقق من إدخال عدد المحاولات.'],
-          ['مراجعة البيانات','النتائج الرسمية ومجموع النقاط الفردية منفصلان. تحقق من أي فرق قبل التصحيح. عدم المشاركة المؤكد يختلف عن غياب البيانات؛ اختيار عدم المشاركة لا يحذف الإحصائيات. تحويل النقاط المباشرة إلى تسديدات مفصلة يتطلب التأكيد. لا يجوز أن يتجاوز الناجح عدد المحاولات.']
+          ['مراجعة البيانات','النتائج الرسمية ومجموع النقاط الفردية منفصلان. تحقق من أي فرق قبل التصحيح. اختر MJ (شارك) أو NPJ (لم يشارك) في ورقة الإحصائيات ثم احفظ. تبقى الحالة محفوظة بعد إعادة الاتصال حتى لو سجل اللاعب صفر نقطة. غياب البيانات لا يعني عدم المشاركة. لا يمكن اختيار NPJ إذا كانت البطاقة تحتوي على إحصائيات. تحويل النقاط المباشرة إلى تسديدات مفصلة يتطلب التأكيد. لا يجوز أن يتجاوز الناجح عدد المحاولات.']
         ]},
         {id:'pct',icon:'🎯',title:'8. حاسبة النسب المئوية',roles:['coach','admin'],items:[
           ['طريقة الاستعمال','افتح «حاسبة %»، أدخل عدد التسديدات الناجحة وعدد المحاولات في الخانة المناسبة. يتم حساب النتيجة تلقائياً.'],

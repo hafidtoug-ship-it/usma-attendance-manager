@@ -4220,7 +4220,7 @@ function decisionAttendance(playerId,sessions,attendance,start,end){
   const bySession=new Map();
   // En cas de doublon contradictoire, on ne déduit aucun statut.
   attendance.filter(a=>a.player_id===playerId).forEach(a=>{
-    if(!['present','late','injured','absent_justified','absent_unjustified'].includes(a.status))return;
+    if(!['present','late','injured','absent_justified','absent_unjustified','absent_under_review'].includes(a.status))return;
     if(!bySession.has(a.session_id))bySession.set(a.session_id,a.status);
     else if(bySession.get(a.session_id)!==a.status)bySession.set(a.session_id,'conflict');
   });
@@ -4229,7 +4229,7 @@ function decisionAttendance(playerId,sessions,attendance,start,end){
   return {present,known,total:scope.length,late,rate:known?Math.round(present/known*1000)/10:null};
 }
 function decisionPositiveStat(x){
-  return !!x&&['points','fouls','rebounds','assists','steals','turnovers','two_point_made','two_point_attempted','three_point_made','three_point_attempted','free_throw_made','free_throw_attempted','offensive_rebounds','defensive_rebounds','blocks','minutes_played'].some(k=>Number(x[k])>0);
+  return !!x&&x.participation_status!=='not_played'&&(x.participation_status==='played'||['points','fouls','rebounds','assists','steals','turnovers','two_point_made','two_point_attempted','three_point_made','three_point_attempted','free_throw_made','free_throw_attempted','offensive_rebounds','defensive_rebounds','blocks','minutes_played'].some(k=>Number(x[k])>0));
 }
 function decisionRecentMatches(data,end){
   const observed=new Map();
@@ -4363,7 +4363,7 @@ async function decisionLoad(refresh=false){
     const [players,attendance,stats,medical]=await Promise.all([
       decisionReadByIds(s,'players','id',memberIds,club+'&select=id,club_id,full_name,player_number,position,is_active,is_available'),
       decisionReadByIds(s,'attendance','session_id',sessionRows.map(x=>x.id),club+'&select=id,club_id,player_id,session_id,status'),
-      decisionReadByIds(s,'match_player_stats','match_id',matchIds,club+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
+      decisionReadByIds(s,'match_player_stats','match_id',matchIds,club+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,participation_status,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
       medicalRpc('status',{club:c.club,team:c.team}).then(rows=>Array.isArray(rows)?rows:null).catch(()=>null)
     ]);
     if(!decisionValid(s))return;
@@ -4611,7 +4611,7 @@ async function briefLoadStats(s){
   const nonce=++s.statsNonce,m=briefLinked(s);s.stats=null;s.statsLoading=!!m;briefRenderActual(s);briefRenderRotations(s);
   if(!m){s.statsLoading=false;return;}
   try{
-    const rows=await briefRead(s,'match_player_stats?club_id=eq.'+encodeURIComponent(s.ctx.club)+'&match_id=eq.'+encodeURIComponent(m.id)+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played');
+    const rows=await briefRead(s,'match_player_stats?club_id=eq.'+encodeURIComponent(s.ctx.club)+'&match_id=eq.'+encodeURIComponent(m.id)+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,participation_status,offensive_rebounds,defensive_rebounds,blocks,minutes_played');
     if(!briefValid(s)||s.statsNonce!==nonce||briefLinked(s)?.id!==m.id)return;
     const map=new Map();rows.filter(r=>r.club_id===s.ctx.club&&r.match_id===m.id).forEach(r=>{if(map.has(r.player_id))map.set(r.player_id,null);else map.set(r.player_id,decisionPositiveStat(r)?r:null);});s.stats=map;
   }catch{if(briefValid(s)&&s.statsNonce===nonce)s.stats=null;}
@@ -5475,7 +5475,7 @@ $('#scoutVideo')?.addEventListener('click',vaFromScout);$('#briefVideo')?.addEve
 const PA_PREFIX='individual-shotmap-v1-',PA_PDF_TITLE='Rapport de performance avancée';
 const PA_ZONES=[['paint','Raquette'],['mid','Mi-distance'],['left3','3 pts gauche'],['center3','3 pts axe'],['right3','3 pts droite']];
 const PA_METRICS={points:'Points',rebounds:'Rebonds',assists:'Passes décisives',steals:'Interceptions',blocks:'Contres',turnovers:'Balles perdues',minutes:'Minutes',efg:'eFG %',eval:'Évaluation',drb:'Rebonds défensifs',ft:'Lancers francs %'};
-const PA_FIELDS='id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played';
+const PA_FIELDS='id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,participation_status,offensive_rebounds,defensive_rebounds,blocks,minutes_played';
 let paState=null,paPdfUrl=null;
 function paCurrent(){return paState&&planProValid(paState.ctx)?paState:null;}
 function paValid(s){return !!s&&paCurrent()===s;}
@@ -5725,9 +5725,9 @@ function ldClear(){ldState=null;ldResetPdf();
 async function ldRead(s,path,max=15000){const all=[],step=500;for(let off=0;off<=max;off+=step){if(!ldValid(s))throw Error('Contexte modifié.');const opts={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const a=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit='+step+'&offset='+off,opts);if(!ldValid(s)||!Array.isArray(a)||a.length>step)throw Error('Lecture non confirmée.');all.push(...a);if(all.length>max)throw Error('Lecture trop volumineuse.');if(a.length<step)return all;}throw Error('Lecture incomplète.');}
 async function ldReadIds(s,table,column,ids,query,max=20000){const list=[...new Set(ids)],out=[];if(list.some(x=>!ldUuid(x)))throw Error('Identifiant invalide.');for(let i=0;i<list.length;i+=40){const a=await ldRead(s,table+'?'+column+'=in.('+list.slice(i,i+40).join(',')+')&'+query,max);out.push(...a);if(out.length>max)throw Error('Lecture incomplète.');}return out;}
 function ldScopeRow(c,r){return r&&r.club_id===c.club&&r.team_id===c.team;}
-function ldAttendanceIndex(c,raw,sessions,players){if(!raw)return null;const ids=new Set(sessions.map(m=>m.id)),pids=new Set(players.map(p=>p.id)),index=new Map();for(const r of raw){if(!r||r.club_id!==c.club||!ids.has(r.session_id)||!pids.has(r.player_id))continue;const key=r.player_id+'|'+r.session_id,indexed=index.get(key);if(index.has(key))index.set(key,null);else index.set(key,['present','late','injured','absent_justified','absent_unjustified'].includes(r.status)?r.status:null);}return index;}
+function ldAttendanceIndex(c,raw,sessions,players){if(!raw)return null;const ids=new Set(sessions.map(m=>m.id)),pids=new Set(players.map(p=>p.id)),index=new Map();for(const r of raw){if(!r||r.club_id!==c.club||!ids.has(r.session_id)||!pids.has(r.player_id))continue;const key=r.player_id+'|'+r.session_id,indexed=index.get(key);if(index.has(key))index.set(key,null);else index.set(key,['present','late','injured','absent_justified','absent_unjustified','absent_under_review'].includes(r.status)?r.status:null);}return index;}
 function ldAttendance(s,id,p=s.player){return s.data.attendance?.get(p+'|'+id)||null;}
-function ldPresenceLabel(status){return {present:'Présence confirmée',late:'Présence confirmée · retard',injured:'Blessure signalée dans la présence',absent_justified:'Absence justifiée',absent_unjustified:'Absence injustifiée'}[status]||'Présence non confirmée';}
+function ldPresenceLabel(status){return {present:'Présence confirmée',late:'Présence confirmée · retard',injured:'Blessure signalée dans la présence',absent_justified:'Absence justifiée',absent_unjustified:'Absence injustifiée',absent_under_review:'Absence en cours d’examen'}[status]||'Présence non confirmée';}
 function ldPlanIndex(c,rows){if(!rows)return null;const map=new Map();for(const r of rows){if(!ldScopeRow(c,r)||r.owner_id!==c.uid||!r.workspace_key?.startsWith(PLAN_PRO_PREFIX))continue;const d=r.workspace_data;if(!d||![1,2,3].includes(d.version)||!planProDateOk(d.date)||r.workspace_key!==planProKey({id:d.planningId})||!['Séance','Physique'].includes(d.type)||!['planned','completed','cancelled'].includes(d.status))continue;
     const k=ldGroup({date:d.date,time:ldTime(d.heure),label:d.type});const a=map.get(k)||[];a.push({key:r.workspace_key,date:d.date,time:ldTime(d.heure),type:d.type,status:d.status,duration:Number.isInteger(d.duration)&&d.duration>0&&d.duration<=300?d.duration:null,actualDuration:Number.isInteger(d.actualDuration)&&d.actualDuration>0&&d.actualDuration<=300?d.actualDuration:null});map.set(k,a);}
   return map;}
@@ -6398,7 +6398,7 @@ async function pmLoad(refresh=false,wanted=''){
 }
 async function pmSelect(s,id){if(!pmValid(s)||!s.matches)return;const m=s.matches.find(x=>x.id===id);if(!m)return;const nonce=++s.nonce;s.match=id;s.report=null;s.busy=true;pmResetFile();$('#pmMatch').value=id;$('#pmStatus').textContent='Vérification des sources enregistrées…';$('#pmBody').classList.add('hidden');$('#pmRefresh').disabled=false;$('#pmPreview').disabled=$('#pmDownload').disabled=true;
  const get=p=>p.catch(()=>null),c=s.ctx,unchanged=()=>pmValid(s)&&s.nonce===nonce;
- try{const [live,rot,eff,brief,stats]=await Promise.all([get(pmWs(s,lmKey(id))),get(pmWs(s,rtKey(id))),get(pmWs(s,ecKey(id))),get(pmRead(s,'coachpro_workspace?'+ecOwn(c)+'&workspace_key=like.'+BRIEF_PREFIX+'*'+EC_WS_FIELDS)),get(pmRead(s,'match_player_stats?club_id=eq.'+encodeURIComponent(c.club)+'&match_id=eq.'+encodeURIComponent(id)+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played',300))]);
+ try{const [live,rot,eff,brief,stats]=await Promise.all([get(pmWs(s,lmKey(id))),get(pmWs(s,rtKey(id))),get(pmWs(s,ecKey(id))),get(pmRead(s,'coachpro_workspace?'+ecOwn(c)+'&workspace_key=like.'+BRIEF_PREFIX+'*'+EC_WS_FIELDS)),get(pmRead(s,'match_player_stats?club_id=eq.'+encodeURIComponent(c.club)+'&match_id=eq.'+encodeURIComponent(id)+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,participation_status,offensive_rebounds,defensive_rebounds,blocks,minutes_played',300))]);
  if(!unchanged())return;const sources={live:pmSource(live,s,m,lmKey(id),lmRow),rot:pmSource(rot,s,m,rtKey(id),rtRow),eff:pmSource(eff,s,m,ecKey(id),ecRow),brief:pmBriefSource(brief,s,m)},stat=pmStatRows(stats,s,m),names=new Map();
  const ids=stat?[...stat.keys()]:[];for(let i=0;i<ids.length;i+=40){const rows=await get(pmRead(s,'players?club_id=eq.'+encodeURIComponent(c.club)+'&id=in.('+ids.slice(i,i+40).join(',')+')&select=id,club_id,full_name,player_number',100));if(!unchanged())return;for(const p of rows||[])if(p.club_id===c.club&&ids.includes(p.id))names.set(p.id,(p.player_number?'n°'+p.player_number+' · ':'')+String(p.full_name||'Fiche joueur'));}
  if(!unchanged())return;s.report=pmBuild(m,sources,stat,names);s.busy=false;pmRender(s);
@@ -6505,7 +6505,7 @@ async function spLoad(period=null){const c=planProScope();if(!c){spClear();$('#s
  const matchList=matchesRaw===null?null:matchesRaw.filter(m=>rtScopeRow(c,m)&&m.is_archived===false&&ldUuid(m.id)&&spIn(p,m.match_date));
  const sessions=sessionsRaw===null?null:sessionsRaw.filter(m=>rtScopeRow(c,m)&&ldUuid(m.id)&&spIn(past,m.session_date)&&spIsTraining(m));
  const goalIds=goalsRaw===null||memberIds===null?null:[...new Set(goalsRaw.filter(g=>rtScopeRow(c,g)&&memberIds.includes(g.player_id)&&ldUuid(g.id)&&g.proposal_status==='approved'&&spGoalIn(g,p)).map(g=>g.id))];
- const [playersRaw,attendance,stats,updates]=await Promise.all([memberIds===null?null:get(spIds(s,'players','id',memberIds,club+'&select=id,club_id,full_name,player_number,position,is_active,is_available',2000)),sessions===null?null:get(spIds(s,'attendance','session_id',sessions.map(m=>m.id),club+'&select=id,club_id,session_id,player_id,status',25000)),matchList===null?null:get(spIds(s,'match_player_stats','match_id',matchList.filter(m=>spIn(past,m.match_date)&&briefMatchScore(m)).map(m=>m.id),club+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played',12000)),goalIds===null?null:get(spIds(s,'player_development_goal_updates','goal_id',goalIds,scope+'&event_type=eq.updated&select=id,goal_id,club_id,team_id,player_id,current_value,event_type,recorded_at',12000))]);
+ const [playersRaw,attendance,stats,updates]=await Promise.all([memberIds===null?null:get(spIds(s,'players','id',memberIds,club+'&select=id,club_id,full_name,player_number,position,is_active,is_available',2000)),sessions===null?null:get(spIds(s,'attendance','session_id',sessions.map(m=>m.id),club+'&select=id,club_id,session_id,player_id,status',25000)),matchList===null?null:get(spIds(s,'match_player_stats','match_id',matchList.filter(m=>spIn(past,m.match_date)&&briefMatchScore(m)).map(m=>m.id),club+'&select=id,club_id,match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,participation_status,offensive_rebounds,defensive_rebounds,blocks,minutes_played',12000)),goalIds===null?null:get(spIds(s,'player_development_goal_updates','goal_id',goalIds,scope+'&event_type=eq.updated&select=id,goal_id,club_id,team_id,player_id,current_value,event_type,recorded_at',12000))]);
  if(!spValid(s))return;
  const players=playersRaw===null?null:playersRaw.filter(x=>x.club_id===c.club&&memberIds.includes(x.id)&&ldUuid(x.id)),principal=principalRaw?.filter(r=>rtScopeRow(c,r)&&r.owner_id===c.uid&&r.workspace_key==='principal'),extras=principal?.length===1?principal[0].workspace_data?.matchExtras||{}:{};
  const matchIds=new Set((matchList||[]).map(x=>x.id)),goalSet=new Set(goalIds||[]);const scopedStats=stats===null?null:stats.filter(x=>x.club_id===c.club&&matchIds.has(x.match_id)&&ldUuid(x.player_id)),scopedUpdates=updates===null?null:updates.filter(x=>rtScopeRow(c,x)&&goalSet.has(x.goal_id)&&memberIds?.includes(x.player_id));
@@ -7717,7 +7717,7 @@ function renderLive() {
     const s = ligneStats(m, j);
     const cell = (k, w) => `<td class="num"><input data-id="${j.id}" data-k="${k}" type="number" min="0" value="${s[k]}" style="width:${w || 46}px" aria-label="${LIB[k] || k}" title="${LIB[k] || k}"></td>`;
     h += `<tr><td class="who bold">${j.num ? '<span class="tag">' + j.num + '</span>' : ''}${esc(j.nom)}</td>`
-      + `<td><select data-id="${j.id}" data-status="1" aria-label="Statut de participation"><option value="J" ${s.statut !== "NJ" ? "selected" : ""}>J</option><option value="NJ" ${s.statut === "NJ" ? "selected" : ""}>NJ</option></select></td>`
+      + `<td><select data-id="${j.id}" data-status="1" aria-label="Statut de participation"><option value="" disabled ${!s.statut&&!matchHasStatValues(s)?"selected":""}>Non renseigné</option><option value="J" ${performanceRenseignee(s)?"selected":""}>MJ</option><option value="NJ" ${s.statut==="NJ"?"selected":""}>NPJ</option></select></td>`
       + cell('min', 50)
       + cell('tirs2r') + cell('tirs2t')
       + cell('tirs3r') + cell('tirs3t')
@@ -7765,7 +7765,7 @@ $('#tableLive').addEventListener('change', e => {
   const j = db.joueurs.find(x => x.id === statut.dataset.id); if (!j) return;
   const s = ligneStats(m, j);
   if(statut.value==='NJ'&&matchHasStatValues(s)){statut.value=s.statut==='NJ'?'NJ':'J';return toast('NPJ impossible : cette fiche contient des statistiques. Aucune donnée effacée. Vérifie la fiche avant correction.',true);}
-  s.statut=statut.value==='NJ'?'NJ':'J';
+  s.statut=statut.value==='NJ'?'NJ':'J';s.saisieManuelle=true;
   save(true); renderLive(); renderStats();
 });
 $('#tableLive').addEventListener('input', e => {
@@ -7780,7 +7780,7 @@ $('#tableLive').addEventListener('input', e => {
     delete s.ptsDirect;
   }
   s[inp.dataset.k] = Math.max(0, parseInt(inp.value || '0', 10) || 0);
-  s.saisieManuelle = true;
+  s.saisieManuelle = true;if(matchHasStatValues(s))s.statut='J';
   const cellPts = $('#pts-' + j.id);
   if (cellPts) cellPts.textContent = pts(s);
   majTotaux(m);
@@ -7791,7 +7791,7 @@ $('#tableLive').addEventListener('input', e => {
    STATISTIQUES
    ========================================================= */
 function matchHasStatValues(s){return !!s&&['ptsDirect','min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft','rebO','rebD','pd','int','ctr','bp','fp'].some(k=>num(s[k])>0);}
-function performanceRenseignee(s) {return !!s&&s.statut!=='NJ'&&matchHasStatValues(s);}
+function performanceRenseignee(s) {return !!s&&s.statut!=='NJ'&&(s.statut==='J'||matchHasStatValues(s));}
 function matchParticipationLabel(s){return s?.statut==='NJ'?'NPJ':performanceRenseignee(s)?'MJ':'Non renseigné';}
 function matchStatsConfirmed(expected,actual){
  if(!Array.isArray(actual)||actual.length!==expected.length)return false;
@@ -9130,10 +9130,10 @@ async function rendreDashboardJoueuse() {
   }
   let pres = [], stats = [], matchs = [];
   try { pres = await sbAuth('/rest/v1/attendance?player_id=eq.' + moi.id + '&select=status,session_id', { headers: authHeaders() }); } catch(e) {}
-  try { stats = await sbAuth('/rest/v1/match_player_stats?player_id=eq.' + moi.id + '&select=match_id,points,two_point_made,two_point_attempted,three_point_made,three_point_attempted', { headers: authHeaders() }); } catch(e) {}
+  try { stats = await sbAuth('/rest/v1/match_player_stats?player_id=eq.' + moi.id + '&select=match_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played,participation_status', { headers: authHeaders() }); } catch(e) {}
   try { matchs = await sbAuth('/rest/v1/matches?team_id=eq.' + (moi.team_id || TEAM_ID) + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores&order=match_date.desc', { headers: authHeaders() }); } catch(e) {}
   const byId = {}; (matchs || []).forEach(m => { byId[m.id] = m; });
-  const mine = (stats || []).filter(x => byId[x.match_id]);
+  const mine = (stats || []).filter(x => byId[x.match_id]&&decisionPositiveStat(x));
   const totalPts = mine.reduce((a,x) => a + num(x.points), 0);
   const avgPts = mine.length ? moy(totalPts, mine.length) : 0;
   const scored = mine.reduce((a,x) => a + num(x.two_point_made) + num(x.three_point_made), 0);
@@ -9164,6 +9164,7 @@ async function rendreDashboardJoueuse() {
     ((counts.present||0)+(counts.late||0)) + ' présence(s) effective(s) sur ' + presenceTotal + ' séance(s)</span></div>' +
     '<div class="m-r"><b>' + (presenceTotal ? nb(presenceRate)+'%' : '—') + '</b></div></div>' +
     '<div class="mini-row"><div class="m-l"><b>Absences justifiées</b></div><div class="m-r">' + (counts.absent_justified||0) + '</div></div>' +
+    '<div class="mini-row"><div class="m-l"><b>Absences examinées</b></div><div class="m-r">' + (counts.absent_under_review||0) + '</div></div>' +
     '<div class="mini-row"><div class="m-l"><b>Absences injustifiées</b></div><div class="m-r">' + (counts.absent_unjustified||0) + '</div></div>' +
     '<div class="mini-row"><div class="m-l"><b>Blessures / indisponibilités</b></div><div class="m-r">' + (counts.injured||0) + '</div></div>';
 
@@ -11035,7 +11036,7 @@ function playerKpis(items) {
 function statusJoueuse(status) {
   const map = {
     present: ['Présente', 'good'], late: ['Retard', 'warn'], injured: ['Blessée', 'warn'],
-    absent_justified: ['Absence justifiée', 'warn'], absent_unjustified: ['Absence injustifiée', 'bad']
+    absent_justified: ['Absence justifiée', 'warn'], absent_unjustified: ['Absence injustifiée', 'bad'], absent_under_review:['Absence examinée','warn']
   };
   return map[status] || [status || 'Non renseigné', ''];
 }
@@ -11088,7 +11089,7 @@ async function renderMoi() {
   } catch (e) { console.warn('Présences personnelles indisponibles:', e); }
   try {
     stats = await sbAuth('/rest/v1/match_player_stats?player_id=eq.' + moi.id +
-      '&select=match_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,minutes_played',
+      '&select=match_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,participation_status,minutes_played',
       { headers: authHeaders() });
   } catch (e) { console.warn('Statistiques personnelles indisponibles:', e); }
   try {
@@ -11109,15 +11110,16 @@ async function renderMoi() {
   const matchById = {};
   (matchs || []).forEach(m => { matchById[m.id] = m; });
   const statsActives = (stats || []).filter(x => !!matchById[x.match_id]);
+  const statsJouees=statsActives.filter(decisionPositiveStat);
 
   const c = {};
   (pres || []).forEach(p => { c[p.status] = (c[p.status] || 0) + 1; });
   const totalSeances = (pres || []).length;
   const presenceEffective = (c.present || 0) + (c.late || 0);
   const tauxPresence = totalSeances ? pct(presenceEffective, totalSeances) : 0;
-  const totalAbsences = (c.absent_justified || 0) + (c.absent_unjustified || 0);
+  const totalAbsences = (c.absent_justified || 0) + (c.absent_unjustified || 0) + (c.absent_under_review||0);
 
-  const tot = statsActives.reduce((a, x) => ({
+  const tot = statsJouees.reduce((a, x) => ({
     pts: a.pts + num(x.points), f: a.f + num(x.fouls), r: a.r + num(x.rebounds),
     pd: a.pd + num(x.assists), i: a.i + num(x.steals), bp: a.bp + num(x.turnovers),
     min: a.min + num(x.minutes_played),
@@ -11125,7 +11127,7 @@ async function renderMoi() {
     t3r: a.t3r + num(x.three_point_made), t3t: a.t3t + num(x.three_point_attempted),
     lfr: a.lfr + num(x.free_throw_made), lft: a.lft + num(x.free_throw_attempted)
   }), { pts:0, f:0, r:0, pd:0, i:0, bp:0, min:0, t2r:0, t2t:0, t3r:0, t3t:0, lfr:0, lft:0 });
-  const matchsAvecStat = statsActives.length;
+  const matchsAvecStat = statsJouees.length;
   const moyennePts = matchsAvecStat ? moy(tot.pts, matchsAvecStat) : 0;
   const tirsTent = tot.t2t + tot.t3t;
   const tirsReussis = tot.t2r + tot.t3r;
@@ -11138,7 +11140,7 @@ async function renderMoi() {
   h += '<div class=\"panel\" style=\"padding:12px;margin:10px 0\"><b>Ma photo de profil</b><p class=\"hint\">Tu peux modifier ta photo personnelle (JPG, PNG ou WEBP · 5 Mo maximum). Elle sera visible dans ta fiche joueuse.</p><input id=\"joueusePhotoProfil\" type=\"file\" accept=\"image/jpeg,image/png,image/webp\"><button class=\"primary sm\" id=\"btnJoueusePhotoProfil\" style=\"margin-top:8px\">Changer ma photo</button><div id=\"joueusePhotoEtat\" class=\"hint\" style=\"margin-top:6px\"></div></div>';
   h += playerKpis([
     ['Mon taux de présence', totalSeances ? nb(tauxPresence) + '%' : '—', presenceEffective + ' présence(s) effective(s) sur ' + totalSeances + ' séance(s)'],
-    ['Mes absences', String(totalAbsences), (c.absent_justified || 0) + ' justifiée(s) · ' + (c.absent_unjustified || 0) + ' injustifiée(s)'],
+    ['Mes absences', String(totalAbsences), (c.absent_justified || 0) + ' justifiée(s) · ' + (c.absent_under_review||0)+' examinée(s) · '+ (c.absent_unjustified || 0) + ' injustifiée(s)'],
     ['Mes points', String(tot.pts), matchsAvecStat + ' fiche(s) de match renseignée(s)'],
     ['Points / match', matchsAvecStat ? nb(moyennePts) : '—', 'Sur les matchs avec une fiche statistique']
   ]);
@@ -11190,6 +11192,7 @@ async function renderMoi() {
     '<div class="player-status warn"><b>' + (c.late || 0) + '</b><span>Retards</span></div>' +
     '<div class="player-status warn"><b>' + (c.injured || 0) + '</b><span>Indisponibilités blessure</span></div>' +
     '<div class="player-status warn"><b>' + (c.absent_justified || 0) + '</b><span>Absences justifiées</span></div>' +
+    '<div class="player-status warn"><b>' + (c.absent_under_review||0) + '</b><span>Absences examinées</span></div>' +
     '<div class="player-status abs"><b>' + (c.absent_unjustified || 0) + '</b><span>Absences injustifiées</span></div>' +
     '</div>' +
     '<div class="player-bar"><span style="width:' + Math.max(0, Math.min(100, tauxPresence)) + '%"></span></div>' +
@@ -11227,16 +11230,16 @@ async function renderMoi() {
   if (statsActives.length) {
     statContenu += '<div class="player-status-grid">' +
       '<div class="player-status good"><b>' + tot.pts + '</b><span>Points marqués</span></div>' +
-      '<div class="player-status"><b>' + nb(moyennePts) + '</b><span>Points / fiche de match</span></div>' +
+      '<div class="player-status"><b>' + (matchsAvecStat?nb(moyennePts):'—') + '</b><span>Points / match joué</span></div>' +
       '<div class="player-status"><b>' + tot.r + '</b><span>Rebonds</span></div>' +
       '<div class="player-status"><b>' + tot.pd + '</b><span>Passes décisives</span></div>' +
       '<div class="player-status"><b>' + tot.i + '</b><span>Interceptions</span></div>' +
     '</div>';
-    statContenu += '<div class="player-table-wrap">' + tabHTML(['Date', 'Adversaire', 'Points', 'Fautes', 'Rebonds', 'Passes', 'Interceptions', 'Pertes de balle'],
+    statContenu += '<div class="player-table-wrap">' + tabHTML(['Date', 'Adversaire', 'Participation', 'Points', 'Fautes', 'Rebonds', 'Passes', 'Interceptions', 'Pertes de balle'],
       statsActives.map(x => {
         const m = matchById[x.match_id] || {};
-        return [fr(m.match_date), esc(String(m.match_name || 'Match').split('—')[0].trim()),
-          '<b class="player-highlight">' + num(x.points) + '</b>', num(x.fouls), num(x.rebounds), num(x.assists), num(x.steals), num(x.turnovers)];
+        const played=decisionPositiveStat(x),label=x.participation_status==='not_played'?'NPJ':played?'MJ':'Non renseigné';
+        return [fr(m.match_date),esc(String(m.match_name||'Match').split('—')[0].trim()),label,...(played?['<b class="player-highlight">' + num(x.points) + '</b>',num(x.fouls),num(x.rebounds),num(x.assists),num(x.steals),num(x.turnovers)]:Array(6).fill('—'))];
       }).sort((a,b) => String(a[0]).localeCompare(String(b[0]))).reverse()) + '</div>';
     statContenu += '<div class="player-note">Les pourcentages de tirs sont calculés uniquement lorsque les tirs tentés et réussis sont renseignés. ' +
       (pourcentageTirs === null ? 'Le détail des tirs n’est pas encore disponible dans tes fiches actuelles.' : 'Réussite aux tirs : ' + nb(pourcentageTirs) + '%.') +
@@ -11942,7 +11945,7 @@ async function syncChargerTout() {
       read('sessions?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&select=id,session_date,session_type,session_time','session_date,id'),
       read('attendance?club_id=eq.' + c.club + '&select=session_id,player_id,status,minutes_late','session_id,player_id'),
       read('matches?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number','match_date,id'),
-      read('match_player_stats?club_id=eq.' + c.club + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played','match_id,player_id'),
+      read('match_player_stats?club_id=eq.' + c.club + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,participation_status,offensive_rebounds,defensive_rebounds,blocks,minutes_played','match_id,player_id'),
       estResponsableEquipe()?Promise.resolve([]):read('medical_records?club_id=eq.' + c.club + '&select=player_id,injury_date,expected_return,actual_return,certificate_status','id'),
       read('coachpro_workspace?club_id=eq.' + c.club + '&team_id=eq.' + c.team +
         '&owner_id=eq.' + c.uid + '&workspace_key=eq.principal&select=workspace_data,updated_at','id'),
@@ -11961,7 +11964,7 @@ async function syncChargerTout() {
     const parSeance = {};
     (presences || []).forEach(a => { (parSeance[a.session_id] = parSeance[a.session_id] || []).push(a); });
     const MAP_ST = { present: 'present', late: 'retard', injured: 'blessee',
-                     absent_justified: 'excusee', absent_unjustified: 'injustifiee' };
+                     absent_justified: 'excusee', absent_unjustified: 'injustifiee', absent_under_review:'examinee' };
     const localDrafts=db.presences.filter(p=>p.draft&&queueSameScope(p.draftScope,c));
     db.presences = (seances || []).map(s => {
       const statuts = {}, minutes = {};
@@ -11989,6 +11992,7 @@ async function syncChargerTout() {
           ptsDirect: boxSaisi ? null : num(s.points),
           boxscoreSaisi: boxSaisi,
           ligneExistante: true,
+          statut:s.participation_status==='not_played'?'NJ':s.participation_status==='played'?'J':undefined,
           tirs3r: boxSaisi ? num(s.three_point_made) : 0,
           tirs3t: boxSaisi ? num(s.three_point_attempted) : 0,
           lfr: boxSaisi ? num(s.free_throw_made) : 0,
@@ -12136,7 +12140,7 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
     if (!sid) throw new Error('Supabase n’a pas retourné l’identifiant de la séance.');
     // 2. Mise à jour idempotente : aucun effacement massif des pointages existants.
     const REV = { present: 'present', retard: 'late', blessee: 'injured',
-                  excusee: 'absent_justified', injustifiee: 'absent_unjustified', examinee: 'absent_justified' };
+                  excusee: 'absent_justified', injustifiee: 'absent_unjustified', examinee: 'absent_under_review' };
     const lignes = Object.keys(statuts || {}).filter(pid=>Object.hasOwn(REV,statuts[pid])).map(pid => ({
       session_id: sid, player_id: pid, status: REV[statuts[pid]],
       minutes_late: num((minutes || {})[pid], 0), club_id: c.club
@@ -12296,7 +12300,7 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
     }
     const lignes = Object.keys(m.stats || {}).map(pid => {
       const s = m.stats[pid] || {};
-      if(s.statut==='NJ')return null; // Ne jamais remplacer une fiche enregistrée par des zéros.
+      const participation=s.statut==='NJ'?'not_played':s.statut==='J'?'played':null;
       const detailsTirsSaisis = s.boxscoreSaisi === true || (s.ptsDirect == null && ['tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft'].some(k => num(s[k]) > 0));
       const ligne = {
         match_id: mid, player_id: pid,
@@ -12310,9 +12314,9 @@ async function syncEnregistrerMatch(m, silencieux, options={}) {
         free_throw_attempted: detailsTirsSaisis ? num(s.lft) : null,
         offensive_rebounds: num(s.rebO), defensive_rebounds: num(s.rebD),
         blocks: num(s.ctr), minutes_played: num(s.min),
-        updated_by: c.uid, club_id: c.club
+        updated_by: c.uid, club_id: c.club, participation_status:participation
       };
-      const aDesDonnees = s.ligneExistante === true || s.saisieManuelle === true || s.boxscoreSaisi === true ||
+      const aDesDonnees = participation!==null || s.ligneExistante === true || s.saisieManuelle === true || s.boxscoreSaisi === true ||
         ['ptsDirect','fp','rebO','rebD','pd','int','ctr','bp','min','tirs2r','tirs2t','tirs3r','tirs3t','lfr','lft']
           .some(k => s[k] !== undefined && s[k] !== null && num(s[k]) > 0);
       return aDesDonnees ? ligne : null;

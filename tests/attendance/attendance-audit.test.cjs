@@ -45,3 +45,8 @@ test('history has non-destructive open action; file inputs and dropdowns do not 
  assert.doesNotMatch(html,/data-delete-presence-session/);
  assert.match(html,/!explicit&&e\.target\.closest\('button,select,input,a,label'\)/);
 });
+test('examined absence maps distinctly in loader and outgoing records',()=>{
+ assert.match(html,/absent_under_review:'examinee'/);
+ assert.match(html,/examinee: 'absent_under_review'/);
+ assert.match(html,/absent_under_review:\['Absence examinée','warn'\]/);
+});

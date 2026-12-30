@@ -20,7 +20,7 @@ test('inconsistent shots rejected before queue preparation or network calls',()=
  assert.equal(cx.validateMatchStats({stats:{a:line,b:{ptsDirect:12}}}),true);
  const code=part('async function syncEnregistrerMatch','async function syncArchiverMatch');
  assert.ok(code.indexOf('validateMatchStats(m)')<code.indexOf('queuePrepare('));
- assert.match(code,/if\(s\.statut==='NJ'\)return null/);
+ assert.match(code,/s\.statut==='NJ'\?'not_played'/);
 });
 test('PDF includes licence and distinguishes missing information, no undefined points for post group',()=>{
  const pdf=part('function rapUnMatch','/*');
@@ -34,4 +34,25 @@ test('server confirmation includes every box score field and distinguishes null 
  assert.equal(cx.matchStatsConfirmed([row],[{...row,minutes_played:10}]),false);
  assert.equal(cx.matchStatsConfirmed([row],[{...row,two_point_made:0}]),false);
  assert.equal(cx.matchStatsConfirmed([row],[]),false);
+});
+test('explicit MJ at zero is a played game, explicit NPJ and legacy zeros are not',()=>{
+ assert.equal(cx.performanceRenseignee({statut:'J',ptsDirect:0}),true);
+ assert.equal(cx.matchParticipationLabel({statut:'J',ptsDirect:0}),'MJ');
+ assert.equal(cx.performanceRenseignee({statut:'NJ',ptsDirect:0}),false);
+ assert.equal(cx.performanceRenseignee({ligneExistante:true,ptsDirect:0}),false);
+ vm.runInContext(part('function decisionPositiveStat','function decisionRecentMatches'),cx);
+ assert.equal(cx.decisionPositiveStat({participation_status:'played',points:0}),true);
+ assert.equal(cx.decisionPositiveStat({participation_status:'not_played',points:0}),false);
+ assert.equal(cx.decisionPositiveStat({participation_status:null,points:0}),false);
+ assert.equal(cx.decisionPositiveStat({participation_status:null,points:8}),true);
+});
+test('actual match writer sends explicit MJ / NPJ even with zero, excludes untouched blank row',async()=>{
+ const sent=[],scope={uid:'u',club:'c',team:'t'};
+ const sandbox=vm.createContext({db:{joueurs:[],matchs:[]},num:v=>Number.isFinite(parseFloat(v))?parseFloat(v):0,canonicalMatchName:x=>x,syncWriteScope:()=>scope,queuePrepare:()=>({hold:false,item:{}}),queueComplete(){},syncEnCours:false,majEtatSync(){},syncReadCurrent:()=>true,authHeaders:()=>({}),matchScorePatch:()=>undefined,
+ syncScopedTable:async(c,path,opts)=>{if(path.startsWith('matches?'))return [{id:'m',is_archived:false}];if(path.startsWith('match_player_stats?')){const rows=JSON.parse(opts.body);sent.push(...rows);return rows;}throw Error(path);}
+ });
+ vm.runInContext(part('function pts(s)','function equipeNormalisee')+part('function matchHasStatValues','function derniersMatchsPerformance')+part('async function syncEnregistrerMatch','async function syncArchiverMatch'),sandbox);
+ const r=await sandbox.syncEnregistrerMatch({id:'m',supabaseId:'m',adv:'A',date:'2026-12-01',nous:0,eux:0,stats:{p:{statut:'NJ'},q:{statut:'J'},r:{}}},true);
+ assert.equal(r.ok,true);assert.deepEqual(sent.map(x=>[x.player_id,x.participation_status,x.points]),[['p','not_played',0],['q','played',0]]);
+ assert.match(html,/statut:s.participation_status==='not_played'\?'NJ':s.participation_status==='played'\?'J'/);
 });

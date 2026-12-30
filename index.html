@@ -11736,10 +11736,37 @@ async function principalSauver(silencieux) {
 /* =========================================================
    LECTURE : on tire l'état du club depuis Supabase
    ========================================================= */
+// Une lecture est rattachée à la session, au club, à l'équipe et à l'objet local
+// qui l'a déclenchée. Une réponse ancienne ne peut pas modifier un autre espace.
+let lectureClubId=0;
+function syncReadScope(){
+  if(!estConnecte()||!ldUuid(CLUB_ID)||!ldUuid(TEAM_ID)||!ldUuid(maSession?.user?.id)||profil?.role==='pending')return null;
+  return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID,etat:db,revision:revisionIdentiteClub};
+}
+function syncReadCurrent(c){
+  return !!c&&estConnecte()&&maSession.user.id===c.uid&&CLUB_ID===c.club&&TEAM_ID===c.team&&db===c.etat&&revisionIdentiteClub===c.revision;
+}
+async function syncReadAll(path,order,current){
+  const result=[],limit=500;
+  // Pagination déterministe. Aucun résultat incomplet n'est appliqué au cache.
+  for(let offset=0;offset<100000;offset+=limit){
+    if(!current())throw Error('Contexte de lecture modifié.');
+    const rows=await sbTable(path+'&order='+encodeURIComponent(order)+'&limit='+limit+'&offset='+offset);
+    if(!current())throw Error('Contexte de lecture modifié.');
+    if(!Array.isArray(rows)||rows.length>limit)throw Error('Réponse de lecture non valide.');
+    result.push(...rows);
+    if(rows.length<limit)return result;
+  }
+  throw Error('Historique trop volumineux : lecture interrompue sans remplacer les données locales.');
+}
 async function syncChargerTout() {
   if(estKine())return false;
   if(backupCenter?.isRestoring())return false;
-  if (typeof estConnecte !== 'function' || !estConnecte()) return false;
+  const c=syncReadScope();
+  if (!c) return false;
+  const current=()=>syncReadCurrent(c)&&lectureClubId===request;
+  const request=++lectureClubId;
+  const read=(path,order)=>syncReadAll(path,order,current);
   majEtatSync('Chargement depuis le club…');
   try {
     const localPrincipalPending = localStorage.getItem('coachpro_principal_pending') === '1';
@@ -11756,18 +11783,20 @@ async function syncChargerTout() {
     });
     principalEnChargement = true;
     const [joueurs, seances, presences, matchs, stats, blessures, principalRows, managerMedical] = await Promise.all([
-      sbTable('players?club_id=eq.' + CLUB_ID + '&select=id,player_number,full_name,position,is_active,auth_user_id,license_number&order=player_number'),
-      sbTable('sessions?team_id=eq.' + TEAM_ID + '&select=id,session_date,session_type,session_time&order=session_date'),
-      sbTable('attendance?club_id=eq.' + CLUB_ID + '&select=session_id,player_id,status,minutes_late'),
-      sbTable('matches?team_id=eq.' + TEAM_ID + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number&order=match_date'),
-      sbTable('match_player_stats?club_id=eq.' + CLUB_ID + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played'),
-      estResponsableEquipe()?Promise.resolve([]):sbTable('medical_records?club_id=eq.' + CLUB_ID + '&select=player_id,injury_date,expected_return,actual_return,certificate_status'),
-      sbTable('coachpro_workspace?club_id=eq.' + CLUB_ID + '&team_id=eq.' + TEAM_ID +
-        '&owner_id=eq.' + maSession.user.id + '&workspace_key=eq.principal&select=workspace_data,updated_at').catch(() => []),
-      estResponsableEquipe()?medicalRpc('status',{club:CLUB_ID,team:TEAM_ID}).then(rows=>{if(!Array.isArray(rows))throw Error('Disponibilités médicales non vérifiées');return rows;}):Promise.resolve(null)
+      read('players?club_id=eq.' + c.club + '&select=id,player_number,full_name,position,is_active,auth_user_id,license_number','player_number,id'),
+      read('sessions?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&select=id,session_date,session_type,session_time','session_date,id'),
+      read('attendance?club_id=eq.' + c.club + '&select=session_id,player_id,status,minutes_late','session_id,player_id'),
+      read('matches?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&is_archived=eq.false&select=id,match_date,match_name,quarter_scores,quarter_lineups,round_number','match_date,id'),
+      read('match_player_stats?club_id=eq.' + c.club + '&select=match_id,player_id,points,fouls,rebounds,assists,steals,turnovers,two_point_made,two_point_attempted,three_point_made,three_point_attempted,free_throw_made,free_throw_attempted,offensive_rebounds,defensive_rebounds,blocks,minutes_played','match_id,player_id'),
+      estResponsableEquipe()?Promise.resolve([]):read('medical_records?club_id=eq.' + c.club + '&select=player_id,injury_date,expected_return,actual_return,certificate_status','id'),
+      read('coachpro_workspace?club_id=eq.' + c.club + '&team_id=eq.' + c.team +
+        '&owner_id=eq.' + c.uid + '&workspace_key=eq.principal&select=workspace_data,updated_at','id'),
+      estResponsableEquipe()?medicalRpc('status',{club:c.club,team:c.team}).then(rows=>{if(!Array.isArray(rows))throw Error('Disponibilités médicales non vérifiées');return rows;}):Promise.resolve(null)
     ]);
 
-    const membresJoueurs = await sbTable('team_members?team_id=eq.' + TEAM_ID + '&member_role=eq.player&select=player_id');
+    if(!current()) return false;
+    const membresJoueurs = await read('team_members?team_id=eq.' + c.team + '&member_role=eq.player&select=id,player_id','id');
+    if(!current()) return false;
     const idsJoueursEquipe = new Set((membresJoueurs || []).map(x => x.player_id));
     db.joueurs = (joueurs || []).filter(j => idsJoueursEquipe.has(j.id)).map(j => ({
       id: j.id, nom: j.full_name, num: j.player_number, license_number: j.license_number ?? null, poste: j.position || '',
@@ -11862,15 +11891,17 @@ async function syncChargerTout() {
     syncDispo = true;
     principalEnChargement = false;
     if (typeof save === 'function') save(true); renderAll(); if (typeof appliquerDroits === 'function') appliquerDroits();
-    if (localPrincipalPending) await principalSauver(true);
+    if (localPrincipalPending && current()) await principalSauver(true);
+    if(!current())return false;
     majEtatSync('Chargé depuis le club : ' + db.joueurs.length + ' joueuses, ' + db.presences.length + ' séances, ' + db.matchs.length + ' matchs');
     return true;
   } catch (e) {
+    if(!current())return false;
     principalEnChargement = false;
     syncDispo = false;
     majEtatSync('Lecture impossible : ' + e.message);
     return false;
-  }
+  }finally{if(lectureClubId===request)principalEnChargement=false;}
 }
 
 /* =========================================================

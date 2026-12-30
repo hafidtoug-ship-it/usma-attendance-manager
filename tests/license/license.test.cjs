@@ -37,7 +37,7 @@ test('clearing license requires deliberate confirmation; missing source cannot o
 });
 test('effectif loads license from authoritative field, displays and searches it, preserves on generic edits and includes PDF',()=>{
   assert.match(html,/id="jLicence" type="text"/);assert.match(html,/data-f="license_number" type="text"/);
-  assert.match(html,/auth_user_id,license_number&order=player_number/);
+  assert.match(html,/auth_user_id,license_number','player_number,id'/);
   assert.match(html,/license_number: j\.license_number \?\? null/);
   assert.match(html,/String\(j\.license_number \?\? ''\)\.toLowerCase\(\)\.includes\(f\)/);
   const sync=part('async function syncEnregistrerJoueuse(', 'async function syncEnregistrerMatch(');

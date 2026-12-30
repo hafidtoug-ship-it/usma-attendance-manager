@@ -1132,7 +1132,7 @@ body.auth-open .app{visibility:hidden}
           <div class="panel-head">
             <h2>Séance du jour</h2>
             <div class="panel-tools">
-              <input type="date" id="presDate">
+              <input type="date" id="presDate" aria-label="Date de la séance"><select id="presSession" aria-label="Choisir une séance" class="w220"></select>
               <input type="time" id="presTime" aria-label="Heure de la séance" title="Heure de la séance">
               <input id="presLabel" placeholder="Thème de la séance" class="w200">
               <button class="primary" id="btnPresSave">Enregistrer la feuille</button>
@@ -1141,7 +1141,7 @@ body.auth-open .app{visibility:hidden}
           <div class="bulk">
             <button class="ghost sm" id="presAll">Tous présents</button>
             <button class="ghost sm" id="presAbsAll">Tous absents</button>
-            <button class="ghost sm" id="btnPresNew">Nouvelle feuille vierge</button>
+            <button class="ghost sm" id="btnPresNew">Nouvelle séance</button>
             <span class="hint">Clique le statut d'une joueuse pour le faire défiler : Présente → Retard → Blessée → Injustifiée → Examinée.</span>
           </div>
           <div class="legende" id="presLegende"></div>
@@ -3067,15 +3067,36 @@ $('#tableEffectif').addEventListener('click', async e => {
    PRÉSENCES
    ========================================================= */
 $('#presDate').value = todayISO();
-$('#presDate').addEventListener('change', () => { chargerFeuille(); });
+$('#presDate').addEventListener('change', () => { $('#presSession').value=''; chargerFeuille(); });
+$('#presSession').addEventListener('change',()=>renderPresence());
+for(const field of ['presTime','presLabel'])$('#'+field).addEventListener('change',()=>{const rec=feuilleDuJour();if(rec){attendanceCapture(rec);save(true);}});
+function attendanceDayRecords(rows,date){return rows.filter(p=>p.date===date).slice().sort((a,b)=>String(a.sessionTime||'').localeCompare(String(b.sessionTime||''))||String(a.id).localeCompare(String(b.id)));}
+function attendanceRoster(rec){return db.joueurs.filter(j=>j.actif!==false||statutDe(rec,j.id)!=='non_renseigne');}
+function attendanceSelected(){
+  const date=$('#presDate').value||todayISO(),rows=attendanceDayRecords(db.presences,date);
+  return rows.find(p=>String(p.id)===$('#presSession').value)||rows[0]||null;
+}
+function attendanceNewDraft(date){
+ const rec={id:globalThis.crypto?.randomUUID?.()||uid(),draft:true,draftScope:queueScope(syncWriteScope()),date,label:'',sessionTime:'',presents:[],statuts:{},motifs:{}};
+ db.presences.push(rec);
+ const select=$('#presSession');select.add(new Option('Nouvelle séance',rec.id));select.value=rec.id;
+ return rec;
+}
+function attendanceCapture(rec){rec.label=$('#presLabel').value.trim();rec.sessionTime=$('#presTime').value||'';}
+function attendanceOptions(rec){return rec.draft?{clientId:rec.id}:ldUuid(rec.id)?{sessionId:rec.id}:{clientId:rec.id};}
+function attendanceConfirmLocal(rec,result){
+ if(!result?.ok||!result.id)return;
+ const previous=rec.id;rec.id=result.id;rec.draft=false;delete rec.draftScope;
+ const field=$('#presSession');if(field&&field.value===previous){field.add(new Option(rec.label||'Séance',rec.id));field.value=rec.id;}
+ save(true);
+}
 $('#presAll').addEventListener('click', () => {
   const rec = feuilleDuJour();
   if (!rec) return;
   assurerStatuts(rec);
-  db.joueurs.forEach(j => { rec.statuts[j.id] = 'present'; });
+  attendanceCapture(rec); db.joueurs.filter(j=>j.actif!==false).forEach(j => { rec.statuts[j.id] = 'present'; });
   majPresents(rec);
-  db.presences = db.presences.filter(p => p.date !== rec.date);
-  db.presences.push(rec);
+  
   save(); renderPresence(); toast('Toutes présentes enregistrées.');
 });
 $('#btnTogglePresenceHistory').addEventListener('click', () => {
@@ -3087,33 +3108,30 @@ $('#btnTogglePresenceHistory').addEventListener('click', () => {
   button.setAttribute('aria-expanded', String(!visible));
 });
 $('#btnPresNew').addEventListener('click', () => {
-  db.presences = db.presences.filter(p => p.date !== $('#presDate').value);
-  save(); renderPresence(); toast('Feuille vidée pour cette date.');
+  const previous=attendanceSelected();if(previous)attendanceCapture(previous);
+  attendanceNewDraft($('#presDate').value||todayISO());
+  save(); renderPresence(); toast('Nouvelle séance : les autres feuilles sont conservées.');
 });
 $('#btnPresSave').addEventListener('click', async () => {
   const rec = feuilleDuJour();
   if (!rec) return;
   rec.label = $('#presLabel').value.trim();
   rec.sessionTime = $('#presTime').value || '';
-  db.presences = db.presences.filter(p => p.date !== rec.date);
-  db.presences.push(rec);
+  
   save(); renderPresence(); renderDashboard();
   if (typeof syncEnregistrerFeuille === 'function') {
-    const r = await syncEnregistrerFeuille(rec.date, rec.label, rec.statuts, rec.minutes, false, rec.sessionTime);
+    const scope=syncWriteScope();
+    const r = await syncEnregistrerFeuille(rec.date, rec.label, rec.statuts, rec.minutes, false, rec.sessionTime,attendanceOptions(rec));
+    if(scope&&!syncReadCurrent(scope))return;
+    attendanceConfirmLocal(rec,r);
     if (r && r.ok) toast('Feuille de présence enregistrée et envoyée au club.');
     else if (r && r.local) toast('Feuille enregistrée. Elle partira au club dès que tu seras connecté.');
     else toast('Feuille enregistrée sur cet appareil — envoi au club impossible pour le moment.', true);
   } else toast('Feuille de présence enregistrée.');
 });
 function feuilleDuJour() {
-  if (!db.joueurs.length) { toast('Ajoute d\'abord des joueurs.', true); return null; }
-  const d = $('#presDate').value || todayISO();
-  let rec = db.presences.find(p => p.date === d);
-  if (!rec) {
-    rec = { id: uid(), date: d, label: '', presents: [], statuts: {}, motifs: {} };
-    db.joueurs.forEach(j => { rec.statuts[j.id] = 'excusee'; });
-    db.presences.push(rec);
-  }
+  if (!db.joueurs.length) { toast('Ajoute d’abord des joueurs.', true); return null; }
+  const rec=attendanceSelected()||attendanceNewDraft($('#presDate').value||todayISO());
   assurerStatuts(rec);
   return rec;
 }
@@ -3126,18 +3144,23 @@ const STATUTS = [
   { k: 'examinee', lbl: 'Absence examinée', ico: 'X', cls: 's-examinee' }
 ];
 function statutDe(rec, id) {
-  if (!rec) return 'injustifiee';
-  if (rec.statuts && rec.statuts[id]) return rec.statuts[id];
-  return rec.presents.includes(id) ? 'present' : 'injustifiee';
+  if(!rec)return 'non_renseigne';
+  const st=rec.statuts&&Object.prototype.hasOwnProperty.call(rec.statuts,id)?rec.statuts[id]:null;
+  if(STATUTS.some(s=>s.k===st))return st;
+  return !rec.statuts&&Array.isArray(rec.presents)&&rec.presents.includes(id)?'present':'non_renseigne';
 }
-/* Migration : les anciennes feuilles n'ont que la liste des présents. */
 function assurerStatuts(rec) {
-  if (!rec.statuts) {
-    rec.statuts = {};
-    db.joueurs.forEach(j => { rec.statuts[j.id] = rec.presents.includes(j.id) ? 'present' : 'excusee'; });
-  }
+  if (!rec.statuts) rec.statuts=Object.fromEntries((rec.presents||[]).map(id=>[id,'present']));
   return rec.statuts;
 }
+function attendanceSummary(rec){
+  const result=Object.fromEntries(STATUTS.map(s=>[s.k,0]));
+  const ids=rec.statuts?Object.keys(rec.statuts):[...new Set(rec.presents||[])];
+  for(const id of ids){const st=statutDe(rec,id);if(Object.hasOwn(result,st))result[st]++;}
+  result.total=STATUTS.reduce((n,s)=>n+result[s.k],0);result.presence=result.present+result.retard;
+  return result;
+}
+function attendanceRate(a,b){return b?String(pct(a,b)).replace('.',',')+' %':'—';}
 function majPresents(rec) {
   rec.presents = Object.keys(rec.statuts).filter(id => {
     const st = rec.statuts[id];
@@ -3149,19 +3172,22 @@ function majPresents(rec) {
 
 function renderPresence() {
   const d = $('#presDate').value || todayISO();
-  const rec = db.presences.find(p => p.date === d);
+  const select=$('#presSession'),previous=select.value,rows=attendanceDayRecords(db.presences,d);
+  select.innerHTML=rows.length?rows.map(p=>'<option value="'+esc(p.id)+'">'+esc((String(p.sessionTime||'').slice(0,5)||'Heure non précisée')+' · '+(p.label||'Séance')+(p.draft?' (brouillon)':''))+'</option>').join(''):'<option value="">Nouvelle séance</option>';
+  if(rows.some(p=>String(p.id)===previous))select.value=previous;
+  const rec=attendanceSelected();
   $('#presLabel').value = rec && rec.label ? rec.label : '';
-  $('#presTime').value = rec && rec.sessionTime ? rec.sessionTime : '';
+  $('#presTime').value = rec && rec.sessionTime ? String(rec.sessionTime).slice(0,5) : '';
   if (rec) assurerStatuts(rec);
   const nb = {}; STATUTS.forEach(s => nb[s.k] = 0);
   if (!db.joueurs.length) {
     $('#presList').innerHTML = '<div class="empty">Aucun joueur dans l\'effectif.</div>';
     $('#presRecap').innerHTML = '';
   } else {
-    $('#presList').innerHTML = db.joueurs.map(j => {
+    $('#presList').innerHTML = attendanceRoster(rec).map(j => {
       const st = statutDe(rec, j.id);
       nb[st] = (nb[st] || 0) + 1;
-      const def = STATUTS.find(s => s.k === st) || STATUTS[0];
+      const def = STATUTS.find(s => s.k === st) || {lbl:'Non renseignée',cls:''};
       return `<div class="att-item ${def.cls}" data-id="${j.id}" title="Utilise les boutons pour confirmer le statut">
         <span class="num-badge">${j.num || '–'}</span>
         <span class="att-nom" style="display:flex;align-items:center;gap:8px">${j.photo_url ? `<img src="${esc(j.photo_url)}" alt="Photo ${esc(j.nom)}" onerror="this.style.display='none'" style="width:44px;height:52px;object-fit:cover;border-radius:7px">` : ''}<span>${esc(j.nom)}<br><small class="hint">${j.poste}${j.dispo === false ? ' · indisponible' : ''}</small></span></span>
@@ -3175,64 +3201,43 @@ function renderPresence() {
         </span>
       </div>`;
     }).join('');
-    const tot = db.joueurs.length;
+    const tot = STATUTS.reduce((n,s)=>n+nb[s.k],0);
     const dispo = nb.present + nb.retard;
     $('#presRecap').innerHTML = '<b>Récapitulatif de la séance :</b> ' +
       STATUTS.map(s => `<span class="pill ${s.cls}">${s.lbl} : <b>${nb[s.k] || 0}</b></span>`).join('') +
-      ` <span class="pill">Présentes : <b>${dispo}/${tot}</b> (${pct(dispo, tot)} %)</span>`;
+      ` <span class="pill">Présentes : <b>${dispo}/${tot}</b> (${attendanceRate(dispo,tot)}) · Non renseignées : ${nb.non_renseigne||0}</span>`;
   }
   // historique
-  const hist = db.presences.slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  const hist = db.presences.slice().sort((a,b)=>(b.date+' '+(b.sessionTime||'')).localeCompare(a.date+' '+(a.sessionTime||'')));
   if (!hist.length) {
     $('#tablePresenceHist').innerHTML = '<tbody><tr><td><div class="empty">Aucune séance enregistrée.</div></td></tr></tbody>';
   } else {
-    const total = db.joueurs.length || 1;
     let h = '<thead><tr><th>Date</th><th>Thème</th><th>Présentes</th><th>Taux</th><th>Retard</th><th>Blessées</th><th>Injustifiées</th><th>Excusées</th><th>Examinées</th><th>Détail</th><th>Action</th></tr></thead><tbody>';
     hist.forEach(p => {
       assurerStatuts(p);
       const par = k => db.joueurs.filter(j => statutDe(p, j.id) === k);
       const liste = k => { const a = par(k); return a.length ? a.map(j => j.nom).join(', ') : '—'; };
-      // Recalculer le total depuis les statuts synchronisés (p.presents peut être un ancien cache local).
-      const nbPresentHistorique = db.joueurs.filter(j => {
-        const st = statutDe(p, j.id);
-        return st === 'present' || st === 'retard';
-      }).length;
-      p.presents = db.joueurs.filter(j => ['present','retard'].includes(statutDe(p, j.id))).map(j => j.id);
-      h += `<tr><td>${fr(p.date)}</td><td>${esc(p.label || '—')}</td>
+      const c=attendanceSummary(p),total=c.total,nbPresentHistorique=c.presence;
+      h += `<tr><td>${fr(p.date)}</td><td>${esc((String(p.sessionTime||'').slice(0,5)+' '+(p.label||'—')).trim())}</td>
         <td class="num bold">${nbPresentHistorique}/${total}</td>
-        <td class="num bold">${pct(nbPresentHistorique, total)}%</td>
-        <td class="num">${par('retard').length}</td>
-        <td class="num" title="${esc(liste('blessee'))}">${par('blessee').length}</td>
-        <td class="num" title="${esc(liste('injustifiee'))}">${par('injustifiee').length}</td>
-        <td class="num" title="${esc(liste('excusee'))}">${par('excusee').length}</td>
-        <td class="num" title="${esc(liste('examinee'))}">${par('examinee').length}</td>
+        <td class="num bold">${attendanceRate(nbPresentHistorique,total)}</td>
+        <td class="num">${c.retard}</td>
+        <td class="num" title="${esc(liste('blessee'))}">${c.blessee}</td>
+        <td class="num" title="${esc(liste('injustifiee'))}">${c.injustifiee}</td>
+        <td class="num" title="${esc(liste('excusee'))}">${c.excusee}</td>
+        <td class="num" title="${esc(liste('examinee'))}">${c.examinee}</td>
         <td class="hint">${esc(liste('injustifiee') !== '—' ? 'Injustifiées : ' + liste('injustifiee') : (liste('blessee') !== '—' ? 'Blessées : ' + liste('blessee') : liste('excusee') !== '—' ? 'Excusées : ' + liste('excusee') : '—'))}</td>
-        <td><button class="danger sm" data-delete-presence-session="${esc(p.id)}">🗑️ Supprimer</button></td></tr>`;
+        <td><button class="ghost sm" data-open-presence-session="${esc(p.id)}">Ouvrir</button></td></tr>`;
     });
     $('#tablePresenceHist').innerHTML = h + '</tbody>';
   }
   renderDashboard();
   chargerDemandesJustificatifsCoach();
 }
-$('#tablePresenceHist').addEventListener('click', async ev => {
-  const btn=ev.target.closest('[data-delete-presence-session]'); if(!btn) return;
-  const id=btn.dataset.deletePresenceSession, rec=db.presences.find(x=>String(x.id)===String(id)); if(!rec) return;
-  const date=fr(rec.date), label=rec.label||'Séance';
-  if(!confirm('SUPPRESSION DE FEUILLE DE PRÉSENCE\n\nSupprimer « '+label+' » du '+date+' ?\n\nLa séance et ses pointages/justificatifs seront supprimés de Supabase pour éviter qu’elle réapparaisse à la reconnexion. Les statistiques de match restent intactes. Action définitive.')) return;
-  btn.disabled=true;
-  try {
-    if(estConnecte() && !estJoueuse()) {
-      const sid=String(rec.id);
-      await sbAuth('/rest/v1/attendance?session_id=eq.'+encodeURIComponent(sid),{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
-      await sbAuth('/rest/v1/absence_justifications?session_id=eq.'+encodeURIComponent(sid),{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=minimal'})});
-      const deleted=await sbAuth('/rest/v1/sessions?id=eq.'+encodeURIComponent(sid)+'&team_id=eq.'+TEAM_ID,{method:'DELETE',headers:Object.assign({},authHeaders(),{'Prefer':'return=representation'})});
-      if(!Array.isArray(deleted)||!deleted.length) throw new Error('Supabase n’a confirmé aucune suppression de séance. Vérifie les droits RLS ou l’identifiant.');
-    }
-    db.presences=db.presences.filter(x=>String(x.id)!==String(id));
-    // Retirer aussi la séance locale correspondante pour qu’un rendu du planning ne la republie pas.
-    db.planning=db.planning.filter(x=>!(String(x.date)===String(rec.date) && String(x.type||'')===String(rec.label||'') && String(x.heure||'').slice(0,5)===String(rec.heure||'').slice(0,5)));
-    save(); renderPresence(); if(typeof renderPlanning==='function')renderPlanning(); toast('Feuille et séance supprimées durablement.');
-  } catch(err) { btn.disabled=false; toast('Suppression non confirmée par Supabase : '+err.message,true); }
+$('#tablePresenceHist').addEventListener('click',ev=>{
+ const btn=ev.target.closest('[data-open-presence-session]');if(!btn)return;
+ const rec=db.presences.find(x=>String(x.id)===btn.dataset.openPresenceSession);if(!rec)return;
+ $('#presDate').value=rec.date;renderPresence();$('#presSession').value=rec.id;renderPresence();$('#presDate').scrollIntoView({block:'center',behavior:'smooth'});
 });
 async function chargerDemandesJustificatifsCoach(){
  const zone=$('#coachJustifsZone');if(!zone||estJoueuse()||!estConnecte())return;
@@ -3257,7 +3262,7 @@ $('#presList').addEventListener('change', async e => {
     const rec = feuilleDuJour(); if (!rec) return;
     rec.motifsJoueuses = rec.motifsJoueuses || {};
     rec.motifsJoueuses[motifEl.dataset.id] = motifEl.value;
-    save(); return;
+    attendanceCapture(rec);save(); return;
   }
   const input = e.target.closest('.att-file');
   if (!input || !input.files || !input.files[0]) return;
@@ -3268,16 +3273,23 @@ $('#presList').addEventListener('change', async e => {
   if (!estConnecte()) { toast('Connecte-toi pour déposer un justificatif privé.', true); input.value=''; return; }
   const rec = feuilleDuJour(); if (!rec) return;
   rec.label = $('#presLabel').value.trim(); rec.sessionTime = $('#presTime').value || '';
-  const saved = await syncEnregistrerFeuille(rec.date,rec.label,rec.statuts,rec.minutes,false,rec.sessionTime);
+  const scope=syncWriteScope();
+  if(!scope){input.value='';return;}
+  const saved = await syncEnregistrerFeuille(rec.date,rec.label,rec.statuts,rec.minutes,false,rec.sessionTime,attendanceOptions(rec));
+  if(!scope||!syncReadCurrent(scope)){input.value='';return;}
+  attendanceConfirmLocal(rec,saved);
   if (!saved || !saved.ok || !saved.id) { toast('Enregistre la feuille avant le justificatif.',true); input.value=''; return; }
   const ext = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'file';
-  const path = TEAM_ID + '/absences/' + pid + '/' + rec.date + '-' + uid() + '.' + ext;
+  const path = scope.team + '/absences/' + pid + '/' + rec.date + '-' + uid() + '.' + ext;
   const motif = (rec.motifsJoueuses || {})[pid] || 'Autre';
   try {
     await sbAuth('/storage/v1/object/coachpro-private/' + path,{method:'POST',headers:Object.assign({},authHeaders(),{'Content-Type':file.type,'x-upsert':'false'}),body:file});
+    if(!syncReadCurrent(scope))throw Error('Équipe changée après dépôt : aucun pointage modifié.');
     const notes = JSON.stringify({motif:motif,attachment_path:path,attachment_name:file.name});
-    await sbTable('attendance?on_conflict=session_id,player_id',{method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates,return=minimal'},authHeaders()),body:JSON.stringify([{session_id:saved.id,player_id:pid,status:'absent_justified',minutes_late:0,club_id:CLUB_ID,notes:notes}])});
+    const written=await syncScopedTable(scope,'attendance?on_conflict=session_id,player_id',{method:'POST',headers:Object.assign({'Prefer':'resolution=merge-duplicates,return=representation'},authHeaders()),body:JSON.stringify([{session_id:saved.id,player_id:pid,status:'absent_justified',minutes_late:0,club_id:scope.club,notes:notes}])});
+    if(!Array.isArray(written)||written.length!==1||written[0].player_id!==pid)throw Error('Justificatif non confirmé sur la feuille.');
     const signed = await sbAuth('/storage/v1/object/sign/coachpro-private/' + path,{method:'POST',headers:authHeaders(),body:JSON.stringify({expiresIn:3600})});
+    if(!syncReadCurrent(scope))return;
     const url = SUPABASE_URL + (signed.signedURL || signed.signedUrl || '');
     rec.justificatifs = rec.justificatifs || {}; rec.justificatifs[pid] = {path:path,name:file.name,motif:motif,url:url};
     rec.motifsJoueuses = rec.motifsJoueuses || {}; rec.motifsJoueuses[pid] = motif;
@@ -3289,35 +3301,27 @@ $('#presList').addEventListener('change', async e => {
 
 $('#presList').addEventListener('click', e => {
   const explicit = e.target.closest('[data-att-status]');
-  const item = e.target.closest('.att-item'); if (!item) return;
+  const item = e.target.closest('.att-item'); if (!item||(!explicit&&e.target.closest('button,select,input,a,label'))) return;
   const rec = feuilleDuJour(); if (!rec) return;
   assurerStatuts(rec);
   const id = explicit ? explicit.dataset.id : item.dataset.id;
   if (explicit) rec.statuts[id] = explicit.dataset.attStatus;
-  else { const i = STATUTS.findIndex(s => s.k === (rec.statuts[id] || 'present')); rec.statuts[id] = STATUTS[(i + 1) % STATUTS.length].k; }
+  else { const i = STATUTS.findIndex(s => s.k === rec.statuts[id]); rec.statuts[id] = STATUTS[(i + 1) % STATUTS.length].k; }
   majPresents(rec);
-  rec.label = $('#presLabel').value.trim();
-  db.presences = db.presences.filter(p => p.date !== rec.date);
-  db.presences.push(rec);
+  attendanceCapture(rec);
   save(); renderPresence();
 });
 $('#presAbsAll').addEventListener('click', () => {
   if (!db.joueurs.length) return toast('Aucun joueur dans l\'effectif.', true);
   const rec = feuilleDuJour(); if (!rec) return;
   assurerStatuts(rec);
-  db.joueurs.forEach(j => { rec.statuts[j.id] = 'injustifiee'; });
+  attendanceCapture(rec); db.joueurs.filter(j=>j.actif!==false).forEach(j => { rec.statuts[j.id] = 'injustifiee'; });
   majPresents(rec);
-  db.presences = db.presences.filter(p => p.date !== rec.date);
-  db.presences.push(rec);
+  
   save(); renderPresence(); toast('Toutes les joueuses marquées absentes : change le motif une par une.');
 });
 function saveAttendanceSoft() {
-  const d = $('#presDate').value || todayISO();
-  const rec = db.presences.find(p => p.date === d);
-  if (rec) {
-    db.presences = db.presences.filter(p => p.date !== d);
-    db.presences.push(rec);
-  }
+  const rec=attendanceSelected();if(rec)attendanceCapture(rec);
   save(true);
 }
 
@@ -8793,10 +8797,10 @@ $('#csvStats').addEventListener('click', () => {
   download('statistiques-matchs.csv', csv(rows)); toast('Statistiques exportées.');
 });
 $('#csvPresence').addEventListener('click', () => {
-  const rows = [['Date', 'Thème', 'Présents', 'Absents']];
+  const rows = [['Date','Heure','Thème','Présents','Absences renseignées','Blessées','Non renseignés']];
   db.presences.slice().sort((a, b) => a.date < b.date ? -1 : 1).forEach(p => {
-    const abs = db.joueurs.filter(j => !p.presents.includes(j.id)).map(j => j.nom).join(' / ');
-    rows.push([p.date, p.label || '', p.presents.map(i => (db.joueurs.find(j => j.id === i) || {}).nom || '').join(' / '), abs]);
+    const names=keys=>db.joueurs.filter(j=>keys.includes(statutDe(p,j.id))).map(j=>j.nom).join(' / ');
+    rows.push([p.date,String(p.sessionTime||'').slice(0,5),p.label||'',names(['present','retard']),names(['excusee','injustifiee','examinee']),names(['blessee']),names(['non_renseigne'])]);
   });
   download('presences.csv', csv(rows)); toast('Présences exportées.');
 });
@@ -9086,20 +9090,11 @@ function renderDashboard() {
     </div>`).join('') : '<div class="hint">Saisis des statistiques de match pour voir le classement.</div>';
 
   // présence
-  const total = db.joueurs.length || 1;
-  const pres = db.presences.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5);
-  $('#dashPresence').innerHTML = pres.length ? pres.map(p => {
-    // Dashboard: compter à partir des statuts reçus de Supabase, pas du cache presents.
-    const nbPresentsDashboard = db.joueurs.filter(j => {
-      const st = statutDe(p, j.id);
-      return st === 'present' || st === 'retard';
-    }).length;
-    return `
-    <div class="mini-row">
-      <div class="m-l"><b>${fr(p.date)}</b><span class="m-sub">${esc(p.label || 'Séance')}</span></div>
-      <div class="m-r">${nbPresentsDashboard}/${total} <span class="hint">${pct(nbPresentsDashboard, total)}%</span></div>
-    </div>`;
-  }).join('') : '<div class="hint">Aucune feuille de présence.</div>';
+  const pres = db.presences.slice().sort((a,b)=>(b.date+' '+(b.sessionTime||'')).localeCompare(a.date+' '+(a.sessionTime||''))).slice(0,5);
+  $('#dashPresence').innerHTML=pres.length?pres.map(p=>{
+    const c=attendanceSummary(p);
+    return `<div class="mini-row"><div class="m-l"><b>${fr(p.date)}</b><span class="m-sub">${esc(p.label||'Séance')}</span></div><div class="m-r">${c.presence}/${c.total} <span class="hint">${attendanceRate(c.presence,c.total)}</span></div></div>`;
+  }).join(''):'<div class="hint">Aucune feuille de présence.</div>';
 
   // Les mêmes règles alimentent le compteur local et le centre de pilotage.
   if(pilotageAutorise()){
@@ -9348,14 +9343,14 @@ function rapGeneral() {
   const aggPres = {};
   db.joueurs.forEach(j => { aggPres[j.id] = cpt(j.id); });
   const presTot = db.joueurs.reduce((s, j) => s + aggPres[j.id].presence, 0);
-  const presPos = seances * db.joueurs.length;
+  const presPos = db.joueurs.reduce((s,j)=>s+aggPres[j.id].total,0);
   const tauxPres = pct(presTot, presPos);
   const totManquees = db.joueurs.reduce((s, j) => s + aggPres[j.id].injustifiee + aggPres[j.id].excusee
     + aggPres[j.id].examinee + aggPres[j.id].blessee, 0);
   const totBless = db.joueurs.reduce((s, j) => s + aggPres[j.id].blessee, 0);
   const totInj = db.joueurs.reduce((s, j) => s + aggPres[j.id].injustifiee, 0);
   const fauteux = db.joueurs.map(j => ({ j, a: agg[j.id] })).sort((x, y) => moy(y.a.fp, y.a.mj) - moy(x.a.fp, x.a.mj));
-  const toutes = db.presences.map(p => ({ p, abs: db.joueurs.filter(j => !p.presents.includes(j.id)) }));
+  const toutes = db.presences.map(p => ({ p, abs: db.joueurs.filter(j => ['excusee','injustifiee','examinee','blessee'].includes(statutDe(p,j.id))) }));
   const absent = db.joueurs.map(j => {
     const c = aggPres[j.id];
     const manquees = c.injustifiee + c.excusee + c.examinee + c.blessee;
@@ -9397,13 +9392,13 @@ function rapGeneral() {
   h += '<p>Deux points de vigilance ressortent du suivi individuel. La gestion des fautes d\'abord : ' +
     (fauteux.length && fauteux[0].a.mj ? '<b>' + esc(fauteux[0].j.nom) + '</b> cumule ' + nb(moy(fauteux[0].a.fp, fauteux[0].a.mj)) +
       ' fautes par match, au-delà du seuil de 4 qui expose à une sortie prématurée.' : 'aucune donnée de faute suffisante pour conclure') +
-    '. L\'assiduité ensuite : ' + (seances ? '<b>' + esc(absent[0].j.nom) + '</b> totalise ' + absent[0].nInj +
-      ' absence(s) injustifiée(s) sur ' + seances + ' séances, soit ' + nb(absent[0].taux) +
+    '. L\'assiduité ensuite : ' + (seances&&absent.length&&absent[0].c.total ? '<b>' + esc(absent[0].j.nom) + '</b> totalise ' + absent[0].nInj +
+      ' absence(s) injustifiée(s) sur ' + absent[0].c.total + ' pointages, soit ' + nb(absent[0].taux) +
       ' % de présence' + (absent[0].nBless ? ' (dont ' + absent[0].nBless + ' séance(s) pour blessure, non comptées comme absences)' : '') +
       '.' : 'aucune feuille de présence enregistrée') + '</p>';
 
   h += '<h2>3. Présences aux séances</h2><p>' + seances + ' séance(s) ont été suivies, soit ' + presTot +
-    ' présences effectives (présente ou en retard) sur ' + presPos + ' attendues : un taux global de ' + nb(tauxPres) +
+    ' présences effectives (présente ou en retard) sur ' + presPos + ' pointages renseignés : un taux global de ' + nb(tauxPres) +
     ' %. Sur la période, le groupe totalise ' + totManquees + ' séance(s) manquée(s), dont ' + totBless +
     ' pour blessure et ' + totInj + ' sans justification. Ce taux est l\'indicateur le plus prédictif de la '
     + 'progression du groupe sur la durée.</p>';
@@ -9418,7 +9413,7 @@ function rapGeneral() {
         '<span class="num">' + nBless + '</span>',
         '<span class="num">' + nInj + '</span>',
         '<span class="num">' + nRetard + '</span>',
-        '<span class="num ' + clPct(taux) + '">' + nb(taux) + ' %</span>'];
+        '<span class="num ' + clPct(taux) + '">' + attendanceRate(c.presence,c.total) + '</span>'];
     }));
   h += '<p style="font-size:9pt;color:#6B7280">« Matchs joués » compte les rencontres avec feuille de marque '
     + 'renseignée ; « séances manquées » rassemble les blessures et les absences, deux choses qui ne se comparent pas. '
@@ -9810,12 +9805,11 @@ const ORDRE_STATUTS = ['present', 'retard', 'blessee', 'excusee', 'injustifiee',
 function compteAssiduite(jid) {
   const c = { present: 0, retard: 0, blessee: 0, excusee: 0, injustifiee: 0, examinee: 0 };
   db.presences.forEach(p => {
-    if (!p.statuts) return;
-    const st = p.statuts[jid];
+    const st = statutDe(p,jid);
     if (st && c[st] !== undefined) c[st]++;
   });
   c.presence = c.present + c.retard;          // présence effective (retard inclus)
-  c.total = db.presences.length;
+  c.total = ORDRE_STATUTS.reduce((n,k)=>n+c[k],0);
   c.taux = pct(c.presence, c.total);
   return c;
 }
@@ -9829,7 +9823,7 @@ function rapAssiduite() {
   db.joueurs.forEach(j => { agg[j.id] = compteAssiduite(j.id); });
   const val = (k) => db.joueurs.reduce((s, j) => s + agg[j.id][k], 0);
   const presTot = val('presence');
-  const taux = pct(presTot, N * db.joueurs.length);
+  const pointages=val('total'),taux=pct(presTot,pointages);
   const moyInj = db.joueurs.length ? Math.round(val('injustifiee') / db.joueurs.length * 10) / 10 : 0;
 
   let h = kpiHTML([[N, 'Séances suivies'], [nb(taux) + ' %', 'Taux de présence global'],
@@ -9837,7 +9831,7 @@ function rapAssiduite() {
 
   h += '<h2>1. Ce que disent les chiffres</h2>';
   h += tabHTML(['Indicateur', 'Valeur', 'Lecture'], [
-    ['Présences effectives (présente + retard)', '<span class="num">' + presTot + '</span>', 'sur ' + (N * db.joueurs.length) + ' présences attendues'],
+    ['Présences effectives (présente + retard)', '<span class="num">' + presTot + '</span>', 'sur ' + pointages + ' pointages renseignés'],
     ['Taux de présence global', '<span class="num">' + nb(taux) + ' %</span>', 'moyenne des ' + db.joueurs.length + ' joueuses'],
     ['Absences injustifiées', '<span class="num">' + val('injustifiee') + '</span>', 'premier motif d\'absence du groupe'],
     ['Absences excusées', '<span class="num">' + val('excusee') + '</span>', 'prévenues à l\'avance'],
@@ -9870,7 +9864,7 @@ function rapAssiduite() {
         '<span class="num">' + c.injustifiee + '</span>',
         '<span class="num">' + c.excusee + '</span>',
         '<span class="num">' + c.retard + '</span>',
-        '<span class="num ' + couleurTaux(c.taux) + '">' + nb(c.taux) + ' %</span>'];
+        '<span class="num ' + couleurTaux(c.taux) + '">' + attendanceRate(c.presence,c.total) + '</span>'];
     }));
   h += '<p class="hint">« Matchs joués » compte les rencontres où la joueuse a une feuille de marque renseignée ; '
     + '« séances manquées » compte les entraînements et rassemblements, dont les blessures. Les deux chiffres '
@@ -9887,7 +9881,7 @@ function rapAssiduite() {
       const note = c.blessee ? 'Elle a aussi manqué ' + c.blessee + ' séance(s) pour blessure.'
         : (c.retard ? 'Elle compte également ' + c.retard + ' retard(s).' : 'Aucun motif médical : ce sont des absences de choix.');
       h += '<div class="box"><p style="margin:0"><b>' + esc(j.nom) + '</b> (n°' + (j.num || '—') + ') — '
-        + c.injustifiee + ' absences injustifiées sur ' + N + ' séances, soit ' + nb(c.taux) + ' % de présence. '
+        + c.injustifiee + ' absences injustifiées sur ' + c.total + ' pointages, soit ' + nb(c.taux) + ' % de présence. '
         + esc(note) + '</p></div>';
     });
   } else h += '<p>Aucune joueuse ne cumule vingt absences injustifiées ou plus.</p>';
@@ -9899,11 +9893,11 @@ function rapAssiduite() {
       + 'manque d\'engagement. <b>' + esc(pire.nom) + '</b> en cumule le plus grand nombre, avec ' + agg[pire.id].blessee
       + ' séance(s). Ces lignes ne doivent pas être reprochées aux joueuses.</p>';
   }
-  const sous50 = db.joueurs.filter(j => agg[j.id].taux < 50).length, sur90 = db.joueurs.filter(j => agg[j.id].taux >= 90).length;
+  const sous50 = db.joueurs.filter(j => agg[j.id].total&&agg[j.id].taux < 50).length, sur90 = db.joueurs.filter(j => agg[j.id].taux >= 90).length;
   h += '<h2>5. Points de méthode</h2><p>Ces chiffres proviennent des feuilles de présence saisies dans l\'application, '
     + 'du ' + fr(db.presences.slice().sort((a, b) => a.date < b.date ? -1 : 1)[0].date) + ' au '
-    + fr(db.presences.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0].date) + ', soit ' + N + ' séances couvrant chacune '
-    + db.joueurs.length + ' joueuses. ' + sur90 + ' joueuse(s) sont au-dessus de 90 % de présence et ' + sous50
+    + fr(db.presences.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0].date) + ', soit ' + N + ' séances avec '
+    + 'les effectifs renseignés à chaque séance. ' + sur90 + ' joueuse(s) sont au-dessus de 90 % de présence et ' + sous50
     + ' sous 50 % : c\'est l\'écart à traiter. Une joueuse signalée blessée est comptée comme indisponibilité, pas comme absente.</p>';
   imprimer('Rapport d\'assiduité', h);
 }
@@ -9918,13 +9912,13 @@ function rapDetailPresences() {
   h += tabHTML(['Date', 'Séance', 'Prés.', 'Injust.', 'Excus.', 'Examin.', 'Bless.', 'Retard', 'Taux'],
     seances.map(p => {
       const c = { present: 0, retard: 0, blessee: 0, excusee: 0, injustifiee: 0, examinee: 0 };
-      Object.values(p.statuts || {}).forEach(s => { if (c[s] !== undefined) c[s]++; });
-      const eff = c.present + c.retard, tx = pct(eff, tot);
+      Object.assign(c,attendanceSummary(p));
+      const eff = c.present + c.retard, tx = attendanceSummary(p);
       return [fr(p.date), esc(p.label || 'Séance'), '<span class="num">' + eff + '</span>',
         '<span class="num">' + c.injustifiee + '</span>', '<span class="num">' + c.excusee + '</span>',
         '<span class="num">' + c.examinee + '</span>', '<span class="num">' + c.blessee + '</span>',
         '<span class="num">' + c.retard + '</span>',
-        '<span class="num ' + couleurTaux(tx) + '">' + nb(tx) + ' %</span>'];
+        '<span class="num ' + couleurTaux(pct(eff,tx.total)) + '">' + attendanceRate(eff,tx.total) + '</span>'];
     }));
 
   const parMotif = (k) => {
@@ -9971,8 +9965,8 @@ function rapBilanJoueuses(joueuseId) {
   const c = agg[joueuse.id];
   const moyInj = db.joueurs.length
     ? db.joueurs.reduce((s, j) => s + agg[j.id].injustifiee, 0) / db.joueurs.length : 0;
-  const moyTaux = db.joueurs.length
-    ? db.joueurs.reduce((s, j) => s + agg[j.id].taux, 0) / db.joueurs.length : 0;
+  const inscrits=db.joueurs.filter(j=>agg[j.id].total);
+  const moyTaux=inscrits.length?inscrits.reduce((sum,j)=>sum+agg[j.id].taux,0)/inscrits.length:0;
   const moyRetards = db.joueurs.length
     ? db.joueurs.reduce((s, j) => s + agg[j.id].retard, 0) / db.joueurs.length : 0;
 
@@ -9986,7 +9980,7 @@ function rapBilanJoueuses(joueuseId) {
   let h = kpiHTML([
     [N, 'Séances de la période'],
     [c.presence, 'Présences de la joueuse'],
-    [nb(c.taux) + ' %', 'Taux de présence'],
+    [attendanceRate(c.presence,c.total), 'Taux de présence'],
     [c.injustifiee, 'Absences injustifiées']
   ]);
   h += '<h2>Fiche individuelle</h2><p>Situation personnelle de la joueuse sur la période, avec comparaison aux moyennes du groupe. '
@@ -9994,7 +9988,7 @@ function rapBilanJoueuses(joueuseId) {
   h += '<h3>' + esc(joueuse.nom) + ' — n°' + (joueuse.num || '—') + ', '
     + esc(joueuse.poste || 'poste non renseigné') + '</h3>';
   h += '<p>Elle a joué <b>' + mm + ' match(s)</b> sur les ' + db.matchs.length + ' rencontres de la période. '
-    + 'Aux entraînements, sur ' + N + ' séances, elle était présente <b>' + c.presence + ' fois</b> '
+    + 'Aux entraînements, sur ' + c.total + ' pointages renseignés, elle était présente <b>' + c.presence + ' fois</b> '
     + '(taux de <b>' + nb(c.taux) + ' %</b>), dont ' + c.retard + ' fois en retard. '
     + 'Elle a manqué <b>' + (c.injustifiee + c.excusee + c.examinee + c.blessee) + ' séance(s)</b> : '
     + c.injustifiee + ' sans justification, ' + c.excusee + ' excusée(s)'
@@ -10002,7 +9996,8 @@ function rapBilanJoueuses(joueuseId) {
     + ', et ' + c.blessee + ' pour blessure — ces dernières ne sont pas des absences disciplinaires.</p>';
 
   const rem = [];
-  if (c.taux >= moyTaux + 5) {
+  if(!c.total){rem.push('aucun pointage renseigné : aucune conclusion sur l’assiduité');}
+  else if (c.taux >= moyTaux + 5) {
     rem.push('taux de présence supérieur à la moyenne du groupe (' + nb(c.taux) + ' % contre ' + nb(moyTaux) + ' %)');
   } else if (c.taux <= moyTaux - 5) {
     rem.push('taux de présence inférieur à la moyenne du groupe (' + nb(c.taux) + ' % contre ' + nb(moyTaux) + ' %)');
@@ -10018,13 +10013,13 @@ function rapBilanJoueuses(joueuseId) {
   }
   if (c.blessee >= 5) rem.push(c.blessee + ' séances d’indisponibilité pour blessure : ce n’est pas une absence disciplinaire');
   if (c.retard >= Math.max(2, moyRetards + 1)) rem.push(c.retard + ' retards : revoir l’heure d’arrivée avec elle');
-  if (c.taux >= 95) rem.push('présence exemplaire, à saluer devant le groupe');
+  if (c.total&&c.taux >= 95) rem.push('présence exemplaire, à saluer devant le groupe');
   h += '<div class="box"><b>À retenir :</b> ' + esc(rem.join(' ; ')) + '.</div>';
 
   const manquees = [];
   db.presences.forEach(p => {
-    const st = (p.statuts || {})[joueuse.id];
-    if (!st || st === 'present' || st === 'retard') return;
+    const st = statutDe(p,joueuse.id);
+    if (!['blessee','injustifiee','excusee','examinee'].includes(st)) return;
     manquees.push({ date: p.date, motif: st, label: p.label || '' });
   });
   manquees.sort((x, y) => x.date < y.date ? -1 : 1);
@@ -10037,16 +10032,16 @@ function rapBilanJoueuses(joueuseId) {
     });
     h += '</div>';
   } else {
-    h += '<p><b>Aucune séance manquée</b> sur la période : présence complète aux entraînements.</p>';
+    h += '<p><b>Aucune séance manquée renseignée</b> sur la période. Les pointages non renseignés ne sont pas assimilés à une présence ou une absence.</p>';
   }
 
   const retards = [];
-  db.presences.forEach(p => { if ((p.statuts || {})[joueuse.id] === 'retard') retards.push(p.date); });
+  db.presences.forEach(p => { if (statutDe(p,joueuse.id) === 'retard') retards.push(p.date); });
   if (retards.length) h += '<p><b>Ses ' + retards.length + ' retard(s) :</b> ' + retards.map(fr).join(', ') + '.</p>';
 
   h += '<h2>Comparaison avec le groupe</h2>';
   h += tabHTML(['Indicateur', 'Joueuse', 'Moyenne du groupe'], [
-    ['Taux de présence', '<span class="num">' + nb(c.taux) + ' %</span>', '<span class="num">' + nb(moyTaux) + ' %</span>'],
+    ['Taux de présence', '<span class="num">' + attendanceRate(c.presence,c.total) + '</span>', '<span class="num">' + (inscrits.length?nb(moyTaux)+' %':'—') + '</span>'],
     ['Absences injustifiées', '<span class="num">' + c.injustifiee + '</span>', '<span class="num">' + nb(moyInj) + '</span>'],
     ['Retards', '<span class="num">' + c.retard + '</span>', '<span class="num">' + nb(moyRetards) + '</span>']
   ]);
@@ -11950,16 +11945,18 @@ async function syncChargerTout() {
     (presences || []).forEach(a => { (parSeance[a.session_id] = parSeance[a.session_id] || []).push(a); });
     const MAP_ST = { present: 'present', late: 'retard', injured: 'blessee',
                      absent_justified: 'excusee', absent_unjustified: 'injustifiee' };
+    const localDrafts=db.presences.filter(p=>p.draft&&queueSameScope(p.draftScope,c));
     db.presences = (seances || []).map(s => {
       const statuts = {}, minutes = {};
       (parSeance[s.id] || []).forEach(a => {
-        statuts[a.player_id] = MAP_ST[a.status] || 'excusee';
+        if(Object.hasOwn(MAP_ST,a.status))statuts[a.player_id] = MAP_ST[a.status];
         if (a.minutes_late) minutes[a.player_id] = a.minutes_late;
       });
-      return { id: s.id, date: s.session_date, label: s.session_type || '', sessionTime: s.session_time || '',
+      return { id: s.id, date: s.session_date, label: s.session_type || '', sessionTime: s.session_time || '', draft:false,
                statuts: statuts, minutes: minutes,
                presents: Object.keys(statuts).filter(k => statuts[k] === 'present' || statuts[k] === 'retard') };
     }).reverse();
+    for(const draft of localDrafts)if(!db.presences.some(p=>p.id===draft.id))db.presences.push(draft);
 
     const dejaLa = {};
     db.matchs.forEach(x => { if (x.supabaseId) dejaLa[x.supabaseId] = x; });
@@ -12052,7 +12049,7 @@ async function syncChargerTout() {
    ========================================================= */
 function syncWriteScope(){return estJoueuse()||estKine()?null:syncReadScope();}
 function queueEntityKey(a){
-  if(a.type==='feuille')return 'feuille:'+a.date+':'+String(a.sessionTime||'').slice(0,5)+':'+String(a.label||'');
+  if(a.type==='feuille')return 'feuille:'+(a.sessionId||a.clientId||(a.date+':'+String(a.sessionTime||'').slice(0,5)+':'+String(a.label||'')));
   if(a.type==='match')return 'match:'+String(a.match?.id||a.match?.supabaseId||((a.match?.date||'')+':'+(a.match?.adv||'')));
   if(a.type==='archiver_match')return 'match:'+String(a.matchId||a.supabaseId);
   return String(a.type||'');
@@ -12082,9 +12079,20 @@ function syncAttendanceConfirmed(expected,actual){
   const by=new Map((actual||[]).map(x=>[String(x.player_id),x]));
   return expected.every(x=>{const row=by.get(String(x.player_id));return row&&row.status===x.status&&Number(row.minutes_late||0)===Number(x.minutes_late||0);});
 }
+function attendanceSessionTarget(rows,action){
+ const exact=rows.filter(x=>String(x.session_time||'').slice(0,5)===String(action.sessionTime||'').slice(0,5)&&String(x.session_type||'')===String(action.label||'Entraînement'));
+ const id=action.sessionId||action.clientId;
+ const existing=id&&rows.find(x=>String(x.id)===String(id));
+ if(existing){if(exact.some(x=>x.id!==existing.id))throw Error('Une autre séance utilise déjà cette heure et ce thème.');return {existing};}
+ if(action.sessionId)throw Error('Séance originale introuvable : aucun autre pointage modifié.');
+ if(action.clientId&&ldUuid(action.clientId)){if(exact.length)throw Error('Séance déjà existante à cette heure et avec ce thème : ouvrir la feuille existante.');return {existing:null};}
+ if(exact.length===1)return {existing:exact[0]};
+ if(rows.length)throw Error('Ancienne saisie ambiguë : choisir la séance exacte avant de réessayer.');
+ return {existing:null};
+}
 async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux, sessionTime, options={}) {
   const c=options.scope||syncWriteScope();
-  const action={type:'feuille',date,label,statuts:JSON.parse(JSON.stringify(statuts||{})),minutes:JSON.parse(JSON.stringify(minutes||{})),sessionTime};
+  const action={type:'feuille',date,label,statuts:JSON.parse(JSON.stringify(statuts||{})),minutes:JSON.parse(JSON.stringify(minutes||{})),sessionTime,sessionId:options.sessionId||null,clientId:options.clientId||null};
   statuts=action.statuts;minutes=action.minutes;
   let pending;try{pending=queuePrepare(action,c,options);}catch(e){return {erreur:e.message};}
   if(pending.hold)return {local:true};
@@ -12094,33 +12102,26 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
     // Recherche dans le périmètre exact club + équipe + date (une séance du planning peut avoir été supprimée).
     let seances = await syncScopedTable(c,'sessions?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&session_date=eq.' + date + '&select=id,session_time,session_type');
     let sid;
-    if (seances && seances.length) {
-      // Choisir la séance correspondant à l'heure/thème saisis si possible.
-      const cible = (seances || []).find(x =>
-        (!sessionTime || String(x.session_time || '').slice(0,5) === String(sessionTime).slice(0,5)) &&
-        (!label || String(x.session_type || '') === String(label))) || seances[0];
-      sid = cible.id;
-      if (sessionTime || label) await syncScopedTable(c,'sessions?id=eq.' + sid + '&club_id=eq.'+c.club+'&team_id=eq.'+c.team, { method: 'PATCH', body: JSON.stringify({ session_time: sessionTime || null, session_type: label || 'Entraînement' }) });
-    } else {
-      const cree = await syncScopedTable(c,'sessions', {
-        method: 'POST',
-        body: JSON.stringify([{ session_date: date, session_type: label || 'Entraînement', session_time: sessionTime || null,
-                                created_by: c.uid, club_id: c.club, team_id: c.team }])
-      });
-      sid = cree && cree[0] && cree[0].id;
-      // Si la réponse de création ne contient pas l'ID, relire la séance créée.
-      if (!sid) {
-        const relue = await syncScopedTable(c,'sessions?club_id=eq.' + c.club + '&team_id=eq.' + c.team + '&session_date=eq.' + date + '&select=id,session_time,session_type');
-        const cible = (relue || []).find(x => String(x.session_time || '').slice(0,5) === String(sessionTime || '').slice(0,5) && String(x.session_type || '') === String(label || 'Entraînement'));
-        sid = cible && cible.id;
+    const choice=attendanceSessionTarget(seances||[],action);
+    if(choice.existing){
+      sid=choice.existing.id;
+      if(String(choice.existing.session_time||'').slice(0,5)!==String(sessionTime||'').slice(0,5)||String(choice.existing.session_type||'')!==String(label||'Entraînement')){
+        const updated=await syncScopedTable(c,'sessions?id=eq.'+sid+'&club_id=eq.'+c.club+'&team_id=eq.'+c.team,{method:'PATCH',body:JSON.stringify({session_time:sessionTime||null,session_type:label||'Entraînement'})});
+        if(!Array.isArray(updated)||updated.length!==1||updated[0].id!==sid)throw Error('Modification de séance non confirmée.');
       }
+    }else{
+      const payload={session_date:date,session_type:label||'Entraînement',session_time:sessionTime||null,created_by:c.uid,club_id:c.club,team_id:c.team};
+      if(ldUuid(action.clientId))payload.id=action.clientId;
+      const cree=await syncScopedTable(c,'sessions',{method:'POST',body:JSON.stringify([payload])});
+      sid=cree?.[0]?.id;
+      if(!sid)throw Error('Création de séance non confirmée : réessayer la saisie en attente.');
     }
     if (!sid) throw new Error('Supabase n’a pas retourné l’identifiant de la séance.');
     // 2. Mise à jour idempotente : aucun effacement massif des pointages existants.
     const REV = { present: 'present', retard: 'late', blessee: 'injured',
                   excusee: 'absent_justified', injustifiee: 'absent_unjustified', examinee: 'absent_justified' };
-    const lignes = Object.keys(statuts || {}).map(pid => ({
-      session_id: sid, player_id: pid, status: REV[statuts[pid]] || 'absent_unjustified',
+    const lignes = Object.keys(statuts || {}).filter(pid=>Object.hasOwn(REV,statuts[pid])).map(pid => ({
+      session_id: sid, player_id: pid, status: REV[statuts[pid]],
       minutes_late: num((minutes || {})[pid], 0), club_id: c.club
     }));
     if (lignes.length) {
@@ -12365,7 +12366,7 @@ async function syncViderFile(manuel,joueursSeulement=false){
         const opts={scope:g,retry:true};
         try{
           let r;
-          if(a.type==='feuille')r=await syncEnregistrerFeuille(a.date,a.label,a.statuts,a.minutes,true,a.sessionTime,opts);
+          if(a.type==='feuille')r=await syncEnregistrerFeuille(a.date,a.label,a.statuts,a.minutes,true,a.sessionTime,{...opts,sessionId:a.sessionId,clientId:a.clientId});
           else if(a.type==='match')r=await syncEnregistrerMatch(a.match,true,opts);
           else if(a.type==='archiver_match')r=await syncArchiverMatch(a.matchId,a.supabaseId,opts);
           if(!syncReadCurrent(g))break;
@@ -12456,7 +12457,7 @@ async function syncToutEnvoyer() {
     if(!syncReadCurrent(scope))return;
     const f = feuilles[i];
     dire('<b>Feuilles de présence :</b> ' + (i + 1) + ' / ' + feuilles.length + ' — ' + fr(f.date));
-    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true, f.sessionTime,{scope});
+    const r = await syncEnregistrerFeuille(f.date, f.label, f.statuts, f.minutes, true, f.sessionTime,{scope,...attendanceOptions(f)});
     if (r && r.ok) okF++; else err++;
     await new Promise(res => setTimeout(res, 250));
   }

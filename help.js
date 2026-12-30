@@ -31,11 +31,11 @@
           ['Photo','Utilisez le champ de photo de la fiche. Vérifiez l’aperçu et privilégiez une image nette, cadrée et lisible.']
         ]},
         {id:'presences',icon:'✅',title:'4. Séances et pointage des présences',roles:['coach','manager','admin'],items:[
-          ['Créer une séance','Ouvrez « Planning » ou « Présences » selon le parcours disponible, ajoutez la séance et renseignez la date, l’heure, la durée et le lieu.'],
+          ['Créer une séance','Dans Présences, choisissez la date puis la séance dans la liste (heure et thème). Nouvelle séance prépare un brouillon séparé : les autres feuilles de la journée restent intactes. Renseignez l’heure et le thème, puis enregistrez.'],
           ['Faire le pointage','Ouvrez la feuille de la séance et sélectionnez pour chaque joueur le statut correspondant : présent, retard, blessé, excusé, injustifié ou autre statut proposé dans l’application.'],
           ['Justificatif et commentaire','Ajoutez une observation et le justificatif lorsqu’un champ est disponible. Vérifiez le statut de chaque joueur avant d’enregistrer la feuille.'],
           ['Vérifier après enregistrement','Attendez le message de confirmation, puis actualisez ou rouvrez la séance. Le nombre de présences doit rester cohérent avec la feuille enregistrée. En cas d’écart, ne ressaisissez pas immédiatement : vérifiez d’abord l’historique.'],
-          ['Taux de présence','Le taux est calculé à partir des présences effectives et du nombre de séances prises en compte. Formule de référence : (présences effectives ÷ séances prises en compte) × 100. Consultez le détail pour comprendre les statuts inclus.']
+          ['Taux de présence','Seuls les pointages renseignés entrent dans le taux : (présences + retards) ÷ pointages renseignés × 100. Une joueuse sans pointage n’est pas déclarée absente. Le bouton Ouvrir de l’historique permet de revoir la séance sans la supprimer. En cas de conflit d’heure et de thème, ouvrez la feuille existante.']
         ]},
         {id:'planning',icon:'📅',title:'5. Planning et calendrier',roles:['coach','manager','admin'],items:[
           ['Consulter le programme','Ouvrez « Planning » ou « Calendrier » pour consulter les entraînements, rencontres et événements visibles dans votre espace.'],
@@ -125,11 +125,11 @@
           ['الصورة','استعمل خانة الصورة في البطاقة. تحقق من المعاينة واختر صورة واضحة ومناسبة.']
         ]},
         {id:'presences',icon:'✅',title:'4. الحصص وتسجيل الحضور',roles:['coach','manager','admin'],items:[
-          ['إنشاء حصة','افتح «البرنامج» أو «الحضور» حسب المسار المتاح، أضف الحصة وحدد التاريخ والوقت والمدة والمكان.'],
+          ['إنشاء حصة','في الحضور اختر التاريخ ثم الحصة من القائمة حسب الساعة والموضوع. زر حصة جديدة ينشئ مسودة منفصلة ويحافظ على باقي حصص اليوم. حدد الساعة والموضوع ثم احفظ.'],
           ['تسجيل الحضور','افتح قائمة الحصة وحدد حالة كل لاعب: حاضر، متأخر، مصاب، غائب بعذر، غائب دون عذر أو أي حالة أخرى متاحة في التطبيق.'],
           ['التبرير والملاحظة','أضف ملاحظة أو وثيقة تبرير عندما تكون الخانة متاحة. راجع حالات جميع اللاعبين قبل حفظ القائمة.'],
           ['التحقق بعد الحفظ','انتظر رسالة تأكيد الحفظ ثم أعد فتح الحصة. يجب أن يبقى عدد الحاضرين مطابقاً للقائمة المحفوظة. عند وجود اختلاف، تحقق من السجل قبل إعادة التسجيل.'],
-          ['نسبة الحضور','تحسب النسبة انطلاقاً من الحضور الفعلي وعدد الحصص المعتمدة. الصيغة: (عدد مرات الحضور الفعلي ÷ عدد الحصص المعتمدة) × 100. راجع التفاصيل لمعرفة الحالات التي تدخل في الحساب.']
+          ['نسبة الحضور','تحتسب النسبة من الحالات المسجلة فقط: (الحضور والتأخر ÷ مجموع الحالات المسجلة) × 100. اللاعب دون تسجيل لا يعتبر غائباً. زر فتح السجل يتيح مراجعة الحصة دون حذفها. عند تعارض الساعة والموضوع، افتح الحصة الموجودة.']
         ]},
         {id:'planning',icon:'📅',title:'5. البرنامج والرزنامة',roles:['coach','manager','admin'],items:[
           ['عرض البرنامج','افتح «البرنامج» أو «الرزنامة» لمشاهدة التدريبات والمباريات والأحداث المتاحة في حسابك.'],

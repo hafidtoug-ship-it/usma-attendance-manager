@@ -1067,6 +1067,7 @@ body{isolation:isolate}
             <input id="jEmail" type="email" placeholder="Email du joueur (facultatif)" class="w220" autocomplete="email">
             <button class="primary" id="btnAddJoueur">+ Ajouter</button>
           </div>
+          <div id="joueursEnAttente" class="lm-notice hidden" role="status" style="margin-top:12px"></div>
         </div>
 
         <div class="panel">
@@ -2854,27 +2855,46 @@ document.addEventListener('click', e => {
 /* =========================================================
    EFFECTIF
    ========================================================= */
+let joueurBrouillon=null;
 $('#btnAddJoueur').addEventListener('click', async () => {
-  const nom = $('#jNom').value.trim();
-  if (!nom) return toast('Il faut un nom de joueur.', true);
-  const email = String($('#jEmail')?.value || '').trim().toLowerCase();
-  if (email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$/.test(email)) return toast('Adresse email invalide. Vérifie-la ou laisse le champ vide.', true);
-  const numero = Math.max(1, parseInt($('#jNum').value || '0', 10) || 0);
-  if (!numero) return toast('Indique un numéro de maillot.', true);
-  if (db.joueurs.some(j => num(j.num) === numero)) return toast('Ce numéro est déjà utilisé dans cet effectif, y compris les fiches archivées.', true);
-  let license; try { license = licenceTexte($('#jLicence').value); } catch(e) { return toast(e.message, true); }
-  const j = {
-    id: uid(), nom, num: numero, license_number: license, poste: $('#jPoste').value,
-    taille: num($('#jTaille').value, 0), naissance: $('#jNaissance').value,
-    email: email || '', dispo: true, actif: true, note: ''
-  };
-  db.joueurs.push(j);
-  $('#jNom').value = ''; $('#jNum').value = ''; $('#jLicence').value = ''; $('#jTaille').value = ''; $('#jNaissance').value = ''; if ($('#jEmail')) $('#jEmail').value = '';
-  save(); renderEffectif(); renderDashboard();
-  const r = await syncEnregistrerJoueuse(j, true);
-  if (r && r.ok) { renderEffectif(); toast('Joueuse ajoutée et enregistrée dans Supabase.'); }
-  else if (r && r.local) toast('Joueuse ajoutée sur cet appareil ; synchronisation à la reconnexion.');
-  else toast('Joueuse ajoutée localement, envoi impossible : ' + ((r && r.erreur) || 'erreur'), true);
+  const c=joueurScope();
+  if(!c)return toast('Connecte-toi avec un compte coach ou administrateur de cette équipe.',true);
+  if(joueurBrouillon&&!joueurSameScope(joueurBrouillon.scope,c))return toast('Le club ou le compte a changé. Reprends la fiche en attente dans son équipe.',true);
+  const nom=$('#jNom').value.trim();
+  if(!nom||nom.length>200)return toast('Indique un nom et prénom (200 caractères maximum).',true);
+  const email=String($('#jEmail')?.value||'').trim().toLowerCase();
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email))return toast('Adresse email invalide. Vérifie-la ou laisse le champ vide.',true);
+  const raw=$('#jNum').value.trim(),numero=Number(raw);
+  if(!raw||!Number.isInteger(numero)||numero<0||numero>99)return toast('Indique un numéro de maillot de 0 à 99.',true);
+  const ancien=joueurBrouillon?.joueuse;
+  if(db.joueurs.some(j=>j.id!==ancien?.id&&num(j.num)===numero))return toast('Ce numéro est déjà utilisé dans cet effectif, y compris les fiches archivées.',true);
+  if(joueursEnAttenteScope(c).some(a=>!a.joueuse.supabase&&a.joueuse.id!==ancien?.id&&Number(a.joueuse.num)===numero))return toast('Une fiche avec ce numéro est déjà en attente. Utilise Corriger la saisie.',true);
+  let license;try{license=licenceTexte($('#jLicence').value);}catch(e){return toast(e.message,true);}
+  const j={...(ancien||{}),id:ancien?.id||uid(),nom,num:numero,license_number:license,poste:$('#jPoste').value,
+    taille:num($('#jTaille').value,0),naissance:$('#jNaissance').value,email:email||'',dispo:true,actif:ancien?.actif!==false,note:ancien?.note||''};
+  // Persist the scoped draft before calling the server; no unconfirmed player is added to the roster.
+  const btn=$('#btnAddJoueur');btn.disabled=true;
+  try{
+    const r=await syncEnregistrerJoueuse(j,true,{scope:c});
+    if(!joueurSameScope(c,joueurScope()))return;
+    joueurBrouillon=null;btn.textContent='+ Ajouter';
+    for(const id of ['jNom','jNum','jLicence','jTaille','jNaissance','jEmail'])$('#'+id).value='';
+    renderEffectif();renderDashboard();
+    if(r.ok)toast('Joueur ajouté et rattaché à l’équipe. Enregistrement confirmé.');
+    else toast('Fiche conservée en attente : '+(r.erreur||'connexion indisponible')+'. Réessaie depuis Effectif.',true);
+  }finally{btn.disabled=false;}
+});
+$('#joueursEnAttente').addEventListener('click',async e=>{
+  const scope=joueurScope();if(!scope)return;
+  if(e.target.closest('[data-retry-players]')){await syncViderFile(true,true);if(joueurSameScope(scope,joueurScope())){renderEffectif();renderDashboard();}return;}
+  const b=e.target.closest('[data-edit-pending-player]');if(!b)return;
+  const a=joueursEnAttenteScope(scope).find(x=>x.joueuse.id===b.dataset.editPendingPlayer&&!x.joueuse.supabase);
+  if(!a)return;
+  if(!a.scope&&!confirm('Reprendre cette ancienne fiche dans '+(organisationCourante.teamName||organisationCourante.clubName||'l’équipe active')+' ?'))return;
+  joueurBrouillon={joueuse:{...a.joueuse},scope};
+  const j=a.joueuse;
+  for(const [id,v] of Object.entries({jNom:j.nom,jNum:j.num,jLicence:j.license_number,jTaille:j.taille,jNaissance:j.naissance,jEmail:j.email,jPoste:j.poste}))$('#'+id).value=v??'';
+  $('#btnAddJoueur').textContent='Réessayer l’ajout';$('#jNom').focus();
 });
 $('#filtreEffectif').addEventListener('input', renderEffectif);
 $('#teamPhotoUrl').addEventListener('change', e => { const u=String(e.target.value||'').trim(); if(u && !/^https?:\/\//i.test(u)){toast('URL de photo invalide (http/https).',true);e.target.value=db.teamPhotoUrl||'';return;} db.teamPhotoUrl=u; const im=$('#teamPhotoPreview'); im.src=u; im.style.display=u?'block':'none'; principalProgrammer(); });
@@ -2884,6 +2904,7 @@ document.getElementById('btnCentralAssignAdmin')?.addEventListener('click', cent
 document.getElementById('brandingTeamPhoto')?.addEventListener('change', e => { const file=e.target.files && e.target.files[0]; if(!file)return; const preview=document.getElementById('brandingTeamPreview'); if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block';} televerserPhotoEquipe(file,e.target); });
 
 function renderEffectif() {
+  renderJoueursEnAttente();
   const f = $('#filtreEffectif').value.toLowerCase().trim();
   const list = db.joueurs.filter(j => !f || j.nom.toLowerCase().includes(f) || j.poste.toLowerCase().includes(f) || String(j.num).includes(f) || String(j.license_number ?? '').toLowerCase().includes(f));
   $('#effectifCount').textContent = db.joueurs.length + ' joueur(s) au total';
@@ -11562,7 +11583,7 @@ function espaceCompteActiver(userId) {
   if (actif === uidCompte) return;
   tacticIdentityReset();
   if (actif) {
-    try { localStorage.setItem('coachpro_basket_v1_user_' + actif, JSON.stringify(db)); } catch (e) {}
+    try { localStorage.setItem('coachpro_basket_v1_user_' + actif, JSON.stringify(db)); localStorage.setItem('coachpro_player_pending_'+actif,JSON.stringify(fileAttente.filter(a=>a.type==='joueuse'))); } catch (e) {}
   } else {
     try {
       localStorage.setItem('coachpro_basket_v1_legacy_backup', JSON.stringify(db));
@@ -11576,7 +11597,11 @@ function espaceCompteActiver(userId) {
   localStorage.setItem('coachpro_basket_v1', JSON.stringify(db));
   localStorage.setItem('coachpro_active_user', uidCompte);
   ['coachpro_cal_pending','coachpro_cal_maj','coachpro_principal_pending','coachpro_maj',FILE_ATTENTE].forEach(k => localStorage.removeItem(k));
-  fileAttente = []; syncDispo = false; principalEnChargement = false;
+  try{fileAttente=JSON.parse(localStorage.getItem('coachpro_player_pending_'+uidCompte)||'[]');}catch(e){fileAttente=[];}
+  if(!Array.isArray(fileAttente))fileAttente=[];
+  localStorage.setItem(FILE_ATTENTE,JSON.stringify(fileAttente));
+  joueurBrouillon=null;
+  syncDispo=false;principalEnChargement=false;
 }
 
 const FILE_ATTENTE = 'coachpro_file_attente';
@@ -11591,12 +11616,45 @@ let fileAttente = (function () {
   try { return JSON.parse(localStorage.getItem(FILE_ATTENTE) || '[]'); } catch (e) { return []; }
 })();
 function sauverFile() {
-  try { localStorage.setItem(FILE_ATTENTE, JSON.stringify(fileAttente)); } catch (e) { }
+  try { localStorage.setItem(FILE_ATTENTE, JSON.stringify(fileAttente)); const owner=localStorage.getItem('coachpro_active_user');if(owner)localStorage.setItem('coachpro_player_pending_'+owner,JSON.stringify(fileAttente.filter(a=>a.type==='joueuse'))); } catch (e) { }
   majEtatSync();
 }
 function mettreEnFile(action) {
   fileAttente.push(Object.assign({ ts: Date.now() }, action));
   sauverFile();
+}
+function joueurScope(){
+  try{const c=licenceScope();return c&&!estResponsableEquipe()?c:null;}catch(e){return null;}
+}
+function joueurSameScope(a,b){return !!a&&!!b&&a.uid===b.uid&&a.club===b.club&&a.team===b.team;}
+function joueurLegacyAutorise(c){return !!c&&localStorage.getItem('coachpro_active_user')===c.uid;}
+function joueursEnAttenteScope(c){
+  if(!c)return [];
+  const map=new Map();
+  for(const a of fileAttente||[]){
+    if(a.type!=='joueuse'||!a.joueuse?.id||!(a.scope?joueurSameScope(a.scope,c):joueurLegacyAutorise(c)))continue;
+    map.set(a.joueuse.id,a);
+  }
+  return [...map.values()];
+}
+function mettreJoueurEnAttente(j,c){
+  // Persist a copy, not a mutable reference to the roster.
+  const oldId=j.id;
+  fileAttente=fileAttente.filter(a=>!(a.type==='joueuse'&&a.joueuse?.id===oldId&&(a.scope?joueurSameScope(a.scope,c):joueurLegacyAutorise(c))));
+  fileAttente.push({type:'joueuse',joueuse:{...j},scope:{...c},ts:Date.now()});sauverFile();
+}
+function retirerJoueurEnAttente(id,c){
+  fileAttente=fileAttente.filter(a=>!(a.type==='joueuse'&&a.joueuse?.id===id&&joueurSameScope(a.scope,c)));
+  sauverFile();
+}
+function renderJoueursEnAttente(){
+  const box=$('#joueursEnAttente');if(!box)return;
+  const c=joueurScope(),items=joueursEnAttenteScope(c);
+  box.classList.toggle('hidden',!items.length);
+  if(!items.length){box.innerHTML='';return;}
+  box.innerHTML='<b>'+items.length+' fiche(s) en attente de synchronisation</b><p class="hint">Les anciennes saisies sont conservées. Elles ne sont pas confirmées par le club. Vérifie l’équipe, puis réessaie.</p>'+
+    items.map(a=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0"><span>'+esc(a.joueuse.nom)+' · n° '+esc(a.joueuse.num)+(a.scope?'':' · ancienne saisie')+'</span>'+(!a.joueuse.supabase?'<button class="ghost sm" type="button" data-edit-pending-player="'+esc(a.joueuse.id)+'">Corriger la saisie</button>':'')+'</div>').join('')+
+    '<button class="primary sm" type="button" data-retry-players>Synchroniser les fiches en attente</button>';
 }
 function majEtatSync(texte) {
   const el = document.getElementById('syncEtat');
@@ -11891,53 +11949,66 @@ async function syncEnregistrerFeuille(date, label, statuts, minutes, silencieux,
 /* =========================================================
    ÉCRITURE : effectif — archivage réversible, historique conservé
    ========================================================= */
-async function syncEnregistrerJoueuse(j, silencieux) {
-  if (!j) return { erreur: 'Fiche joueuse manquante' };
-  if (typeof estConnecte !== 'function' || !estConnecte()) {
-    mettreEnFile({ type: 'joueuse', joueuse: j });
-    return { local: true };
-  }
-  try {
-    const payload = {
-      player_number: Math.max(1, parseInt(j.num || '1', 10) || 1),
-      full_name: String(j.nom || '').trim(),
-      position: j.poste || null,
-      email: String(j.email || '').trim().toLowerCase() || null,
-      club_id: CLUB_ID,
-      is_active: j.actif !== false
-    };
-    if (!payload.full_name) throw new Error('Le nom de la joueuse est obligatoire.');
-    let pid = j.supabase ? j.id : null;
-    if (pid) {
-      await sbTable('players?id=eq.' + pid, { method: 'PATCH', body: JSON.stringify(payload) });
-    } else {
-      // La licence est incluse uniquement à la création. Les modifications des autres champs ne l'écrasent jamais.
+async function syncEnregistrerJoueuse(j, silencieux, options={}) {
+  if(!j)return {erreur:'Fiche joueuse manquante'};
+  const c=options.scope||joueurScope();
+  if(!joueurSameScope(c,joueurScope()))return {erreur:'Aucun accès à cette équipe'};
+  const oldId=j.id;
+  mettreJoueurEnAttente(j,c);
+  try{
+    const numero=Number(j.num);
+    if(j.num==null||String(j.num).trim()===''||!Number.isInteger(numero)||numero<0||numero>99)throw Error('Numéro de maillot invalide (0 à 99).');
+    const payload={player_number:numero,full_name:String(j.nom||'').trim(),position:j.poste||null,club_id:c.club,is_active:j.actif!==false};
+    if(Object.prototype.hasOwnProperty.call(j,'email'))payload.email=String(j.email||'').trim().toLowerCase()||null;
+    if(!payload.full_name)throw Error('Le nom de la joueuse est obligatoire.');
+    let pid=j.supabase?j.id:null;
+    if(pid){
+      // Only update a player already linked to this team.
+      if(!ldUuid(pid))throw Error('Fiche non synchronisée.');
+      const membres=await sbTable('team_members?team_id=eq.'+c.team+'&player_id=eq.'+pid+'&member_role=eq.player&select=id');
+      if(!joueurSameScope(c,joueurScope()))return {erreur:'Équipe changée'};
+      if(!Array.isArray(membres)||membres.length!==1)throw Error('Fiche non liée à cette équipe.');
+      const rows=await sbTable('players?id=eq.'+pid+'&club_id=eq.'+c.club+'&select=id',{method:'PATCH',body:JSON.stringify(payload)});
+      if(!joueurSameScope(c,joueurScope()))return {erreur:'Équipe changée'};
+      if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==pid)throw Error('Modification non confirmée.');
+      const current=db.joueurs.find(x=>x.id===pid);if(current){current.num=payload.player_number;current.nom=payload.full_name;current.poste=payload.position||'';current.actif=payload.is_active;if(Object.prototype.hasOwnProperty.call(payload,'email'))current.email=payload.email||'';}
+    }else{
+      // The RPC creates and attaches atomically, never returns an orphan record.
       payload.license_number = licenceTexte(j.license_number);
-      const created = await sbTable('players', { method: 'POST', body: JSON.stringify([payload]) });
-      if (!created || !created[0] || !created[0].id) throw new Error('Supabase n’a pas retourné l’identifiant de la joueuse.');
-      pid = created[0].id;
-      const oldId = j.id;
-      j.id = pid; j.supabase = true;
-      // Références locales : garder les historiques en les rattachant au nouvel UUID.
-      (db.presences || []).forEach(f => {
-        if (f.statuts && Object.prototype.hasOwnProperty.call(f.statuts, oldId)) { f.statuts[pid] = f.statuts[oldId]; delete f.statuts[oldId]; }
-        if (f.minutes && Object.prototype.hasOwnProperty.call(f.minutes, oldId)) { f.minutes[pid] = f.minutes[oldId]; delete f.minutes[oldId]; }
-        if (Array.isArray(f.presents)) f.presents = f.presents.map(x => x === oldId ? pid : x);
+      const created=await sbTable('rpc/coachpro_create_team_player',{method:'POST',body:JSON.stringify({
+        p_club:c.club,p_team:c.team,p_client_key:String(oldId),p_number:payload.player_number,p_name:payload.full_name,
+        p_position:payload.position,p_email:payload.email||null,p_license:payload.license_number,p_active:payload.is_active
+      })});
+      if(!joueurSameScope(c,joueurScope()))return {erreur:'Équipe changée'};
+      if(!created||!ldUuid(created.id))throw Error('Création non confirmée par Supabase.');
+      pid=created.id;
+      // Preserve historical references for a previously unsynchronised local id, without altering unrelated entries.
+      (db.presences||[]).forEach(f=>{
+        for(const k of ['statuts','minutes'])if(f[k]&&Object.prototype.hasOwnProperty.call(f[k],oldId)){
+          if(!Object.prototype.hasOwnProperty.call(f[k],pid))f[k][pid]=f[k][oldId];delete f[k][oldId];
+        }
+        if(Array.isArray(f.presents))f.presents=[...new Set(f.presents.map(x=>x===oldId?pid:x))];
       });
-      (db.matchs || []).forEach(m => { if (m.stats && m.stats[oldId]) { m.stats[pid] = m.stats[oldId]; delete m.stats[oldId]; } });
-      Object.keys(db.stats || {}).forEach(k => { if (db.stats[k] && db.stats[k][oldId]) { db.stats[k][pid] = db.stats[k][oldId]; delete db.stats[k][oldId]; } });
+      (db.matchs||[]).forEach(m=>{
+        if(m.stats&&m.stats[oldId]){if(!m.stats[pid])m.stats[pid]=m.stats[oldId];delete m.stats[oldId];}
+        const sel=m.selection;
+        if(sel){for(const k of ['convoquees','presentes'])if(Array.isArray(sel[k]))sel[k]=[...new Set(sel[k].map(x=>x===oldId?pid:x))];
+          if(sel.motifs&&Object.prototype.hasOwnProperty.call(sel.motifs,oldId)){if(!Object.prototype.hasOwnProperty.call(sel.motifs,pid))sel.motifs[pid]=sel.motifs[oldId];delete sel.motifs[oldId];}}
+      });
+      Object.keys(db.stats||{}).forEach(k=>{if(db.stats[k]&&db.stats[k][oldId]){if(!db.stats[k][pid])db.stats[k][pid]=db.stats[k][oldId];delete db.stats[k][oldId];}});
+      const existing=db.joueurs.find(x=>x.id===pid);
+      const local=db.joueurs.find(x=>x.id===oldId);
+      if(existing){if(local&&local!==existing)db.joueurs=db.joueurs.filter(x=>x!==local);}
+      else if(local)Object.assign(local,j,{id:pid,supabase:true,license_number:created.license_number??null});
+      else db.joueurs.push({...j,id:pid,supabase:true,license_number:created.license_number??null});
     }
-    const membres = await sbTable('team_members?team_id=eq.' + TEAM_ID + '&player_id=eq.' + pid + '&select=id');
-    if (!membres || !membres.length) {
-      await sbTable('team_members', { method: 'POST', body: JSON.stringify([{ team_id: TEAM_ID, player_id: pid, member_role: 'player' }]) });
-    }
-    if (!silencieux) majEtatSync('Fiche de ' + j.nom + ' enregistrée.');
+    retirerJoueurEnAttente(oldId,c);
+    if(!silencieux)majEtatSync('Fiche de '+j.nom+' enregistrée.');
     save(true);
-    return { ok: true, id: pid };
-  } catch (e) {
-    mettreEnFile({ type: 'joueuse', joueuse: j });
-    if (!silencieux) majEtatSync('Fiche joueuse en attente : ' + e.message);
-    return { erreur: e.message };
+    return {ok:true,id:pid};
+  }catch(e){
+    if(joueurSameScope(c,joueurScope())){if(!silencieux)majEtatSync('Fiche joueuse en attente : '+e.message);}
+    return {erreur:e.message};
   }
 }
 
@@ -12037,30 +12108,44 @@ async function syncArchiverMatch(matchId, supabaseIdFourni) {
 /* =========================================================
    REPRISE DE LA FILE D'ATTENTE
    ========================================================= */
-async function syncViderFile(manuel) {
-  if(estKine())return;
-  if (typeof estConnecte !== 'function' || !estConnecte()) {
-    if (manuel) toast('Connecte-toi pour envoyer les données au club.', true);
-    return;
-  }
-  if (!fileAttente.length) { if (manuel) toast('Rien à envoyer : tout est à jour.'); return; }
-  const restant = [];
-  let ok = 0;
-  for (const a of fileAttente.slice()) {
-    try {
-      let resultat = null;
-      if (a.type === 'feuille') resultat = await syncEnregistrerFeuille(a.date, a.label, a.statuts, a.minutes, true, a.sessionTime);
-      else if (a.type === 'match') resultat = await syncEnregistrerMatch(a.match, true);
-      else if (a.type === 'joueuse') resultat = await syncEnregistrerJoueuse(a.joueuse, true);
-      else if (a.type === 'archiver_match') resultat = await syncArchiverMatch(a.matchId, a.supabaseId);
-      else { restant.push(a); continue; }
-      if (resultat && resultat.ok) ok++;
-      else restant.push(a);
-    } catch (e) { restant.push(a); }
-  }
-  fileAttente = restant;
-  sauverFile();
-  if (manuel || ok) toast(ok + ' élément(s) envoyé(s) au club' + (restant.length ? ', ' + restant.length + ' en attente' : '.'));
+let vidageFileEnCours=false;
+async function syncViderFile(manuel,joueursSeulement=false){
+  if(estKine()||estJoueuse()||vidageFileEnCours)return;
+  if(!estConnecte()){if(manuel)toast('Connecte-toi pour envoyer les données au club.',true);return;}
+  if(!fileAttente.length){if(manuel)toast('Rien à envoyer : tout est à jour.');return;}
+  const c=joueurScope(),owner=maSession.user.id;
+  vidageFileEnCours=true;let ok=0;const errors=[];
+  try{
+    const pending=joueursEnAttenteScope(c),legacy=pending.filter(a=>!a.scope);
+    const autoriserLegacy=manuel&&legacy.length&&joueurLegacyAutorise(c)&&confirm('Synchroniser '+legacy.length+' ancienne(s) fiche(s) dans '+(organisationCourante.teamName||organisationCourante.clubName||'l’équipe active')+' ? Vérifie le club avant de confirmer.');
+    for(const a of pending){
+      if(!joueurSameScope(c,joueurScope()))break;
+      if(!a.scope&&!autoriserLegacy)continue;
+      const r=await syncEnregistrerJoueuse({...a.joueuse},true,{scope:c});
+      if(r?.ok)ok++;else if(r?.erreur)errors.push(r.erreur);
+    }
+    if(!joueursSeulement){
+      const snapshot=fileAttente.filter(a=>a.type!=='joueuse');
+      for(const a of snapshot){
+        if(!estConnecte()||maSession.user.id!==owner)break;
+        try{
+          let r;const avant=new Set(fileAttente);
+          if(a.type==='feuille')r=await syncEnregistrerFeuille(a.date,a.label,a.statuts,a.minutes,true,a.sessionTime);
+          else if(a.type==='match')r=await syncEnregistrerMatch(a.match,true);
+          else if(a.type==='archiver_match')r=await syncArchiverMatch(a.matchId,a.supabaseId);
+          if(maSession?.user?.id===owner){
+            if(r?.ok){ok++;fileAttente=fileAttente.filter(x=>x!==a);}
+            else {const comparable=x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k])=>k!=='ts')));fileAttente=fileAttente.filter(x=>avant.has(x)||comparable(x)!==comparable(a));}
+          }
+        }catch(e){}
+      }
+    }
+    if(maSession?.user?.id===owner){
+      sauverFile();renderJoueursEnAttente();
+      if(ok&&joueurSameScope(c,joueurScope())){renderEffectif();renderDashboard();}
+      if(manuel||ok)toast(ok+' élément(s) confirmé(s) par le club'+(errors.length?' · '+errors[0]:fileAttente.length?', '+fileAttente.length+' en attente.':'.'),!!errors.length);
+    }
+  }finally{vidageFileEnCours=false;}
 }
 
 /* --- état du réseau --- */

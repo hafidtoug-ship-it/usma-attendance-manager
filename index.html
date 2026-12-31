@@ -1793,7 +1793,7 @@ body.auth-open .app{visibility:hidden}
           <div class="panel-head"><h2>Application mobile et notifications push</h2></div>
           <div class="nt-mobile-install"><h3>Installer Coach TOUG Pro</h3><p id="ntInstallInfo" class="hint"></p><button id="ntInstallBtn" type="button" class="primary sm" hidden>Installer l’application</button></div>
           <div class="nt-mobile-install"><h3>Notifications push</h3><p class="hint">Sur les appareils compatibles, reçois des rappels même si Coach TOUG Pro est fermé. Aucun nom, résultat sportif ou message privé n’est affiché sur l’écran verrouillé. Le serveur vérifie les nouveaux rappels environ toutes les cinq minutes.</p>
-          <div id="ntPushStatus" class="lm-notice" role="status"></div>
+          <div id="ntPushStatus" class="lm-notice" role="status"></div><p id="ntPushReceipt" class="hint" aria-live="polite"></p><p class="hint">Après le test, ferme l’icône installée, attends le rappel, puis touche la notification. Actualise ici : la réception et l’ouverture seront distinguées de l’envoi serveur.</p>
           <div class="nt-toolbar"><button id="ntPushEnable" type="button" class="primary sm" disabled>Activer les notifications push</button><button id="ntPushTest" type="button" class="ghost sm" disabled>Envoyer un test</button><button id="ntPushDisable" type="button" class="ghost sm" disabled>Désactiver les push</button></div></div>
           <details><summary>Alertes locales de secours</summary><p class="hint">Si ton appareil ne permet pas les push, ces alertes fonctionnent uniquement pendant que Coach TOUG Pro est ouvert.</p>
           <div id="ntDeviceStatus" class="lm-notice" role="status"></div>
@@ -2293,16 +2293,18 @@ body.auth-open .app{visibility:hidden}
             </div>
             <div class="row-btns"><button type="button" class="ghost" id="bkPreview">Simuler la restauration</button><button type="button" class="primary" id="bkApply" disabled>Récupérer les éléments manquants</button></div>
             <div id="bkPreviewResult" class="bk-result" aria-live="polite"></div>
-            <p class="hint">Une archive de sécurité est créée automatiquement avant toute récupération. Les données relationnelles (effectif, scores, présences ou médical) sont archivées pour consultation et export, pas réinjectées automatiquement.</p>
+            <p class="hint">Une archive de sécurité est créée automatiquement avant toute récupération. Les éléments existants restent intacts.</p>
+            <div class="divider"></div><h4>Récupération sportive contrôlée</h4><p class="hint">Séances, matchs, pointages et statistiques manquants : comparaison avec l’archive choisie, sans modifier les lignes existantes. Si une séance ou un match parent est manquant, récupère-le puis relance la simulation. Les fiches joueur, accès et dossiers médicaux exigent une intervention contrôlée.</p>
+            <div class="row-btns"><button type="button" class="ghost" id="bkSportPreview">Simuler la récupération sportive</button><button type="button" class="primary" id="bkSportApply" disabled>Récupérer les lignes manquantes</button></div><div id="bkSportResult" class="bk-result" aria-live="polite"></div>
           </div>
         </div>
         <div class="panel bk-center">
           <h3>Copie sur ton appareil · chiffrée</h3>
           <p class="hint">Pour protéger les données sportives et médicales, utilise un mot de passe personnel d’au moins 10 caractères. Il n’est pas enregistré et ne peut pas être récupéré par l’application.</p>
           <div class="bk-passwords"><label>Mot de passe de l’archive<input id="bkPassword" type="password" minlength="10" autocomplete="new-password" placeholder="10 caractères minimum"></label><label>Confirmer pour exporter<input id="bkPasswordConfirm" type="password" minlength="10" autocomplete="new-password" placeholder="Même mot de passe"></label></div>
-          <div class="row-btns"><button type="button" class="primary" id="bkExport">Exporter l’archive chiffrée</button><label class="file-btn">Vérifier un fichier chiffré<input id="bkFile" type="file" accept=".json,application/json" hidden></label></div>
-          <div id="bkFileResult" class="bk-result" aria-live="polite"></div>
-          <p class="hint">La vérification d’un fichier ne modifie aucune donnée. Pour restaurer, choisis une archive du même compte dans l’historique cloud.</p>
+          <label class="hint"><input type="checkbox" id="bkIncludeMedia"> Inclure les photos et justificatifs référencés (maximum 16 Mio, copie chiffrée uniquement)</label><div class="row-btns"><button type="button" class="primary" id="bkExport">Exporter l’archive chiffrée</button><label class="file-btn">Vérifier un fichier chiffré<input id="bkFile" type="file" accept=".json,application/json" hidden></label></div>
+          <div id="bkFileResult" class="bk-result" aria-live="polite"></div><button type="button" class="ghost" id="bkRecoverMedia" disabled>Récupérer uniquement les fichiers manquants</button>
+          <p class="hint">La vérification ne modifie aucune donnée. La récupération des fichiers encore référencés n’écrase jamais un objet existant. Les données relationnelles nécessitent une récupération contrôlée. Garde une copie chiffrée indépendante de Supabase.</p>
         </div>
         <div class="grid2">
           <div class="panel"><div class="panel-head"><h2>État local de l’appareil</h2></div><div class="hint" id="storageInfo"></div><p class="hint">Ces compteurs décrivent l’état affiché sur cet appareil. Les archives du centre sont conservées sur Supabase.</p></div>
@@ -2397,7 +2399,7 @@ body.auth-open .app{visibility:hidden}
 
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
-<script src="/backup-center.js?v=2"></script>
+<script src="/backup-center.js?v=3"></script>
 <script src="/medical-pro.js?v=3"></script>
 <script>
 /* =========================================================
@@ -7123,7 +7125,7 @@ function ntBadge(count){
 function ntClear(){
  ntState=null;ntBadge(null);
  if(ntEl('ntBell'))ntEl('ntBell').classList.add('hidden');
- for(const id of ['ntList','ntStatus','ntDeviceStatus','ntCounts','ntPushStatus'])if(ntEl(id))ntEl(id).textContent='';
+ for(const id of ['ntList','ntStatus','ntDeviceStatus','ntCounts','ntPushStatus','ntPushReceipt'])if(ntEl(id))ntEl(id).textContent='';
  for(const id of ['ntMarkAll','ntEnable','ntDisable','ntPushEnable','ntPushDisable','ntPushTest'])if(ntEl(id))ntEl(id).disabled=true;
 }
 function ntRequest(s,path,opts={}){
@@ -7263,7 +7265,19 @@ for(const id of ['ntInstallBtn','ntAuthInstallBtn'])ntEl(id)?.addEventListener('
 ntInstallText();
 function ntPushPossible(){return ntDeviceSupported()&&'PushManager' in window&&(!ntAppleMobile()||ntStandalone());}
 function ntPushScopeKey(s){return [s.ctx.uid,s.ctx.club,s.ctx.team,s.ctx.player?'p':'c'].join(':');}
-const NT_PUSH_BINDING='coachpro-push-binding-v1';
+const NT_PUSH_BINDING='coachpro-push-binding-v1',NT_TEST_REQUEST='coachpro-push-test-request-v1';
+function ntTestRequest(s,at){try{if(at!==undefined)localStorage.setItem(NT_TEST_REQUEST,JSON.stringify({scope:ntPushScopeKey(s),at}));const r=JSON.parse(localStorage.getItem(NT_TEST_REQUEST)||'null');return r?.scope===ntPushScopeKey(s)&&Number.isFinite(r.at)?r.at:null;}catch{return null;}}
+function ntReceiptText(request,receipt){
+ if(!request||!Number.isFinite(receipt?.receivedAt)||receipt.receivedAt<request||receipt.receivedAt>request+24*3600000)return '';
+ const when=new Date(receipt.receivedAt).toLocaleString('fr-DZ');
+ return receipt.clickedAt>=receipt.receivedAt?'Un test a été reçu et sa notification ouverte sur cet appareil · '+when:'Un test a été reçu et présenté au système sur cet appareil · '+when+'. Touche la notification pour confirmer son ouverture.';
+}
+async function ntReadTestReceipt(s){
+ if(!ntValid(s)||!s.push?.status?.active||!s.push.registration?.active||typeof MessageChannel==='undefined')return;
+ const request=ntTestRequest(s);if(!request)return;
+ const r=await new Promise(resolve=>{const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();resolve(null);},1500);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.type==='COACHPRO_PUSH_RECEIPT'?e.data.receipt:null);};try{s.push.registration.active.postMessage({type:'COACHPRO_PUSH_RECEIPT'},[ch.port2]);}catch{clearTimeout(timer);ch.port1.close();resolve(null);}});
+ if(ntValid(s)&&ntTestRequest(s)===request){const text=ntReceiptText(request,r);ntEl('ntPushReceipt').textContent=text||'Réception sur cet appareil non encore constatée. Une acceptation serveur ne prouve pas la réception.';}
+}
 let ntPushCleanup=Promise.resolve();
 function ntPushBinding(){try{return localStorage.getItem(NT_PUSH_BINDING)||'';}catch{return '';}}
 function ntPushSaveBinding(v){try{if(v)localStorage.setItem(NT_PUSH_BINDING,v);else localStorage.removeItem(NT_PUSH_BINDING);}catch{}}
@@ -7298,6 +7312,7 @@ function ntDeviceUI(s){
  else if(p.config?.ready!==true||p.config?.scheduler_ok!==true)text='Serveur push momentanément indisponible. Les rappels internes restent actifs.';
  else text='Notifications push non activées. Active-les uniquement sur un appareil personnel.';
  ntEl('ntPushStatus').textContent=text;
+ if(!active)ntEl('ntPushReceipt').textContent='';
 }
 async function ntPushPrepare(s){
  if(!ntValid(s)||!ntPushPossible()||s.push?.busy){if(ntValid(s))ntDeviceUI(s);return;}
@@ -7320,7 +7335,7 @@ async function ntPushPrepare(s){
   if(!ntValid(s))return;
   if(p.status?.active){ntPushSaveBinding(ntPushScopeKey(s));try{localStorage.removeItem(ntStorage(s));}catch{}}
  }catch{if(ntValid(s)){p.error=true;p.status=null;p.config=null;}}
- finally{if(ntValid(s)){p.busy=false;ntDeviceUI(s);}}
+ finally{if(ntValid(s)){p.busy=false;ntDeviceUI(s);void ntReadTestReceipt(s);}}
 }
 async function ntPushEnable(){
  const s=ntState,p=s?.push;
@@ -7353,11 +7368,12 @@ async function ntPushDisable(){
 async function ntPushTest(){
  const s=ntState,p=s?.push;if(!ntValid(s)||!p?.subscription||p.busy||p.status?.active!==true)return;
  p.busy=true;ntDeviceUI(s);
- try{const result=await ntPushRPC(s,'test',p.subscription);if(!ntValid(s))return;p.status=result;toast('Test demandé : ferme l’application et attends environ 5 minutes.');}
+ try{const requestedAt=Date.now(),result=await ntPushRPC(s,'test',p.subscription);if(!ntValid(s))return;ntTestRequest(s,requestedAt);ntEl('ntPushReceipt').textContent='En attente de réception sur cet appareil.';p.status=result;toast('Test demandé : ferme l’application et attends environ 5 minutes.');}
  catch(e){if(ntValid(s))toast(e.message||'Test non confirmé.',true);}
  finally{if(ntValid(s)){p.busy=false;ntDeviceUI(s);}}
 }
 function ntPushSignOut(){
+ try{localStorage.removeItem(NT_TEST_REQUEST);}catch{}
  // Keep teardown bound to the old subscription; preparation for the next
  // account waits for this operation before acquiring a new subscription.
  const s=ntState,sub=s?.push?.subscription,binding=ntPushBinding();
@@ -8721,7 +8737,26 @@ $('#noteList').addEventListener('click', async e => {
 let backupCenter=null;
 function backupScope(){try{if(!estConnecte()||estJoueuse()||estResponsableEquipe()||profil?.role==='pending'||!ldUuid(maSession.user.id)||!ldUuid(CLUB_ID)||!ldUuid(TEAM_ID))return null;return {uid:maSession.user.id,club:CLUB_ID,team:TEAM_ID};}catch{return null;}}
 function backupReady(){try{return !!backupScope()&&!principalEnChargement&&!syncEnCours&&!fileAttente.length&&localStorage.getItem('coachpro_principal_pending')!=='1';}catch{return false;}}
-function initBackupCenter(){if(!globalThis.CoachBackupCenter)return;backupCenter=CoachBackupCenter.create({scope:backupScope,scopeLabel:()=>[organisationCourante.clubName||db.club,organisationCourante.teamName,organisationCourante.season||db.saison].filter(Boolean).join(' · '),table:q=>sbTable(q),rpc:(name,body)=>sbAuth('/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body)}),local:()=>db,ready:backupReady,accept:(value,c)=>{if(!CoachBackupCenter.sameScope(c,backupScope()))throw Error('Compte ou équipe modifié.');for(const k of Object.keys(value))db[k]=value[k];try{const json=JSON.stringify(db);localStorage.setItem('coachpro_basket_v1',json);localStorage.setItem('coachpro_basket_v1_user_'+c.uid,json);}catch{}renderStorageInfo();renderPlays();},download:(name,value)=>download(name,value,'application/json')});backupCenter.bind();}
+async function backupStorage(c,path,blob=null){
+ const same=()=>CoachBackupCenter.sameScope(c,backupScope());
+ if(!same()||location.hostname!=='hafidtougbasket.vercel.app'||typeof path!=='string'||!path.startsWith(c.team+'/')||path.split('/').some(x=>!x||x==='.'||x==='..'||/[\\?#]/.test(x)))throw Error('Périmètre fichier refusé.');
+ const encoded=path.split('/').map(encodeURIComponent).join('/');
+ const url=SUPABASE_URL+'/storage/v1/object/'+(blob?'':'authenticated/')+'coachpro-private/'+encoded;
+ const request=()=>fetch(url,{method:blob?'POST':'GET',headers:blob?{...authHeaders(),'Content-Type':blob.type||'application/octet-stream','x-upsert':'false'}:authHeaders(),body:blob||undefined,cache:'no-store',redirect:'error'});
+ let response=await request();if(!same())throw Error('Compte modifié.');
+ if(response.status===401&&await authRenouveler(true)&&same()){response=await request();if(!same())throw Error('Compte modifié.');}
+ if(!response.ok){
+  let err={};try{err=await response.json();}catch{}
+  // Absence explicitement confirmée ; refus d'accès/réseau ≠ fichier manquant.
+  const missing=(!blob&&(response.status===404||response.status===400)&&(/object not found|not_found|not found|nosuchkey/i.test(String(err.error||'')+' '+String(err.message||'')+' '+String(err.code||''))));
+  if(missing)return null;
+  throw Error('Fichier non confirmé ('+response.status+').');
+ }
+ if(blob)return true;
+ if(Number(response.headers.get('content-length'))>16*1024*1024)throw Error('Fichier trop volumineux.');
+ const file=await response.blob();if(!same()||file.size>16*1024*1024)throw Error('Fichier non confirmé.');return file;
+}
+function initBackupCenter(){if(!globalThis.CoachBackupCenter)return;backupCenter=CoachBackupCenter.create({scope:backupScope,readMedia:(c,path)=>backupStorage(c,path),writeMedia:(c,path,blob)=>backupStorage(c,path,blob),scopeLabel:()=>[organisationCourante.clubName||db.club,organisationCourante.teamName,organisationCourante.season||db.saison].filter(Boolean).join(' · '),table:q=>sbTable(q),rpc:(name,body)=>sbAuth('/rest/v1/rpc/'+name,{method:'POST',headers:authHeaders(),body:JSON.stringify(body)}),local:()=>db,ready:backupReady,refresh:async()=>{const ok=await syncChargerTout();if(ok===false)return false;await calSyncCharger();renderAll();return true;},accept:(value,c)=>{if(!CoachBackupCenter.sameScope(c,backupScope()))throw Error('Compte ou équipe modifié.');for(const k of Object.keys(value))db[k]=value[k];try{const json=JSON.stringify(db);localStorage.setItem('coachpro_basket_v1',json);localStorage.setItem('coachpro_basket_v1_user_'+c.uid,json);}catch{}renderStorageInfo();renderPlays();},download:(name,value)=>download(name,value,'application/json')});backupCenter.bind();}
 function renderStorageInfo() {
   const taille = new Blob([JSON.stringify(db)]).size;
   $('#storageInfo').textContent = `Enregistré : ${db.joueurs.length} joueurs · ${db.matchs.length} matchs · ${db.presences.length} feuilles de présence · ${db.planning.length} événements · ${db.plays.length} systèmes · ${db.seances.length} séances · ${db.notes.length} notes (${(taille / 1024).toFixed(1)} Ko).`;
@@ -10382,41 +10417,51 @@ async function authLierFicheParEmail() {
   }
 }
 
-/* --- Connexion Google via Supabase Auth (le fournisseur doit être activé côté Supabase). --- */
-function authDemarrerGoogle() {
-  if (location.hostname !== 'hafidtougbasket.vercel.app') {
-    throw new Error('La connexion Google est désactivée sur les previews pour protéger les données USMA.');
-  }
-  const redirectTo = window.location.origin + window.location.pathname;
-  const url = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectTo);
-  window.location.assign(url);
+/* Connexion Google PKCE : la preuve reste sur l'appareil qui a démarré la connexion. */
+const AUTH_GOOGLE_PENDING='coachpro_google_pkce_v1';
+function authBase64Url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function authDemarrerGoogle() {
+  if (location.hostname !== 'hafidtougbasket.vercel.app') throw Error('La connexion Google est désactivée sur les previews pour protéger les données USMA.');
+  if(!crypto?.subtle)throw Error('Connexion Google sécurisée indisponible dans ce navigateur.');
+  const verifier=authBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge=authBase64Url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+  const redirectTo=window.location.origin+window.location.pathname;
+  localStorage.setItem(AUTH_GOOGLE_PENDING,JSON.stringify({verifier,created:Date.now(),redirect:redirectTo}));
+  const query=new URLSearchParams({provider:'google',redirect_to:redirectTo,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'});
+  window.location.assign(SUPABASE_URL+'/auth/v1/authorize?'+query.toString());
 }
-
-/* Récupère uniquement les jetons de session Supabase au retour OAuth. Le jeton Google n'est jamais stocké ici. */
-function authLireRetourOAuth() {
-  const params = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
-  const erreur = params.get('error_description') || params.get('error') || new URLSearchParams(window.location.search).get('error_description');
-  if (erreur) {
-    const etat = document.getElementById('authEtat');
-    if (etat) etat.textContent = 'Connexion Google impossible : ' + erreur;
-    history.replaceState(null, document.title, window.location.pathname);
-    return false;
+function authRetourMessage(message){const el=document.getElementById('authEtat');if(el)el.textContent=message;}
+async function authLireRetourOAuth() {
+  const url=new URL(window.location.href),params=new URLSearchParams(url.hash.replace(/^#/,''));
+  const code=url.searchParams.get('code'),error=params.get('error_description')||params.get('error')||url.searchParams.get('error_description')||url.searchParams.get('error');
+  if(!code&&!error&&!params.has('access_token')&&!params.has('refresh_token'))return false;
+  // Do not retain authorization codes, errors or tokens in browser history.
+  history.replaceState(null,document.title,url.pathname+(url.searchParams.get('notifications')==='1'?'?notifications=1':''));
+  if(location.hostname!=='hafidtougbasket.vercel.app')return false;
+  let pending=null;try{pending=JSON.parse(localStorage.getItem(AUTH_GOOGLE_PENDING)||'null');localStorage.removeItem(AUTH_GOOGLE_PENDING);}catch{}
+  if(error){authRetourMessage('Connexion externe interrompue. Réessaie avec le même compte.');return false;}
+  const generation=authGeneration;
+  if(code){
+    if(!pending||typeof pending.verifier!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(pending.verifier)||!Number.isFinite(pending.created)||Date.now()-pending.created>10*60*1000||pending.created>Date.now()||pending.redirect!==url.origin+url.pathname){authRetourMessage('Connexion Google expirée ou commencée dans un autre navigateur. Rouvre Coach TOUG Pro et recommence, ou connecte-toi par e-mail.');return false;}
+    try{
+      const data=await sbAuth('/auth/v1/token?grant_type=pkce',{method:'POST',body:JSON.stringify({auth_code:code,code_verifier:pending.verifier})},true);
+      if(generation!==authGeneration)return false;
+      if(!data?.access_token||!data?.refresh_token||!data?.user?.id)throw Error('Session non confirmée');
+      localStorage.setItem(AUTH_STORAGE,JSON.stringify({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user,expires_at:data.expires_at}));
+      return true;
+    }catch{authRetourMessage('Connexion Google non confirmée. Recommence depuis la même application avec le compte habituel.');return false;}
   }
-  const accessToken = params.get('access_token');
-  const refreshToken = params.get('refresh_token');
-  if (!accessToken || !refreshToken) return false;
-  const expiresIn = Number(params.get('expires_in') || 3600);
-  const session = {
-    access_token: accessToken,
-    refresh_token: refreshToken,
-    token_type: params.get('token_type') || 'bearer',
-    expires_in: expiresIn,
-    expires_at: Number(params.get('expires_at')) || Math.floor(Date.now() / 1000) + expiresIn,
-    user: null
-  };
-  localStorage.setItem(AUTH_STORAGE, JSON.stringify(session));
-  history.replaceState(null, document.title, window.location.pathname);
-  return true;
+  // Existing e-mail confirmation links continue to work. Never treat an
+  // unsolicited implicit Google token as a valid PKCE callback.
+  if(pending||!['signup','invite','magiclink'].includes(params.get('type'))){authRetourMessage('Ancien lien de connexion : recommence depuis Coach TOUG Pro.');return false;}
+  const accessToken=params.get('access_token'),refreshToken=params.get('refresh_token');
+  if(!accessToken||!refreshToken)return false;
+  try{
+    const user=await sbAuth('/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+accessToken}},true);
+    if(generation!==authGeneration||!user?.id)return false;
+    localStorage.setItem(AUTH_STORAGE,JSON.stringify({access_token:accessToken,refresh_token:refreshToken,user}));
+    return true;
+  }catch{authRetourMessage('Lien de confirmation non valide. Connecte-toi de nouveau.');return false;}
 }
 
 /* --- connexion --- */
@@ -10901,6 +10946,7 @@ async function authRestaurer() {
 
 function authDeconnexion() {
   ++authGeneration;
+  localStorage.removeItem(AUTH_GOOGLE_PENDING);
   clearInterval(authMinuteur);
   tacticIdentityReset();
   ofSignOut();
@@ -11557,10 +11603,10 @@ function afficherModeEcranAuth(mode) {
 
 function initAuthUI() {
   afficherModeEcranAuth('login');
-  document.getElementById('authGoogle').addEventListener('click', () => {
+  document.getElementById('authGoogle').addEventListener('click', async () => {
     const etat = document.getElementById('authEtat');
     if (etat) etat.textContent = 'Redirection vers Google…';
-    try { authDemarrerGoogle(); }
+    try { await authDemarrerGoogle(); }
     catch (err) { if (etat) etat.textContent = err.message; }
   });
   document.getElementById('authSwitch').addEventListener('click', () => {
@@ -11649,7 +11695,7 @@ function initAuthUI() {
 /* --- démarrage de l'authentification --- */
 async function initAuth() {
   initAuthUI();
-  const retourGoogle = authLireRetourOAuth();
+  const retourGoogle = await authLireRetourOAuth();
   const ok = await authRestaurer();
   if (ok) {
     modeJoueuse = !!(profil && profil.role === 'player');
@@ -14176,7 +14222,7 @@ function pdfCalendrier() {
 })();
 
 </script>
-<script src="/help.js?v=5"></script>
+<script src="/help.js?v=6"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
 

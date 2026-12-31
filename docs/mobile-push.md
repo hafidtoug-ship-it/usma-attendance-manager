@@ -4,7 +4,7 @@ Application web progressive (PWA) : même compte, même URL, mêmes données. Au
 
 - iPhone/iPad compatible (16.4+) : Safari → Partager → Sur l’écran d’accueil → ouvrir l’icône → Notifications → Activer.
 - Android compatible : Chrome → Installer l’application / Ajouter à l’écran d’accueil → Notifications → Activer.
-- Demander un test, puis vérifier la réception appareil fermé. Un statut « accepté » signifie accepté par le fournisseur push, pas une preuve de réception sur l’appareil.
+- Demander un test, fermer l'application, toucher la notification du système puis actualiser Notifications. Un statut « accepté » signifie accepté par le fournisseur push, pas une preuve de réception sur l’appareil. Le service worker conserve localement une heure de présentation réussie au système et, si la notification de test est touchée, une heure d’ouverture. Aucun nom, compte, club ou contenu n'est conservé dans ce reçu ; l'interface associe le reçu à une demande récente du même compte/appareil. Une réception tardive d'un test antérieur peut confirmer un test reçu après la demande, pas son identifiant individuel.
 - Le planificateur Supabase vérifie toutes les cinq minutes environ. Le système d’exploitation, la connexion et les réglages peuvent retarder ou bloquer la réception.
 - Les alertes locales restent accessibles en secours pendant l’ouverture. Les alertes push sont génériques, sans titre de message ni donnée de joueur, d'équipe ou de club.
 - Désactivation dans Notifications ; la déconnexion tente de désinscrire l’appareil. Chaque envoi revalide la session et le périmètre.

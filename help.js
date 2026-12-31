@@ -17,6 +17,7 @@
         {id:'connexion',icon:'🔐',title:'1. Connexion et compte',roles:['all'],items:[
           ['Se connecter','Ouvrez CoachPro, saisissez votre adresse e-mail et votre mot de passe, puis sélectionnez « Se connecter ». Vous pouvez utiliser « Continuer avec Google » avec le compte Google déjà associé. Termine le parcours dans la même application ou le même navigateur ; si le retour est expiré, recommence sans créer de nouveau compte.'],
           ['Première connexion','Un compte utilisateur doit être créé puis associé par un administrateur à un rôle, un club, une équipe et, si nécessaire, une fiche joueur. Créer un compte ne crée pas automatiquement une fiche sportive.'],
+          ['Gérer plusieurs appareils','Dans Gérer le compte, utilisez Retour à l’application pour fermer la fenêtre. Se déconnecter ici ferme uniquement la session en cours. Se déconnecter partout demande confirmation et ferme toutes les sessions du compte. Après une déconnexion, reconnectez-vous puis vérifiez les notifications sur chaque appareil concerné.'],
           ['Mot de passe oublié','Si vous utilisez Google, récupérez votre accès auprès de Google. Pour un compte e-mail, contactez l’administrateur si aucune option de récupération n’est affichée. Ne communiquez jamais votre mot de passe.'],
           ['Compte en attente','Si votre compte affiche « en attente de validation », contactez l’administrateur afin qu’il attribue votre rôle et vos accès.']
         ]},
@@ -114,6 +115,7 @@
         {id:'connexion',icon:'🔐',title:'1. تسجيل الدخول والحساب',roles:['all'],items:[
           ['تسجيل الدخول','افتح CoachPro، أدخل بريدك الإلكتروني وكلمة المرور، ثم اضغط على «تسجيل الدخول». يمكنك استعمال «المتابعة عبر Google» إذا كانت مفعّلة لحسابك.'],
           ['أول دخول','يجب إنشاء حساب المستخدم ثم ربطه من طرف المسؤول بالدور والنادي والفريق، وبالبطاقة الرياضية عند الحاجة. إنشاء الحساب لا ينشئ تلقائياً بطاقة رياضية.'],
+          ['إدارة الأجهزة','في إدارة الحساب اضغط على العودة إلى التطبيق لإغلاق النافذة. تسجيل الخروج هنا ينهي الجلسة الحالية فقط. تسجيل الخروج من كل الأجهزة يتطلب تأكيداً وينهي جميع جلسات الحساب. سجّل الدخول مجدداً وتحقق من تفعيل الإشعارات على كل جهاز معني.'],
           ['نسيت كلمة المرور','إذا كنت تستخدم Google فاسترجع حسابك من Google. للحساب بالبريد الإلكتروني تواصل مع المسؤول عند عدم ظهور خيار الاسترجاع. لا تشارك كلمة المرور مع أي شخص.'],
           ['الحساب قيد الانتظار','إذا ظهرت رسالة «في انتظار المصادقة»، اتصل بالمسؤول حتى يحدد دورك وصلاحياتك.']
         ]},

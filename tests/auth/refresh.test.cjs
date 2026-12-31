@@ -34,5 +34,5 @@ test('token refresh endpoint 401 does not recursively renew; mismatched user is 
 });
 test('preview cannot contact Supabase and sign-out invalidates generation',async()=>{
  const f=fixture(()=>response({}));f.c.location.hostname='preview.vercel.app';await assert.rejects(f.c.sbAuth('/rest/v1/players'),/test isolé/);assert.equal(f.calls.length,0);
- assert.match(html,/function authDeconnexion\(\) \{\s*\+\+authGeneration/);
+ assert.match(html,/function authDeconnexion\(partout = false\) \{\s*\+\+authGeneration/);
 });

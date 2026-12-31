@@ -86,6 +86,7 @@
         ]},
         {id:'rapports',icon:'📄',title:'14. Rapports et PDF',roles:['coach','manager','admin'],items:[
           ['Générer un rapport','Ouvrez « Rapports PDF », sélectionnez le rapport et la période ou le joueur, puis vérifiez les informations affichées.'],
+          ['Match et série de rapports','Choisissez une rencontre dans la liste. Pour une série, utilisez Précédent et Suivant dans l’aperçu et enregistrez chaque rapport séparément. Un tiret indique une donnée non renseignée ; une absence de pointage ne compte pas comme absence.'],
           ['Enregistrer en PDF','Choisissez « Imprimer / Enregistrer en PDF », puis sélectionnez « Enregistrer au format PDF » dans la fenêtre d’impression.'],
           ['Avant diffusion','Vérifiez les noms, dates, résultats et totaux. Ne diffusez pas de données personnelles ou médicales à des destinataires non autorisés.']
         ]},
@@ -182,6 +183,7 @@
         ]},
         {id:'rapports',icon:'📄',title:'14. التقارير وملفات PDF',roles:['coach','manager','admin'],items:[
           ['إنشاء تقرير','افتح «تقارير PDF»، اختر التقرير والفترة أو اللاعب، ثم راجع المعلومات المعروضة.'],
+          ['المباراة وسلسلة التقارير','اختر مباراة من القائمة. في سلسلة التقارير استعمل السابق والتالي في المعاينة واحفظ كل تقرير على حدة. تشير الشرطة إلى بيان غير مسجل؛ عدم تسجيل الحضور لا يعني الغياب.'],
           ['الحفظ بصيغة PDF','اختر «طباعة / حفظ بصيغة PDF»، ثم اختر «حفظ بصيغة PDF» في نافذة الطباعة.'],
           ['قبل الإرسال','تحقق من الأسماء والتواريخ والنتائج والمجاميع. لا ترسل معلومات شخصية أو طبية إلى أشخاص غير مخولين.']
         ]},

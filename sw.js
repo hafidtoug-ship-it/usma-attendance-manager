@@ -1,10 +1,11 @@
 /* USMA CoachPro — PWA shell cache.
    No Supabase, authentication, API, or personal data is cached here. */
-const CACHE_NAME = "usma-coachpro-shell-v9";
+const CACHE_NAME = "usma-coachpro-shell-v10";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/offline.html",
+  "/coachpro-i18n.js",
   "/offline-core.js",
   "/offline-view.js",
   "/manifest.webmanifest",
@@ -67,7 +68,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (["/offline-core.js", "/offline-view.js", "/manifest.webmanifest", "/icons/usma-app.svg", "/icons/coachpro-192.png", "/icons/coachpro-512.png", "/icons/coachpro-apple.png", "/icons/coachpro-maskable.png", "/usma_logo_transparent.png"].includes(url.pathname)) {
+  if (["/coachpro-i18n.js", "/offline-core.js", "/offline-view.js", "/manifest.webmanifest", "/icons/usma-app.svg", "/icons/coachpro-192.png", "/icons/coachpro-512.png", "/icons/coachpro-apple.png", "/icons/coachpro-maskable.png", "/usma_logo_transparent.png"].includes(url.pathname)) {
     event.respondWith(
       caches.match(request).then(cached => cached || fetch(request).then(response => {
         if (response && response.ok) {

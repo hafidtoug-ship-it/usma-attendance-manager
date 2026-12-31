@@ -1,9 +1,9 @@
-/* CoachPro — Centre d'aide bilingue, filtré selon le rôle connecté.
+/* CoachPro — Centre d'aide multilingue, filtré selon le rôle connecté.
    Ce module ne lit ni n'écrit aucune donnée sportive ou Supabase. */
 (function () {
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let langue = 'fr';
+  let langue = window.CoachProLocale?.language || 'fr';
 
   const guides = {
     fr: {
@@ -373,6 +373,59 @@
     guides[lang].chapters.forEach((ch,i)=>{ch.title=(i+1)+'. '+ch.title.replace(/^\d+\.\s*/, '');});
   }
 
+  const english = {
+    connexion: ['Sign-in and account', 'Sign in with your existing email and password, or use the Google account already linked to Coach TOUG Pro. A new account needs an administrator to grant access to a club and team. Use Sign out on this device to keep your other devices connected.'],
+    dashboard: ['Dashboard', 'Check the active club, team and season before entering data. Use the dashboard shortcuts to open the underlying records.'],
+    effectif: ['Roster and player profiles', 'Add a player, then check their jersey number, position, availability and licence number in the roster. Scroll the table to see additional columns on a phone.'],
+    presences: ['Sessions and attendance', 'Select or create the session, record the attendance status for each player, then save the sheet and check the history. A missing mark should be checked before it is reported as an absence.'],
+    planning: ['Training schedule', 'Choose a start date and training days for the week. Add the venue, time, objectives and duration. You can link drills and tactical plays from the library.'],
+    matchs: ['Games, call-ups and scoresheets', 'Select the game and the eligible players. Verify jersey and licence numbers, record the game score and individual statistics, then preview the PDF. Enter playing time only when it is known.'],
+    stats: ['Statistics and calculations', 'Select a game or the full season. Check how many games contributed to an average and compare the summary with the original scoresheets.'],
+    pct: ['Percentage calculator', 'Enter makes and attempts to calculate shooting percentage. For the shot chart, enter both values for each zone.'],
+    tactique: ['Tactics board', 'Choose full or half court. Place players and the ball, add steps, draw movements and passes, then preview playback. Save the play under a clear name and verify each step before sharing.'],
+    seances: ['Drill library and notes', 'Filter drills by category, add them to your session and save the plan. Use separate notes to track observations over time.'],
+    'player-space': ['Player space', 'Check your personal attendance, statistics and team results. Send absence documents or goal updates using the controls available to your account.'],
+    objectifs: ['Goals and progression', 'Set an observable goal, target and deadline. Review updates with the player. Publish only the goals the player should see in their personal space.'],
+    medical: ['Medical follow-up', 'Open the medical module with an authorised role. Keep medical details in the restricted module and share only the sporting availability needed by staff.'],
+    rapports: ['Reports and PDF', 'Choose a report and confirm the date, team, game or player in its preview. Use the print menu to save it as a PDF.'],
+    admin: ['Accounts, clubs and access', 'Use your authorised management area to review account assignments. Platform administrators can manage clubs and grant the appropriate club-level roles. Verify the target club and team before saving.'],
+    securite: ['Security and troubleshooting', 'Check your network, account and active team before retrying a failed sync. Use Backups & data to review pending entries. Never share account or archive passwords.'],
+    'tactique-player': ['Shared tactics board', 'Open a play shared with your team. Review each step and its coaching instructions in read-only mode.'],
+    'medical-player': ['My availability', 'Check the sporting availability information shown in your personal space. Contact the authorised staff when a correction is needed.'],
+    seasonpilot: ['Season management', 'Set the date range and review recent results, upcoming events, attendance and data coverage. Open the source module to correct an entry.'],
+    champcenter: ['League centre', 'Compare the standings, rounds and opponents. Correct results in Schedule and standings. A target simulation is for planning.'],
+    staffcenter: ['Coaching staff', 'Assign responsibilities and tasks with a due date, organise meetings and save decisions. Review the version history for changes.'],
+    commcenter: ['Team communication', 'Read announcements, instructions and call-ups for your team. Acknowledge the message when required. Attendance is recorded separately.'],
+    'comm-publish': ['Publishing and acknowledgements', 'Choose the recipients, review the message, then publish. Verify who has acknowledged it in the tracking panel.'],
+    notifications: ['Notifications and installation', 'Install from Safari’s Home Screen menu on iPhone or Chrome’s install menu on Android. Open the installed app, enable push notifications on your personal device, send a test and tap it when it arrives. Refresh to check which steps were recorded.'],
+    offline: ['Offline schedule', 'Prepare an encrypted 15-day schedule copy on a protected personal device. The copy expires after 24 hours and is read-only.'],
+    performanceadv: ['Advanced performance', 'Choose a player and games to analyse. Record shot locations separately and use the game comparison to review changes. Shot entries do not change the official scoresheet.'],
+    physicalload: ['Workload and recovery', 'Record actual minutes and the player’s reported effort. Add fatigue, sleep or recovery observations as available. Missing values should stay blank.'],
+    rotations: ['Rotations and playing time', 'Choose planned or observed rotations. Set the starting five, record substitutions at the game-clock time and confirm only the time covered by the record.'],
+    collective: ['Team efficiency', 'Use observed lineups and enter the score at each interval boundary. Enter possessions when known. Interpret plus/minus together with the time and context.'],
+    matchlive: ['Live game tracker', 'Align the app timer with the venue clock, confirm the lineup and record events. After the game, synchronise the tracker before saving any missing rotation or efficiency files.'],
+    postmatch: ['Automatic post-game review', 'Review the saved score, goals and performance indicators in the post-game summary. Check any source identified as incomplete.'],
+    scouting: ['Opponent scouting', 'Record the opponent’s tendencies and the source of each observation. Use the resulting file to prepare your own game plan.'],
+    videoanalysis: ['Video analysis', 'Create a private file, choose a local video or authorised link and record timestamps, observations and corrections. Re-select the local video on each device.'],
+    decision: ['Coach decision support', 'Review availability, attendance and individual indicators for the chosen game. Save a private call-up draft and confirm the official roster separately.'],
+    matchbrief: ['Pre-game and post-game', 'Prepare your game plan, goals and expected rotations. After the match, compare the plan with the saved results and record coaching adjustments.'],
+    backups: ['Backups and safe recovery', 'Check recent cloud backups. Prepare an encrypted copy with photos and referenced documents when needed, download it and verify it on your device. Keep its password separately. Preview recovery before adding missing records.'],
+    workflow: ['Staff workflow', 'Before the week, check the schedule and roster. After each session, record attendance and training details. After each game, verify the score, statistics and standings.'],
+    calendrier: ['Schedule and standings', 'Enter opponents, dates, venues and confirmed scores. Review standings against recorded results. Check unresolved or conflicting scores before printing a report.']
+  };
+  guides.en = {
+    title: 'CoachPro help centre',
+    subtitle: 'Learn how to enter information and manage your basketball season.',
+    search: 'Search the guide…',
+    print: 'Print / Save as PDF',
+    intro: 'Choose a section or search by keyword. The guide shows sections available to your account role.',
+    roles: {player:'Player space', manager:'Team manager', coach:'Coach / assistant coach', admin:'Administrator'},
+    chapters: guides.fr.chapters.map(({id, icon, roles}, index) => {
+      const [title, explanation] = english[id];
+      return {id, icon, roles, title:(index + 1) + '. ' + title, items:[[title, explanation]]};
+    })
+  };
+
   function currentRole() {
     try {
       if (typeof estJoueuse === 'function' && estJoueuse()) return 'player';
@@ -387,13 +440,15 @@
     if (!zone) return;
     const g = guides[langue], role = currentRole();
     const allowed = g.chapters.filter(ch => ch.roles.includes('all') || ch.roles.includes(role));
-    zone.innerHTML = '<section class="panel cp-help-head"><div class="cp-help-brand"><span class="cp-help-mark">🏀</span><div><h2>'+g.title+'</h2><p>'+g.subtitle+'</p><small>'+roleLabel(langue,role)+'</small></div></div><div class="cp-help-actions"><button class="ghost sm" id="cpHelpFR" type="button">🇫🇷 Français</button><button class="ghost sm" id="cpHelpAR" type="button">🇩🇿 العربية</button><button class="primary sm" id="cpHelpPrint" type="button">🖨️ '+g.print+'</button></div></section>'+
+    zone.innerHTML = '<section class="panel cp-help-head"><div class="cp-help-brand"><span class="cp-help-mark">🏀</span><div><h2>'+g.title+'</h2><p>'+g.subtitle+'</p><small>'+roleLabel(langue,role)+'</small></div></div><div class="cp-help-actions"><button class="ghost sm" id="cpHelpFR" type="button">🇫🇷 Français</button><button class="ghost sm" id="cpHelpAR" type="button">🇩🇿 العربية</button><button class="ghost sm" id="cpHelpEN" type="button">English</button><button class="primary sm" id="cpHelpPrint" type="button">🖨️ '+g.print+'</button></div></section>'+
       '<section class="panel"><p class="hint">'+g.intro+'</p><input id="cpHelpSearch" class="cp-help-search" type="search" placeholder="'+g.search+'" aria-label="'+g.search+'"><div class="cp-help-toc" id="cpHelpToc">'+allowed.map(ch=>'<button type="button" data-help-target="'+ch.id+'">'+ch.icon+' '+ch.title+'</button>').join('')+'</div></section>'+
-      '<p id="cpHelpEmpty" class="hint" role="status" hidden>'+esc(langue==='ar'?'لا توجد نتائج مطابقة.':'Aucun résultat correspondant.')+'</p><div class="cp-help-content" id="cpHelpContent">'+allowed.map(ch=>'<article class="panel cp-help-chapter" id="cp-help-'+ch.id+'"><h3>'+ch.icon+' '+ch.title+'</h3>'+ch.items.map(it=>'<section><h4>'+esc(it[0])+'</h4><p>'+esc(it[1])+'</p></section>').join('')+'</article>').join('')+'</div>';
+      '<p id="cpHelpEmpty" class="hint" role="status" hidden>'+esc(({ar:'لا توجد نتائج مطابقة.',en:'No matching results.',fr:'Aucun résultat correspondant.'})[langue])+'</p><div class="cp-help-content" id="cpHelpContent">'+allowed.map(ch=>'<article class="panel cp-help-chapter" id="cp-help-'+ch.id+'"><h3>'+ch.icon+' '+ch.title+'</h3>'+ch.items.map(it=>'<section><h4>'+esc(it[0])+'</h4><p>'+esc(it[1])+'</p></section>').join('')+'</article>').join('')+'</div>';
     zone.setAttribute('lang',langue);
     zone.setAttribute('dir',langue==='ar'?'rtl':'ltr');
     document.getElementById('cpHelpFR').onclick=()=>{langue='fr';render();};
     document.getElementById('cpHelpAR').onclick=()=>{langue='ar';render();};
+    const englishButton = document.getElementById('cpHelpEN');
+    if (englishButton) englishButton.onclick=()=>{langue='en';render();};
     document.getElementById('cpHelpPrint').onclick=()=>{document.body.classList.add('cp-help-print');try{window.print();}finally{document.body.classList.remove('cp-help-print');}};
     zone.querySelectorAll('[data-help-target]').forEach(b=>b.onclick=()=>document.getElementById('cp-help-'+b.dataset.helpTarget)?.scrollIntoView({behavior:'smooth',block:'start'}));
     const normalize = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase();
@@ -404,6 +459,11 @@
       document.getElementById('cpHelpEmpty').hidden=Array.from(zone.querySelectorAll('.cp-help-chapter')).some(ch=>ch.style.display!=='none');
     };
   }
+  document.addEventListener?.('coachpro:language', event => {
+    if (!guides[event.detail]) return;
+    langue = event.detail;
+    if (document.getElementById('view-help')?.classList.contains('active')) render();
+  });
   window.renderCoachProHelp = render;
   function install() {
     if (document.getElementById('view-help')) return;

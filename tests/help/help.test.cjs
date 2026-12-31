@@ -1,0 +1,41 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const source=fs.readFileSync('help.js','utf8');
+test('guide bilingue: navigation, recherche, rôles et impression isolée',()=>{
+  let role='coach',printScoped=false,printed=0;
+  const nodes=new Map(),classes=new Set();
+  const el=(id,textContent='')=>({id,textContent,style:{},hidden:true,dataset:{},setAttribute(k,v){this[k]=v},scrollIntoView(){this.scrolled=true}});
+  const zone=el('view-help');
+  let chapters=[],buttons=[];
+  Object.defineProperty(zone,'innerHTML',{set(html){
+    chapters=[...html.matchAll(/<article class="panel cp-help-chapter" id="([^"]+)">([\s\S]*?)<\/article>/g)].map(m=>el(m[1],m[2].replace(/<[^>]*>/g,' ')));
+    buttons=[...html.matchAll(/data-help-target="([^"]+)"/g)].map(m=>({...el(''),dataset:{helpTarget:m[1]}}));
+    nodes.clear();for(const n of chapters)nodes.set(n.id,n);
+    for(const id of ['cpHelpFR','cpHelpAR','cpHelpPrint','cpHelpSearch','cpHelpEmpty']){assert.ok(html.includes('id="'+id+'"'),id);nodes.set(id,el(id));}
+  }});
+  zone.querySelectorAll=s=>s==='.cp-help-chapter'?chapters:buttons;
+  const document={readyState:'complete',getElementById:id=>id==='view-help'?zone:nodes.get(id),body:{classList:{add:v=>classes.add(v),remove:v=>classes.delete(v)}}};
+  const window={print(){printed++;printScoped=classes.has('cp-help-print')}};
+  vm.runInNewContext(source,{document,window,estJoueuse:()=>role==='player',estResponsableEquipe:()=>role==='manager',estAdminPlateforme:()=>role==='admin'});
+  const render=()=>window.renderCoachProHelp(),get=id=>nodes.get('cp-help-'+id);
+  render();
+  for(const id of ['seasonpilot','champcenter','staffcenter','commcenter','notifications','offline','performanceadv','physicalload','rotations','collective','matchlive','postmatch','scouting','videoanalysis','decision','matchbrief','backups','medical','tactique','workflow'])assert.ok(get(id),id);
+  const count=chapters.length;assert.ok(count>=30);assert.match(get('calendrier').textContent,/Calendrier et classement/);
+  nodes.get('cpHelpSearch').oninput({target:{value:'kinesitherapeute'}});
+  assert.equal(get('medical').style.display,'');assert.equal(get('offline').style.display,'none');
+  nodes.get('cpHelpSearch').oninput({target:{value:'ZZNORESULTZZ'}});assert.equal(nodes.get('cpHelpEmpty').hidden,false);
+  nodes.get('cpHelpSearch').oninput({target:{value:''}});assert.equal(nodes.get('cpHelpEmpty').hidden,true);
+  buttons.find(b=>b.dataset.helpTarget==='backups').onclick();assert.ok(get('backups').scrolled);
+  nodes.get('cpHelpAR').onclick();assert.equal(zone.dir,'rtl');assert.equal(chapters.length,count);assert.match(get('backups').textContent,/النسخ التلقائي/);assert.match(get('calendrier').textContent,/التقويم والترتيب/);
+  nodes.get('cpHelpFR').onclick();assert.equal(zone.dir,'ltr');
+  nodes.get('cpHelpPrint').onclick();assert.equal(printed,1);assert.ok(printScoped);assert.equal(classes.size,0);
+  assert.match(source,/@media print\{body\.cp-help-print \*/);
+  role='player';render();
+  for(const id of ['medical','backups','staffcenter','comm-publish','matchlive'])assert.equal(get(id),undefined,id);
+  for(const id of ['medical-player','tactique-player','commcenter','notifications','offline','objectifs'])assert.ok(get(id),id);
+  role='manager';render();assert.ok(get('medical'));
+  for(const id of ['backups','staffcenter','notifications','offline'])assert.equal(get(id),undefined,id);
+  role='admin';render();assert.ok(get('backups'));
+});

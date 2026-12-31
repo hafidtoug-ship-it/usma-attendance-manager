@@ -861,7 +861,14 @@ body{isolation:isolate}
 #view-donnees .bk-modules{display:grid;gap:9px;margin:14px 0}
 #view-donnees .bk-modules label{display:flex;gap:9px;align-items:center}
 #view-donnees .bk-passwords{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-#view-donnees .bk-passwords label{display:grid;gap:6px}
+#view-donnees .bk-passwords label{display:grid;gap:6px;min-width:0}
+#view-donnees .bk-passwords input[aria-invalid=true]{border-color:var(--red)}
+#view-donnees .bk-export-status:empty,#view-donnees #bkSaveOptions[hidden],#view-donnees #bkShare[hidden]{display:none}
+#view-donnees #bkSaveOptions{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+#view-donnees #bkDownload{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:var(--accent,#ffa348);font-weight:bold;color:#11151b;text-decoration:none;min-height:44px;box-sizing:border-box}
+#view-donnees .bk-media-label{display:flex;align-items:flex-start;gap:8px;margin:12px 0}
+#view-donnees .bk-media-label input{flex:none;width:20px;height:20px;margin:0}
+#view-donnees #bkExportStatus,#view-donnees #bkPasswordHint{line-height:1.45;overflow-wrap:anywhere}
 #view-donnees .bk-result{display:grid;gap:6px;margin:10px 0}
 #view-donnees .bk-result:empty{display:none}
 #view-donnees .bk-center details summary{cursor:pointer;margin:8px 0}
@@ -2300,9 +2307,23 @@ body.auth-open .app{visibility:hidden}
         </div>
         <div class="panel bk-center">
           <h3>Copie sur ton appareil · chiffrée</h3>
-          <p class="hint">Pour protéger les données sportives et médicales, utilise un mot de passe personnel d’au moins 10 caractères. Il n’est pas enregistré et ne peut pas être récupéré par l’application.</p>
-          <div class="bk-passwords"><label>Mot de passe de l’archive<input id="bkPassword" type="password" minlength="10" autocomplete="new-password" placeholder="10 caractères minimum"></label><label>Confirmer pour exporter<input id="bkPasswordConfirm" type="password" minlength="10" autocomplete="new-password" placeholder="Même mot de passe"></label></div>
-          <label class="hint"><input type="checkbox" id="bkIncludeMedia"> Inclure les photos et justificatifs référencés (maximum 16 Mio, copie chiffrée uniquement)</label><div class="row-btns"><button type="button" class="primary" id="bkExport">Exporter l’archive chiffrée</button><label class="file-btn">Vérifier un fichier chiffré<input id="bkFile" type="file" accept=".json,application/json" hidden></label></div>
+          <p class="hint" id="bkExportScope"></p>
+          <p class="hint">Choisis un mot de passe réservé à cette copie. Garde-le séparément du fichier. L’application ne pourra pas le retrouver.</p>
+          <div class="bk-passwords">
+            <label>Mot de passe de l’archive<input id="bkPassword" type="password" minlength="10" autocomplete="new-password" aria-describedby="bkPasswordHint" placeholder="10 caractères minimum"></label>
+            <label>Confirmer pour exporter<input id="bkPasswordConfirm" type="password" minlength="10" autocomplete="new-password" aria-describedby="bkPasswordHint" placeholder="Même mot de passe"></label>
+          </div>
+          <p id="bkPasswordHint" class="hint" aria-live="polite"></p>
+          <label class="bk-media-label"><input type="checkbox" id="bkIncludeMedia"> Inclure les photos et justificatifs référencés (16 Mio maximum)</label>
+          <button type="button" class="primary" id="bkExport">Préparer l’archive chiffrée</button>
+          <p id="bkExportStatus" class="bk-status bk-export-status" role="status" aria-live="polite"></p>
+          <div id="bkSaveOptions" hidden>
+            <div id="bkSaveSummary"></div>
+            <div class="row-btns"><a id="bkDownload" download>Télécharger l’archive</a><button id="bkShare" type="button" class="ghost" hidden>Enregistrer via le menu de partage</button></div>
+            <p class="hint" id="bkSaveHelp"></p>
+          </div>
+          <p class="hint">Pour vérifier la copie enregistrée, saisis son mot de passe dans le premier champ, puis sélectionne le fichier téléchargé.</p>
+          <label class="file-btn">Vérifier un fichier chiffré<input id="bkFile" type="file" accept=".json,application/json" hidden></label>
           <div id="bkFileResult" class="bk-result" aria-live="polite"></div><button type="button" class="ghost" id="bkRecoverMedia" disabled>Récupérer uniquement les fichiers manquants</button>
           <p class="hint">La vérification ne modifie aucune donnée. La récupération des fichiers encore référencés n’écrase jamais un objet existant. Les données relationnelles nécessitent une récupération contrôlée. Garde une copie chiffrée indépendante de Supabase.</p>
         </div>
@@ -2399,7 +2420,7 @@ body.auth-open .app{visibility:hidden}
 
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
-<script src="/backup-center.js?v=3"></script>
+<script src="/backup-center.js?v=4"></script>
 <script src="/medical-pro.js?v=3"></script>
 <script>
 /* =========================================================
@@ -14222,7 +14243,7 @@ function pdfCalendrier() {
 })();
 
 </script>
-<script src="/help.js?v=6"></script>
+<script src="/help.js?v=7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
 

@@ -12,3 +12,6 @@ La récupération sans écrasement couvre les systèmes tactiques, exercices, s�
 ## Vérification
 Tests JS : `node --test tests/backup/backup-center.test.cjs tests/tactical/*.test.cjs`.
 Les essais serveur sous les rôles coach Test, coach USMA et joueuse ont été réalisés dans des transactions annulées. La simulation et la restauration sélective, le contrôle de concurrence, l'archive de sécurité et l'isolation club/compte ont été vérifiés.
+
+## Export mobile du 31 décembre
+Le centre signale la longueur insuffisante et les différences entre les champs de mot de passe avant tout accès aux fichiers. Il conserve la saisie à corriger dans les champs de cette vue. Préparer l’archive chiffrée efface les deux champs après validation, puis affiche le bilan des médias et un lien de téléchargement. Le navigateur peut aussi proposer un menu de partage natif. Le lien permet plusieurs essais dans la même vue et perd sa validité au changement de compte, d’équipe, d’archive ou d’option média. La demande de téléchargement ne prouve pas que le fichier est enregistré. Pour vérifier la copie, entrer son mot de passe dans le premier champ puis choisir le fichier avec Vérifier un fichier chiffré. Ce contrôle ne restaure aucune donnée.

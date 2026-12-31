@@ -73,7 +73,7 @@ async function restoreMedia(row,c,liveSources,read,write,valid=()=>true){
  return result;
 }
 function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s);}
-function unb64(s){if(typeof s!=='string'||s.length>BOX_LIMIT)throw Error('Fichier trop volumineux.');const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0));}
+function unb64(s){if(typeof s!=='string'||s.length>BOX_LIMIT)throw Error('Fichier trop volumineux.');const b=atob(s),bytes=new Uint8Array(b.length);for(let i=0;i<b.length;i++)bytes[i]=b.charCodeAt(i);return bytes;}
 async function derive(password,salt){const m=await root.crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);return root.crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:ITER},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
 async function encryptArchive(row,password){if(typeof password!=='string'||password.length<10)throw Error('Mot de passe : 10 caractères minimum.');if(!root.crypto?.subtle)throw Error('Chiffrement indisponible dans ce navigateur.');const salt=root.crypto.getRandomValues(new Uint8Array(16)),iv=root.crypto.getRandomValues(new Uint8Array(12)),key=await derive(password,salt);const text=JSON.stringify(row);if(encoder.encode(text).length>(row.media?PLAIN_LIMIT:15000000))throw Error('Archive trop volumineuse.');const cipher=new Uint8Array(await root.crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(text)));return {format:'coachpro-backup-encrypted-v1',iterations:ITER,salt:b64(salt),iv:b64(iv),data:b64(cipher)};}
 async function decryptArchive(box,password){if(!plain(box)||box.format!=='coachpro-backup-encrypted-v1'||box.iterations!==ITER)throw Error('Ce fichier n’est pas une archive chiffrée CoachPro.');if(typeof password!=='string'||password.length<10)throw Error('Saisis le mot de passe de l’archive.');try{const salt=unb64(box.salt),iv=unb64(box.iv);if(salt.length!==16||iv.length!==12)throw Error('invalid');const key=await derive(password,salt),buf=await root.crypto.subtle.decrypt({name:'AES-GCM',iv},key,unb64(box.data));return JSON.parse(decoder.decode(buf));}catch(e){throw Error('Mot de passe incorrect ou archive endommagée.');}}
@@ -87,15 +87,39 @@ function create(adapter){
  const currentRow=()=>state.rows.find(r=>r.id===state.selected);
  const selectedKeys=()=>Object.keys(modules).filter(k=>el('bk-module-'+k).checked);
  const controls=()=>{const c=adapter.scope(),can=!!c&&!state.busy;el('bkCreate').disabled=!can;el('bkReload').disabled=!can;el('bkSelect').disabled=!can;el('bkExport').disabled=!can||!currentRow();el('bkIncludeMedia').disabled=!can||!currentRow();el('bkRecoverMedia').disabled=!can||!state.verifiedFile?.media?.files?.length;el('bkPreview').disabled=!can||!currentRow()||!selectedKeys().length;el('bkSportPreview').disabled=!can||!currentRow();el('bkSportApply').disabled=!can||!state.sportPreview?.recoverable||!adapter.ready();el('bkApply').disabled=!can||!state.preview||!state.preview.added||!localMatches(adapter.local(),state.preview,state.keys);el('bkFile').disabled=!can;for(const k of Object.keys(modules))el('bk-module-'+k).disabled=!can;el('bkPassword').disabled=!can;el('bkPasswordConfirm').disabled=!can;el('bkAutoToggle').disabled=!can||!state.auto;};
- function reset(){state={ctx:null,rows:[],selected:null,preview:null,keys:[],busy:false,restoring:false,auto:null,sportPreview:null,verifiedFile:null,gen:state.gen+1};el('bkSelect').replaceChildren(item('option','Aucune archive chargée'));el('bkArchiveInfo').replaceChildren();el('bkCounts').replaceChildren();el('bkPreviewResult').replaceChildren();el('bkSportResult').replaceChildren();el('bkFileResult').replaceChildren();el('bkPassword').value='';el('bkPasswordConfirm').value='';el('bkFile').value='';el('bkIncludeMedia').checked=false;el('bkLast').textContent='—';el('bkTotal').textContent='0';el('bkSize').textContent='—';el('bkScope').textContent='';renderAuto(null);status('');controls();}
+ let download=null;
+ function exportStatus(message='',bad=false){
+  const n=el('bkExportStatus');n.textContent=message;n.className='bk-status bk-export-status'+(bad?' bk-bad':'');
+ }
+ function discardDownload(){
+  if(download)URL.revokeObjectURL(download.url);
+  download=null;
+  el('bkDownload').removeAttribute('href');el('bkDownload').removeAttribute('download');
+  el('bkSaveOptions').hidden=true;el('bkShare').hidden=true;
+  el('bkSaveSummary').textContent='';el('bkSaveHelp').textContent='';exportStatus();
+ }
+ function passwordHint(required=false){
+  const a=el('bkPassword'),b=el('bkPasswordConfirm'),hint=el('bkPasswordHint');
+  const remaining=Math.max(0,10-a.value.length);
+  const different=a.value!==b.value;
+  const badA=remaining>0&&(required||a.value.length>0||b.value.length>0);
+  const badB=!remaining&&different&&(required||b.value.length>0);
+  a.setAttribute('aria-invalid',String(badA));b.setAttribute('aria-invalid',String(badB));
+  hint.className=badA||badB?'hint bk-bad':'hint';
+  hint.textContent=remaining?(a.value.length?'Ajoute encore '+remaining+' caractère'+(remaining>1?'s':'')+' au premier champ.':'Saisis au moins 10 caractères dans le premier champ.') :
+   !b.value?'Confirme le mot de passe pour exporter.':different?'Les deux mots de passe sont différents. Corrige la confirmation.':'Les deux mots de passe correspondent.';
+  return remaining?a:different?b:null;
+ }
+ function clearPasswords(){el('bkPassword').value='';el('bkPasswordConfirm').value='';passwordHint();el('bkPasswordHint').textContent='';}
+ function reset(){discardDownload();el('bkExportScope').textContent='';clearPasswords();state={ctx:null,rows:[],selected:null,preview:null,keys:[],busy:false,restoring:false,auto:null,sportPreview:null,verifiedFile:null,gen:state.gen+1};el('bkSelect').replaceChildren(item('option','Aucune archive chargée'));el('bkArchiveInfo').replaceChildren();el('bkCounts').replaceChildren();el('bkPreviewResult').replaceChildren();el('bkSportResult').replaceChildren();el('bkFileResult').replaceChildren();el('bkPassword').value='';el('bkPasswordConfirm').value='';el('bkFile').value='';el('bkIncludeMedia').checked=false;el('bkLast').textContent='—';el('bkTotal').textContent='0';el('bkSize').textContent='—';el('bkScope').textContent='';renderAuto(null);status('');controls();}
  const fmtDate=x=>{const d=new Date(x);return Number.isNaN(+d)?'Date inconnue':new Intl.DateTimeFormat('fr-DZ',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Algiers'}).format(d);};
  const fmtSize=n=>n>=1e6?(n/1e6).toFixed(2)+' Mo':Math.round(n/1024)+' Ko';
  function renderCounts(container,counts){container.replaceChildren();for(const [k,n] of Object.entries(counts||{})){if(!Object.hasOwn(labels,k)||!Number.isInteger(n)||n<0)continue;const row=item('div',undefined,'bk-count');row.append(item('span',labels[k]),item('strong',String(n)));container.append(row);}}
- function renderSelected(){const r=currentRow();el('bkArchiveInfo').replaceChildren();el('bkCounts').replaceChildren();el('bkPreviewResult').replaceChildren();state.preview=null;state.sportPreview=null;el('bkSportResult').replaceChildren();state.keys=[];if(r){el('bkArchiveInfo').append(item('strong',r.label),item('span',fmtDate(r.created_at)+' · '+fmtSize(r.size_bytes)+' · '+(r.kind==='before_restore'?'Sécurité avant restauration':r.kind==='automatic'?'Sauvegarde automatique':'Sauvegarde manuelle')),item('span','SHA-256 : '+String(r.fingerprint).slice(0,16)+'…','hint'));renderCounts(el('bkCounts'),r.counts);}controls();}
+ function renderSelected(){const r=currentRow();discardDownload();el('bkExportScope').textContent=r?'Archive sélectionnée · '+r.label+' · '+fmtDate(r.created_at):'Crée ou sélectionne une archive dans le centre de sauvegarde.';el('bkArchiveInfo').replaceChildren();el('bkCounts').replaceChildren();el('bkPreviewResult').replaceChildren();state.preview=null;state.sportPreview=null;el('bkSportResult').replaceChildren();state.keys=[];if(r){el('bkArchiveInfo').append(item('strong',r.label),item('span',fmtDate(r.created_at)+' · '+fmtSize(r.size_bytes)+' · '+(r.kind==='before_restore'?'Sécurité avant restauration':r.kind==='automatic'?'Sauvegarde automatique':'Sauvegarde manuelle')),item('span','SHA-256 : '+String(r.fingerprint).slice(0,16)+'…','hint'));renderCounts(el('bkCounts'),r.counts);}controls();}
  function renderList(){el('bkSelect').replaceChildren();if(!state.rows.length){el('bkSelect').append(item('option','Aucune sauvegarde — crée la première'));state.selected=null;}else{for(const r of state.rows){const option=item('option',fmtDate(r.created_at)+' · '+r.label);option.value=r.id;el('bkSelect').append(option);}if(!state.rows.some(r=>r.id===state.selected))state.selected=state.rows[0].id;el('bkSelect').value=state.selected;}el('bkLast').textContent=state.rows.length?fmtDate(state.rows[0].created_at):'Aucune';el('bkTotal').textContent=String(state.rows.length)+(state.rows.length===200?'+':'');el('bkSize').textContent=state.rows.length?fmtSize(state.rows[0].size_bytes):'—';renderSelected();}
  function scopeQuery(c){return 'club_id=eq.'+c.club+'&team_id=eq.'+c.team+'&owner_id=eq.'+c.uid;}
  async function load(c,g){const rows=await adapter.table('coachpro_backups?'+scopeQuery(c)+'&select='+metadata+'&order=created_at.desc,id.desc&limit=200');if(!valid(c,g))return;state.rows=(Array.isArray(rows)?rows:[]).filter(r=>rowScope(r,c));renderList();}
- async function run(work){const c=adapter.scope();if(!c||state.busy)return;if(!sameScope(c,state.ctx)){reset();state.ctx=c;el('bkScope').textContent=adapter.scopeLabel();}const g=state.gen;state.busy=true;controls();try{await work(c,g);}catch(e){if(valid(c,g))status(e?.message||'Opération impossible.',true);}finally{if(valid(c,g)){state.busy=false;state.restoring=false;controls();}}}
+ async function run(work,localError=false){const c=adapter.scope();if(!c||state.busy)return;if(!sameScope(c,state.ctx)){reset();state.ctx=c;el('bkScope').textContent=adapter.scopeLabel();}const g=state.gen;state.busy=true;controls();try{await work(c,g);}catch(e){if(valid(c,g)){const msg=e?.message||'Opération impossible.';if(localError)exportStatus(msg,true);else status(msg,true);}}finally{if(valid(c,g)){state.busy=false;state.restoring=false;controls();}}}
  function renderAuto(a){
   state.auto=a;
   el('bkAutoState').textContent=a?(a.enabled?'Activée':'En pause'):'—';
@@ -120,9 +144,58 @@ function create(adapter){
  async function open(){const c=adapter.scope();if(!c){reset();status('Connecte-toi à un compte coach autorisé.');return;}if(!sameScope(c,state.ctx)){reset();state.ctx=c;}el('bkScope').textContent=adapter.scopeLabel();await run(async(c,g)=>{status('Chargement des archives…');await load(c,g);if(valid(c,g))status('Archives du club et de l’équipe actifs.');if(valid(c,g))await automation(c,g);});}
  async function createBackup(){await run(async(c,g)=>{const label=el('bkLabel').value.trim()||'Sauvegarde du club';status('Création de l’archive serveur…');const r=await adapter.rpc('coachpro_create_backup',{p_club:c.club,p_team:c.team,p_label:label,p_kind:'manual'});if(!valid(c,g))return;if(!uuid(r?.id))throw Error('Sauvegarde non confirmée. Actualise l’historique.');state.selected=r.id;await load(c,g);if(valid(c,g)){el('bkLabel').value='';status('Archive créée et enregistrée dans Supabase.');}});}
  async function fetchArchive(c,id){const r=await adapter.table('coachpro_backups?'+scopeQuery(c)+'&id=eq.'+id+'&select='+metadata+',payload');const row=Array.isArray(r)&&r.length===1?r[0]:null;if(!rowScope(row,c)||!payloadScope(row.payload,c))throw Error('Archive inaccessible.');countPayload(row.payload);return row;}
- function readPassword(confirmRequired){const p=el('bkPassword').value,repeat=el('bkPasswordConfirm').value;el('bkPassword').value='';el('bkPasswordConfirm').value='';if(p.length<10)throw Error('Mot de passe : 10 caractères minimum.');if(confirmRequired&&p!==repeat)throw Error('Les mots de passe ne correspondent pas.');return p;}
- async function exportArchive(){await run(async(c,g)=>{const r=currentRow();if(!r)return;const password=readPassword(true);status('Chiffrement de l’archive…');const row=await fetchArchive(c,r.id);if(!valid(c,g))return;if(el('bkIncludeMedia').checked){row.media=await collectMedia(row,c,path=>adapter.readMedia(c,path),()=>valid(c,g),(n,total)=>status('Lecture privée des fichiers '+n+'/'+total+'…'));await verifyMedia(row,c);}if(!valid(c,g))return;const envelope=await encryptArchive(row,password);if(!valid(c,g))return;const suffix=row.media?(row.media.missing.length?'-medias-partiels':'-medias'):'';adapter.download('CoachPro-archive-'+r.created_at.slice(0,10)+'-'+r.id.slice(0,8)+suffix+'.coachpro.json',JSON.stringify(envelope));status(row.media?'Archive chiffrée : '+row.media.files.length+' fichier(s) vérifié(s), '+row.media.missing.length+' non disponible(s). Garde le mot de passe séparément.':'Fichier chiffré préparé. Garde le mot de passe séparément.',!!row.media?.missing.length);});}
- async function inspectFile(e){const f=e.target.files?.[0];e.target.value='';if(!f)return;await run(async(c,g)=>{el('bkFileResult').replaceChildren();state.verifiedFile=null;if(f.size>BOX_LIMIT)throw Error('Fichier trop volumineux.');const password=readPassword(false);status('Vérification du fichier…');const raw=await f.text();if(!valid(c,g))return;let box;try{box=JSON.parse(raw.replace(/^\uFEFF/,''));}catch{throw Error('Fichier JSON invalide.');}const row=await decryptArchive(box,password);if(!valid(c,g))return;if(!rowScope(row,c)||!payloadScope(row.payload,c))throw Error('Archive d’un autre compte, club ou équipe : refusée.');const ct=countPayload(row.payload),media=await verifyMedia(row,c);if(!valid(c,g))return;state.verifiedFile=media?row:null;el('bkFileResult').append(item('strong','Archive lisible · '+String(row.label||'Sauvegarde')),item('p','Date : '+fmtDate(row.created_at)+'. Fichier vérifié en lecture seule. Pour restaurer, utilise l’archive présente dans l’historique sécurisé.','hint'));const list=item('div',undefined,'bk-counts');renderCounts(list,ct);el('bkFileResult').append(list);if(media)el('bkFileResult').append(item('p',media.files+' fichier(s) contrôlé(s) SHA-256 · '+media.missing+' absent(s) de la copie. Seuls les fichiers encore référencés et manquants peuvent être récupérés.','hint'));status('Fichier déchiffré et contrôlé. Aucune donnée modifiée.');});}
+ function readyToSave(){
+  if(download&&valid(download.c,download.g)&&currentRow()?.id===download.id)return true;
+  discardDownload();exportStatus('Le compte ou l’archive a changé. Prépare une nouvelle copie.',true);return false;
+ }
+ function prepareDownload(row,envelope,c,g){
+  const suffix=row.media?(row.media.missing.length?'-medias-partiels':'-medias'):'';
+  const name='CoachPro-archive-'+row.created_at.slice(0,10)+'-'+row.id.slice(0,8)+suffix+'.coachpro.json';
+  const blob=new Blob([JSON.stringify(envelope)],{type:'application/json'});
+  if(!blob.size||blob.size>BOX_LIMIT)throw Error('Taille du fichier non valide.');
+  const url=URL.createObjectURL(blob);
+  download={url,c,g,id:row.id,file:null};
+  const a=el('bkDownload');a.href=url;a.download=name;
+  if(root.navigator?.share&&root.navigator?.canShare&&root.File){
+   try{
+    const file=new File([blob],name,{type:blob.type});
+    if(navigator.canShare({files:[file]}))download.file=file;
+   }catch{}
+  }
+  el('bkShare').hidden=!download.file;el('bkSaveOptions').hidden=false;
+  const info=row.media?row.media.files.length+' fichier(s) inclus · '+row.media.missing.length+' manquant(s)':'Sans photos ni justificatifs';
+  el('bkSaveSummary').textContent=info+' · '+fmtSize(blob.size);
+  el('bkSaveHelp').textContent=download.file?'Sur iPhone, utilise le menu de partage puis « Enregistrer dans Fichiers ».':'Si le fichier s’ouvre, utilise le menu du navigateur pour l’enregistrer dans Fichiers ou Téléchargements.';
+  exportStatus(row.media?.missing.length?'Copie partielle. Des fichiers manquent. Réessaie avec une connexion stable ou conserve cette copie partielle.':'Archive prête. Appuie sur « Télécharger l’archive » pour la conserver.',!!row.media?.missing.length);
+  el('bkSaveOptions').scrollIntoView?.({block:'nearest'});
+ }
+ async function shareFile(){
+  if(!readyToSave()||!download.file)return;
+  const d=download;
+  try{await navigator.share({files:[d.file]});
+   if(download===d)exportStatus('Vérifie la présence du fichier dans le dossier choisi.');
+  }catch(e){if(download===d)exportStatus(e?.name==='AbortError'?'Enregistrement annulé. La copie reste disponible.':'Menu indisponible. Utilise « Télécharger l’archive ».',true);}
+ }
+ async function exportArchive(){
+  if(state.busy)return;
+  const invalid=passwordHint(true);if(invalid){invalid.focus();return;}
+  await run(async(c,g)=>{
+   const r=currentRow();if(!r)throw Error('Sélectionne une archive.');
+   const password=el('bkPassword').value,include=el('bkIncludeMedia').checked;
+   if(password.length<10||password!==el('bkPasswordConfirm').value)throw Error('Confirme le mot de passe de cette copie.');
+   discardDownload();clearPasswords();
+   exportStatus('Lecture de l’archive…');
+   const row=await fetchArchive(c,r.id);if(!valid(c,g))return;
+   if(include){
+    row.media=await collectMedia(row,c,path=>adapter.readMedia(c,path),()=>valid(c,g),(n,total)=>exportStatus('Lecture des fichiers · '+(n+1)+' / '+total));
+    if(!valid(c,g))return;await verifyMedia(row,c);
+   }
+   if(!valid(c,g))return;exportStatus('Chiffrement en cours…');
+   const envelope=await encryptArchive(row,password);
+   if(valid(c,g)&&currentRow()?.id===r.id)prepareDownload(row,envelope,c,g);
+  },true);
+ }
+ async function inspectFile(e){const f=e.target.files?.[0];e.target.value='';if(!f)return;await run(async(c,g)=>{el('bkFileResult').replaceChildren();state.verifiedFile=null;if(f.size>BOX_LIMIT)throw Error('Fichier trop volumineux.');const password=el('bkPassword').value;if(password.length<10){passwordHint(true);throw Error('Avant de sélectionner le fichier, saisis le mot de passe de cette copie dans le premier champ.');}clearPasswords();exportStatus('Vérification du fichier…');const raw=await f.text();if(!valid(c,g))return;let box;try{box=JSON.parse(raw.replace(/^\uFEFF/,''));}catch{throw Error('Fichier JSON invalide.');}const row=await decryptArchive(box,password);if(!valid(c,g))return;if(!rowScope(row,c)||!payloadScope(row.payload,c))throw Error('Archive d’un autre compte, club ou équipe : refusée.');const ct=countPayload(row.payload),media=await verifyMedia(row,c);if(!valid(c,g))return;state.verifiedFile=media?row:null;el('bkFileResult').append(item('strong','Archive lisible · '+String(row.label||'Sauvegarde')),item('p','Date : '+fmtDate(row.created_at)+'. Fichier vérifié en lecture seule. Pour restaurer, utilise l’archive présente dans l’historique sécurisé.','hint'));const list=item('div',undefined,'bk-counts');renderCounts(list,ct);el('bkFileResult').append(list);if(media)el('bkFileResult').append(item('p',media.files+' fichier(s) contrôlé(s) SHA-256 · '+media.missing+' absent(s) de la copie. Seuls les fichiers encore référencés et manquants peuvent être récupérés.','hint'));exportStatus('Fichier déchiffré et contrôlé. Aucune donnée modifiée.');},true);}
  async function recoverMedia(){
   const row=state.verifiedFile;if(!row?.media?.files.length)return;
   if(!root.confirm('Récupérer uniquement les fichiers manquants encore référencés par cette équipe ? Aucun fichier existant ne sera remplacé.'))return;
@@ -160,7 +233,12 @@ function create(adapter){
   });
  }
  function invalidatePreview(){state.preview=null;state.keys=[];el('bkPreviewResult').replaceChildren();controls();}
- function bind(){el('bkCreate').addEventListener('click',()=>void createBackup());el('bkReload').addEventListener('click',()=>void open());el('bkAutoToggle').addEventListener('click',()=>void toggleAuto());el('bkSelect').addEventListener('change',e=>{state.selected=e.target.value;renderSelected();});el('bkExport').addEventListener('click',()=>void exportArchive());el('bkFile').addEventListener('change',e=>void inspectFile(e));el('bkRecoverMedia').addEventListener('click',()=>void recoverMedia());el('bkPreview').addEventListener('click',()=>void preview());el('bkApply').addEventListener('click',()=>void apply());el('bkSportPreview').addEventListener('click',()=>void previewSport());el('bkSportApply').addEventListener('click',()=>void applySport());for(const k of Object.keys(modules))el('bk-module-'+k).addEventListener('change',invalidatePreview);reset();}
+ function bind(){
+  for(const id of ['bkPassword','bkPasswordConfirm'])el(id).addEventListener('input',()=>{passwordHint();if(!download)exportStatus();});
+  el('bkIncludeMedia').addEventListener('change',discardDownload);
+  el('bkDownload').addEventListener('click',e=>{if(!readyToSave()){e.preventDefault();return;}exportStatus('Téléchargement demandé. Vérifie le fichier dans Fichiers ou Téléchargements.');});
+  el('bkShare').addEventListener('click',()=>void shareFile());
+  el('bkCreate').addEventListener('click',()=>void createBackup());el('bkReload').addEventListener('click',()=>void open());el('bkAutoToggle').addEventListener('click',()=>void toggleAuto());el('bkSelect').addEventListener('change',e=>{clearPasswords();state.selected=e.target.value;renderSelected();});el('bkExport').addEventListener('click',()=>void exportArchive());el('bkFile').addEventListener('change',e=>void inspectFile(e));el('bkRecoverMedia').addEventListener('click',()=>void recoverMedia());el('bkPreview').addEventListener('click',()=>void preview());el('bkApply').addEventListener('click',()=>void apply());el('bkSportPreview').addEventListener('click',()=>void previewSport());el('bkSportApply').addEventListener('click',()=>void applySport());for(const k of Object.keys(modules))el('bk-module-'+k).addEventListener('change',invalidatePreview);reset();}
  return {bind,open,reset,isRestoring:()=>state.restoring,isBusy:()=>state.busy,active};
 }
 const api={create,canonical,equal,localMatches,mergeRecovered,sameScope,rowScope,payloadScope,countPayload,encryptArchive,decryptArchive,mediaRefs,collectMedia,verifyMedia,restoreMedia,modules,labels};root.CoachBackupCenter=api;if(typeof module==='object'&&module.exports)module.exports=api;

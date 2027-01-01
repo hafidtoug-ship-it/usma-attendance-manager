@@ -10314,7 +10314,7 @@ function rapUnMatch(idMatch, discret) {
 
   const horsFeuille = aSel ? db.joueurs.filter(j => selM.convoquees.indexOf(j.id) === -1) : [];
   if (horsFeuille.length) {
-    h += '<h2>3. Non convoquées</h2><p>'
+    h += '<h2>3. Non sélectionnées</h2><p>'
       + horsFeuille.length + ' joueuse(s) ne figurent pas sur la feuille de match : '
       + esc(horsFeuille.map(j => j.nom).join(', ')) + '. Si une fiche de marque existe malgré la liste, elle reste incluse dans les totaux : vérifie la convocation sans effacer les statistiques.</p>';
   }

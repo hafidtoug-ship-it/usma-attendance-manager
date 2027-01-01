@@ -41,3 +41,27 @@ test('player calendar read never writes; late/read conflict never replaces local
  const f=setup();f.db.calendrier=[{id:'local',adv:'Different'}];f.store.set('coachpro_cal_pending','1');f.base('older');
  assert.equal(await f.ctx.calSyncCharger(true),false);assert.equal(f.db.calendrier[0].id,'local');assert.equal(f.calls.length,1);
 });
+
+test('an unfinished 0–0 marked played remains scheduled while confirmed results are ranked',()=>{
+ const db={championnat:[{j:14,a:"USA'B",b:'RCB',sa:0,sb:0,statut:'Jouée'},{j:14,a:'SBB',b:'NBS',sa:0,sb:0,statut:'Jouée'}],calendrier:[{j:14,adv:'FSS',date:'2027-01-01',nous:67,eux:49}],classement:[]};
+ const original=JSON.stringify(db);
+ const c=vm.createContext({db,organisationCourante:{clubName:'USMA'},planProDateOk:d=>/^\d{4}-\d{2}-\d{2}$/.test(d),hash:s=>s.length});
+ vm.runInContext(part('function equipeNormalisee','function nomEquipeCanonique')+part('function cpIdentity','function cpWorkspace'),c);
+ const m=c.cpLegacy(),usma=c.cpLegacyRows(m).find(r=>r.equipe==='USMA');
+ assert.equal(m.blocked,0);assert.equal(m.awaitingResults.length,2);
+ assert.deepEqual([usma.j,usma.g,usma.pf,usma.pc,usma.pts],[1,1,67,49,2]);
+ assert.equal(c.cpLegacyRows(m).find(r=>r.equipe==='RCB').j,0);
+ assert.equal(JSON.stringify(db),original);
+
+ const pending=db.championnat[0];
+ db.championnat.push({...pending,sa:71,sb:66});
+ const confirmed=c.cpLegacy();
+ assert.equal(confirmed.blocked,0);assert.equal(confirmed.awaitingResults.length,1);
+ assert.equal(c.cpLegacyRows(confirmed).find(r=>r.equipe==="USA'B").pts,2);
+
+ db.championnat.push({...pending,sa:66,sb:71});
+ const conflicting=c.cpLegacy();
+ assert.equal(conflicting.blocked,1);
+ assert.match(conflicting.checks.join('\n'),/Résultats contradictoires/);
+ assert.equal(c.cpLegacyRows(conflicting).length,0);
+});

@@ -6679,6 +6679,9 @@ function cpFixture(x,i){
  if((x.sa!=null&&x.sa!==''&&sa===null)||(x.sb!=null&&x.sb!==''&&sb===null)||(sa===null)!==(sb===null))f.problem='Score incomplet ou invalide';
  const planned=['NON JOUEE','A JOUER','REPORTEE','PROGRAMMEE'].includes(st),explicit=st==='JOUEE'||st==='REMPORTEE'||st==='PERDUE'||!!forfait;
  if(planned){if(has&&!forfait&&!pen&&sa!==sb){f.pendingScore=flip?[sb,sa]:[sa,sb];f.problem='Statut non joué avec score';}else if(has||forfait||pen)f.problem='Statut non joué avec résultat ou sanction';return f;}
+ // With neither a recorded score nor a sanction, 0–0 is a placeholder.
+ // Keep the scheduling row, but wait for a confirmed result to award points.
+ if(st==='JOUEE'&&sa===0&&sb===0&&!forfait&&pen===0&&!f.problem){f.awaitingResult=true;return f;}
  const declared=forfait?(forfait===ak?bk:ak):st==='REMPORTEE'?ak:st==='PERDUE'?bk:'',winner=has&&sa!==sb?(sa>sb?ak:bk):'';
  if(has&&sa===sb)f.problem='Égalité : résultat final à confirmer';
  if(winner&&declared&&winner!==declared)f.problem='Score incompatible avec le résultat déclaré';
@@ -6688,7 +6691,7 @@ function cpFixture(x,i){
  return f;
 }
 function cpCollect(raw,i,period=null,today=''){
- const groups=new Map(),teams=new Map([[i.key,i.name]]),checks=[],fixtures=[];let blocked=0,duplicates=0;
+ const groups=new Map(),teams=new Map([[i.key,i.name]]),checks=[],fixtures=[],awaitingResults=[];let blocked=0,duplicates=0;
  const addTeam=n=>{const name=cpName(n,i),k=equipeNormalisee(name);if(k&&k!=='NOUVELLE EQUIPE'&&!teams.has(k))teams.set(k,name);};
  const reject=(label,why)=>{blocked++;checks.push(label+' — '+why);};
  const add=x=>{const f=cpFixture(x,i);if(f.error){reject(f.error,'Saisie non retenue');return;}f.names.forEach(addTeam);if(f.played&&today&&f.date&&f.date>today)f.problem='Résultat daté dans le futur';if(!groups.has(f.key))groups.set(f.key,[]);groups.get(f.key).push(f);};
@@ -6711,6 +6714,10 @@ function cpCollect(raw,i,period=null,today=''){
   if(playedDates.length>1)why=why||'Dates de résultats contradictoires';
   if(why){reject(first.label,why+' ('+[...new Set(rows.map(x=>x.source))].join(', ')+')');continue;}
   if(rows.some(x=>x.pendingScore))checks.push(first.label+' — ancien statut non joué ignoré : résultat identique confirmé par une autre saisie.');
+  if(!played.length&&rows.some(x=>x.awaitingResult)){
+   awaitingResults.push(first.label);
+   checks.push(first.label+' — marquée « Jouée » à 0–0 : résultat à confirmer, aucun point attribué.');
+  }
   const dates=playedDates.length?playedDates:[...new Set(rows.map(x=>x.date).filter(Boolean))],lieux=[...new Set(rows.map(x=>x.lieu).filter(Boolean))];
   if(dates.length>1)checks.push(first.label+' — date programmée à confirmer.');
   if(lieux.length>1)checks.push(first.label+' — lieu à confirmer.');
@@ -6721,7 +6728,7 @@ function cpCollect(raw,i,period=null,today=''){
  const byRound=new Map(),invalid=new Set();for(const f of fixtures)for(const k of f.pair){const key=f.j+'|'+k,list=byRound.get(key)||[];list.push(f);byRound.set(key,list);}
  for(const ls of byRound.values())if(ls.length>1)ls.forEach(f=>invalid.add(f.key));
  for(const f of fixtures)if(invalid.has(f.key))reject(f.label,'Deux adversaires pour la même équipe et journée');
- return {i,teams,fixtures:fixtures.filter(f=>!invalid.has(f.key)).sort((a,b)=>a.j-b.j||a.label.localeCompare(b.label)),blocked,checks,duplicates};
+ return {i,teams,fixtures:fixtures.filter(f=>!invalid.has(f.key)).sort((a,b)=>a.j-b.j||a.label.localeCompare(b.label)),blocked,checks,duplicates,awaitingResults};
 }
 function cpRank(model,limit=40,selection=null){
  const rows=new Map([...model.teams].map(([key,equipe])=>[key,{key,equipe,j:0,g:0,p:0,n:0,forfaits:0,penalites:0,pf:0,pc:0,scoreN:0,pts:0,diff:0}]));
@@ -13654,7 +13661,9 @@ function renderClassement() {
   const info = document.getElementById('classInfo');
   if (info) info.textContent = controle.blocked
     ? controle.blocked+' incohérence(s) : classement précédent conservé. Consulte Championnat pro pour les vérifier.'
-    : lignes.length ? 'Classement calculé provisoire · '+lignes.length+' équipe(s) · points, puis différentiel général.' : 'Aucune équipe enregistrée';
+    : controle.awaitingResults.length
+      ? 'Classement provisoire · scores 0–0 à confirmer : '+controle.awaitingResults.slice(0,3).join(' ; ')+(controle.awaitingResults.length>3?'…':'')+'. Ces matchs ne rapportent aucun point.'
+      : lignes.length ? 'Classement calculé provisoire · '+lignes.length+' équipe(s) · points, puis différentiel général.' : 'Aucune équipe enregistrée';
 
   const barre = document.getElementById('calClassActions');
   if (!barre) {
@@ -13793,7 +13802,7 @@ function initCalendrierUI() {
       if(!controle.fixtures.some(f=>f.played))return toast('Aucun résultat confirmé.',true);
       db.classement = cpLegacyRows(controle);
       save(); calProgrammerSync(); renderClassement(); renderChampionnat();
-      toast('Classement recalculé depuis les rencontres.');
+      toast(controle.awaitingResults.length ? 'Classement provisoire recalculé. Les scores 0–0 restent à confirmer.' : 'Classement recalculé depuis les rencontres.');
       return;
     }
     if (ev.target.closest('#chVider')) {

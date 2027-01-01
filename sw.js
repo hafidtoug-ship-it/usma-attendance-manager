@@ -1,11 +1,11 @@
 /* USMA CoachPro — PWA shell cache.
    No Supabase, authentication, API, or personal data is cached here. */
-const CACHE_NAME = "usma-coachpro-shell-v11";
+const CACHE_NAME = "usma-coachpro-shell-v12";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/offline.html",
-  "/coachpro-i18n.js?v=2",
+  "/coachpro-i18n.js?v=3",
   "/offline-core.js",
   "/offline-view.js",
   "/manifest.webmanifest",

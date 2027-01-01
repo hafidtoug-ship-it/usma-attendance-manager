@@ -1061,6 +1061,122 @@ Le PDF reprend seulement les données enregistrées. Enregistre tes modification
 PDF individuel généré. Consulte les téléchargements ou l’aperçu PDF de ton appareil.|Individual PDF ready. Check Downloads or the PDF preview on your device.|التقرير الفردي PDF جاهز. راجع التنزيلات أو معاينة PDF على جهازك.
 Aucune échéance à venir dans le planning.|No upcoming events on the schedule.|لا توجد مواعيد مقبلة في البرنامج.
 Réessayer|Try again|إعادة المحاولة
+Rencontre liée : {0} · {1}|Linked game: {0} · {1}|المباراة المرتبطة: {0} · {1}
+Lien|Link|الرابط
+Fichier local référencé|Referenced local file|الملف المحلي المشار إليه
+Aucune source associée|No source linked|لا يوجد مصدر مرتبط
+Dossier affiché|Current report|الملف المعروض
+{0} repère(s) · timestamps relatifs à la vidéo|{0} clip marker(s) · times relative to the video|{0} علامة · التوقيت محسوب من بداية الفيديو
+Correction|Correction|التصحيح
+Ce PDF contient les repères et observations, pas les images ou extraits vidéo. Les sources de scouting, les systèmes, les exercices et les séances restent inchangés.|This PDF contains clip markers and observations. Video frames and clips are excluded. Scouting sources, plays, drills and sessions stay unchanged.|يتضمن هذا الملف علامات المقاطع والملاحظات. لا يتضمن صور الفيديو أو مقاطعه. تبقى مصادر تحليل المنافس والخطط والتمارين والحصص محفوظة.
+Enregistre le dossier avant le PDF.|Save the report before exporting the PDF.|احفظ الملف قبل تصدير PDF.
+Complet|Complete|مكتمل
+Partiel|Partial|جزئي
+Périodes couvertes · fin non confirmée|Periods covered · final whistle unconfirmed|تمت تغطية الفترات · نهاية المباراة غير مؤكدة
+{0} · couverture {1} / {2} · départ : {3}|{0} · coverage {1} / {2} · starting lineup: {3}|{0} · التغطية {1} / {2} · التشكيلة الأولى: {3}
+{0} restant : {1} sort / {2} entre|{0} remaining: {1} out / {2} in|المتبقي {0}: خروج {1} / دخول {2}
+Prévu : {0} / {1} · {2}|Planned: {0} / {1} · {2}|المخطط: {0} / {1} · {2}
+Réel : {0} / {1} · {2}|Actual: {0} / {1} · {2}|الفعلي: {0} / {1} · {2}
+Temps collectif réel : {0} · remplacements : {1}|Actual team minutes: {0} · substitutions: {1}|وقت اللعب الفعلي للفريق: {0} · التبديلات: {1}
+Document privé · dossier enregistré uniquement. Feuille officielle inchangée.|Private document · saved report only. The official scoresheet remains unchanged.|وثيقة خاصة · تتضمن الملف المحفوظ فقط. ورقة التسجيل الرسمية محفوظة.
+{0} · prévu {1} · réel {2}|{0} · planned {1} · actual {2}|{0} · المخطط {1} · الفعلي {2}
+{0} · prévu {1} · réel {2} · écart {3}|{0} · planned {1} · actual {2} · difference {3}|{0} · المخطط {1} · الفعلي {2} · الفارق {3}
+Les durées partielles sont des durées couvertes. — = non renseigné. Écart uniquement pour deux phases complètes de même durée. Aucun +/- déduit.|Partial times show only the period covered. — means not recorded. Differences are shown for two complete phases of equal duration. No plus/minus is calculated.|تمثل الأوقات الجزئية المدة المغطاة فقط. الرمز — يعني غير مسجّل. يظهر الفارق فقط بين مرحلتين مكتملتين متساويتين في المدة. لا يُحسب مؤشر زائد/ناقص.
+Prochaine rencontre : {0}|Next game: {0}|المباراة المقبلة: {0}
+Fiche affichée|Current file|البطاقة المعروضة
+{0} score(s) cohérent(s) · {1} V / {2} D / {3} N|{0} consistent score(s) · {1} W / {2} L / {3} D|{0} نتيجة متسقة · {1} فوز / {2} خسارة / {3} تعادل
+Nos points / match : {0} · points adverses / match : {1}|Our points per game: {0} · opponent points per game: {1}|نقاطنا لكل مباراة: {0} · نقاط المنافس لكل مباراة: {1}
+{0} match(s) observé(s) · données non estimées|{0} game(s) observed · recorded figures only|{0} مباراة مرصودة · الإحصائيات المسجلة فقط
+{0} renseigné(s)|{0} recorded|{0} مسجّلة
+{0} match(s) renseigné(s)|{0} game(s) recorded|{0} مباراة مسجّلة
+Réussite 3 pts|Three-point percentage|نسبة نجاح التصويب الثلاثي
+aucun tir renseigné|no shots recorded|لا توجد تصويبات مسجّلة
+{0} · contre {1} · source : {2}|{0} · against {1} · source: {2}|{0} · أمام {1} · المصدر: {2}
+{0} · {1} · {2} étape(s)|{0} · {1} · {2} step(s)|{0} · {1} · {2} خطوة
+Adaptation|Adjustment|التعديل
+Système|Play|الخطة
+Points faibles|Weaknesses|نقاط الضعف
+Rebonds offensifs|Offensive rebounds|المتابعات الهجومية
+Transition et rebond adverses|Opponent transition and rebounding|انتقال المنافس ومتابعاته
+Réponses offensives|Offensive responses|الحلول الهجومية
+Réponses défensives|Defensive responses|الحلول الدفاعية
+Transition et protection du rebond|Transition and rebound protection|الانتقال وتأمين المتابعات
+Priorités collectives / points à travailler|Team priorities and areas to work on|أولويات الفريق ونقاط العمل
+Préparation figée le {0} · {1}|Preparation locked on {0} · {1}|تم تثبيت التحضير في {0} · {1}
+avant résultat saisi|before the result was entered|قبل تسجيل النتيجة
+rétrospective|retrospective|بأثر رجعي
+Préparation non figée|Preparation unlocked|التحضير غير مثبّت
+Version du dossier affichée|Current version|النسخة المعروضة من الملف
+Feuille de match · score enregistré|Scoresheet · recorded score|ورقة المباراة · النتيجة المسجّلة
+Le score du calendrier diffère. Vérifie les deux sources.|The schedule score differs. Check both sources.|نتيجة التقويم مختلفة. تحقّق من المصدرين.
+Association à confirmer|Game link to confirm|ربط المباراة بحاجة إلى تأكيد
+Plusieurs fiches ou une fiche non disponible : sélectionne la bonne rencontre.|Multiple records or a record is unavailable. Select the correct game.|توجد عدة بطاقات أو هناك بطاقة غير متاحة. اختر المباراة الصحيحة.
+Calendrier · résultat enregistré|Schedule · recorded result|التقويم · النتيجة المسجّلة
+Aucun score confirmé dans les sources|No confirmed score in the sources|لا توجد نتيجة مؤكدة في المصادر
+Les résultats du calendrier sont contradictoires.|The schedule results conflict.|نتائج التقويم متعارضة.
+Adaptation non renseignée|Adjustment not recorded|لم يُسجّل التعديل
+Offensive|Offence|الهجوم
+Défensive|Defence|الدفاع
+Transition et rebond|Transition and rebounding|الانتقال والمتابعات
+Points marqués : cible {0} (min.) · réel {1} · {2}|Points scored: target {0} (min.) · actual {1} · {2}|النقاط المسجّلة: الهدف {0} (الحد الأدنى) · الفعلي {1} · {2}
+Points encaissés : cible {0} (max.) · réel {1} · {2}|Points allowed: target {0} (max.) · actual {1} · {2}|النقاط المستقبلة: الهدف {0} (الحد الأقصى) · الفعلي {1} · {2}
+Objectif non fixé|No target set|لم يُحدّد الهدف
+Non comparable|Not comparable|غير قابل للمقارنة
+Atteint|Achieved|متحقق
+Partiellement atteint|Partly achieved|متحقق جزئياً
+Non atteint|Not achieved|غير متحقق
+{0}/12 · {1}/5 titulaires · {2} (repère 200)|{0}/12 · {1}/5 starters · {2} (200-minute benchmark)|{0}/12 · {1}/5 أساسيين · {2} (مرجع 200 دقيقة)
+{0} minutes prévues renseignées|{0} planned minutes recorded|{0} دقيقة مخططة مسجّلة
+minutes prévues non renseignées|planned minutes not recorded|الدقائق المخططة غير مسجّلة
+Titulaire|Starter|أساسي
+Rotation|Rotation|تناوب
+{0} · {1} · {2} · prévu {3} min · réel {4} min · {5} pts|{0} · {1} · {2} · planned {3} min · actual {4} min · {5} pts|{0} · {1} · {2} · المخطط {3} د · الفعلي {4} د · {5} نقاط
+Rôle|Role|الدور
+{0} cible {1} · réel {2} · {3}|{0} target {1} · actual {2} · {3}|{0} الهدف {1} · الفعلي {2} · {3}
+Points (min.)|Points (min.)|النقاط (حد أدنى)
+Minutes (min.)|Minutes (min.)|الدقائق (حد أدنى)
+Rebonds (min.)|Rebounds (min.)|المتابعات (حد أدنى)
+Passes décisives (min.)|Assists (min.)|التمريرات الحاسمة (حد أدنى)
+Pertes de balle (max.)|Turnovers (max.)|الكرات المفقودة (حد أقصى)
+{0} · écart {1}|{0} · margin {1}|{0} · الفارق {1}
+Objectifs collectifs|Team goals|الأهداف الجماعية
+Points positifs|Highlights|النقاط الإيجابية
+À corriger|Areas to improve|نقاط للتصحيح
+Les indicateurs non documentés sont représentés par —. Le dossier n’est pas une convocation officielle.|— means an indicator was not recorded. This file does not serve as the official call-up list.|الرمز — يعني أن المؤشر غير مسجّل. هذا الملف ليس قائمة الاستدعاء الرسمية.
+Même journée, scores contradictoires — à vérifier|Same round, conflicting scores — check the records|الجولة نفسها، نتائج متعارضة — يلزم التحقق
+Autre date de la même journée — non comptée|Another date for the same round — excluded from totals|تاريخ آخر للجولة نفسها — غير محتسب
+Forfait — exclu des moyennes|Forfeit — excluded from averages|انسحاب — غير محتسب في المتوسطات
+Rencontre à venir|Upcoming game|مباراة قادمة
+Score non renseigné|Score not recorded|النتيجة غير مسجّلة
+Fiches ou scores contradictoires — à vérifier|Conflicting records or scores — check both sources|بطاقات أو نتائج متعارضة — تحقّق من المصادر
+Situation spéciale|Special situation|حالة خاصة
+Individuel|Individual|فردي
+{0} · {1} dossiers et {2} versions.|{0} · {1} files and {2} versions.|{0} · {1} ملف و{2} نسخة.
+Responsabilités actives : {0} · Missions ouvertes : {1} · Retards : {2} · Réunions à venir : {3} · Décisions à suivre : {4}|Active responsibilities: {0} · Open tasks: {1} · Overdue: {2} · Upcoming meetings: {3} · Decisions to follow up: {4}|المسؤوليات النشطة: {0} · المهام المفتوحة: {1} · المتأخرة: {2} · الاجتماعات المقبلة: {3} · القرارات للمتابعة: {4}
+{0} dossier(s) correspondant aux filtres affichés.|{0} file(s) match the current filters.|{0} ملف يطابق التصفية الحالية.
+Version|Version|النسخة
+Lié à|Linked to|مرتبط بـ
+Compte rendu|Report back|محضر
+Inactive|Inactive|غير نشطة
+À faire / prévue|To do / scheduled|مطلوبة / مبرمجة
+Terminée / validée|Completed / approved|مكتملة / معتمدة
+Archivée|Archived|مؤرشفة
+Archivée / annulée|Archived / cancelled|مؤرشفة / ملغاة
+Équipe entière|Entire team|الفريق بأكمله
+Destinataires sélectionnés|Selected recipients|المستلمون المحدّدون
+{0} · {1} publication(s) correspondant aux filtres.|{0} · {1} post(s) match the filters.|{0} · {1} منشور يطابق التصفية.
+Confirmations explicites dans l’application. Les réponses aux convocations ne modifient pas les présences.|Acknowledgements are recorded in the app. Call-up responses do not change attendance.|تُسجّل التأكيدات في التطبيق. لا تغيّر الردود على الاستدعاءات سجل الحضور.
+Publié le|Published on|تاريخ النشر
+Rendez-vous|Meeting point or time|موعد اللقاء
+{0} confirmation(s) du staff ; effectif non figé.|{0} staff acknowledgement(s). The staff list can still change.|{0} تأكيد من الطاقم. قائمة الطاقم قابلة للتغيير.
+Lectures : {0}/{1} · Non reliés à l’envoi : {2}|Read: {0}/{1} · No linked account at send time: {2}|القراءات: {0}/{1} · دون حساب مرتبط وقت الإرسال: {2}
+Disponibles {0} / Indisponibles {1} / Attente {2}|Available {0} / Unavailable {1} / Pending {2}|متاحون {0} / غير متاحين {1} / بانتظار الرد {2}
+Lu|Read|مقروء
+Non confirmé|Unconfirmed|غير مؤكّد
+Indisponible|Unavailable|غير متاح
+Sans réponse|No response|دون رد
+non relié à l’envoi|no linked account at send time|دون حساب مرتبط وقت الإرسال
+Filtre les publications avant d’exporter.|Filter the posts before exporting.|صفِّ المنشورات قبل التصدير.
 `;
   const catalog = new Map(rows.trim().split('\n').map(row => {
     const [fr, en, ar] = row.split('|');
@@ -1105,6 +1221,30 @@ Réessayer|Try again|إعادة المحاولة
     return new Intl.DateTimeFormat(locale, {...options, timeZone:'UTC', numberingSystem:'latn'}).format(date);
   }
 
+  // Translate known transport errors at display time only. Retrying and
+  // authentication still use the original server response.
+  function serverMessage(value,target) {
+    const text=value.trim();
+    const cases=[
+      [/^(invalid login credentials|invalid credentials)\.?$/i,
+        'Check your email address and password.','تحقّق من بريدك الإلكتروني وكلمة المرور.'],
+      [/^email not confirmed\.?$/i,
+        'Confirm your email address before signing in.','أكّد عنوان بريدك الإلكتروني قبل تسجيل الدخول.'],
+      [/^(user already registered|user already exists)\.?$/i,
+        'An account already exists for this email address.','يوجد حساب مرتبط بهذا البريد الإلكتروني بالفعل.'],
+      [/^(jwt expired|token is expired|invalid jwt|invalid refresh token(?:: refresh token not found)?)\.?$/i,
+        'Your session has expired. Sign in again.','انتهت الجلسة. سجّل الدخول مجدداً.'],
+      [/^(failed to fetch|load failed|networkerror when attempting to fetch resource)\.?$/i,
+        'Connection failed. Check your network and try again.','تعذّر الاتصال. تحقّق من الشبكة وأعد المحاولة.'],
+      [/^(permission denied for table [\w.]+|new row violates row-level security policy for table "[\w.]+")\.?$/i,
+        'Your account does not have permission for this action.','لا يملك حسابك صلاحية تنفيذ هذا الإجراء.'],
+      [/^duplicate key value violates unique constraint "[\w.]+"\.?$/i,
+        'A matching record already exists. Check the existing entry.','يوجد سجل مطابق بالفعل. تحقّق من السجل الموجود.']
+    ];
+    const found=cases.find(([pattern])=>pattern.test(text));
+    return found?found[target==='ar'?2:1]:value;
+  }
+
   function message(value, target = language) {
     const direct = translate(value, target);
     if (direct !== value || target === 'fr' || typeof value !== 'string') return direct;
@@ -1122,7 +1262,9 @@ Réessayer|Try again|إعادة المحاولة
       ['Sauvegardé à ', 'Saved at ', 'حُفظ في '],
     ];
     const prefix = prefixes.find(([fr]) => value.startsWith(fr));
-    return prefix ? prefix[target === 'ar' ? 2 : 1] + value.slice(prefix[0].length) : value;
+    return prefix
+      ? prefix[target === 'ar' ? 2 : 1] + serverMessage(value.slice(prefix[0].length),target)
+      : serverMessage(value,target);
   }
 
   // Capture the built-in markup before team data is rendered. No content

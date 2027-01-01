@@ -2424,7 +2424,7 @@ body.auth-open .app{visibility:hidden}
   <div class="modal" id="modal"></div>
 </div>
 
-<script src="/coachpro-i18n.js?v=2"></script>
+<script src="/coachpro-i18n.js?v=3"></script>
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
 <script src="/backup-center.js?v=4"></script>
@@ -3880,6 +3880,7 @@ function planPerfBuildPdf(report){
   const W=595.28,H=841.89,M=42,limit=H-55,scale=1.8,images=[];
   const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
   const t=label=>locale?.reportLabel(label)??label;
+  const season=rtl?'\u2066'+report.season+'\u2069':report.season;
   const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
 
   let canvas,ctx,y=0;
@@ -3922,7 +3923,7 @@ function planPerfBuildPdf(report){
   function section(title){if(y>limit-68){finish();start();}gap(5);text(title,13,true,'#b95e19');}
   start();
   text(report.name,20,true,'#17263d');
-  text(report.club+(report.season?' · '+t('Saison')+' '+report.season:'')+' · '+t('Édité le')+' '+longDate(report.date),10,false,'#566376');gap(10);
+  text(report.club+(report.season?' · '+t('Saison')+' '+season:'')+' · '+t('Édité le')+' '+longDate(report.date),10,false,'#566376');gap(10);
   text(t('Bilan des évaluations'),14,true,'#b95e19');
   const summary='{0} séance(s) évaluée(s) non annulée(s) · {1} réalisée(s) confirmée(s) · {2} fiche(s) au total';
   const totals=[report.a.evaluated,report.a.completed,report.a.total];
@@ -4785,17 +4786,71 @@ async function briefSave(){
   }catch(e){if(briefValid(s)){s.ready=false;toast('Enregistrement non confirmé. Actualise pour vérifier la version enregistrée avant de réessayer.',true);}}
   finally{if(briefValid(s)){s.saving=false;briefRender(s,true);}}
 }
+// Translate authored report templates before inserting names, notes or figures.
+function reportCopy(){
+  const locale=globalThis.CoachProLocale;
+  const t=value=>locale?.reportLabel(value)??value;
+  const f=(pattern,...values)=>locale?.format(pattern,values)??pattern.replace(/\{(\d+)\}/g,(_,i)=>String(values[i]));
+  const date=(value,short=false)=>locale?.reportDate(value,short
+    ? {weekday:'short',day:'2-digit',month:'short'}
+    : {weekday:'long',day:'numeric',month:'long',year:'numeric'})??(short?fr(value):frLong(value));
+  const stamp=value=>new Date(value).toLocaleString({ar:'ar-DZ-u-nu-latn',en:'en-GB'}[locale?.language]||'fr-FR');
+  const number=value=>locale?.language==='ar'?'\u2066'+value+'\u2069':String(value);
+  const score=(ours,theirs)=>number(ours+' – '+theirs);
+  const field=(label,value)=>t(label)+' : '+value;
+  const text=value=>value?String(value):t('Non renseigné');
+  return {t,f,date,stamp,number,score,field,text};
+}
 function briefReport(s){
-  const d=s.working,e=briefOption(s).event,m=briefLinked(s),a=briefActual(s),value=v=>v==null?'—':String(v),text=v=>v?String(v):'Non renseigné';
+  const {t,f,date,stamp,number,score,field,text}=reportCopy();
+  const d=s.working,e=briefOption(s).event,m=briefLinked(s),a=briefActual(s),value=v=>v==null?'—':number(v);
   const sections=[];
   const section=(title,lines)=>sections.push({title,lines});
-  section('Rencontre',[frLong(m?.match_date||e.date)+' · '+String(m?.match_name||e.adv).split('—')[0],d.lockedAt?'Préparation figée le '+new Date(d.lockedAt).toLocaleString('fr-FR')+' · '+(d.lockTiming==='before'?'avant résultat saisi':'rétrospective'):'Préparation non figée',s.dirty?'Modifications non enregistrées':'Version du dossier affichée',a.source+(a.warning?' · '+a.warning:'')]);
-  section('Analyse de l’adversaire',[['Points forts',d.pre.strengths],['Points faibles',d.pre.weaknesses],['Tendances offensives',d.pre.oppOffense],['Tendances défensives',d.pre.oppDefense]].map(([k,v])=>k+' : '+text(v)));
-  if(d.pre.scoutRefs?.length)section('Références de scouting copiées',d.pre.scoutRefs.flatMap(r=>[r.opponent+' · '+new Date(r.updatedAt).toLocaleString('fr-FR'),...r.systems.map(x=>x.name+' · '+(x.mode||'Système')+' · '+(x.adaptation||'Adaptation non renseignée'))]));
-  section('Plan de jeu et objectifs collectifs',[['Offensive',d.pre.offense],['Défensive',d.pre.defense],['Transition et rebond',d.pre.transition],['Objectifs',d.pre.teamGoals]].map(([k,v])=>k+' : '+text(v)).concat(['Points marqués : cible '+value(d.pre.targetFor)+' (min.) · réel '+value(a.nous)+' · '+briefCompare(d.pre.targetFor,a.nous).text,'Points encaissés : cible '+value(d.pre.targetAgainst)+' (max.) · réel '+value(a.eux)+' · '+briefCompare(d.pre.targetAgainst,a.eux,true).text]));
-  section('Rotations prévisionnelles',[d.rotations.length+'/12 · '+d.rotations.filter(p=>p.starter).length+'/5 titulaires · '+(d.rotations.some(p=>p.minutes!==null)?d.rotations.reduce((n,p)=>n+(p.minutes||0),0)+' minutes prévues renseignées':'minutes prévues non renseignées')+' (repère 200)',...d.rotations.map(p=>(p.starter?'Titulaire · ':'Rotation · ')+p.name+' · '+(p.position||'—')+' · prévu '+value(p.minutes)+' min · réel '+value(briefValue(s,p,'minutes_played'))+' min · '+value(briefValue(s,p,'points'))+' pts\nRôle : '+text(p.role)+'\nObjectif : '+text(p.goal)+(p.metric?' · '+BRIEF_METRICS[p.metric]+' cible '+value(p.target)+' · réel '+value(briefValue(s,p,p.metric))+' · '+briefCompare(p.target,briefValue(s,p,p.metric),p.metric==='turnovers').text:'')+'\nÉvaluation : '+BRIEF_RESULTS[p.result]+' · '+text(p.observation))]);
-  section('Bilan après-match',[a.nous==null?'Aucun score enregistré':a.nous+' – '+a.eux+' · écart '+(a.nous-a.eux),...(a.quarters||[]).map(q=>q.label+' : '+q.nous+' – '+q.eux),'Objectifs collectifs : '+BRIEF_RESULTS[d.post.collectiveResult],'Synthèse : '+text(d.post.review),'Points positifs : '+text(d.post.positives),'À corriger : '+text(d.post.improvements),'Les indicateurs non documentés sont représentés par —. Le dossier n’est pas une convocation officielle.']);
-  return {club:db.club||'Mon club',season:db.saison||'',date:todayISO(),title:'Dossier avant / après-match',sections};
+  section('Rencontre',[
+    date(m?.match_date||e.date)+' · '+String(m?.match_name||e.adv).split('—')[0],
+    d.lockedAt?f('Préparation figée le {0} · {1}',stamp(d.lockedAt),t(d.lockTiming==='before'?'avant résultat saisi':'rétrospective')):t('Préparation non figée'),
+    t(s.dirty?'Modifications non enregistrées':'Version du dossier affichée'),
+    t(a.source)+(a.warning?' · '+t(a.warning):'')
+  ]);
+  section('Analyse de l’adversaire',[
+    ['Points forts',d.pre.strengths],['Points faibles',d.pre.weaknesses],
+    ['Tendances offensives',d.pre.oppOffense],['Tendances défensives',d.pre.oppDefense]
+  ].map(([k,v])=>field(k,text(v))));
+  if(d.pre.scoutRefs?.length)section('Références de scouting copiées',d.pre.scoutRefs.flatMap(r=>[
+    r.opponent+' · '+stamp(r.updatedAt),
+    ...r.systems.map(x=>x.name+' · '+t(x.mode||'Système')+' · '+(x.adaptation||t('Adaptation non renseignée')))
+  ]));
+  section('Plan de jeu et objectifs collectifs',[
+    ...[['Offensive',d.pre.offense],['Défensive',d.pre.defense],['Transition et rebond',d.pre.transition],['Objectifs',d.pre.teamGoals]].map(([k,v])=>field(k,text(v))),
+    f('Points marqués : cible {0} (min.) · réel {1} · {2}',value(d.pre.targetFor),value(a.nous),t(briefCompare(d.pre.targetFor,a.nous).text)),
+    f('Points encaissés : cible {0} (max.) · réel {1} · {2}',value(d.pre.targetAgainst),value(a.eux),t(briefCompare(d.pre.targetAgainst,a.eux,true).text))
+  ]);
+  const minutes=d.rotations.some(p=>p.minutes!==null)
+    ?f('{0} minutes prévues renseignées',number(d.rotations.reduce((n,p)=>n+(p.minutes||0),0)))
+    :t('minutes prévues non renseignées');
+  section('Rotations prévisionnelles',[
+    f('{0}/12 · {1}/5 titulaires · {2} (repère 200)',d.rotations.length,d.rotations.filter(p=>p.starter).length,minutes),
+    ...d.rotations.map(p=>{
+      const introduction=f('{0} · {1} · {2} · prévu {3} min · réel {4} min · {5} pts',
+        t(p.starter?'Titulaire':'Rotation'),p.name,t(p.position||'—'),value(p.minutes),value(briefValue(s,p,'minutes_played')),value(briefValue(s,p,'points')));
+      const actual=p.metric?briefValue(s,p,p.metric):null;
+      const objective=p.metric?' · '+f('{0} cible {1} · réel {2} · {3}',t(BRIEF_METRICS[p.metric]),value(p.target),value(actual),t(briefCompare(p.target,actual,p.metric==='turnovers').text)):'';
+      return [
+        introduction,
+        field('Rôle',text(p.role)),
+        field('Objectif',text(p.goal)+objective),
+        field('Évaluation',t(BRIEF_RESULTS[p.result])+' · '+text(p.observation))
+      ].join('\n');
+    })
+  ]);
+  section('Bilan après-match',[
+    a.nous==null?t('Aucun score enregistré'):f('{0} · écart {1}',score(a.nous,a.eux),number(a.nous-a.eux)),
+    ...(a.quarters||[]).map(q=>field(q.label,score(q.nous,q.eux))),
+    field('Objectifs collectifs',t(BRIEF_RESULTS[d.post.collectiveResult])),
+    field('Synthèse',text(d.post.review)),field('Points positifs',text(d.post.positives)),field('À corriger',text(d.post.improvements)),
+    t('Les indicateurs non documentés sont représentés par —. Le dossier n’est pas une convocation officielle.')
+  ]);
+  return {club:db.club||t('Mon club'),season:db.saison||'',date:todayISO(),title:'Dossier avant / après-match',sections};
 }
 function briefPrint(){
   const s=briefCurrent();if(!s?.working||s.saving)return;const r=briefReport(s);
@@ -4806,6 +4861,7 @@ function briefPdfBlob(report){
   const W=595.28,H=841.89,M=42,scale=1.6,images=[];
   const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
   const t=label=>locale?.reportLabel(label)??label;
+  const season=rtl?'\u2066'+report.season+'\u2069':report.season;
   const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
 let canvas,ctx,y=0;
   function font(size,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';}
@@ -4813,7 +4869,7 @@ let canvas,ctx,y=0;
   function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw new Error('Rendu PDF indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,68);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',x,29);font(12);ctx.fillText(t(report.title),x,51);ctx.fillStyle='#d27429';ctx.fillRect(0,68,W,4);y=100;}
   function wrap(v,size,bold){font(size,bold);const lines=[];String(v??'').split(/\r?\n/).forEach(para=>{let line='';para.split(/\s+/).forEach(word=>{if(ctx.measureText((line?line+' ':'')+word).width<=W-2*M){line+=(line?' ':'')+word;return;}if(line){lines.push(line);line='';}for(const ch of word){if(ctx.measureText(line+ch).width>W-2*M&&line){lines.push(line);line='';}line+=ch;}});lines.push(line);});return lines;}
   function text(v,size=11,bold=false,color='#24354a'){const step=size*1.38;for(const line of wrap(v,size,bold)){if(y+step>H-54){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.direction=rtl && /\p{Script=Arabic}/u.test(line.match(/\p{L}/u)?.[0]||'')?'rtl':'ltr';ctx.fillText(line,x,y);y+=step;}}
-  start();text(report.club+(report.season?' · '+t('Saison')+' '+report.season:'')+' · '+longDate(report.date),10,true);y+=8;
+  start();text(report.club+(report.season?' · '+t('Saison')+' '+season:'')+' · '+longDate(report.date),10,true);y+=8;
   for(const section of report.sections){if(y>H-115){finish();start();}y+=7;text(t(section.title),14,true,'#a95519');for(const line of section.lines){text(line);y+=2;}}
   finish();return planPerfPdfBlob(images);
 }
@@ -5084,15 +5140,37 @@ async function scoutSave(){
   finally{if(scoutValid(s)){s.saving=false;scoutRender(s,true);}}
 }
 function scoutReport(s){
-  const d=s.working,h=scoutHistory(s.data,d.opponent),m=scoutOwnMetrics(h),om=scoutObservedMetrics(d.observations),next=scoutNext(s),text=v=>v||'Non renseigné',v=x=>x==null?'—':String(x),sections=[],section=(title,lines)=>sections.push({title,lines});
-  section('Adversaire',[d.opponent,next?'Prochaine rencontre : '+frLong(next.date):'Aucune prochaine rencontre confirmée',s.dirty?'Modifications non enregistrées':'Fiche affichée']);
-  section('Confrontations avec notre équipe',[m.n+' score(s) cohérent(s) · '+m.wins+' V / '+m.losses+' D / '+m.draws+' N','Nos points / match : '+v(m.ourAvg)+' · points adverses / match : '+v(m.oppAvg),...h.filter(x=>x.date<=s.data.day).map(e=>frLong(e.date)+' : '+(e.score?e.score.nous+' – '+e.score.eux:'—')+' · '+e.reason)]);
-  section('Profil tactique',Object.keys(SCOUT_FIELDS).slice(0,6).map(k=>SCOUT_LABELS[k]+' : '+text(d.fields[k])));
-  section('Observations manuelles',[om.n+' match(s) observé(s) · données non estimées',...['pointsFor','pointsAgainst','turnovers','offRebounds','assists'].map((k,i)=>['Points marqués','Points encaissés','Pertes de balle','Rebonds offensifs','Passes décisives'][i]+' : '+v(om[k].avg)+' ('+om[k].n+' renseigné(s))'),'Réussite 3 pts : '+(om.three.pct==null?'—':om.three.pct+' %')+' · '+(om.three.n?om.three.made+'/'+om.three.attempts+' ('+om.three.n+' match(s) renseigné(s))':'aucun tir renseigné'),...d.observations.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>frLong(x.date)+' · contre '+x.other+' · source : '+x.source+'\nScore : '+(x.pointsFor==null?'—':x.pointsFor+' – '+x.pointsAgainst)+' · PB '+v(x.turnovers)+' · RO '+v(x.offRebounds)+' · PD '+v(x.assists)+' · 3 pts '+(x.threeMade==null?'—':x.threeMade+'/'+x.threeAttempts)+'\n'+text(x.note))]);
-  if(d.notes.length)section('Notes copiées',d.notes.map(n=>n.title+' · '+frLong(n.date)+'\n'+n.text));
-  section('Plan de jeu adapté',Object.keys(SCOUT_FIELDS).slice(6).map(k=>SCOUT_LABELS[k]+' : '+text(d.fields[k])));
-  section('Systèmes tactiques retenus',d.systems.length?d.systems.map(x=>x.nom+' · '+(x.mode||'Système')+' · '+x.frames.length+' étape(s)\nAdaptation : '+text(x.adaptation)):['Aucun système retenu.']);
-  return {club:db.club||'Mon club',season:db.saison||'',date:todayISO(),title:'Dossier de scouting adversaire',sections};
+  const {t,f,date,number,score,field,text}=reportCopy();
+  const d=s.working,h=scoutHistory(s.data,d.opponent),m=scoutOwnMetrics(h),om=scoutObservedMetrics(d.observations),next=scoutNext(s);
+  const value=v=>v==null?'—':number(v),sections=[],section=(title,lines)=>sections.push({title,lines});
+  section('Adversaire',[d.opponent,next?f('Prochaine rencontre : {0}',date(next.date)):t('Aucune prochaine rencontre confirmée'),t(s.dirty?'Modifications non enregistrées':'Fiche affichée')]);
+  section('Confrontations avec notre équipe',[
+    f('{0} score(s) cohérent(s) · {1} V / {2} D / {3} N',m.n,m.wins,m.losses,m.draws),
+    f('Nos points / match : {0} · points adverses / match : {1}',value(m.ourAvg),value(m.oppAvg)),
+    ...h.filter(x=>x.date<=s.data.day).map(e=>date(e.date)+' : '+(e.score?score(e.score.nous,e.score.eux):'—')+' · '+t(e.reason))
+  ]);
+  const profile=(start,end)=>Object.keys(SCOUT_FIELDS).slice(start,end).map(k=>field(SCOUT_LABELS[k],text(d.fields[k])));
+  section('Profil tactique',profile(0,6));
+  section('Observations manuelles',[
+    f('{0} match(s) observé(s) · données non estimées',om.n),
+    ...[['pointsFor','Points marqués'],['pointsAgainst','Points encaissés'],['turnovers','Pertes de balle'],['offRebounds','Rebonds offensifs'],['assists','Passes décisives']]
+      .map(([k,label])=>field(label,value(om[k].avg)+' ('+f('{0} renseigné(s)',om[k].n)+')')),
+    field('Réussite 3 pts',(om.three.pct==null?'—':number(om.three.pct+' %'))+' · '+(om.three.n?number(om.three.made+'/'+om.three.attempts)+' ('+f('{0} match(s) renseigné(s)',om.three.n)+')':t('aucun tir renseigné'))),
+    ...d.observations.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{
+      const stats=[
+        field('Score',x.pointsFor==null?'—':score(x.pointsFor,x.pointsAgainst)),
+        t('BP')+' '+value(x.turnovers),t('RO')+' '+value(x.offRebounds),t('PD')+' '+value(x.assists),
+        t('3 pts')+' '+(x.threeMade==null?'—':number(x.threeMade+'/'+x.threeAttempts))
+      ].join(' · ');
+      return [f('{0} · contre {1} · source : {2}',date(x.date),x.other,x.source),stats,text(x.note)].join('\n');
+    })
+  ]);
+  if(d.notes.length)section('Notes copiées',d.notes.map(n=>n.title+' · '+date(n.date)+'\n'+n.text));
+  section('Plan de jeu adapté',profile(6));
+  section('Systèmes tactiques retenus',d.systems.length?d.systems.map(x=>
+    f('{0} · {1} · {2} étape(s)',x.nom,t(x.mode||'Système'),x.frames.length)+'\n'+field('Adaptation',text(x.adaptation))
+  ):[t('Aucun système retenu.')]);
+  return {club:db.club||t('Mon club'),season:db.saison||'',date:todayISO(),title:'Dossier de scouting adversaire',sections};
 }
 function scoutPrint(){const s=scoutCurrent();if(!s?.working||s.saving||s.obsDirty)return;const r=scoutReport(s);imprimer(r.title,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l).replace(/\r?\n/g,'<br>')+'</p>').join('')).join(''),false);}
 function scoutDownload(){const s=scoutCurrent();if(!s?.working||s.saving||s.obsDirty)return;try{const blob=briefPdfBlob(scoutReport(s)),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CoachPro-scouting-'+s.working.opponent.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,60)+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF préparé pour téléchargement.');}catch{toast('PDF indisponible sur cet appareil. Utilise Aperçu PDF.',true);}}
@@ -5463,11 +5541,25 @@ async function vaSave(){
   finally{if(vaValid(s)){s.saving=false;vaRender(s,true);}}
 }
 function vaReport(s){
-  const d=s.working,t=v=>v||'Non renseigné',sections=[],section=(title,lines)=>sections.push({title,lines});
-  section('Analyse',[d.title,frLong(d.date)+(d.opponent?' · '+d.opponent:''),d.match?'Rencontre liée : '+frLong(d.match.date)+' · '+d.match.adv:'Sans rencontre liée',d.source.kind==='link'?'Lien : '+d.source.url:d.source.kind==='local'?'Fichier local référencé : '+d.source.name:'Aucune source associée',s.dirty?'Modifications non enregistrées':'Dossier affiché','Objectif : '+t(d.purpose)]);
-  section('Séquences et corrections',[d.clips.length+' repère(s) · timestamps relatifs à la vidéo',...d.clips.slice().sort((a,b)=>a.start-b.start).map(x=>vaFmt(x.start)+(x.end===null?'':' – '+vaFmt(x.end))+' · '+x.title+' · '+x.category+'\nObservation : '+t(x.observation)+'\nCorrection : '+t(x.action)+Object.entries(x.refs).filter(([,v])=>v).map(([k,r])=>'\n'+VA_LABELS[k]+' : '+r.label+(r.detail?' · '+r.detail:'')).join(''))]);
-  section('Confidentialité',['Ce PDF contient les repères et observations, pas les images ou extraits vidéo. Les sources de scouting, les systèmes, les exercices et les séances restent inchangés.']);
-  return {club:db.club||'Mon club',season:db.saison||'',date:vaToday(),title:'Dossier d’analyse vidéo',sections};
+  const {t,f,date,number,field,text}=reportCopy();
+  const d=s.working,sections=[],section=(title,lines)=>sections.push({title,lines});
+  const source=d.source.kind==='link'?field('Lien',d.source.url)
+    :d.source.kind==='local'?field('Fichier local référencé',d.source.name):t('Aucune source associée');
+  section('Analyse',[
+    d.title,date(d.date)+(d.opponent?' · '+d.opponent:''),
+    d.match?f('Rencontre liée : {0} · {1}',date(d.match.date),d.match.adv):t('Sans rencontre liée'),
+    source,t(s.dirty?'Modifications non enregistrées':'Dossier affiché'),field('Objectif',text(d.purpose))
+  ]);
+  section('Séquences et corrections',[
+    f('{0} repère(s) · timestamps relatifs à la vidéo',d.clips.length),
+    ...d.clips.slice().sort((a,b)=>a.start-b.start).map(x=>[
+      number(vaFmt(x.start)+(x.end===null?'':' – '+vaFmt(x.end)))+' · '+x.title+' · '+t(x.category),
+      field('Observation',text(x.observation)),field('Correction',text(x.action)),
+      ...Object.entries(x.refs).filter(([,v])=>v).map(([k,r])=>field(VA_LABELS[k],r.label+(r.detail?' · '+r.detail:'')))
+    ].join('\n'))
+  ]);
+  section('Confidentialité',[t('Ce PDF contient les repères et observations, pas les images ou extraits vidéo. Les sources de scouting, les systèmes, les exercices et les séances restent inchangés.')]);
+  return {club:db.club||t('Mon club'),season:db.saison||'',date:vaToday(),title:'Dossier d’analyse vidéo',sections};
 }
 function vaPrint(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty){vaPdfHelp(s);return;}try{const r=vaReport(s);imprimer(r.title,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l).replace(/\r?\n/g,'<br>')+'</p>').join('')).join(''),false);}catch(e){$('#vaPdfHelp').textContent='Aperçu indisponible. Essaie Télécharger PDF.';toast('Aperçu indisponible.',true);}}
 function vaDownload(){const s=vaCurrent();if(!s?.working||s.saving||s.clipDirty||s.linkDirty){vaPdfHelp(s);return;}
@@ -5723,6 +5815,7 @@ function paCanvasTrend(ctx,tr,x,y,w,h){const a=paTrendShape(tr);ctx.save();ctx.t
 function paPdfBlob(report){const W=595.28,H=841.89,M=39,scale=1.6,images=[];
   const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
   const t=label=>locale?.reportLabel(label)??label;
+  const season=rtl?'\u2066'+report.season+'\u2069':report.season;
   const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
 let canvas,ctx,y=0;
   function font(size,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';}
@@ -5730,7 +5823,7 @@ let canvas,ctx,y=0;
   function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · '+t('Document privé')+' · '+t('Page')+' '+(images.length+1),x,H-24);const base=canvas.toDataURL('image/jpeg',.91).split(',')[1];if(!base)throw Error('Rendu PDF indisponible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
   function wrap(v,size,bold){font(size,bold);const lines=[];String(v??'').split(/\r?\n/).forEach(para=>{let line='';for(const word of para.split(/\s+/)){if(ctx.measureText((line?line+' ':'')+word).width<=W-2*M){line+=(line?' ':'')+word;continue;}if(line){lines.push(line);line='';}for(const char of word){if(ctx.measureText(line+char).width>W-2*M&&line){lines.push(line);line='';}line+=char;}}lines.push(line);});return lines;}
   function text(v,size=10.5,bold=false,color='#23354a'){const step=size*1.44;for(const line of wrap(v,size,bold)){if(y+step>H-45){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.direction=rtl && /\p{Script=Arabic}/u.test(line.match(/\p{L}/u)?.[0]||'')?'rtl':'ltr';ctx.fillText(line,x,y);y+=step;}}
-  start();text(report.club+' · '+report.season+' · '+report.date,10);y+=8;text(report.player,18,true);y+=4;text(report.position+' · '+report.scope,11);y+=10;
+  start();text(report.club+' · '+season+' · '+report.date,10);y+=8;text(report.player,18,true);y+=4;text(report.position+' · '+report.scope,11);y+=10;
   text(t('Cartographie des tirs'),14,true,'#a95519');const courtY=y+5,cw=Math.min(225,W-2*M);paCanvasCourt(ctx,M,courtY,cw,report.map.shots);let qy=courtY+13;for(const z of report.map.zones){font(10,true);ctx.fillStyle='#23354a';ctx.fillText(t(z.label),rtl?W-M:M+cw+16,qy);font(10);ctx.fillText(z.made+'/'+z.attempted+' · '+paFmt(z.attempted?100*z.made/z.attempted:null,' %'),rtl?W-M:M+cw+16,qy+14);qy+=31;}
   y=courtY+cw*140/150+18;text('Vert : réussi · Rouge : manqué · '+report.map.total.made+'/'+report.map.total.attempted+' tirs relevés',10);y+=7;text('Progression · '+PA_METRICS[report.trend.key],14,true,'#a95519');ctx.save();ctx.direction="ltr";ctx.textAlign="left";paCanvasTrend(ctx,report.trend,M,y+3,W-2*M,135);ctx.restore();y+=151;
   for(const sec of report.sections){if(y>H-95){finish();start();}y+=7;text(t(sec.title),13,true,'#a95519');for(const line of sec.lines){text(line);y+=2;}}
@@ -6079,13 +6172,46 @@ async function rtSave(){const s=rtCurrent();if(!rtCanEdit(s)||!s.dirty)return;le
   }catch(e){if(rtValid(s)){s.ready=false;toast('Enregistrement non confirmé. Actualise pour vérifier la version distante.',true);}}
   finally{if(rtValid(s)){s.saving=false;rtRender(s);}}
 }
-function rtReport(s){const d=s.rows.get(rtKey(s.match))?.workspace_data;if(!d)throw Error('Enregistre le dossier avant le PDF.');const {a,b,rows}=rtSummaryRows(d),g=rtGroupsRows(d),phaseLines=(mode)=>{const p=d[mode],list=[];for(let q=1;q<=p.count;q++){const x=p.periods.find(y=>y.q===q);if(!x){list.push(rtPeriodName(q)+' : non renseigné');continue;}list.push(rtPeriodName(q)+' · couverture '+rtClock(x.until)+' / '+rtClock(rtDuration(q))+' · départ : '+x.start.map(id=>rtName(d,id)).join(' / '));for(const e of x.events)list.push(rtClock(rtDuration(q)-e.at)+' restant : '+rtName(d,e.out)+' sort / '+rtName(d,e.in)+' entre');}return list;};
-  return {club:db.club||'Mon club',season:db.saison||'',date:ldToday(),title:RT_TITLE,sections:[{title:'Rencontre et couverture',lines:[fr(d.date)+' · '+d.opponent,'Prévu : '+rtClock(a.total)+' / '+rtClock(a.expected)+' · '+rtStatusPhase(a,'plan'),'Réel : '+rtClock(b.total)+' / '+rtClock(b.expected)+' · '+rtStatusPhase(b,'actual'),'Temps collectif réel : '+(b.total?rtClock(b.total*5):'—')+' · remplacements : '+b.subs,'Document privé · dossier enregistré uniquement. Feuille officielle inchangée.']},{title:'Temps de jeu individuel (MM:SS)',lines:rows.length?rows.map(r=>rtName(d,r.id)+' · prévu '+rtClock(r.plan)+' · réel '+rtClock(r.actual)+' · écart '+rtDiff(r.delta)):['Aucun cinq renseigné.']},{title:'Associations de cinq',lines:g.length?g.map(x=>x.ids.map(id=>rtName(d,id)).join(' / ')+' · prévu '+rtClock(x.plan)+' · réel '+rtClock(x.actual)):['Aucune durée couverte.']},{title:'Chronologie prévue',lines:phaseLines('plan')},{title:'Chronologie réelle',lines:phaseLines('actual')},{title:'Observations du coach',lines:[d.notes||'—','Les durées partielles sont des durées couvertes. — = non renseigné. Écart uniquement pour deux phases complètes de même durée. Aucun +/- déduit.']}]};}
+function rtReport(s){
+  const {t,f,date,number,field}=reportCopy();
+  const d=s.rows.get(rtKey(s.match))?.workspace_data;
+  if(!d)throw Error(t('Enregistre le dossier avant le PDF.'));
+  const {a,b,rows}=rtSummaryRows(d),g=rtGroupsRows(d),clock=v=>number(rtClock(v));
+  function phaseLines(mode){
+    const p=d[mode],lines=[];
+    for(let q=1;q<=p.count;q++){
+      const x=p.periods.find(y=>y.q===q),period=rtPeriodName(q);
+      if(!x){lines.push(field(period,t('Non renseigné')));continue;}
+      lines.push(f('{0} · couverture {1} / {2} · départ : {3}',period,clock(x.until),clock(rtDuration(q)),x.start.map(id=>rtName(d,id)).join(' / ')));
+      for(const e of x.events)lines.push(f('{0} restant : {1} sort / {2} entre',clock(rtDuration(q)-e.at),rtName(d,e.out),rtName(d,e.in)));
+    }
+    return lines;
+  }
+  return {club:db.club||t('Mon club'),season:db.saison||'',date:ldToday(),title:RT_TITLE,sections:[
+    {title:'Rencontre et couverture',lines:[
+      date(d.date,true)+' · '+d.opponent,
+      f('Prévu : {0} / {1} · {2}',clock(a.total),clock(a.expected),t(rtStatusPhase(a,'plan'))),
+      f('Réel : {0} / {1} · {2}',clock(b.total),clock(b.expected),t(rtStatusPhase(b,'actual'))),
+      f('Temps collectif réel : {0} · remplacements : {1}',b.total?clock(b.total*5):'—',b.subs),
+      t('Document privé · dossier enregistré uniquement. Feuille officielle inchangée.')
+    ]},
+    {title:'Temps de jeu individuel (MM:SS)',lines:rows.length?rows.map(r=>
+      f('{0} · prévu {1} · réel {2} · écart {3}',rtName(d,r.id),clock(r.plan),clock(r.actual),number(rtDiff(r.delta)))
+    ):[t('Aucun cinq renseigné.')]},
+    {title:'Associations de cinq',lines:g.length?g.map(x=>
+      f('{0} · prévu {1} · réel {2}',x.ids.map(id=>rtName(d,id)).join(' / '),clock(x.plan),clock(x.actual))
+    ):[t('Aucune durée couverte.')]},
+    {title:'Chronologie prévue',lines:phaseLines('plan')},
+    {title:'Chronologie réelle',lines:phaseLines('actual')},
+    {title:'Observations du coach',lines:[d.notes||'—',t('Les durées partielles sont des durées couvertes. — = non renseigné. Écart uniquement pour deux phases complètes de même durée. Aucun +/- déduit.')]}
+  ]};
+}
 function rtPreview(){const s=rtCurrent();if(!s?.ready||s.saving||!s.match||!s.rows.has(rtKey(s.match)))return;try{const r=rtReport(s);imprimer(RT_TITLE,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l)+'</p>').join('')).join(''),false);}catch(e){toast('Aperçu indisponible. Essaie Télécharger PDF.',true);}}
 function rtPdfBlob(report){
   const W=595.28,H=841.89,M=42,scale=1.6,images=[];
   const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
   const t=label=>locale?.reportLabel(label)??label;
+  const season=rtl?'\u2066'+report.season+'\u2069':report.season;
   const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
 let canvas,ctx,y=0;
   function font(size,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';}
@@ -6096,8 +6222,18 @@ let canvas,ctx,y=0;
   const bottom=H-54,body=11,step=body*1.38;
   function head(title){y+=6;draw(wrap(title,14,true),14,true,'#a95519');y+=2;}
   function next(title){finish();start();head(title+' ('+t('suite')+')');}
-  start();draw(wrap(report.club+(report.season?' · '+t('Saison')+' '+report.season:'')+' · '+longDate(report.date),10,true),10,true,'#24354a');y+=5;
-  for(const sec of report.sections){const first=wrap(sec.lines[0]||'—',body,false);if(y+28+Math.min(first.length,4)*step>bottom){finish();start();}head(t(sec.title));for(const line of sec.lines){const lines=wrap(line,body,false);if(y+lines.length*step>bottom&&lines.length*step<bottom-140)next(t(sec.title));for(const single of lines){if(y+step>bottom)next(t(sec.title));draw([single],body,false,'#24354a');}y+=2;}}
+  start();draw(wrap(report.club+(report.season?' · '+t('Saison')+' '+season:'')+' · '+longDate(report.date),10,true),10,true,'#24354a');y+=5;
+  for(const sec of report.sections){
+    const title=sec.userTitle?sec.title:t(sec.title),first=wrap(sec.lines[0]||'—',body,false);
+    if(y+28+Math.min(first.length,4)*step>bottom){finish();start();}
+    head(title);
+    for(const line of sec.lines){
+      const lines=wrap(line,body,false);
+      if(y+lines.length*step>bottom&&lines.length*step<bottom-140)next(title);
+      for(const single of lines){if(y+step>bottom)next(title);draw([single],body,false,'#24354a');}
+      y+=2;
+    }
+  }
   finish();return planPerfPdfBlob(images);
 }
 function rtDownload(){const s=rtCurrent();if(!s?.ready||s.saving||!s.match||!s.rows.has(rtKey(s.match)))return;rtResetPdf();try{const blob=rtPdfBlob(rtReport(s));rtPdfUrl=URL.createObjectURL(blob);$('#rtPdfOpen').href=rtPdfUrl;$('#rtPdfMessage').textContent='PDF prêt. Sur iPhone : ouvre le fichier puis Partager → Enregistrer dans Fichiers.';$('#rtPdfResult').classList.remove('hidden');const a=document.createElement('a');a.href=rtPdfUrl;a.download='CoachPro-rotations-'+s.working.date+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}toast('Rapport préparé, lien disponible.');}catch(e){rtResetPdf();toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}}
@@ -6978,9 +7114,27 @@ function sfHistory(s,entry,scroll=true){
  $('#sfHistoryPanel').classList.remove('hidden');$('#sfHistory').innerHTML='<div class="sf-list">'+history.slice().reverse().map(r=>'<article class="sf-entry"><div class="sf-entry-title">Version '+r.revision+' · '+esc(new Date(r.created_at).toLocaleString('fr-FR'))+'</div><p class="hint">'+(r.created_by===s.ctx.uid?'Enregistré par toi':'Membre du staff · '+esc(r.created_by.slice(-6)))+'</p><p><b>'+esc(r.title)+'</b> · '+esc(SF_STATUS[r.status])+' · '+esc(SF_DOMAIN[r.domain])+' · Priorité '+esc(SF_PRIORITY[r.priority])+' · '+esc(r.assignee||'—')+(r.due_date?' · '+esc(fr(r.due_date)):'')+'</p><p>'+esc(r.details||'—')+'</p><p><b>Résultat :</b> '+esc(r.outcome||'—')+'</p></article>').join('')+'</div>';if(scroll)$('#sfHistoryPanel').scrollIntoView?.({behavior:'smooth'});
 }
 function sfReport(s){
- const rows=sfFiltered(s.model.latest,$('#sfFilterKind').value,$('#sfFilterDomain').value,$('#sfFilterStatus').value,$('#sfSearch').value),k=sfSummary(s.model.latest),names=new Map(s.model.latest.map(r=>[r.entry_id,r.title]));
- const sections=[{title:'Synthèse du staff',lines:[s.team+' · '+s.model.latest.length+' dossiers et '+s.rows.length+' versions.','Responsabilités actives : '+k.roles+' · Missions ouvertes : '+k.missions+' · Retards : '+k.late+' · Réunions à venir : '+k.meetings+' · Décisions à suivre : '+k.decisions,rows.length+' dossier(s) correspondant aux filtres affichés.']}];
- for(const kind of Object.keys(SF_KIND)){const list=rows.filter(r=>r.kind===kind);if(!list.length)continue;const lines=[];for(const r of list){lines.push(r.title+' · '+SF_STATUS[r.status]+' · '+SF_DOMAIN[r.domain]+' · Priorité '+SF_PRIORITY[r.priority]+' · Version '+r.revision,'Responsable / participants : '+(r.assignee||'—')+' · Date : '+(r.due_date?fr(r.due_date):'—'));if(r.parent_id)lines.push('Lié à : '+(names.get(r.parent_id)||'Dossier lié'));if(r.details)lines.push('Consignes : '+r.details);if(r.outcome)lines.push('Compte rendu : '+r.outcome);}sections.push({title:SF_KIND[kind],lines});}
+ const {t,f,date,field}=reportCopy();
+ const rows=sfFiltered(s.model.latest,$('#sfFilterKind').value,$('#sfFilterDomain').value,$('#sfFilterStatus').value,$('#sfSearch').value);
+ const k=sfSummary(s.model.latest),names=new Map(s.model.latest.map(r=>[r.entry_id,r.title]));
+ const sections=[{title:'Synthèse du staff',lines:[
+   f('{0} · {1} dossiers et {2} versions.',s.team,s.model.latest.length,s.rows.length),
+   f('Responsabilités actives : {0} · Missions ouvertes : {1} · Retards : {2} · Réunions à venir : {3} · Décisions à suivre : {4}',k.roles,k.missions,k.late,k.meetings,k.decisions),
+   f('{0} dossier(s) correspondant aux filtres affichés.',rows.length)
+ ]}];
+ for(const kind of Object.keys(SF_KIND)){
+   const list=rows.filter(r=>r.kind===kind);
+   if(!list.length)continue;
+   const lines=[];
+   for(const r of list){
+     lines.push([r.title,t(SF_STATUS[r.status]),t(SF_DOMAIN[r.domain]),t('Priorité')+' '+t(SF_PRIORITY[r.priority]),t('Version')+' '+r.revision].join(' · '));
+     lines.push(field('Responsable / participants',r.assignee||'—')+' · '+field('Date',r.due_date?date(r.due_date,true):'—'));
+     if(r.parent_id)lines.push(field('Lié à',names.get(r.parent_id)||t('Dossier lié')));
+     if(r.details)lines.push(field('Consignes',r.details));
+     if(r.outcome)lines.push(field('Compte rendu',r.outcome));
+   }
+   sections.push({title:SF_KIND[kind],lines});
+ }
  return {title:SF_TITLE,club:s.club,season:s.season,date:ldToday(),sections};
 }
 function sfPreview(){const s=sfCurrent();if(!s?.model||s.loading||s.saving)return;try{const r=sfReport(s);imprimer(SF_TITLE,r.sections.map(x=>'<h2>'+esc(x.title)+'</h2>'+spLines(x.lines)).join(''),false);}catch{toast('Aperçu PDF indisponible.',true);}}
@@ -7141,7 +7295,32 @@ async function cmArchive(s,id){
 function cmTracking(s,id,scroll=true){if(!cmValid(s)||s.ctx.playerMode||!s.model)return;const p=s.model.find(x=>x.id===id);if(!p||p.audience==='staff')return;s.track=id;$('#cmTrackTitle').textContent='Suivi · '+p.title;$('#cmTracking').classList.remove('hidden');
  $('#cmTrackBody').innerHTML=spTable(['Destinataire','Compte à l’envoi','Lecture','Réponse','Dernière confirmation'],p.targets.slice().sort((a,b)=>a.player_name.localeCompare(b.player_name,'fr')).map(t=>{const a=cmPlayerStatus(p,t.player_id);return [t.player_name,t.linked_at_send?'Relié':'Non relié',a.read?'Confirmée':'En attente',p.kind==='convocation'?CM_ACTION[a.response]||'Sans réponse':'—',a.at?new Date(a.at).toLocaleString('fr-FR'):'—'];}),'sp-match-table');if(scroll)$('#cmTracking').scrollIntoView?.({behavior:'smooth'});
 }
-function cmReport(s){const rows=cmFiltered(s),sections=[{title:'Suivi des communications',lines:[s.team+' · '+rows.length+' publication(s) correspondant aux filtres.','Confirmations explicites dans l’application. Les réponses aux convocations ne modifient pas les présences.']}];for(const p of rows){const a=cmStats(p),lines=[CM_KIND[p.kind]+' · '+CM_AUDIENCE[p.audience]+(p.archived?' · Archivée / annulée':''),'Publié le '+new Date(p.created_at).toLocaleString('fr-FR'),p.body];if(p.event_date)lines.push('Rendez-vous : '+fr(p.event_date)+(p.event_time?' '+cmTime(p.event_time):'')+(p.event_place?' · '+p.event_place:''));if(p.audience==='staff')lines.push(a.read+' confirmation(s) du staff ; effectif non figé.');else{lines.push('Lectures : '+a.read+'/'+a.total+' · Non reliés à l’envoi : '+a.unlinked+(p.kind==='convocation'?' · Disponibles '+a.accepted+' / Indisponibles '+a.declined+' / Attente '+a.waiting:''));for(const t of p.targets){const st=cmPlayerStatus(p,t.player_id);lines.push(t.player_name+' · '+(st.read?'Lu':'Non confirmé')+(p.kind==='convocation'?' · '+(CM_ACTION[st.response]||'Sans réponse'):'')+(t.linked_at_send?'':' · non relié à l’envoi'));}}sections.push({title:p.title,lines});}return {title:'Suivi de la communication interne',club:s.club,season:s.season,date:ldToday(),sections};}
+function cmReport(s){
+ const {t,f,date,stamp,field,number}=reportCopy();
+ const rows=cmFiltered(s),sections=[{title:'Suivi des communications',lines:[
+   f('{0} · {1} publication(s) correspondant aux filtres.',s.team,rows.length),
+   t('Confirmations explicites dans l’application. Les réponses aux convocations ne modifient pas les présences.')
+ ]}];
+ for(const p of rows){
+   const a=cmStats(p);
+   const lines=[
+     t(CM_KIND[p.kind])+' · '+t(CM_AUDIENCE[p.audience])+(p.archived?' · '+t('Archivée / annulée'):''),
+     field('Publié le',stamp(p.created_at)),p.body
+   ];
+   if(p.event_date)lines.push(field('Rendez-vous',date(p.event_date,true)+(p.event_time?' '+number(cmTime(p.event_time)):'')+(p.event_place?' · '+p.event_place:'')));
+   if(p.audience==='staff')lines.push(f('{0} confirmation(s) du staff ; effectif non figé.',a.read));
+   else {
+     const responses=p.kind==='convocation'?' · '+f('Disponibles {0} / Indisponibles {1} / Attente {2}',a.accepted,a.declined,a.waiting):'';
+     lines.push(f('Lectures : {0}/{1} · Non reliés à l’envoi : {2}',a.read,a.total,a.unlinked)+responses);
+     for(const target of p.targets){
+       const st=cmPlayerStatus(p,target.player_id);
+       lines.push(target.player_name+' · '+t(st.read?'Lu':'Non confirmé')+(p.kind==='convocation'?' · '+t(CM_ACTION[st.response]||'Sans réponse'):'')+(target.linked_at_send?'':' · '+t('non relié à l’envoi')));
+     }
+   }
+   sections.push({title:p.title,userTitle:true,lines});
+ }
+ return {title:'Suivi de la communication interne',club:s.club,season:s.season,date:ldToday(),sections};
+}
 function cmDownload(){const s=cmCurrent();if(!s?.model||s.ctx.playerMode||s.busy)return;try{const r=cmReport(s);if(r.sections.length>301)throw Error('Filtre les publications avant d’exporter.');const b=rtPdfBlob(r);cmResetPdf();cmPdfUrl=URL.createObjectURL(b);$('#cmPdfOpen').href=cmPdfUrl;$('#cmPdfMsg').textContent='PDF prêt. Sur iPhone : ouvrir puis Partager → Enregistrer dans Fichiers.';$('#cmPdfFile').classList.remove('hidden');const a=document.createElement('a');a.href=cmPdfUrl;a.download='CoachPro-communication-'+ldToday()+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}}catch(e){toast(String(e.message||'PDF indisponible.'),true);}}
 $('#cmRefresh')?.addEventListener('click',cmLoad);$('#cmNew')?.addEventListener('click',()=>{const s=cmCurrent();if(s)cmStart(s);});$('#cmPdf')?.addEventListener('click',cmDownload);$('#cmForm')?.addEventListener('submit',e=>{e.preventDefault();cmPublish();});
 $('#cmForm')?.addEventListener('input',()=>{const s=cmCurrent();if(s?.draft&&!s.busy){s.dirty=true;cmAudienceInfo(s);}});

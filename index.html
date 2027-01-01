@@ -2424,7 +2424,7 @@ body.auth-open .app{visibility:hidden}
   <div class="modal" id="modal"></div>
 </div>
 
-<script src="/coachpro-i18n.js"></script>
+<script src="/coachpro-i18n.js?v=2"></script>
 <script src="/offline-core.js"></script>
 <script src="/tactical3d.js?v=4"></script>
 <script src="/backup-center.js?v=4"></script>
@@ -2746,7 +2746,7 @@ function save(silent) {
 
 function toast(msg, err) {
   const t = $('#toast');
-  t.textContent = window.CoachProLocale?.translate(msg) ?? msg;
+  t.textContent = window.CoachProLocale?.message(msg) ?? msg;
   t.className = 'toast on' + (err ? ' err' : '');
   clearTimeout(t._h);
   t._h = setTimeout(() => { t.className = 'toast'; }, 2900);
@@ -3685,7 +3685,7 @@ function planPerfResetDraft(){
 function planPerfResetHistory(){
   ['planPerfHistoryPlayer','planPerfHistorySummary','planPerfHistoryList'].forEach(id=>{const e=$('#'+id);if(e){e.innerHTML='';delete e.dataset.savedPlayer;}});
   ['planPerfHistoryPdf','planPerfHistoryDownload'].forEach(id=>{const b=$('#'+id);if(b)b.disabled=true;});
-  if($('#apercuTitre')?.textContent==='Suivi individuel des entraînements'){
+  if($('#apercuTitre')?._coachproReportTitle==='Suivi individuel des entraînements'){
     $('#apercu')?.classList.add('hidden');const body=$('#apercuCorps');if(body)body.innerHTML='';
   }
 }
@@ -3878,11 +3878,15 @@ function planPerfPdfBlob(images){
 }
 function planPerfBuildPdf(report){
   const W=595.28,H=841.89,M=42,limit=H-55,scale=1.8,images=[];
+  const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
+  const t=label=>locale?.reportLabel(label)??label;
+  const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
+
   let canvas,ctx,y=0;
   const font=(size,bold=false)=>{ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';};
   function finish(){
     ctx.strokeStyle='#d3d9e0';ctx.beginPath();ctx.moveTo(M,H-40);ctx.lineTo(W-M,H-40);ctx.stroke();
-    font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · Document privé du coach',M,H-24);ctx.textAlign='right';ctx.fillText('Page '+(images.length+1),W-M,H-24);ctx.textAlign='left';
+    font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · '+t('Document privé du coach'),x,H-24);ctx.textAlign=rtl?'left':'right';ctx.fillText(t('Page')+' '+(images.length+1),W-x,H-24);ctx.textAlign=rtl?'right':'left';
     const data=canvas.toDataURL('image/jpeg',0.92).split(',')[1];
     if(!data)throw new Error('Le PDF ne peut pas être généré sur cet appareil.');
     const str=atob(data),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
@@ -3892,8 +3896,8 @@ function planPerfBuildPdf(report){
   function start(){
     canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
     ctx=canvas.getContext('2d');if(!ctx)throw new Error('Rendu PDF indisponible sur cet appareil.');
-    ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,70);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',M,31);font(12);ctx.fillText('Suivi individuel des entraînements',M,52);
+    ctx.scale(canvas.width/W,canvas.height/H);ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,70);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',x,31);font(12);ctx.fillText(t('Suivi individuel des entraînements'),x,52);
     ctx.fillStyle='#d27429';ctx.fillRect(0,70,W,4);y=103;
   }
   // Les titres et valeurs longues sont pliés, y compris les mots sans espaces.
@@ -3912,24 +3916,26 @@ function planPerfBuildPdf(report){
   }
   function text(value,size=11,bold=false,color='#24354a',indent=0){
     const step=size*1.5,lines=wrap(value,W-2*M-indent,size,bold);
-    lines.forEach(line=>{if(y+step>limit){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.fillText(line,M+indent,y);y+=step;});
+    lines.forEach(line=>{if(y+step>limit){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.direction=rtl && /\p{Script=Arabic}/u.test(line.match(/\p{L}/u)?.[0]||'')?'rtl':'ltr';ctx.fillText(line,x+(rtl?-indent:indent),y);y+=step;});
   }
   function gap(n=6){y+=n;}
   function section(title){if(y>limit-68){finish();start();}gap(5);text(title,13,true,'#b95e19');}
   start();
   text(report.name,20,true,'#17263d');
-  text(report.club+(report.season?' · Saison '+report.season:'')+' · Édité le '+frLong(report.date),10,false,'#566376');gap(10);
-  text('Bilan des évaluations',14,true,'#b95e19');
-  text(report.a.evaluated+' séance(s) évaluée(s) non annulée(s) · '+report.a.completed+' réalisée(s) confirmée(s) · '+report.a.total+' fiche(s) au total');
-  ['technique','tactique','engagement'].forEach(k=>text(k[0].toUpperCase()+k.slice(1)+' : '+(report.a[k].avg==null?'Non évalué':report.a[k].avg+'/5')+' ('+report.a[k].n+' note(s))'));
-  gap(5);text('Les notes renseignées des séances non annulées sont incluses. Les absences et les résultats de match ne sont pas modifiés.',10,false,'#566376');gap(8);
-  if(!report.rows.length)text('Aucune évaluation enregistrée pour cette personne.',12,true);
+  text(report.club+(report.season?' · '+t('Saison')+' '+report.season:'')+' · '+t('Édité le')+' '+longDate(report.date),10,false,'#566376');gap(10);
+  text(t('Bilan des évaluations'),14,true,'#b95e19');
+  const summary='{0} séance(s) évaluée(s) non annulée(s) · {1} réalisée(s) confirmée(s) · {2} fiche(s) au total';
+  const totals=[report.a.evaluated,report.a.completed,report.a.total];
+  text(locale?.format(summary,totals)??summary.replace(/\{(\d+)\}/g, (_, i)=>totals[i]));
+  ['technique','tactique','engagement'].forEach(k=>text(t(k[0].toUpperCase()+k.slice(1))+' : '+(report.a[k].avg==null?t('Non évalué'):report.a[k].avg+'/5')+' ('+report.a[k].n+' note(s))'));
+  gap(5);text(t('Les notes renseignées des séances non annulées sont incluses. Les absences et les résultats de match ne sont pas modifiés.'),10,false,'#566376');gap(8);
+  if(!report.rows.length)text(t('Aucune évaluation enregistrée pour cette personne.'),12,true);
   report.rows.forEach(({m,x})=>{
-    section(frLong(m.date)+' '+m.heure+' · '+m.type+' · '+planProStatusLabel(m));
-    text('Technique : '+planPerfGrade(x.technique)+'   |   Tactique : '+planPerfGrade(x.tactique)+'   |   Engagement : '+planPerfGrade(x.engagement),10,true);
-    if(x.goal)text('Objectif : '+x.goal+' · '+(PLAN_PERF_RESULTS[x.result]||PLAN_PERF_RESULTS.none));
-    x.metrics.forEach(v=>text('Exercice : '+v.name+' — '+v.success+'/'+v.attempts+' · '+planPerfRatio(v),10,false,'#24354a',9));
-    if(x.note)text('Observation : '+x.note);
+    section(longDate(m.date)+' '+m.heure+' · '+t(m.type)+' · '+t(planProStatusLabel(m)));
+    text(t('Technique')+' : '+planPerfGrade(x.technique)+'   |   '+t('Tactique')+' : '+planPerfGrade(x.tactique)+'   |   '+t('Engagement')+' : '+planPerfGrade(x.engagement),10,true);
+    if(x.goal)text(t('Objectif')+' : '+x.goal+' · '+(PLAN_PERF_RESULTS[x.result]||PLAN_PERF_RESULTS.none));
+    x.metrics.forEach(v=>text(t('Exercice')+' : '+v.name+' — '+v.success+'/'+v.attempts+' · '+planPerfRatio(v),10,false,'#24354a',9));
+    if(x.note)text(t('Observation')+' : '+x.note);
     gap(5);
   });
   finish();
@@ -4180,7 +4186,7 @@ function decisionClear(){
   const availability=$('#decisionAvailability');if(availability)availability.value='';
   const note=$('#decisionNote');if(note)note.value='';
   ['decisionSave','decisionPdf','decisionOpenSheet','decisionCopyOfficial','decisionRefresh','decisionMatch','decisionPeriod','decisionPoste','decisionSearch','decisionAvailability','decisionNote'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=true;});
-  if($('#apercuTitre')?.textContent==='Aide à la décision du coach'){
+  if($('#apercuTitre')?._coachproReportTitle==='Aide à la décision du coach'){
     $('#apercu')?.classList.add('hidden');if($('#apercuCorps'))$('#apercuCorps').innerHTML='';
   }
 }
@@ -4511,7 +4517,7 @@ function briefClear(){
   [...Object.values(BRIEF_PRE),...Object.values(BRIEF_POST)].forEach(id=>{const e=$('#'+id);if(e){e.value='';e.disabled=true;}});
   ['briefSave','briefSaveBottom','briefLock','briefPdf','briefDownload','briefRefresh','briefEvent','briefLink','briefPlayer','briefAddPlayer','briefImportDecision','briefImportOfficial','briefDecision','briefScoutOpen','briefScoutImport'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=true;});
   $('#briefBody')?.classList.add('hidden');
-  if($('#apercuTitre')?.textContent==='Dossier avant / après-match'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
+  if($('#apercuTitre')?._coachproReportTitle==='Dossier avant / après-match'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
 }
 function briefText(v,max=2000){return planProLinkString(v,max);}
 function briefInt(v,max=250){if(v===null||v===undefined||(typeof v==='string'&&v.trim()===''))return null;if(typeof v==='boolean'||!Number.isInteger(Number(v))||Number(v)<0||Number(v)>max)throw new Error('Valeur numérique invalide (0 à '+max+').');return Number(v);}
@@ -4797,14 +4803,18 @@ function briefPrint(){
   imprimer(r.title,h,false);
 }
 function briefPdfBlob(report){
-  const W=595.28,H=841.89,M=42,scale=1.6,images=[];let canvas,ctx,y=0;
+  const W=595.28,H=841.89,M=42,scale=1.6,images=[];
+  const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
+  const t=label=>locale?.reportLabel(label)??label;
+  const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
+let canvas,ctx,y=0;
   function font(size,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';}
-  function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · Dossier privé du coach · Page '+(images.length+1),M,H-25);const base=canvas.toDataURL('image/jpeg',.9).split(',')[1];if(!base)throw new Error('Rendu PDF impossible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
-  function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw new Error('Rendu PDF indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,68);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',M,29);font(12);ctx.fillText(report.title,M,51);ctx.fillStyle='#d27429';ctx.fillRect(0,68,W,4);y=100;}
+  function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · '+t('Dossier privé du coach')+' · '+t('Page')+' '+(images.length+1),x,H-25);const base=canvas.toDataURL('image/jpeg',.9).split(',')[1];if(!base)throw new Error('Rendu PDF impossible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
+  function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw new Error('Rendu PDF indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,68);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',x,29);font(12);ctx.fillText(t(report.title),x,51);ctx.fillStyle='#d27429';ctx.fillRect(0,68,W,4);y=100;}
   function wrap(v,size,bold){font(size,bold);const lines=[];String(v??'').split(/\r?\n/).forEach(para=>{let line='';para.split(/\s+/).forEach(word=>{if(ctx.measureText((line?line+' ':'')+word).width<=W-2*M){line+=(line?' ':'')+word;return;}if(line){lines.push(line);line='';}for(const ch of word){if(ctx.measureText(line+ch).width>W-2*M&&line){lines.push(line);line='';}line+=ch;}});lines.push(line);});return lines;}
-  function text(v,size=11,bold=false,color='#24354a'){const step=size*1.38;for(const line of wrap(v,size,bold)){if(y+step>H-54){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.fillText(line,M,y);y+=step;}}
-  start();text(report.club+(report.season?' · Saison '+report.season:'')+' · '+frLong(report.date),10,true);y+=8;
-  for(const section of report.sections){if(y>H-115){finish();start();}y+=7;text(section.title,14,true,'#a95519');for(const line of section.lines){text(line);y+=2;}}
+  function text(v,size=11,bold=false,color='#24354a'){const step=size*1.38;for(const line of wrap(v,size,bold)){if(y+step>H-54){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.direction=rtl && /\p{Script=Arabic}/u.test(line.match(/\p{L}/u)?.[0]||'')?'rtl':'ltr';ctx.fillText(line,x,y);y+=step;}}
+  start();text(report.club+(report.season?' · '+t('Saison')+' '+report.season:'')+' · '+longDate(report.date),10,true);y+=8;
+  for(const section of report.sections){if(y>H-115){finish();start();}y+=7;text(t(section.title),14,true,'#a95519');for(const line of section.lines){text(line);y+=2;}}
   finish();return planPerfPdfBlob(images);
 }
 function briefDownload(){
@@ -4859,7 +4869,7 @@ function scoutClear(){
   [...Object.values(SCOUT_FIELDS),...Object.values(SCOUT_OBS),'scoutNewName'].forEach(id=>{const e=$('#'+id);if(e){e.value='';e.disabled=true;}});
   ['scoutOpponent','scoutRefresh','scoutSave','scoutSaveBottom','scoutPdf','scoutDownload','scoutNew','scoutBrief','scoutObsAdd','scoutObsCancel','scoutNotePick','scoutNoteAdd','scoutSystemPick','scoutSystemAdd'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=true;});
   $('#scoutBody')?.classList.add('hidden');
-  if($('#apercuTitre')?.textContent==='Dossier de scouting adversaire'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
+  if($('#apercuTitre')?._coachproReportTitle==='Dossier de scouting adversaire'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
 }
 function scoutNorm(name){return adversaireNormalise(String(name||'').trim());}
 function scoutKey(name){return SCOUT_PREFIX+scoutNorm(name);}
@@ -5238,7 +5248,7 @@ function vaClear(){
   [...Object.values(VA_FIELDS),...Object.values(VA_CLIP_FIELDS),...Object.values(VA_REF_FIELDS),'vaNewTitle','vaLink','vaSearch','vaFilter'].forEach(id=>{const n=$('#'+id);if(n){n.value='';n.disabled=true;}});
   ['vaRefresh','vaDossier','vaNew','vaSave','vaSaveBottom','vaPdf','vaDownload','vaOpenScout','vaMatch','vaLocal','vaAssociate','vaRevertLink','vaLoadLink','vaExternal','vaPlayerClear','vaCaptureStart','vaCaptureEnd','vaClipAdd','vaClipCancel'].forEach(id=>{const n=$('#'+id);if(n)n.disabled=true;});
   $('#vaBody')?.classList.add('hidden');
-  if($('#apercuTitre')?.textContent==='Dossier d’analyse vidéo'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
+  if($('#apercuTitre')?._coachproReportTitle==='Dossier d’analyse vidéo'){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
 }
 async function vaRead(s,path,max=10000){
   const out=[],size=500;for(let offset=0;offset<=max;offset+=size){
@@ -5548,7 +5558,7 @@ function paClear(){paState=null;paResetPdf();
   for(const id of ['paStatus','paContext','paKpis','paCourt','paMapCaption','paZones','paMapCompare','paChart','paChartCaption','paCompareTable','paHistory','paSaveState','paShotList','paPlayer','paScope','paCompareA','paCompareB']){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}
   for(const id of ['paRefresh','paPlayer','paScope','paPreview','paDownload','paPickMatch','paSave','paUndo','paOutcome','paQuarter','paCompareA','paCompareB','paMetric','paPositionX','paPositionY','paAddPosition']){const e=$('#'+id);if(e)e.disabled=true;}
   if($('#paPositionX'))$('#paPositionX').value='';if($('#paPositionY'))$('#paPositionY').value='';$('#paBody')?.classList.add('hidden');$('#paMapControls')?.classList.add('hidden');$('#paCourtWrap')?.classList.remove('pa-editable');
-  if($('#apercuTitre')?.textContent===PA_PDF_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
+  if($('#apercuTitre')?._coachproReportTitle===PA_PDF_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
 }
 async function paRead(s,path,max=12000){
   const out=[],step=500;for(let off=0;off<=max;off+=step){if(!paValid(s))throw Error('Contexte modifié.');
@@ -5710,16 +5720,20 @@ function paCanvasTrend(ctx,tr,x,y,w,h){const a=paTrendShape(tr);ctx.save();ctx.t
   ctx.strokeStyle='#d5dce5';ctx.fillStyle='#566376';ctx.lineWidth=.7;for(let i=0;i<4;i++){const v=a.min+(a.max-a.min)*i/3;ctx.beginPath();ctx.moveTo(27,yy(v));ctx.lineTo(w-12,yy(v));ctx.stroke();ctx.fillText(paFmt(v),0,yy(v)+3);}
   ctx.strokeStyle='#ba621d';ctx.lineWidth=1.7;ctx.beginPath();let open=false;for(let i=0;i<a.rows.length;i++){const r=a.rows[i];if(r.v===null){open=false;continue;}if(open)ctx.lineTo(xx(i),yy(r.v));else ctx.moveTo(xx(i),yy(r.v));open=true;}ctx.stroke();
   for(let i=0;i<a.rows.length;i++){const r=a.rows[i];if(r.v!==null){ctx.fillStyle='#b65d1b';ctx.beginPath();ctx.arc(xx(i),yy(r.v),2.8,0,2*Math.PI);ctx.fill();ctx.fillText(paFmt(r.v),xx(i)-8,yy(r.v)-6);}ctx.fillStyle='#566376';ctx.font='8px Arial';ctx.fillText(r.m.match_date.slice(8,10)+'/'+r.m.match_date.slice(5,7),xx(i)-10,h-6);ctx.font='10px Arial';}ctx.restore();}
-function paPdfBlob(report){const W=595.28,H=841.89,M=39,scale=1.6,images=[];let canvas,ctx,y=0;
+function paPdfBlob(report){const W=595.28,H=841.89,M=39,scale=1.6,images=[];
+  const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
+  const t=label=>locale?.reportLabel(label)??label;
+  const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
+let canvas,ctx,y=0;
   function font(size,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';}
-  function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('Rendu indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,66);font(21,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',M,28);font(12);ctx.fillText(report.title,M,49);ctx.fillStyle='#c37329';ctx.fillRect(0,66,W,4);y=95;}
-  function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · Document privé · Page '+(images.length+1),M,H-24);const base=canvas.toDataURL('image/jpeg',.91).split(',')[1];if(!base)throw Error('Rendu PDF indisponible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
+  function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('Rendu indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,66);font(21,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',x,28);font(12);ctx.fillText(t(report.title),x,49);ctx.fillStyle='#c37329';ctx.fillRect(0,66,W,4);y=95;}
+  function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · '+t('Document privé')+' · '+t('Page')+' '+(images.length+1),x,H-24);const base=canvas.toDataURL('image/jpeg',.91).split(',')[1];if(!base)throw Error('Rendu PDF indisponible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
   function wrap(v,size,bold){font(size,bold);const lines=[];String(v??'').split(/\r?\n/).forEach(para=>{let line='';for(const word of para.split(/\s+/)){if(ctx.measureText((line?line+' ':'')+word).width<=W-2*M){line+=(line?' ':'')+word;continue;}if(line){lines.push(line);line='';}for(const char of word){if(ctx.measureText(line+char).width>W-2*M&&line){lines.push(line);line='';}line+=char;}}lines.push(line);});return lines;}
-  function text(v,size=10.5,bold=false,color='#23354a'){const step=size*1.44;for(const line of wrap(v,size,bold)){if(y+step>H-45){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.fillText(line,M,y);y+=step;}}
+  function text(v,size=10.5,bold=false,color='#23354a'){const step=size*1.44;for(const line of wrap(v,size,bold)){if(y+step>H-45){finish();start();}font(size,bold);ctx.fillStyle=color;ctx.direction=rtl && /\p{Script=Arabic}/u.test(line.match(/\p{L}/u)?.[0]||'')?'rtl':'ltr';ctx.fillText(line,x,y);y+=step;}}
   start();text(report.club+' · '+report.season+' · '+report.date,10);y+=8;text(report.player,18,true);y+=4;text(report.position+' · '+report.scope,11);y+=10;
-  text('Cartographie des tirs',14,true,'#a95519');const courtY=y+5,cw=Math.min(225,W-2*M);paCanvasCourt(ctx,M,courtY,cw,report.map.shots);let qy=courtY+13;for(const z of report.map.zones){font(10,true);ctx.fillStyle='#23354a';ctx.fillText(z.label,M+cw+16,qy);font(10);ctx.fillText(z.made+'/'+z.attempted+' · '+paFmt(z.attempted?100*z.made/z.attempted:null,' %'),M+cw+16,qy+14);qy+=31;}
-  y=courtY+cw*140/150+18;text('Vert : réussi · Rouge : manqué · '+report.map.total.made+'/'+report.map.total.attempted+' tirs relevés',10);y+=7;text('Progression · '+PA_METRICS[report.trend.key],14,true,'#a95519');paCanvasTrend(ctx,report.trend,M,y+3,W-2*M,135);y+=151;
-  for(const sec of report.sections){if(y>H-95){finish();start();}y+=7;text(sec.title,13,true,'#a95519');for(const line of sec.lines){text(line);y+=2;}}
+  text(t('Cartographie des tirs'),14,true,'#a95519');const courtY=y+5,cw=Math.min(225,W-2*M);paCanvasCourt(ctx,M,courtY,cw,report.map.shots);let qy=courtY+13;for(const z of report.map.zones){font(10,true);ctx.fillStyle='#23354a';ctx.fillText(t(z.label),rtl?W-M:M+cw+16,qy);font(10);ctx.fillText(z.made+'/'+z.attempted+' · '+paFmt(z.attempted?100*z.made/z.attempted:null,' %'),rtl?W-M:M+cw+16,qy+14);qy+=31;}
+  y=courtY+cw*140/150+18;text('Vert : réussi · Rouge : manqué · '+report.map.total.made+'/'+report.map.total.attempted+' tirs relevés',10);y+=7;text('Progression · '+PA_METRICS[report.trend.key],14,true,'#a95519');ctx.save();ctx.direction="ltr";ctx.textAlign="left";paCanvasTrend(ctx,report.trend,M,y+3,W-2*M,135);ctx.restore();y+=151;
+  for(const sec of report.sections){if(y>H-95){finish();start();}y+=7;text(t(sec.title),13,true,'#a95519');for(const line of sec.lines){text(line);y+=2;}}
   finish();return planPerfPdfBlob(images);}
 function paDownload(){const s=paCurrent();if(!s?.data||!s.player||s.saving)return;paResetPdf();try{const r=paReport(s),blob=paPdfBlob(r);paPdfUrl=URL.createObjectURL(blob);$('#paPdfOpen').href=paPdfUrl;$('#paPdfMessage').textContent='PDF prêt. Sur iPhone, ouvre le fichier puis utilise Partager → Enregistrer dans Fichiers.';$('#paPdfResult').classList.remove('hidden');const a=document.createElement('a');a.href=paPdfUrl;a.download='CoachPro-performance-'+paToday()+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}toast('Rapport préparé ; le lien reste disponible.');}catch(e){paResetPdf();toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}}
 $('#paRefresh')?.addEventListener('click',()=>paLoad(true));$('#paPlayer')?.addEventListener('change',e=>{const s=paCurrent();if(s)paSelectPlayer(s,e.target.value);});$('#paScope')?.addEventListener('change',e=>{const s=paCurrent();if(s)paSelectMatch(s,e.target.value);});
@@ -5767,7 +5781,7 @@ function ldClear(){ldState=null;ldResetPdf();
   for(const id of ['ldStatus','ldContext','ldPlanMessage','ldPlayer','ldMatch','ldSession','ldSessionContext','ldKpis','ldChart','ldTeam','ldHistory','ldLoadState','ldRecoveryState','ldLoadCalc']){const el=$('#'+id);if(el){el.innerHTML='';el.textContent='';}}
   for(const id of ['ldRefresh','ldPlayer','ldMode','ldWeek','ldPrev','ldNow','ldNext','ldMatch','ldSession','ldRecoveryDate','ldPreview','ldDownload','ldSaveLoad','ldSaveRecovery','ldVoidLoad','ldVoidRecovery',...Object.values(LD_LOAD_FIELDS),...Object.values(LD_REC_FIELDS)]){const el=$('#'+id);if(el){el.disabled=true;if(id==='ldConfirmed')el.checked=false;else if(['ldWeek','ldRecoveryDate',...Object.values(LD_LOAD_FIELDS),...Object.values(LD_REC_FIELDS)].includes(id))el.value='';}}
   $('#ldBody')?.classList.add('hidden');$('#ldLoadEditor')?.classList.add('hidden');$('#ldRecoveryEditor')?.classList.add('hidden');$('#ldMatchTools')?.classList.add('hidden');$('#ldWeekTools')?.classList.remove('hidden');
-  if($('#apercuTitre')?.textContent===LD_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
+  if($('#apercuTitre')?._coachproReportTitle===LD_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}
 }
 async function ldRead(s,path,max=15000){const all=[],step=500;for(let off=0;off<=max;off+=step){if(!ldValid(s))throw Error('Contexte modifié.');const opts={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const a=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit='+step+'&offset='+off,opts);if(!ldValid(s)||!Array.isArray(a)||a.length>step)throw Error('Lecture non confirmée.');all.push(...a);if(all.length>max)throw Error('Lecture trop volumineuse.');if(a.length<step)return all;}throw Error('Lecture incomplète.');}
 async function ldReadIds(s,table,column,ids,query,max=20000){const list=[...new Set(ids)],out=[];if(list.some(x=>!ldUuid(x)))throw Error('Identifiant invalide.');for(let i=0;i<list.length;i+=40){const a=await ldRead(s,table+'?'+column+'=in.('+list.slice(i,i+40).join(',')+')&'+query,max);out.push(...a);if(out.length>max)throw Error('Lecture incomplète.');}return out;}
@@ -5958,7 +5972,7 @@ function rtClean(d){
 }
 function rtEmpty(m){const phase=()=>({count:4,periods:[],ended:false});return rtClean({version:1,...rtMatchSnap(m),roster:[],plan:phase(),actual:phase(),notes:''});}
 function rtRow(r,c){if(!r||!ldUuid(r.id)||r.club_id!==c.club||r.team_id!==c.team||r.owner_id!==c.uid||!Number.isFinite(Date.parse(r.updated_at)))throw Error('Dossier hors périmètre.');const d=rtClean(r.workspace_data);if(r.workspace_key!==rtKey(d.matchId))throw Error('Clé de dossier incohérente.');return {...r,workspace_data:d};}
-function rtResetPdf(){if(rtPdfUrl){URL.revokeObjectURL(rtPdfUrl);rtPdfUrl=null;}$('#rtPdfOpen')?.removeAttribute('href');$('#rtPdfResult')?.classList.add('hidden');if($('#apercuTitre')?.textContent===RT_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
+function rtResetPdf(){if(rtPdfUrl){URL.revokeObjectURL(rtPdfUrl);rtPdfUrl=null;}$('#rtPdfOpen')?.removeAttribute('href');$('#rtPdfResult')?.classList.add('hidden');if($('#apercuTitre')?._coachproReportTitle===RT_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
 function rtClear(){rtState=null;rtResetPdf();for(const id of ['rtStatus','rtContext','rtSaveState','rtMatch','rtPeriod','rtPeriodTabs','rtLineup','rtTimeline','rtKpis','rtMinutes','rtGroups','rtCoverageState','rtRosterHint','rtModeHint','rtClockHint','rtMinutesHint','rtNotes','rtOut','rtIn',...RT_START]){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}
   for(const id of ['rtRefresh','rtMatch','rtPreview','rtDownload','rtMode','rtPeriod','rtCount','rtSave','rtSaveBottom','rtSetStart','rtImport','rtCopy','rtPrevious','rtClock','rtOut','rtIn','rtAdd','rtUndo','rtCoverage','rtCover','rtFinish','rtEnded','rtNotes',...RT_START]){const e=$('#'+id);if(e){e.disabled=true;if(['rtClock','rtCoverage','rtNotes'].includes(id))e.value='';if(id==='rtEnded')e.checked=false;}}$('#rtBody')?.classList.add('hidden');
 }
@@ -6069,17 +6083,21 @@ function rtReport(s){const d=s.rows.get(rtKey(s.match))?.workspace_data;if(!d)th
   return {club:db.club||'Mon club',season:db.saison||'',date:ldToday(),title:RT_TITLE,sections:[{title:'Rencontre et couverture',lines:[fr(d.date)+' · '+d.opponent,'Prévu : '+rtClock(a.total)+' / '+rtClock(a.expected)+' · '+rtStatusPhase(a,'plan'),'Réel : '+rtClock(b.total)+' / '+rtClock(b.expected)+' · '+rtStatusPhase(b,'actual'),'Temps collectif réel : '+(b.total?rtClock(b.total*5):'—')+' · remplacements : '+b.subs,'Document privé · dossier enregistré uniquement. Feuille officielle inchangée.']},{title:'Temps de jeu individuel (MM:SS)',lines:rows.length?rows.map(r=>rtName(d,r.id)+' · prévu '+rtClock(r.plan)+' · réel '+rtClock(r.actual)+' · écart '+rtDiff(r.delta)):['Aucun cinq renseigné.']},{title:'Associations de cinq',lines:g.length?g.map(x=>x.ids.map(id=>rtName(d,id)).join(' / ')+' · prévu '+rtClock(x.plan)+' · réel '+rtClock(x.actual)):['Aucune durée couverte.']},{title:'Chronologie prévue',lines:phaseLines('plan')},{title:'Chronologie réelle',lines:phaseLines('actual')},{title:'Observations du coach',lines:[d.notes||'—','Les durées partielles sont des durées couvertes. — = non renseigné. Écart uniquement pour deux phases complètes de même durée. Aucun +/- déduit.']}]};}
 function rtPreview(){const s=rtCurrent();if(!s?.ready||s.saving||!s.match||!s.rows.has(rtKey(s.match)))return;try{const r=rtReport(s);imprimer(RT_TITLE,r.sections.map(sec=>'<h2>'+esc(sec.title)+'</h2>'+sec.lines.map(l=>'<p>'+esc(l)+'</p>').join('')).join(''),false);}catch(e){toast('Aperçu indisponible. Essaie Télécharger PDF.',true);}}
 function rtPdfBlob(report){
-  const W=595.28,H=841.89,M=42,scale=1.6,images=[];let canvas,ctx,y=0;
+  const W=595.28,H=841.89,M=42,scale=1.6,images=[];
+  const locale=globalThis.CoachProLocale, rtl=locale?.language==='ar', x=rtl?W-M:M;
+  const t=label=>locale?.reportLabel(label)??label;
+  const longDate=value=>locale?.reportDate(value,{weekday:'long',day:'numeric',month:'long',year:'numeric'})??frLong(value);
+let canvas,ctx,y=0;
   function font(size,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';}
-  function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · Dossier privé du coach · Page '+(images.length+1),M,H-25);const base=canvas.toDataURL('image/jpeg',.9).split(',')[1];if(!base)throw Error('Rendu PDF impossible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
-  function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('Rendu PDF indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,68);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',M,29);font(12);ctx.fillText(report.title,M,51);ctx.fillStyle='#d27429';ctx.fillRect(0,68,W,4);y=100;}
+  function finish(){font(9);ctx.fillStyle='#566376';ctx.fillText('CoachPro · '+t('Dossier privé du coach')+' · '+t('Page')+' '+(images.length+1),x,H-25);const base=canvas.toDataURL('image/jpeg',.9).split(',')[1];if(!base)throw Error('Rendu PDF impossible.');const str=atob(base),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);images.push({width:canvas.width,height:canvas.height,bytes});canvas.width=canvas.height=1;}
+  function start(){canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('Rendu PDF indisponible.');ctx.scale(canvas.width/W,canvas.height/H);ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#17263d';ctx.fillRect(0,0,W,68);font(20,true);ctx.fillStyle='#fff';ctx.fillText('CoachPro',x,29);font(12);ctx.fillText(t(report.title),x,51);ctx.fillStyle='#d27429';ctx.fillRect(0,68,W,4);y=100;}
   function wrap(v,size,bold){font(size,bold);const lines=[];String(v??'').split(/\r?\n/).forEach(para=>{let line='';for(const word of para.split(/\s+/)){if(ctx.measureText((line?line+' ':'')+word).width<=W-2*M){line+=(line?' ':'')+word;continue;}if(line){lines.push(line);line='';}for(const ch of word){if(ctx.measureText(line+ch).width>W-2*M&&line){lines.push(line);line='';}line+=ch;}}lines.push(line);});return lines;}
-  function draw(lines,size,bold,color){for(const line of lines){font(size,bold);ctx.fillStyle=color;ctx.fillText(line,M,y);y+=size*1.38;}}
+  function draw(lines,size,bold,color){for(const line of lines){font(size,bold);ctx.fillStyle=color;ctx.direction=rtl && /\p{Script=Arabic}/u.test(line.match(/\p{L}/u)?.[0]||'')?'rtl':'ltr';ctx.fillText(line,x,y);y+=size*1.38;}}
   const bottom=H-54,body=11,step=body*1.38;
   function head(title){y+=6;draw(wrap(title,14,true),14,true,'#a95519');y+=2;}
-  function next(title){finish();start();head(title+' (suite)');}
-  start();draw(wrap(report.club+(report.season?' · Saison '+report.season:'')+' · '+frLong(report.date),10,true),10,true,'#24354a');y+=5;
-  for(const sec of report.sections){const first=wrap(sec.lines[0]||'—',body,false);if(y+28+Math.min(first.length,4)*step>bottom){finish();start();}head(sec.title);for(const line of sec.lines){const lines=wrap(line,body,false);if(y+lines.length*step>bottom&&lines.length*step<bottom-140)next(sec.title);for(const single of lines){if(y+step>bottom)next(sec.title);draw([single],body,false,'#24354a');}y+=2;}}
+  function next(title){finish();start();head(title+' ('+t('suite')+')');}
+  start();draw(wrap(report.club+(report.season?' · '+t('Saison')+' '+report.season:'')+' · '+longDate(report.date),10,true),10,true,'#24354a');y+=5;
+  for(const sec of report.sections){const first=wrap(sec.lines[0]||'—',body,false);if(y+28+Math.min(first.length,4)*step>bottom){finish();start();}head(t(sec.title));for(const line of sec.lines){const lines=wrap(line,body,false);if(y+lines.length*step>bottom&&lines.length*step<bottom-140)next(t(sec.title));for(const single of lines){if(y+step>bottom)next(t(sec.title));draw([single],body,false,'#24354a');}y+=2;}}
   finish();return planPerfPdfBlob(images);
 }
 function rtDownload(){const s=rtCurrent();if(!s?.ready||s.saving||!s.match||!s.rows.has(rtKey(s.match)))return;rtResetPdf();try{const blob=rtPdfBlob(rtReport(s));rtPdfUrl=URL.createObjectURL(blob);$('#rtPdfOpen').href=rtPdfUrl;$('#rtPdfMessage').textContent='PDF prêt. Sur iPhone : ouvre le fichier puis Partager → Enregistrer dans Fichiers.';$('#rtPdfResult').classList.remove('hidden');const a=document.createElement('a');a.href=rtPdfUrl;a.download='CoachPro-rotations-'+s.working.date+'.pdf';document.body.appendChild(a);try{a.click();}finally{a.remove();}toast('Rapport préparé, lien disponible.');}catch(e){rtResetPdf();toast('Téléchargement indisponible. Utilise Aperçu PDF.',true);}}
@@ -6137,7 +6155,7 @@ function ecStats(d){const rows=ecIntervals(d),team=ecAggregate(rows),gmap=new Ma
   const expected=Array.from({length:d.source.actual.count},(_,i)=>rtDuration(i+1)).reduce((a,b)=>a+b,0),complete=d.source.actual.ended&&team.total===expected&&team.known===team.count&&team.time===expected;
   return {rows,team,groups,players,positive,negative,expected,complete};}
 function ecOfficial(s,d){const stat=ecStats(d),m=s.data.matches.find(m=>m.id===d.matchId),official=m&&briefMatchScore(m);if(!m)return 'Fiche officielle non retrouvée ; bilan historique.';if(d.date!==m.match_date||d.opponent!==rtMatchSnap(m).opponent)return 'Fiche officielle modifiée ; le bilan historique ne peut pas être rapproché.';if(!official)return 'Score officiel non renseigné. Aucun rapprochement possible.';const ref='Score officiel : '+official.nous+' – '+official.eux+'. ';if(!stat.complete)return ref+'Bilan partiel : comparaison finale non effectuée.';return ref+(stat.team.f===official.nous&&stat.team.a===official.eux?'Concordance du relevé complet.':'ÉCART : relevé complet '+stat.team.f+' – '+stat.team.a+'. Vérifie les bornes et la feuille officielle, sans modification automatique.');}
-function ecResetPdf(){if(ecPdfUrl){URL.revokeObjectURL(ecPdfUrl);ecPdfUrl=null;}$('#ecPdfOpen')?.removeAttribute('href');$('#ecPdfResult')?.classList.add('hidden');if($('#apercuTitre')?.textContent===EC_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
+function ecResetPdf(){if(ecPdfUrl){URL.revokeObjectURL(ecPdfUrl);ecPdfUrl=null;}$('#ecPdfOpen')?.removeAttribute('href');$('#ecPdfResult')?.classList.add('hidden');if($('#apercuTitre')?._coachproReportTitle===EC_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
 function ecClear(){ecState=null;ecResetPdf();for(const id of ['ecStatus','ecSource','ecMatch','ecPeriod','ecSegment','ecLineup','ecClock','ecSaveState','ecKpis','ecOfficial','ecHighlights','ecTimeline','ecGroups','ecPlayers','ecArchive','ecArchiveTable']){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}for(const id of ['ecRefresh','ecRotations','ecPreview','ecDownload','ecMatch','ecPeriod','ecSegment','ecSave','ecExclude','ecRebase','ecArchive',...EC_FIELDS]){const e=$('#'+id);if(e){e.disabled=true;if(EC_FIELDS.includes(id))e.value='';}}$('#ecBody')?.classList.add('hidden');$('#ecRebase')?.classList.add('hidden');$('#ecArchivePanel')?.classList.add('hidden');}
 async function ecRead(s,path,max=3000){const out=[];for(let off=0;off<=max;off+=500){if(!ecValid(s))throw Error('Contexte modifié.');const opts={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit=500&offset='+off,opts);if(!ecValid(s)||!Array.isArray(rows)||rows.length>500)throw Error('Lecture non confirmée.');out.push(...rows);if(out.length>max)throw Error('Lecture incomplète.');if(rows.length<500)return out;}throw Error('Lecture incomplète.');}
 function ecScope(c){return 'club_id=eq.'+encodeURIComponent(c.club)+'&team_id=eq.'+encodeURIComponent(c.team);}
@@ -6289,7 +6307,7 @@ function lmRecover(s){
   if(same&&pending[0].a.data.date===s.working?.date&&pending[0].a.data.opponent===s.working?.opponent){s.working=rtClone(pending[0].a.data);s.dirty=true;s.recovered=pending;s.recoveredNotice='Brouillon local récupéré. Chronomètre en pause ; aligne-le sur la salle.';lmWriteLocal(s);return;}
   s.conflict=true;s.recoveryDrafts=pending;s.recoveredNotice='Brouillons locaux différents de la version serveur. Aucun écrasement. Télécharge la sauvegarde avant de choisir le serveur.';
 }
-function lmResetFile(){if(lmFileUrl){URL.revokeObjectURL(lmFileUrl);lmFileUrl=null;}$('#lmFileOpen')?.removeAttribute('href');$('#lmFileResult')?.classList.add('hidden');if($('#apercuTitre')?.textContent===LM_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
+function lmResetFile(){if(lmFileUrl){URL.revokeObjectURL(lmFileUrl);lmFileUrl=null;}$('#lmFileOpen')?.removeAttribute('href');$('#lmFileResult')?.classList.add('hidden');if($('#apercuTitre')?._coachproReportTitle===LM_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
 function lmStopTimers(){if(lmTimer!==null){clearInterval(lmTimer);lmTimer=null;}if(lmSyncTimer!==null){clearTimeout(lmSyncTimer);lmSyncTimer=null;}}
 function lmClear(){lmStopTimers();lmState=null;lmResetFile();for(const id of ['lmMatch','lmStatus','lmRecoveryText','lmRosterHint','lmLineup','lmSelected','lmPeriods','lmStats','lmKpis','lmOfficial','lmTimeline','lmEventCount','lmExportState','lmOut','lmIn','lmOpponent','lmScoreFor','lmScoreAgainst','lmPeriodLabel','lmClock','lmClockState',...LM_START]){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}$('#lmBody')?.classList.add('hidden');$('#lmRecovery')?.classList.add('hidden');for(const id of ['lmRefresh','lmSync','lmArchiveBackup','lmPreview','lmDownload','lmMatch','lmRun','lmSetClock','lmAdjust','lmClose','lmFinish','lmStart','lmPrevFive','lmSub','lmUndo','lmPossComplete','lmExport','lmOpenRot','lmOpenEff','lmResetFinished','lmBackup','lmUseRemote',...LM_START]){const e=$('#'+id);if(e)e.disabled=true;}}
 async function lmRead(s,path,max=3000){const out=[];for(let off=0;off<=max;off+=500){if(!lmValid(s))throw Error('Contexte modifié.');const opts={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit=500&offset='+off,opts);if(!lmValid(s)||!Array.isArray(rows)||rows.length>500)throw Error('Lecture non confirmée.');out.push(...rows);if(out.length>max)throw Error('Lecture incomplète.');if(rows.length<500)return out;}throw Error('Lecture incomplète.');}
@@ -6422,7 +6440,7 @@ const PM_TITLE='Bilan automatique d’après-match';
 let pmState=null,pmFileUrl=null;
 function pmCurrent(){return pmState&&planProValid(pmState.ctx)?pmState:null;}
 function pmValid(s){return !!s&&pmCurrent()===s;}
-function pmResetFile(){if(pmFileUrl){URL.revokeObjectURL(pmFileUrl);pmFileUrl=null;}$('#pmFileOpen')?.removeAttribute('href');$('#pmFile')?.classList.add('hidden');if($('#apercuTitre')?.textContent===PM_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
+function pmResetFile(){if(pmFileUrl){URL.revokeObjectURL(pmFileUrl);pmFileUrl=null;}$('#pmFileOpen')?.removeAttribute('href');$('#pmFile')?.classList.add('hidden');if($('#apercuTitre')?._coachproReportTitle===PM_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
 function pmClear(){pmState=null;pmResetFile();for(const id of ['pmMatch','pmStatus','pmOpponent','pmScore','pmResult','pmKpis','pmSources','pmQuarters','pmGoals','pmPlayers','pmCollective','pmChecks','pmFileMsg']){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}for(const id of ['pmMatch','pmRefresh','pmPreview','pmDownload','pmLive','pmBrief','pmRot','pmEff']){const e=$('#'+id);if(e)e.disabled=true;}$('#pmBody')?.classList.add('hidden');}
 async function pmRead(s,path,max=2000){const out=[];for(let off=0;off<=max;off+=500){if(!pmValid(s))throw Error('Contexte modifié');const options={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')options.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit=500&offset='+off,options);if(!pmValid(s)||!Array.isArray(rows)||rows.length>500)throw Error('Lecture non confirmée');out.push(...rows);if(out.length>max)throw Error('Lecture trop volumineuse');if(rows.length<500)return out;}throw Error('Lecture incomplète');}
 function pmWs(s,key){return pmRead(s,'coachpro_workspace?'+ecOwn(s.ctx)+'&workspace_key=eq.'+encodeURIComponent(key)+EC_WS_FIELDS,3);}
@@ -6521,7 +6539,7 @@ function spCurrent(){return spState&&planProValid(spState.ctx)?spState:null;}
 function spValid(s){return !!s&&spCurrent()===s;}
 function spDefaultPeriod(){const today=ldToday(),year=Number(today.slice(0,4)),season=String((typeof organisationCourante!=='undefined'&&organisationCourante.season)||db.saison||''),m=season.match(/(20\d{2})\s*[-–/]\s*(20\d{2})/),y=m&&Number(m[2])===Number(m[1])+1?Number(m[1]):Number(today.slice(5,7))>=7?year:year-1;return {start:y+'-07-01',end:(y+1)+'-06-30'};}
 function spPeriodOk(p){return !!p&&planProDateOk(p.start)&&planProDateOk(p.end)&&p.start<=p.end&&(Date.parse(p.end)-Date.parse(p.start))/86400000<=366;}
-function spResetFile(){if(spFileUrl){URL.revokeObjectURL(spFileUrl);spFileUrl=null;}$('#spFileOpen')?.removeAttribute('href');$('#spFile')?.classList.add('hidden');if($('#apercuTitre')?.textContent===SP_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
+function spResetFile(){if(spFileUrl){URL.revokeObjectURL(spFileUrl);spFileUrl=null;}$('#spFileOpen')?.removeAttribute('href');$('#spFile')?.classList.add('hidden');if($('#apercuTitre')?._coachproReportTitle===SP_TITLE){$('#apercu')?.classList.add('hidden');$('#apercuCorps').innerHTML='';}}
 function spClear(){spState=null;spResetFile();for(const id of ['spStatus','spKpis','spRecord','spTrend','spForm','spEfficiency','spUpcoming','spMatches','spTraining','spMonthly','spPlayers','spGoals','spLoad','spChecks','spSources','spFileMsg']){const e=$('#'+id);if(e){e.innerHTML='';e.textContent='';}}for(const id of ['spStart','spEnd','spRefresh','spApply','spDefault','spPreview','spDownload','spSearch','spPlayerFilter']){const e=$('#'+id);if(e){e.disabled=true;if(['spStart','spEnd','spSearch'].includes(id))e.value='';if(id==='spPlayerFilter')e.value='all';}}$('#spBody')?.classList.add('hidden');}
 async function spRead(s,path,max=10000){const all=[];for(let off=0;off<=max;off+=500){if(!spValid(s))throw Error('Contexte modifié');const opt={headers:authHeaders()};if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opt.signal=AbortSignal.timeout(15000);const rows=await sbAuth('/rest/v1/'+path+'&order=id.asc&limit=500&offset='+off,opt);if(!spValid(s)||!Array.isArray(rows)||rows.length>500)throw Error('Lecture non confirmée');all.push(...rows);if(all.length>max)throw Error('Lecture trop volumineuse');if(rows.length<500)return all;}throw Error('Lecture incomplète');}
 async function spIds(s,table,column,ids,query,max=15000){const list=[...new Set(ids)],all=[];if(list.some(id=>!ldUuid(id)))throw Error('Identifiant non reconnu');for(let i=0;i<list.length;i+=40){all.push(...await spRead(s,table+'?'+column+'=in.('+list.slice(i,i+40).join(',')+')&'+query,max));if(all.length>max)throw Error('Lecture trop volumineuse');}return all;}
@@ -8726,7 +8744,7 @@ $('#seanceList').addEventListener('click', e => {
           + '<p>' + esc(x.desc || '') + (x.note ? '<br><b>Consigne :</b> ' + esc(x.note) : '') + '</p>';
       });
       closeModal();
-      imprimer('Fiche de séance — ' + s.titre, html);
+      imprimer(globalThis.CoachProLocale?.format('Fiche de séance — {0}', [s.titre]) ?? ('Fiche de séance — ' + s.titre), html);
     });
   }
   if (d) { db.seances = db.seances.filter(x => x.id !== d.dataset.dels); save(); renderSeancesList(); }
@@ -9426,6 +9444,22 @@ function reportResult(m){
 }
 function reportScore(m){return num(m.nous)||num(m.eux)?num(m.nous)+' – '+num(m.eux):'—';}
 function imprimer(titre, corps, paysage) {
+  const locale = globalThis.CoachProLocale;
+  const lang = locale?.language || 'fr';
+  const t = label => locale?.reportLabel(label) ?? label;
+  if (lang !== 'fr') {
+    // Only structural headings and table headers are localised here.
+    // Body cells and free text may contain club and player data.
+    const template = document.createElement('template');
+    template.innerHTML = corps;
+    for (const heading of template.content.querySelectorAll('h2, h3, thead th')) {
+      if (!heading.childElementCount) heading.textContent = t(heading.textContent);
+    }
+    corps = template.innerHTML;
+  }
+  const direction = lang === 'ar' ? 'rtl' : 'ltr';
+  const displayTitle = t(titre);
+  const issued = locale?.reportDate(todayISO(), {weekday:'long',day:'numeric',month:'long',year:'numeric'}) ?? frLong(todayISO());
   const org=typeof organisationCourante!=='undefined'?organisationCourante:null;
   const club = reportClubName(org,db.club);
   const saison = org?.season || db.saison || '';
@@ -9457,19 +9491,23 @@ function imprimer(titre, corps, paysage) {
     '.pres{font-size:9pt}.pres td{height:19px}' +
     '.chk{display:inline-block;width:11px;height:11px;border:1.2px solid #6B7280;border-radius:2px}' +
     '.pied{border-top:1px solid #D6DAE0;margin-top:18px;padding-top:6px;font-size:8pt;color:#6B7280;display:flex;justify-content:space-between}' +
-    '.cadre{background:#fff;color:#1F2937}' +
+    '.cadre{background:#fff;color:#1F2937}.cadre[dir=rtl] th{text-align:start}.cadre[dir=rtl] .num{direction:ltr;unicode-bidi:isolate}.cadre[dir=rtl] .box{border-left:0;border-right:3px solid #C25E14}.cadre[dir=rtl] :is(th,.kpi span){letter-spacing:0}' +
     '@media print{thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}.kpis,.box{break-inside:avoid}td,th{overflow-wrap:anywhere}}' +
     '</style>';
 
   const html = style +
-    '<div class="cadre"><div class="hd"><h1>' + esc(titre) + '</h1><div class="meta">' + esc(club) +
-    (saison ? ' &nbsp;·&nbsp; Saison ' + esc(saison) : '') +
-    ' &nbsp;·&nbsp; Édité le ' + frLong(todayISO()) + '</div></div>' + corps +
-    '<div class="pied"><span>' + esc(titre) + ' — ' + esc(club) + '</span><span>Généré avec Coach Toug</span></div></div>';
+    '<div class="cadre" lang="' + lang + '" dir="' + direction + '"><div class="hd"><h1>' + esc(displayTitle) + '</h1><div class="meta"><bdi>' + esc(club) + '</bdi>' +
+    (saison ? ' &nbsp;·&nbsp; ' + esc(t('Saison')) + ' <bdi>' + esc(saison) + '</bdi>' : '') +
+    ' &nbsp;·&nbsp; ' + esc(t('Édité le')) + ' ' + esc(issued) + '</div></div>' + corps +
+    '<div class="pied"><span>' + esc(displayTitle) + ' — <bdi>' + esc(club) + '</bdi></span><span>' + esc(t('Généré avec Coach Toug')) + '</span></div></div>';
 
   if(typeof reportMarkPreview==='function')reportMarkPreview();
-  document.getElementById('apercuTitre').textContent = titre;
-  document.getElementById('apercuCorps').innerHTML = html;
+  const titleNode = document.getElementById('apercuTitre');
+  titleNode._coachproReportTitle = titre;
+  titleNode.textContent = displayTitle;
+  const reportBody = document.getElementById('apercuCorps');
+  reportBody._coachproReportLanguage = lang;
+  reportBody.innerHTML = html;
   document.getElementById('apercu').classList.remove('hidden');
   document.getElementById('apercu').scrollTop = 0;
   apercuPaysage = !!paysage;
@@ -9477,7 +9515,7 @@ function imprimer(titre, corps, paysage) {
 }
 
 function kpiHTML(liste) {
-  return '<div class="kpis">' + liste.map(([v, l]) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('') + '</div>';
+  return '<div class="kpis">' + liste.map(([v, l]) => '<div class="kpi"><b>' + (/^[+−-]?\d[\d :/,.%+–−-]*$/.test(String(v)) ? '<bdi dir="ltr">'+esc(v)+'</bdi>' : esc(v)) + '</b><span>' + esc(globalThis.CoachProLocale?.reportLabel(l) ?? l) + '</span></div>').join('') + '</div>';
 }
 function tabHTML(entetes, lignes, classe) {
   return '<table class="' + (classe || '') + '"><thead><tr>' + entetes.map(e => '<th>' + esc(e) + '</th>').join('') +
@@ -9925,7 +9963,8 @@ function reportBatchShow(index){
     $('#apercuCorps').innerHTML='';reportPreviewScope=null;
     reportBatch.items[index]();
     if(!$('#apercuCorps').innerHTML){
-      $('#apercuTitre').textContent='Rapport indisponible';
+      $('#apercuTitre')._coachproReportTitle='';
+      $('#apercuTitre').textContent=globalThis.CoachProLocale?.translate('Rapport indisponible') ?? 'Rapport indisponible';
       $('#apercuCorps').textContent='Aucune donnée disponible pour ce rapport. Utilise Suivant ou Précédent.';
       $('#apercu').classList.remove('hidden');reportBatchControls();
     }
@@ -9941,7 +9980,10 @@ $('#apercuFermer').addEventListener('click',reportClose);
 document.getElementById('apercuImprimer').addEventListener('click', () => {
   if(reportPreviewScope!==reportScope()){reportClose();return toast('Rapport indisponible ou périmètre modifié : génère-le à nouveau.',true);}
   const titre = document.getElementById('apercuTitre').textContent;
-  const corps = document.getElementById('apercuCorps').innerHTML;
+  const reportBody = document.getElementById('apercuCorps');
+  const corps = reportBody.innerHTML;
+  const lang = ['fr','en','ar'].includes(reportBody._coachproReportLanguage) ? reportBody._coachproReportLanguage : 'fr';
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
   /* On imprime via une iframe cachée : pas de pop-up, pas de blocage. */
   const vieille = document.getElementById('iframeImpression');
@@ -9954,7 +9996,7 @@ document.getElementById('apercuImprimer').addEventListener('click', () => {
 
   const doc = f.contentWindow.document;
   doc.open();
-  doc.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(titre) + '</title>' +
+  doc.write('<!DOCTYPE html><html lang="' + lang + '" dir="' + dir + '"><head><meta charset="utf-8"><title>' + esc(titre) + '</title>' +
     '<style>@page{size:A4 ' + (apercuPaysage ? 'landscape' : 'portrait') + ';margin:14mm 12mm}' +
     'body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:#1F2937;font-size:10.5pt;margin:0}' +
     'h1{font-size:18pt;margin:0 0 3px}.meta{font-size:9.5pt;color:#6B7280}' +
@@ -10234,7 +10276,7 @@ function rapBilanJoueuses(joueuseId) {
     ['Absences injustifiées', '<span class="num">' + c.injustifiee + '</span>', '<span class="num">' + nb(moyInj) + '</span>'],
     ['Retards', '<span class="num">' + c.retard + '</span>', '<span class="num">' + nb(moyRetards) + '</span>']
   ]);
-  imprimer('Fiche individuelle — ' + (joueuse.nom || 'Joueuse'), h);
+  imprimer(globalThis.CoachProLocale?.format('Fiche individuelle — {0}', [joueuse.nom || 'Joueuse']) ?? ('Fiche individuelle — ' + (joueuse.nom || 'Joueuse')), h);
 }
 
 /* ---------- Branchement dans l'onglet Rapports ---------- */
@@ -10265,7 +10307,13 @@ function rapUnMatch(idMatch, discret) {
   const aSel = selM && selM.convoquees && selM.convoquees.length;
   const perimetre = aSel ? db.joueurs.filter(j => selM.convoquees.includes(j.id)||Object.hasOwn(m.stats||{},j.id)) : db.joueurs;
   const joueuses = perimetre.filter(j => st[j.id]);
-  const res=reportResult(m);
+  const locale = globalThis.CoachProLocale;
+  const t = label => locale?.reportLabel(label) ?? label;
+  const format = (pattern, ...values) => locale?.format(pattern, values)
+    ?? pattern.replace(/\{(\d+)\}/g, (_, index) => values[index]);
+  const shortDate = locale?.reportDate(m.date, {weekday:'short',day:'2-digit',month:'short'}) ?? fr(m.date);
+  const longDate = locale?.reportDate(m.date, {weekday:'long',day:'numeric',month:'long',year:'numeric'}) ?? frLong(m.date);
+  const res=t(reportResult(m));
   const tire = joueuses.reduce((a, j) => a + s2(j), 0);
   const tent = joueuses.reduce((a, j) => a + t2(j), 0);
   const lfr = joueuses.reduce((a, j) => a + num(st[j.id].lfr), 0);
@@ -10283,13 +10331,13 @@ function rapUnMatch(idMatch, discret) {
 
   h += '<h2>1. La rencontre</h2>';
   h += tabHTML(['Élément', 'Valeur'], [
-    ['Adversaire', '<b>' + esc(m.adv) + '</b>'],
-    ['Date', frLong(m.date)],
-    ['Lieu', esc(m.lieu || '—')],
-    ['Compétition', esc(m.comp || '—')],
-    ['Score', '<b>' + reportScore(m) + '</b>'],
-    ['Résultat', '<b class="' + (m.nous > m.eux ? 'ok' : m.nous < m.eux ? 'ko' : 'mid') + '">' + res + '</b>'],
-    ['Marge', reportScore(m)==='—'?'—':(m.nous - m.eux > 0 ? '+' : '') + nb(m.nous - m.eux) + ' point(s)'],
+    [esc(t('Adversaire')), '<b>' + esc(m.adv) + '</b>'],
+    [esc(t('Date')), esc(longDate)],
+    [esc(t('Lieu')), esc(t(m.lieu || '—'))],
+    [esc(t('Compétition')), esc(t(m.comp || '—'))],
+    [esc(t('Score')), '<bdi dir="ltr"><b>' + esc(reportScore(m)) + '</b></bdi>'],
+    [esc(t('Résultat')), '<b class="' + (m.nous > m.eux ? 'ok' : m.nous < m.eux ? 'ko' : 'mid') + '">' + res + '</b>'],
+    [esc(t('Marge')), reportScore(m)==='—'?'—':esc(format('{0} point(s)', '\u2066' +(m.nous - m.eux > 0 ? '+' : '') + nb(m.nous - m.eux)+'\u2069'))],
   ]);
 
   h += '<h2>2. Feuille de marque détaillée</h2>';
@@ -10303,7 +10351,7 @@ function rapUnMatch(idMatch, discret) {
       return pb - pa || String(a.nom || '').localeCompare(String(b.nom || ''));
     }).map(j => {
       const s = st[j.id];
-      if (!s) return ['<b>' + esc(j.nom) + '</b>', j.num || '—', esc(j.license_number||'—'), '<b>'+matchParticipationLabel(m.stats?.[j.id])+'</b>',
+      if (!s) return ['<b>' + esc(j.nom) + '</b>', j.num || '—', esc(j.license_number||'—'), '<b>'+esc(t(matchParticipationLabel(m.stats?.[j.id])))+'</b>',
         '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—'];
       const r2 = num(s.tirs2r), t2b = num(s.tirs2t);
       return ['<b>' + esc(j.nom) + '</b>', j.num || '—', esc(j.license_number||'—'), '<span class="num">' + num(s.min) + '</span>',
@@ -10316,44 +10364,46 @@ function rapUnMatch(idMatch, discret) {
         '<span class="num">' + num(s.pd) + '</span>', '<span class="num">' + num(s.int) + '</span>',
         '<span class="num">' + num(s.ctr) + '</span>', '<span class="num">' + num(s.bp) + '</span>'];
     }));
-  h += '<p><b>Totaux de l\'équipe :</b> ' + tp + ' points · tirs ' + tire + '/' + tent + ' (' + pctTxt(tire,tent)
-    + ') · lancers ' + lfr + '/' + lft + ' (' + pctTxt(lfr,lft) + ') · fautes ' + fautes + '.</p>';
+  h += '<p><b>' + esc(t("Totaux de l'équipe :")) + '</b> ' +
+    esc(format('{0} points · tirs {1}/{2} ({3}) · lancers {4}/{5} ({6}) · fautes {7}.',
+      tp,tire,tent,tent && tire<=tent ? nb(pct(tire,tent))+' %' : t('non suivi'),lfr,lft,lft && lfr<=lft ? nb(pct(lfr,lft))+' %' : t('non suivi'),fautes)) + '</p>';
 
   const horsFeuille = aSel ? db.joueurs.filter(j => selM.convoquees.indexOf(j.id) === -1) : [];
   if (horsFeuille.length) {
-    h += '<h2>3. Non sélectionnées</h2><p>'
-      + horsFeuille.length + ' joueuse(s) ne figurent pas sur la feuille de match : '
-      + esc(horsFeuille.map(j => j.nom).join(', ')) + '. Si une fiche de marque existe malgré la liste, elle reste incluse dans les totaux : vérifie la convocation sans effacer les statistiques.</p>';
+    h += '<h2>3. Non sélectionnées</h2><p>' +
+      esc(format('{0} joueuse(s) ne figurent pas sur la feuille de match : {1}. Si une fiche de marque existe malgré la liste, elle reste incluse dans les totaux : vérifie la convocation sans effacer les statistiques.',
+        horsFeuille.length,horsFeuille.map(j => j.nom).join(', '))) + '</p>';
   }
   h += '<h2>' + (horsFeuille.length ? '4' : '3') + '. Lecture du match</h2>';
   const lecture = [];
   if (reportScore(m)!=='—'&&num(m.nous)!==tp) {
-    lecture.push('Le score enregistré (' + m.nous + ') diffère du total des points des joueuses (' + tp + '). '
-      + 'L\'écart de ' + Math.abs(m.nous - tp) + ' point(s) peut correspondre à une saisie incomplète : vérifier sans modifier automatiquement le score ni la feuille.');
+    lecture.push(esc(format("Le score enregistré ({0}) diffère du total des points des joueuses ({1}). L'écart de {2} point(s) peut correspondre à une saisie incomplète : vérifier sans modifier automatiquement le score ni la feuille.",m.nous,tp,Math.abs(m.nous-tp))));
   } else if (tp&&reportScore(m)!=='—') {
-    lecture.push('Le score enregistré correspond au total des points des joueuses : la feuille est cohérente.');
+    lecture.push(esc(t('Le score enregistré correspond au total des points des joueuses : la feuille est cohérente.')));
   }
   if (tent) {
-    lecture.push('Réussite aux tirs : ' + nb(pct(tire, tent)) + ' %, ' + (pct(tire, tent) >= 45
-      ? 'au-dessus du seuil de 45 % qui marque un bon niveau collectif.'
-      : 'sous le seuil de 45 %, la sélection de tir mérite d\'être revue.'));
+    const phrase = pct(tire,tent) >= 45
+      ? 'Réussite aux tirs : {0} %, au-dessus du seuil de 45 % qui marque un bon niveau collectif.'
+      : "Réussite aux tirs : {0} %, sous le seuil de 45 %, la sélection de tir mérite d'être revue.";
+    lecture.push(esc(format(phrase,nb(pct(tire,tent)))));
   } else {
-    lecture.push('Aucun tir n\'est détaillé, donc aucun pourcentage ne peut être calculé pour cette rencontre.');
+    lecture.push(esc(t("Aucun tir n'est détaillé, donc aucun pourcentage ne peut être calculé pour cette rencontre.")));
   }
-  if (lft) lecture.push('Lancers francs : ' + nb(pct(lfr, lft)) + ' % sur ' + lft + ' tentative(s).');
+  if (lft) lecture.push(esc(format('Lancers francs : {0} % sur {1} tentative(s).',nb(pct(lfr,lft)),lft)));
   const fauteuse = joueuses.slice().sort((a, b) => num(st[b.id].fp) - num(st[a.id].fp))[0];
   if (fauteuse && num(st[fauteuse.id].fp) >= 4) {
-    lecture.push(esc(fauteuse.nom) + ' a commis ' + num(st[fauteuse.id].fp) + ' faute(s) : à ce niveau, elle joue sous '
-      + 'la menace d\'une sortie anticipée.');
+    lecture.push(esc(format("{0} a commis {1} faute(s) : à ce niveau, elle joue sous la menace d'une sortie anticipée.",fauteuse.nom,num(st[fauteuse.id].fp))));
   }
   const marqueuse = joueuses.slice().sort((a, b) => pts(st[b.id]) - pts(st[a.id]))[0];
-  if (marqueuse) lecture.push('Meilleure marqueuse : <b>' + esc(marqueuse.nom) + '</b> avec ' + pts(st[marqueuse.id]) + ' points.');
+  if (marqueuse) {
+    const phrase = esc(t('Meilleure marqueuse : {0} avec {1} points.'));
+    lecture.push(phrase.replace(/\{([01])\}/g, (_, index) => index === '0' ? '<bdi><b>' + esc(marqueuse.nom) + '</b></bdi>' : String(pts(st[marqueuse.id]))));
+  }
   h += '<div class="box">' + lecture.map(l => '<p style="margin:0 0 6px">' + l + '</p>').join('') + '</div>';
+  h += '<p class="hint">' + esc(t("Rapport généré depuis la feuille de marque saisie dans Coach Toug. Les colonnes de tir restent à zéro tant qu'elles n'ont pas été remplies joueuse par joueuse.")) + '</p>';
 
-  h += '<p class="hint">Rapport généré depuis la feuille de marque saisie dans Coach Toug. Les colonnes de tir restent '
-    + 'à zéro tant qu\'elles n\'ont pas été remplies joueuse par joueuse.</p>';
-
-  imprimer('Match du ' + fr(m.date) + ' — ' + m.adv, h, true);
+  const title = format('Match du {0} — {1}', shortDate, m.adv);
+  imprimer(title, h, true);
   return true;
 }
 
@@ -13485,7 +13535,7 @@ function pdfFeuilleDeMatch() {
   h += '<p>Entraîneur : ______________________________ &nbsp;&nbsp;&nbsp; Capitaine : ______________________________</p>';
   h += '<p class="hint">Motifs de convocation et de non-convocation saisis par l\'entraîneur. Ce document garde la '
     + 'trace des choix de la saison ; il ne remplace pas la feuille de match officielle du championnat.</p>';
-  imprimer('Feuille de match — ' + m.adv + ' — ' + fr(m.date), h);
+  imprimer(globalThis.CoachProLocale?.format('Feuille de match — {0} — {1}', [m.adv, globalThis.CoachProLocale.reportDate(m.date, {weekday:'short',day:'2-digit',month:'short'})]) ?? ('Feuille de match — ' + m.adv + ' — ' + fr(m.date)), h);
 }
 
 /* =========================================================
@@ -14198,31 +14248,33 @@ function pdfCalendrier() {
   const s = calStats();
   if (!liste.length) return toast("Aucune journée au programme : clique d'abord sur « Ajouter une journée ».", true);
 
-  let h = '<p><b>' + esc(nomEquipeCourante()) + ' — Saison ' + esc(db.saison || '2026-2027') + '</b><br>Document généré le ' + frLong(todayISO()) + '</p>';
+  const locale=globalThis.CoachProLocale, t=value=>locale?.reportLabel(value)??value;
+  const format=(pattern,...values)=>locale?.format(pattern,values)??pattern.replace(/\{(\d+)\}/g,(_, i)=>values[i]);
+  const date=(value, long=false)=>locale?.reportDate(value,{weekday:long?'long':'short',day:long?'numeric':'2-digit',month:long?'long':'short',...(long?{year:'numeric'}:{})})??(long?frLong(value):fr(value));
+  let h = '<p><b>' + esc(nomEquipeCourante()) + ' — ' + esc(t('Saison')) + ' ' + esc(db.saison || '2026-2027') + '</b><br>' + esc(t('Document généré le')) + ' ' + esc(date(todayISO(),true)) + '</p>';
   h += kpiHTML([[s.g + '-' + s.p, 'Bilan de la saison'],
     [s.pts, 'Points au classement'],
     [s.pf + ' / ' + s.pc, 'Points marqués / encaissés'],
     [(s.diff > 0 ? '+' : '') + s.diff, 'Différentiel']]);
 
   h += '<h2>1. Calendrier et résultats</h2>';
-  h += '<p>' + liste.length + ' rencontre(s) au programme, dont ' + s.j + ' jouée(s). '
-    + s.g + ' victoire(s), ' + s.p + ' défaite(s). Les rencontres sans score sont indiquées « À jouer ».</p>';
+  h += '<p>' + esc(format('{0} rencontre(s) au programme, dont {1} jouée(s). {2} victoire(s), {3} défaite(s). Les rencontres sans score sont indiquées « À jouer ».',liste.length,s.j,s.g,s.p)) + '</p>';
   h += tabHTML(['Journée', 'Date', 'Adversaire', 'Lieu', 'Score', 'Résultat', 'Écart'],
     liste.map((j, i) => {
       const r = calResultat(j);
       const lbl = r === 'V' ? 'Victoire' : r === 'D' ? 'Défaite' : r === 'F' ? 'Forfait' : 'À confirmer / à jouer';
       const marge = r&&calScore(j) ? ((num(j.nous) - num(j.eux)) > 0 ? '+' : '') + (num(j.nous) - num(j.eux)) : '—';
       const score = r&&calScore(j) ? calScore(j).join(' – ') : '—';
-      return [num(j.j) || (i + 1), fr(j.date), esc(j.adv || '—'), esc(j.lieu || '—'), score, lbl, marge];
+      return [num(j.j) || (i + 1), esc(date(j.date)), esc(j.adv || '—'), esc(t(j.lieu || '—')), '<bdi dir="ltr">'+esc(score)+'</bdi>', esc(t(lbl)), '<bdi dir="ltr">'+esc(marge)+'</bdi>'];
     }));
 
   h += '<h2>2. Bilan de la saison</h2>';
   h += tabHTML(['Indicateur', 'Valeur'], [
-    ['Rencontres jouées', s.j + ' / ' + liste.length],
-    ['Victoires', s.g], ['Défaites', s.p], ['Points au classement', s.pts],
-    ['Points marqués', s.pf], ['Points encaissés', s.pc],
-    ['Différentiel', (s.diff > 0 ? '+' : '') + s.diff],
-    ['À domicile', calDep(s, 'Domicile')], ["À l'extérieur", calDep(s, 'Extérieur')]
+    [esc(t('Rencontres jouées')), s.j + ' / ' + liste.length],
+    [esc(t('Victoires')), s.g], [esc(t('Défaites')), s.p], [esc(t('Points au classement')), s.pts],
+    [esc(t('Points marqués')), s.pf], [esc(t('Points encaissés')), s.pc],
+    [esc(t('Différentiel')), (s.diff > 0 ? '+' : '') + s.diff],
+    [esc(t('À domicile')), calDep(s, 'Domicile')], [esc(t("À l'extérieur")), calDep(s, 'Extérieur')]
   ]);
 
   const ch = matchesChampionnat();
@@ -14230,13 +14282,13 @@ function pdfCalendrier() {
     h += '<h2>3. Rencontres du championnat</h2>';
     h += tabHTML(['J.', 'Équipe A', 'Score', 'Équipe B', 'Forfait', 'Pénalité'],
       ch.slice().sort((a, b) => num(a.j) - num(b.j)).map(m => [
-        num(m.j), esc(m.a || '—'), num(m.sa) + ' – ' + num(m.sb), esc(m.b || '—'),
+        num(m.j), esc(m.a || '—'), '<bdi dir="ltr">'+num(m.sa) + ' – ' + num(m.sb)+'</bdi>', esc(m.b || '—'),
         m.forfait ? 'équipe ' + m.forfait : '—', num(m.penalite) ? '−' + num(m.penalite) + ' point(s)' : '—'
       ]));
   }
 
   const controle=cpLegacy(),cl=cpLegacyRows(controle);
-  if(controle.blocked)h+='<p>Résultats contradictoires : classement précédent conservé.</p>';
+  if(controle.blocked)h+='<p>'+esc(t('Résultats contradictoires : classement précédent conservé.'))+'</p>';
   cl.sort((a,b)=>num(b.pts)-num(a.pts)||num(b.diff)-num(a.diff)||num(b.pf)-num(a.pf));
   h += '<h2>' + (ch.length ? '4.' : '3.') + ' Classement du championnat</h2>';
   h += tabHTML(['#', 'Équipe', 'J', 'G', 'P', 'Forfaits', 'Pénalités', 'Pf', 'Pc', 'Diff', 'Pts'],
@@ -14246,10 +14298,10 @@ function pdfCalendrier() {
         num(e.pf), num(e.pc), (num(e.diff) > 0 ? '+' : '') + num(e.diff), num(e.pts)];
       return ligne.map((v, k) => (equipeEstLaMienne(nom) && k === 1) ? '<b>' + v + '</b>' : v);
     }));
-  h += "<p class=\"hint\">Barème : victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point. "
-    + 'Le classement des autres équipes dépend des rencontres du championnat saisies.</p>';
-  h += "<p class=\"hint\">Document généré depuis Coach Toug Basketball Suite. Pour conserver le PDF : dans la fenêtre d'impression, choisis « Enregistrer au format PDF » comme destination.</p>";
-  imprimer('Calendrier, résultats et classement — saison ' + (db.saison || ''), h);
+  h += '<p class="hint">' + esc(t('Barème : victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point.')) + ' '
+    + esc(t('Le classement des autres équipes dépend des rencontres du championnat saisies.')) + '</p>';
+  h += '<p class="hint">' + esc(t("Document généré depuis Coach Toug Basketball Suite. Pour conserver le PDF : dans la fenêtre d'impression, choisis « Enregistrer au format PDF » comme destination.")) + '</p>';
+  imprimer(globalThis.CoachProLocale?.format('Calendrier, résultats et classement — saison {0}', [db.saison || '']) ?? ('Calendrier, résultats et classement — saison ' + (db.saison || '')), h);
 }
 
 /* =========================================================

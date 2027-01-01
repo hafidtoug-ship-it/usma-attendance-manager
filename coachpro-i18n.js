@@ -738,6 +738,329 @@ Détail par séance|Session breakdown|تفاصيل كل حصة
 Bilan par joueuse|Player review|تقييم كل لاعبة
 Générer la fiche|Generate profile report|إنشاء تقرير اللاعبة
 Feuille de présence vierge|Blank attendance sheet|ورقة حضور فارغة
+La rencontre|Game details|تفاصيل المباراة
+Feuille de marque détaillée|Detailed scoresheet|ورقة التسجيل المفصلة
+Non sélectionnées|Players not selected|اللاعبات غير المختارات
+Non convoquées|Players not called up|اللاعبات غير المستدعيات
+Lecture du match|Game review|قراءة المباراة
+Élément|Item|البند
+Valeur|Value|القيمة
+Marge|Margin|الفارق
+Points des joueuses|Player points|نقاط اللاعبات
+Fautes de l'équipe|Team fouls|أخطاء الفريق
+Joueuses renseignées|Player records entered|اللاعبات المسجلة بياناتهن
+Licence|Licence|الرخصة
+Min|Min|دقائق
+Pts|Pts|نقاط
+2 pts|2 pts|نقطتان
+3 pts|3 pts|ثلاث نقاط
+F|PF|أخطاء
+NPJ|DNP|لم تشارك
+NJ|DNP|لم تشارك
+N/S|Not entered|غير مسجّل
+Championnat|League|البطولة
+Championat|League|البطولة
+Édité le|Issued on|تاريخ الإصدار
+Généré avec Coach Toug|Generated with Coach TOUG Pro|أُنشئ باستخدام Coach TOUG Pro
+Dossier privé du coach|Private coaching file|ملف خاص بالمدرب
+Document privé du coach|Private coaching document|وثيقة خاصة بالمدرب
+Document privé|Private document|وثيقة خاصة
+Page|Page|صفحة
+suite|continued|تابع
+Mon club|My club|ناديي
+L'essentiel|Overview|ملخص
+État de l'effectif|Roster overview|حالة قائمة اللاعبات
+Présences aux séances|Training attendance|حضور الحصص
+Statistiques d'équipe|Team statistics|إحصائيات الفريق
+Axes de travail prioritaires|Training priorities|أولويات العمل
+Synthèse|Summary|الملخص
+Classement par assiduité|Attendance rankings|الترتيب حسب المواظبة
+Détail séance par séance|Session-by-session breakdown|التفاصيل لكل حصة
+Observations|Observations|الملاحظات
+Résumé des rencontres|Game summary|ملخص المباريات
+Moyennes de la période|Period averages|متوسطات الفترة
+Échéances à venir|Upcoming events|المواعيد المقبلة
+Vue par semaine|Weekly view|عرض أسبوعي
+Séances préparées|Prepared sessions|الحصص المحضّرة
+Feuille de présence à remplir|Attendance sheet to complete|ورقة حضور للتعبئة
+Feuille de présence|Attendance sheet|ورقة الحضور
+Détail des présences par séance|Attendance detail by session|تفاصيل الحضور حسب الحصة
+Ce que disent les chiffres|What the figures show|قراءة الأرقام
+Les situations à traiter en priorité|Cases to review first|الحالات ذات الأولوية
+Disponibilité médicale|Medical availability|الجاهزية الطبية
+Points de méthode|Methodology|المنهجية
+Vue d'ensemble|Overview|نظرة عامة
+Les absences excusées|Excused absences|الغيابات المبررة
+Les absences examinées|Absences under review|الغيابات قيد المراجعة
+Les retards|Late arrivals|التأخر
+Les blessures|Injuries|الإصابات
+Fiche individuelle|Individual profile|البطاقة الفردية
+Comparaison avec le groupe|Comparison with the group|مقارنة مع المجموعة
+Joueuses convoquées|Players called up|اللاعبات المستدعيات
+Signatures|Signatures|التوقيعات
+Feuille de match|Match roster|ورقة المباراة
+Calendrier et résultats|Schedule and results|التقويم والنتائج
+Calendrier, résultats et classement|Schedule, results and standings|التقويم والنتائج والترتيب
+Matchs joués|Games played|المباريات الملعوبة
+Séances suivies|Sessions attended|الحصص التي حضرتها
+Séances manquées|Sessions missed|الحصص الفائتة
+Dont blessures|Including injuries|منها إصابات
+Taille moyenne|Average height|متوسط الطول
+Production cumulée|Combined output|الحصيلة الإجمالية
+Points/match|Points/game|نقاط لكل مباراة
+Lecture|Interpretation|القراءة
+Objet|Subject|الموضوع
+Situation|Status|الحالة
+Motif|Reason|السبب
+Motif de la convocation|Reason for call-up|سبب الاستدعاء
+Prés.|Pres.|حضور
+Injust.|Unexc.|غير مبرر
+Excus.|Exc.|مبرر
+Examin.|Review|قيد المراجعة
+Bless.|Inj.|إصابة
+Taux|Rate|النسبة
+% Tirs|FG%|نسبة التصويب
+Reb/m|RPG|متابعات لكل مباراة
+PD/m|APG|تمريرات حاسمة لكل مباراة
+BP/m|TOPG|كرات مفقودة لكل مباراة
+F/m|FPG|أخطاء لكل مباراة
+Moyenne du groupe|Group average|متوسط المجموعة
+Taux de présence|Attendance rate|نسبة الحضور
+Absences injustifiées|Unexcused absences|الغيابات غير المبررة
+Retards|Late arrivals|حالات التأخر
+Forfait|Forfeit|انسحاب
+Forfaits|Forfeits|الانسحابات
+Pénalité|Penalty|عقوبة
+Pénalités|Penalties|العقوبات
+Équipe A|Team A|الفريق أ
+Équipe B|Team B|الفريق ب
+Écart|Margin|الفارق
+Différentiel|Point differential|فارق النقاط
+Rencontres jouées|Games played|المباريات الملعوبة
+Victoires|Wins|الانتصارات
+Défaites|Losses|الهزائم
+Points au classement|Standings points|نقاط الترتيب
+À domicile|Home|داخل الديار
+À l'extérieur|Away|خارج الديار
+Bilan victoires/défaites|Win–loss record|حصيلة الفوز والخسارة
+Points marqués par match|Points scored per game|النقاط المسجلة لكل مباراة
+Réussite aux tirs|Field goal percentage|نسبة نجاح التصويب
+Présence effective aux séances|Training attendance|الحضور الفعلي في الحصص
+non suivi|Not tracked|غير متابع
+Bilan des évaluations|Assessment summary|ملخص التقييمات
+Engagement|Engagement|الالتزام
+Suivi individuel des entraînements|Individual training tracking|المتابعة الفردية للتدريبات
+Contenu détaillé des séances|Session details|تفاصيل الحصص
+Objectif individuel observé|Individual goal observed|الهدف الفردي المرصود
+Réussite des exercices|Drill success|نجاح التمارين
+Rapport de performance avancée|Advanced performance report|تقرير الأداء المتقدم
+Bilan individuel de performance|Individual performance report|تقرير الأداء الفردي
+Bilan individuel · charge et récupération|Individual workload and recovery report|التقرير الفردي للحمل والاستشفاء
+Bilan des rotations et du temps de jeu|Rotations and playing time report|تقرير التناوب ووقت اللعب
+Bilan d’efficacité collective|Team efficiency report|تقرير الفعالية الجماعية
+Feuille de match intelligente|Live game tracker|متابعة المباراة مباشرة
+Coordination du staff technique|Coaching staff coordination|تنسيق الطاقم الفني
+Dossier de scouting adversaire|Opponent scouting file|ملف تحليل المنافس
+Dossier d’analyse vidéo|Video analysis file|ملف تحليل الفيديو
+Suivi de la communication interne|Team communication report|تقرير التواصل الداخلي
+Rencontre et couverture|Game and coverage|المباراة والتغطية
+Rencontre et périmètre|Game and scope|المباراة والنطاق
+Temps de jeu individuel (MM:SS)|Individual playing time (MM:SS)|وقت اللعب الفردي (د:ث)
+Chronologie prévue|Planned timeline|التسلسل الزمني المخطط
+Chronologie réelle|Observed timeline|التسلسل الزمني الفعلي
+Analyse de l’adversaire|Opponent analysis|تحليل المنافس
+Références de scouting copiées|Copied scouting references|مراجع الكشافة المنسوخة
+Plan de jeu et objectifs collectifs|Game plan and team goals|خطة اللعب والأهداف الجماعية
+Rotations prévisionnelles|Planned rotations|التناوب المخطط
+Bilan après-match|Post-game review|تقييم ما بعد المباراة
+Confrontations avec notre équipe|Games against our team|المواجهات أمام فريقنا
+Profil tactique|Tactical profile|الملف التكتيكي
+Observations manuelles|Manual observations|الملاحظات اليدوية
+Notes copiées|Copied notes|الملاحظات المنسوخة
+Plan de jeu adapté|Adapted game plan|خطة اللعب المعدّلة
+Systèmes tactiques retenus|Selected tactical plays|الخطط التكتيكية المختارة
+Analyse|Analysis|التحليل
+Confidentialité|Privacy|الخصوصية
+Bilan mensuel|Monthly review|التقييم الشهري
+Objectifs et observations du coach|Goals and coach observations|الأهداف وملاحظات المدرب
+Objectifs enregistrés dans la fiche|Goals saved in the profile|الأهداف المحفوظة في البطاقة
+Objectifs validés et suivi partagé|Approved goals and shared tracking|الأهداف المعتمدة والمتابعة المشتركة
+Classement calculé|Calculated standings|الترتيب المحسوب
+Aller / retour|First and second halves|الذهاب والإياب
+Évolution par journée|Progress by round|التطور حسب الجولة
+Adversaires (filtre affiché)|Opponents (current filter)|المنافسون (حسب التصفية الحالية)
+Rencontres (filtre affiché)|Games (current filter)|المباريات (حسب التصفية الحالية)
+Points de contrôle|Checks|نقاط التحقق
+Synthèse du staff|Staff overview|ملخص الطاقم
+Suivi des communications|Communication tracking|متابعة التواصل
+Rapport affiché. Clique sur « Imprimer / Enregistrer en PDF ».|Report ready. Select Print / Save as PDF.|التقرير جاهز. اختر طباعة / حفظ بصيغة PDF.
+Rapport indisponible|Report unavailable|التقرير غير متاح
+Rapport indisponible ou périmètre modifié : génère-le à nouveau.|The report is unavailable or the active team/account changed. Generate it again.|التقرير غير متاح أو تغيّر الحساب أو الفريق الحالي. أنشئه مجدداً.
+Périmètre modifié : ouvre à nouveau le rapport.|The active team or account changed. Open the report again.|تغيّر الحساب أو الفريق الحالي. افتح التقرير مرة أخرى.
+Impression impossible : ouvre le rapport au clavier avec Ctrl+P.|Printing could not start. Use Ctrl+P to print the report.|تعذر بدء الطباعة. استخدم Ctrl+P لطباعة التقرير.
+Aucun match sélectionné.|No game selected.|لم تُحدّد مباراة.
+Aucun match joué pour l’instant.|No games played yet.|لم تُلعب مباريات بعد.
+Choisis un match dans la liste.|Select a game from the list.|اختر مباراة من القائمة.
+Choisis d'abord un match dans la liste.|Select a game from the list first.|اختر مباراة من القائمة أولاً.
+Aucune feuille de présence enregistrée.|No attendance sheets saved.|لا توجد أوراق حضور محفوظة.
+PDF prêt. Sur iPhone : ouvrir puis Partager → Enregistrer dans Fichiers.|PDF ready. On iPhone, open it and select Share → Save to Files.|ملف PDF جاهز. على iPhone افتحه ثم اختر مشاركة ← حفظ في الملفات.
+PDF prêt. Sur iPhone : ouvre le fichier puis Partager → Enregistrer dans Fichiers.|PDF ready. On iPhone, open it and select Share → Save to Files.|ملف PDF جاهز. على iPhone افتحه ثم اختر مشاركة ← حفظ في الملفات.
+PDF prêt. Sur iPhone, ouvre le fichier puis utilise Partager → Enregistrer dans Fichiers.|PDF ready. On iPhone, open it and select Share → Save to Files.|ملف PDF جاهز. على iPhone افتحه ثم اختر مشاركة ← حفظ في الملفات.
+PDF prêt. Si le téléchargement ne se lance pas, touche « Ouvrir le PDF / partager ». Sur iPhone, utilise Partager puis Enregistrer dans Fichiers.|PDF ready. If it does not download, select Open / Share PDF. On iPhone select Share, then Save to Files.|ملف PDF جاهز. إذا لم يبدأ التنزيل، اختر فتح PDF / مشاركة. على iPhone اختر مشاركة ثم حفظ في الملفات.
+Aperçu PDF indisponible.|PDF preview unavailable.|معاينة PDF غير متاحة.
+Aperçu indisponible.|Preview unavailable.|المعاينة غير متاحة.
+Aperçu du bilan indisponible.|Report preview unavailable.|معاينة التقرير غير متاحة.
+Téléchargement indisponible. Utilise Aperçu PDF.|Download unavailable. Use PDF preview.|التنزيل غير متاح. استخدم معاينة PDF.
+Téléchargement indisponible. Utilise Aperçu PDF puis Imprimer / Enregistrer en PDF.|Download unavailable. Open PDF preview and select Print / Save as PDF.|التنزيل غير متاح. افتح معاينة PDF واختر طباعة / حفظ بصيغة PDF.
+Rapport préparé, lien disponible.|Report ready. Open it using the link.|التقرير جاهز. افتحه عبر الرابط.
+PDF préparé. Le lien reste disponible dans le dossier.|PDF prepared. You can open the link from the file.|تم إعداد PDF. يمكنك فتح الرابط من الملف.
+Rendu PDF indisponible.|PDF rendering unavailable.|تعذر عرض PDF.
+Rendu PDF impossible.|The PDF could not be rendered.|تعذر إنشاء PDF.
+Choisis une date valide.|Choose a valid date.|اختر تاريخاً صالحاً.
+Synchronise d’abord la fiche avec le club pour modifier sa licence.|Sync the profile with the club before editing its licence.|زامن البطاقة مع النادي قبل تعديل الرخصة.
+Numéro de licence confirmé par le club.|The club confirmed the licence number.|أكد النادي رقم الرخصة.
+Disponibilité confirmée.|Availability confirmed.|تم تأكيد الجاهزية.
+Fiche joueuse enregistrée.|Player profile saved.|تم حفظ بطاقة اللاعبة.
+Joueuse archivée. Historique conservé.|Player archived. History preserved.|تمت أرشفة اللاعبة وحُفظ سجلها.
+Archivage local en attente de synchronisation.|Archived on this device. Sync pending.|تمت الأرشفة على الجهاز والمزامنة معلّقة.
+Feuille de présence enregistrée et envoyée au club.|Attendance sheet saved and sent to the club.|تم حفظ ورقة الحضور وإرسالها إلى النادي.
+Feuille enregistrée. Elle partira au club dès que tu seras connecté.|Sheet saved. It will sync to the club when you sign in.|تم حفظ الورقة. ستزامَن مع النادي عند تسجيل الدخول.
+Feuille enregistrée sur cet appareil — envoi au club impossible pour le moment.|Sheet saved on this device. It could not be sent to the club yet.|حُفظت الورقة على هذا الجهاز. تعذر إرسالها إلى النادي حالياً.
+Feuille de présence enregistrée.|Attendance sheet saved.|تم حفظ ورقة الحضور.
+Ajoute d’abord des joueurs.|Add players first.|أضف اللاعبين أولاً.
+Aucun joueur dans l'effectif.|The roster has no players.|لا يوجد لاعبون في القائمة.
+Statistiques enregistrées dans le club.|Statistics saved to the club.|تم حفظ الإحصائيات في النادي.
+Statistiques enregistrées.|Statistics saved.|تم حفظ الإحصائيات.
+Match créé et enregistré dans Supabase.|Game created and saved to Supabase.|تم إنشاء المباراة وحفظها على Supabase.
+Match créé localement ; synchronisation à la reconnexion.|Game created on this device. It will sync when you reconnect.|تم إنشاء المباراة على هذا الجهاز. ستزامَن عند إعادة الاتصال.
+Match archivé. Statistiques historiques conservées.|Game archived. Historical statistics preserved.|تمت أرشفة المباراة وحُفظت إحصائياتها التاريخية.
+Joueuse NPJ : confirme sa participation avant la saisie.|Player marked DNP. Confirm participation before entering stats.|اللاعبة مسجلة على أنها لم تشارك. أكّد مشاركتها قبل إدخال الإحصائيات.
+Désactivation non confirmée. Vérifie ta connexion.|Deactivation not confirmed. Check your connection.|لم يتأكد إيقاف التفعيل. تحقق من اتصالك.
+Lecture non confirmée. Actualise et réessaie.|Acknowledgement not confirmed. Refresh and try again.|لم يتأكد تسجيل القراءة. حدّث وحاول مجدداً.
+Lecture enregistrée.|Acknowledgement saved.|تم تسجيل القراءة.
+Classement recalculé depuis les rencontres.|Standings recalculated from game results.|تمت إعادة حساب الترتيب من نتائج المباريات.
+Classement provisoire recalculé. Les scores 0–0 restent à confirmer.|Provisional standings recalculated. The 0–0 scores still need confirmation.|تمت إعادة حساب الترتيب المؤقت. نتائج 0–0 بانتظار التأكيد.
+Incohérences à vérifier dans Championnat pro.|Review conflicting entries in the League centre.|راجع الإدخالات المتعارضة في مركز البطولة.
+Aucun résultat confirmé.|No confirmed results.|لا توجد نتائج مؤكدة.
+Calendrier et classement enregistrés dans le club.|Schedule and standings saved to the club.|تم حفظ التقويم والترتيب في النادي.
+Calendrier et classement confirmés.|Schedule and standings confirmed.|تم تأكيد التقويم والترتيب.
+Calendrier et classement rechargés depuis le club.|Schedule and standings reloaded from the club.|تمت إعادة تحميل التقويم والترتيب من النادي.
+Synchronisation par les tables du club|Sync through club tables|المزامنة عبر جداول النادي
+Modifications à synchroniser|Changes pending sync|تغييرات بانتظار المزامنة
+Enregistrement non confirmé. Actualise pour vérifier la version enregistrée avant de réessayer.|Save not confirmed. Refresh to verify the saved version before trying again.|لم يتأكد الحفظ. حدّث للتحقق من النسخة المحفوظة قبل إعادة المحاولة.
+Écriture non confirmée. Actualise pour vérifier la version enregistrée avant de réessayer.|Save not confirmed. Refresh to verify the saved version before trying again.|لم يتأكد الحفظ. حدّث للتحقق من النسخة المحفوظة قبل إعادة المحاولة.
+Aucun score enregistré|No score recorded|لا توجد نتيجة مسجلة
+Aucune prochaine rencontre confirmée|No confirmed upcoming game|لا توجد مباراة قادمة مؤكدة
+Sans rencontre liée|No linked game|لا توجد مباراة مرتبطة
+Aucun système retenu.|No play selected.|لم تُحدّد أي خطة تكتيكية.
+Aucun cinq renseigné.|No lineup recorded.|لا توجد تشكيلة خماسية مسجلة.
+Aucune durée couverte.|No time covered.|لا توجد مدة مغطاة.
+Aucun résultat retenu.|No results included.|لا توجد نتائج معتمدة.
+Aucune évaluation enregistrée pour cette personne.|No assessments recorded for this person.|لا توجد تقييمات مسجلة لهذا الشخص.
+Match du {0} — {1}|Game on {0} — {1}|مباراة {0} — {1}
+Fiche individuelle — {0}|Individual profile — {0}|البطاقة الفردية — {0}
+Fiche de séance — {0}|Session plan — {0}|بطاقة الحصة — {0}
+Feuille de match — {0} — {1}|Match roster — {0} — {1}|ورقة المباراة — {0} — {1}
+Calendrier, résultats et classement — saison {0}|Schedule, results and standings — season {0}|التقويم والنتائج والترتيب — موسم {0}
+{0} point(s)|{0} point(s)|{0} نقطة
+Totaux de l'équipe :|Team totals:|إجمالي الفريق:
+{0} points · tirs {1}/{2} ({3}) · lancers {4}/{5} ({6}) · fautes {7}.|{0} points · field goals {1}/{2} ({3}) · free throws {4}/{5} ({6}) · fouls {7}.|{0} نقطة · التصويب {1}/{2} ({3}) · الرميات الحرة {4}/{5} ({6}) · الأخطاء {7}.
+{0} joueuse(s) ne figurent pas sur la feuille de match : {1}. Si une fiche de marque existe malgré la liste, elle reste incluse dans les totaux : vérifie la convocation sans effacer les statistiques.|{0} player(s) are not on the match roster: {1}. Any stats already recorded for them stay in the totals. Check the roster without deleting statistics.|{0} من اللاعبات خارج قائمة المباراة: {1}. تبقى إحصائياتهن المسجلة ضمن الإجمالي. راجع القائمة مع الإبقاء على الإحصائيات.
+Le score enregistré ({0}) diffère du total des points des joueuses ({1}). L'écart de {2} point(s) peut correspondre à une saisie incomplète : vérifier sans modifier automatiquement le score ni la feuille.|The recorded score ({0}) differs from the player points total ({1}). The margin of {2} point(s) may reflect incomplete entries. Verify the score and sheet before changing them.|النتيجة المسجلة ({0}) تختلف عن مجموع نقاط اللاعبات ({1}). قد يكون فارق {2} نقطة بسبب إدخال غير مكتمل. راجع النتيجة والورقة قبل تعديلهما.
+Le score enregistré correspond au total des points des joueuses : la feuille est cohérente.|The recorded score matches the player points total.|النتيجة المسجلة مطابقة لمجموع نقاط اللاعبات.
+Réussite aux tirs : {0} %, au-dessus du seuil de 45 % qui marque un bon niveau collectif.|Field goal percentage: {0}%, at or above the 45% team benchmark.|نسبة نجاح التصويب {0}٪، عند المؤشر الجماعي البالغ 45٪ أو أعلى منه.
+Réussite aux tirs : {0} %, sous le seuil de 45 %, la sélection de tir mérite d'être revue.|Field goal percentage: {0}%, below the 45% benchmark. Review shot selection.|نسبة نجاح التصويب {0}٪، أقل من المؤشر البالغ 45٪. راجع اختيار التصويبات.
+Aucun tir n'est détaillé, donc aucun pourcentage ne peut être calculé pour cette rencontre.|No shot details were entered, so a shooting percentage is unavailable for this game.|لم تُسجل تفاصيل التصويبات، لذلك لا تتوفر نسبة التصويب لهذه المباراة.
+Lancers francs : {0} % sur {1} tentative(s).|Free throws: {0}% on {1} attempt(s).|الرميات الحرة: {0}٪ من {1} محاولة.
+{0} a commis {1} faute(s) : à ce niveau, elle joue sous la menace d'une sortie anticipée.|{0} committed {1} foul(s) and was at risk of fouling out.|ارتكبت {0} ما مجموعه {1} من الأخطاء، وكانت مهددة بالخروج بسبب الأخطاء.
+Meilleure marqueuse : {0} avec {1} points.|Top scorer: {0} with {1} points.|أفضل مسجلة: {0} برصيد {1} نقطة.
+Rapport généré depuis la feuille de marque saisie dans Coach Toug. Les colonnes de tir restent à zéro tant qu'elles n'ont pas été remplies joueuse par joueuse.|Report generated from the scoresheet in Coach TOUG Pro. Shooting columns show zero until each player’s shots are entered.|أُنشئ التقرير من ورقة التسجيل في Coach TOUG Pro. تبقى أعمدة التصويب صفراً حتى إدخال تفاصيل كل لاعبة.
+Semaine du {0} au {1}|Week from {0} to {1}|الأسبوع من {0} إلى {1}
+{0} rendez-vous programmés. Ce planning peut être affiché au vestiaire ou transmis aux joueurs et aux familles.|{0} scheduled events. You can post this schedule in the locker room or share it with players and families.|{0} مواعيد مبرمجة. يمكنك عرض البرنامج في غرفة الملابس أو مشاركته مع اللاعبين والعائلات.
+Génération du PDF…|Generating PDF…|جارٍ إنشاء ملف PDF…
+Termine la saisie avant de générer le PDF.|Finish entering the information before generating the PDF.|أكمل الإدخال قبل إنشاء PDF.
+Test non confirmé.|Test not confirmed.|لم يتأكد الاختبار.
+Enregistrement non confirmé : actualise les fiches avant de réessayer.|Save not confirmed. Refresh the records before trying again.|لم يتأكد الحفظ. حدّث البطاقات قبل إعادة المحاولة.
+Dossier enregistré.|File saved.|تم حفظ الملف.
+Modifications non enregistrées. Le PDF reprend uniquement le dossier enregistré.|Unsaved changes. The PDF includes only the saved file.|توجد تغييرات غير محفوظة. يتضمن PDF الملف المحفوظ فقط.
+À confirmer / à jouer|To confirm / upcoming|للتأكيد / قادمة
+Document généré le|Report generated on|تاريخ إنشاء التقرير
+Points marqués / encaissés|Points scored / allowed|النقاط المسجلة / المستقبلة
+{0} rencontre(s) au programme, dont {1} jouée(s). {2} victoire(s), {3} défaite(s). Les rencontres sans score sont indiquées « À jouer ».|{0} scheduled game(s), {1} played. {2} win(s), {3} loss(es). Games without a score are marked upcoming or to confirm.|{0} مباراة مبرمجة، لُعب منها {1}. عدد الانتصارات {2} والهزائم {3}. تُعرض المباريات دون نتيجة على أنها قادمة أو للتأكيد.
+Résultats contradictoires : classement précédent conservé.|Conflicting results: the previous standings have been retained.|النتائج متعارضة: تم الإبقاء على الترتيب السابق.
+Barème : victoire 2 points · défaite 1 point · forfait 0 point · pénalité −1 point.|Scoring: win 2 points · loss 1 point · forfeit 0 points · penalty −1 point.|سلم النقاط: الفوز نقطتان · الخسارة نقطة · الانسحاب صفر · العقوبة خصم نقطة.
+Le classement des autres équipes dépend des rencontres du championnat saisies.|Other teams’ standings depend on the league games entered.|يعتمد ترتيب الفرق الأخرى على مباريات البطولة المسجّلة.
+Document généré depuis Coach Toug Basketball Suite. Pour conserver le PDF : dans la fenêtre d'impression, choisis « Enregistrer au format PDF » comme destination.|Generated by Coach TOUG Pro. To keep a PDF, select Save as PDF in the print dialog.|أُنشئ بواسطة Coach TOUG Pro. للاحتفاظ بنسخة PDF اختر حفظ بصيغة PDF في نافذة الطباعة.
+Joueuses sur la feuille|Players on the roster|اللاعبات في ورقة المباراة
+Effectif concerné|Eligible roster|قائمة اللاعبات المعنيات
+Aucune joueuse convoquée : coche au moins une joueuse.|No players called up. Select at least one player.|لا توجد لاعبات مستدعيات. اختر لاعبة واحدة على الأقل.
+Choisis d'abord un match.|Select a game first.|اختر مباراة أولاً.
+Ajoute d'abord ton effectif.|Add your roster first.|أضف قائمة اللاعبين أولاً.
+Lieu (facultatif)|Venue (optional)|المكان (اختياري)
+{0} séance(s) figurent dans la bibliothèque, pour un volume total de {1} minutes de travail planifié.|The library contains {0} session(s) with {1} minutes of planned work in total.|تتضمن المكتبة {0} حصة بمجموع {1} دقيقة من العمل المخطط.
+Rapport préparé ; le lien reste disponible.|Report ready. The link remains available.|التقرير جاهز والرابط متاح.
+Rendu indisponible.|Rendering unavailable.|العرض غير متاح.
+Le PDF ne peut pas être généré sur cet appareil.|This device could not generate the PDF.|تعذر إنشاء PDF على هذا الجهاز.
+Prévu|Planned|مخطط
+Réel|Actual|فعلي
+Objectif|Goal|الهدف
+Exercice|Drill|التمرين
+Préparation figée|Preparation locked|تم تثبيت التحضير
+Suivi du plan de jeu|Game plan tracking|متابعة خطة اللعب
+Les notes renseignées des séances non annulées sont incluses. Les absences et les résultats de match ne sont pas modifiés.|Recorded assessments from non-cancelled sessions are included. Absences and game results are unchanged.|تشمل الوثيقة التقييمات المسجلة للحصص غير الملغاة. تبقى الغيابات ونتائج المباريات محفوظة.
+{0} séance(s) évaluée(s) non annulée(s) · {1} réalisée(s) confirmée(s) · {2} fiche(s) au total|{0} assessed sessions not cancelled · {1} confirmed complete · {2} total records|{0} حصة مقيّمة غير ملغاة · {1} حصة مؤكدة الإنجاز · {2} بطاقة إجمالاً
+Connecte-toi à un compte coach autorisé.|Sign in with an authorised coaching account.|سجّل الدخول بحساب مدرب مخوّل.
+Création de l’archive serveur…|Creating cloud backup…|جارٍ إنشاء النسخة السحابية…
+Contrôle des références et des fichiers…|Checking references and files…|جارٍ التحقق من المراجع والملفات…
+Simulation sportive terminée. Aucune donnée modifiée.|Sports recovery preview completed. No data changed.|اكتملت معاينة الاستعادة الرياضية. لم تتغير أي بيانات.
+Synchronise les données puis relance la simulation.|Sync data, then run the preview again.|زامن البيانات ثم أعد المعاينة.
+Sécurité avant récupération…|Creating a safety backup before recovery…|جارٍ إنشاء نسخة أمان قبل الاستعادة…
+Réception sur cet appareil non encore constatée. Une acceptation serveur ne prouve pas la réception.|Delivery has not yet been recorded on this device. Server acceptance alone does not confirm delivery.|لم يُسجل الاستلام على هذا الجهاز بعد. قبول الخادم وحده لا يؤكد الوصول.
+Actualisation des informations de ton équipe…|Refreshing your team’s information…|جارٍ تحديث بيانات فريقك…
+Notifications indisponibles. Vérifie ta connexion ou ton affectation, puis actualise.|Notifications unavailable. Check your connection or team assignment, then refresh.|الإشعارات غير متاحة. تحقق من الاتصال أو تعيين الفريق ثم حدّث الصفحة.
+Renseigne une adresse email valide et ton mot de passe.|Enter a valid email address and your password.|أدخل بريداً إلكترونياً صالحاً وكلمة مرورك.
+Connexion…|Signing in…|جارٍ تسجيل الدخول…
+Connecté.|Signed in.|تم تسجيل الدخول.
+Saisis une adresse email valide et un mot de passe de 6 caractères minimum.|Enter a valid email address and a password of at least 6 characters.|أدخل بريداً إلكترونياً صالحاً وكلمة مرور من 6 أحرف على الأقل.
+Création du compte indépendant…|Creating your personal account…|جارٍ إنشاء حسابك الشخصي…
+Compte créé. Vérifie ta boîte email, confirme ton adresse, puis reviens ici pour te connecter.|Account created. Check your inbox, confirm your email address, then return here to sign in.|تم إنشاء الحساب. افحص بريدك وأكّد عنوانك ثم عد لتسجيل الدخول.
+Saisis au moins 10 caractères dans le premier champ.|Enter at least 10 characters in the first field.|أدخل 10 أحرف على الأقل في الحقل الأول.
+Confirme le mot de passe pour exporter.|Confirm the password to export.|أكّد كلمة المرور للتصدير.
+Les deux mots de passe sont différents. Corrige la confirmation.|The passwords differ. Correct the confirmation.|كلمتا المرور مختلفتان. صحّح التأكيد.
+Les deux mots de passe correspondent.|The passwords match.|كلمتا المرور متطابقتان.
+Le compte ou l’archive a changé. Prépare une nouvelle copie.|The account or archive changed. Prepare a new copy.|تغيّر الحساب أو الأرشيف. جهّز نسخة جديدة.
+Sur iPhone, utilise le menu de partage puis « Enregistrer dans Fichiers ».|On iPhone, open the share menu and select Save to Files.|على iPhone افتح قائمة المشاركة واختر حفظ في الملفات.
+Copie partielle. Des fichiers manquent. Réessaie avec une connexion stable ou conserve cette copie partielle.|Partial copy: some files are missing. Try again with a stable connection or keep this partial copy.|النسخة جزئية وبعض الملفات مفقودة. أعد المحاولة باتصال مستقر أو احتفظ بهذه النسخة الجزئية.
+Archive prête. Appuie sur « Télécharger l’archive » pour la conserver.|Archive ready. Select Download archive to save it.|الأرشيف جاهز. اختر تنزيل الأرشيف لحفظه.
+Vérifie la présence du fichier dans le dossier choisi.|Check that the file is in the folder you selected.|تحقّق من وجود الملف في المجلد الذي اخترته.
+Enregistrement annulé. La copie reste disponible.|Saving cancelled. The copy is still available.|أُلغي الحفظ. النسخة ما زالت متاحة.
+Menu indisponible. Utilise « Télécharger l’archive ».|Share menu unavailable. Select Download archive.|قائمة المشاركة غير متاحة. اختر تنزيل الأرشيف.
+Sélectionne une archive.|Select an archive.|اختر أرشيفاً.
+Confirme le mot de passe de cette copie.|Confirm this copy’s password.|أكّد كلمة مرور هذه النسخة.
+Lecture de l’archive…|Reading archive…|جارٍ قراءة الأرشيف…
+Chiffrement en cours…|Encrypting…|جارٍ التشفير…
+Fichier trop volumineux.|File is too large.|حجم الملف كبير جداً.
+Taille du fichier non valide.|Invalid file size.|حجم الملف غير صالح.
+Périmètre modifié.|The active account or team changed.|تغيّر الحساب أو الفريق الحالي.
+Données actualisées.|Data refreshed.|تم تحديث البيانات.
+Sans photos ni justificatifs|Without photos or supporting documents|دون صور أو مبررات
+Crée ou sélectionne une archive dans le centre de sauvegarde.|Create or select an archive in the backup centre.|أنشئ أرشيفاً أو اختره في مركز النسخ الاحتياطي.
+Opération impossible.|The operation could not be completed.|تعذر إكمال العملية.
+Synchronisation en cours.|Sync in progress.|المزامنة جارية.
+Dossier privé enregistré. Les données source sont inchangées.|Private file saved. Source data is unchanged.|تم حفظ الملف الخاص وبقيت بيانات المصدر محفوظة.
+Dossier vidéo privé enregistré. Aucun fichier vidéo téléversé.|Private video file saved. No video file was uploaded.|تم حفظ ملف تحليل الفيديو الخاص دون رفع الفيديو.
+Scouting privé enregistré. Les données source restent inchangées.|Private scouting file saved. Source data is unchanged.|تم حفظ ملف تحليل المنافس الخاص وبقيت بيانات المصدر محفوظة.
+Dossier de rotations enregistré. Feuille officielle inchangée.|Rotations file saved. Official scoresheet unchanged.|تم حفظ ملف التناوب وبقيت ورقة التسجيل الرسمية محفوظة.
+Sélectionne une fiche avant de générer le PDF.|Select a profile before generating the PDF.|اختر بطاقة قبل إنشاء PDF.
+Reconnecte-toi à ton équipe avant de générer le PDF.|Reconnect to your team before generating the PDF.|أعد الاتصال بفريقك قبل إنشاء PDF.
+Le match sélectionné est introuvable.|The selected game could not be found.|تعذر العثور على المباراة المحددة.
+Impossible de générer le bilan individuel. Réessaie.|Could not generate the individual report. Try again.|تعذر إنشاء التقرير الفردي. أعد المحاولة.
+Charge les fiches du coach avant de générer le PDF.|Load the coaching records before generating the PDF.|حمّل بطاقات المدرب قبل إنشاء PDF.
+Choisis un joueur ou une joueuse pour générer le PDF.|Select a player to generate the PDF.|اختر لاعباً أو لاعبة لإنشاء PDF.
+Le PDF reprend seulement les données enregistrées. Enregistre tes modifications pour les inclure.|The PDF uses saved data. Save your changes to include them.|يتضمن PDF البيانات المحفوظة فقط. احفظ تغييراتك لإدراجها.
+PDF individuel généré. Consulte les téléchargements ou l’aperçu PDF de ton appareil.|Individual PDF ready. Check Downloads or the PDF preview on your device.|التقرير الفردي PDF جاهز. راجع التنزيلات أو معاينة PDF على جهازك.
+Aucune échéance à venir dans le planning.|No upcoming events on the schedule.|لا توجد مواعيد مقبلة في البرنامج.
+Réessayer|Try again|إعادة المحاولة
 `;
   const catalog = new Map(rows.trim().split('\n').map(row => {
     const [fr, en, ar] = row.split('|');
@@ -751,10 +1074,55 @@ Feuille de présence vierge|Blank attendance sheet|ورقة حضور فارغة
   function translate(value, target = language) {
     if (typeof value !== 'string' || target === 'fr') return value;
     const core = normalize(value);
+    const leading = value.match(/^\s*/)?.[0] || '';
+    const trailing = value.match(/\s*$/)?.[0] || '';
+    const direct = catalog.get(core)?.[target] || catalog.get(core.replaceAll("'", '’'))?.[target];
+    if (direct) return leading + direct + trailing;
     const [, prefix = '', label = core, suffix = ''] = core.match(/^([^\p{L}\p{N}]*?)([\p{L}\p{N}].*?)( [▶›])?$/u) || [];
-    const result = catalog.get(core)?.[target] || catalog.get(label.replaceAll("'", '’'))?.[target] || catalog.get(label)?.[target];
-    if (!result) return value;
-    return (value.match(/^\s*/)?.[0] || '') + prefix + result + suffix + (value.match(/\s*$/)?.[0] || '');
+    const result = catalog.get(label)?.[target] || catalog.get(label.replaceAll("'", '’'))?.[target];
+    return result ? leading + prefix + result + suffix + trailing : value;
+  }
+
+  function format(template, values, target = language) {
+    return translate(template, target).replace(/\{(\d+)\}/g, (match, index) =>
+      Object.hasOwn(values, index) ? String(values[index]) : match);
+  }
+
+  // Report labels are separate from scores, names, licences and authored notes.
+  function reportLabel(value, target = language) {
+    if (typeof value !== 'string' || target === 'fr') return value;
+    const direct = translate(value, target);
+    if (direct !== value) return direct;
+    const numbered = value.match(/^(\d+\.\s+)(.+)$/u);
+    return numbered ? numbered[1] + translate(numbered[2], target) : value;
+  }
+
+  function reportDate(value, options, target = language) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    const date = new Date(value + 'T12:00:00Z');
+    if (!Number.isFinite(date.valueOf())) return value;
+    const locale = {fr:'fr-FR', en:'en-GB', ar:'ar-DZ'}[target] || 'fr-FR';
+    return new Intl.DateTimeFormat(locale, {...options, timeZone:'UTC', numberingSystem:'latn'}).format(date);
+  }
+
+  function message(value, target = language) {
+    const direct = translate(value, target);
+    if (direct !== value || target === 'fr' || typeof value !== 'string') return direct;
+    const prefixes = [
+      ['Connexion impossible : ', 'Could not sign in: ', 'تعذر تسجيل الدخول: '],
+      ['Création impossible : ', 'Could not create: ', 'تعذر الإنشاء: '],
+      ['Lecture des fichiers · ', 'Reading files · ', 'جارٍ قراءة الملفات · '],
+      ['Archive sélectionnée · ', 'Selected archive · ', 'الأرشيف المحدد · '],
+      ['Activation non confirmée : ', 'Activation not confirmed: ', 'لم يتأكد التفعيل: '],
+      ['Licence non modifiée : ', 'Licence unchanged: ', 'لم تُعدّل الرخصة: '],
+      ['Match créé localement, synchronisation impossible : ', 'Game saved on this device. Sync failed: ', 'حُفظت المباراة على هذا الجهاز. تعذرت المزامنة: '],
+      ['Enregistré ici — envoi au club impossible : ', 'Saved on this device. Sync to the club failed: ', 'حُفظ على هذا الجهاز. تعذرت المزامنة مع النادي: '],
+      ['Score recalculé et enregistré : ', 'Score recalculated and saved: ', 'أُعيد حساب النتيجة وحفظها: '],
+      ['Chargement du calendrier impossible : ', 'Could not load the schedule: ', 'تعذر تحميل التقويم: '],
+      ['Sauvegardé à ', 'Saved at ', 'حُفظ في '],
+    ];
+    const prefix = prefixes.find(([fr]) => value.startsWith(fr));
+    return prefix ? prefix[target === 'ar' ? 2 : 1] + value.slice(prefix[0].length) : value;
   }
 
   // Capture the built-in markup before team data is rendered. No content
@@ -801,12 +1169,17 @@ html[dir="rtl"] .kpi.warn {border-right-color:var(--red)}
   const liveIds = [
     'viewTitle', 'authTitre', 'authMessage', 'authSwitch', 'authEtat', 'ntInstallInfo',
     'ntAuthInstallInfo', 'ntStatus', 'ntPushStatus', 'ntPushReceipt', 'btnAddJoueur',
-    'lastSaved', 'cloudEtat', 'syncEtat', 'btn3DExpand',
+    'lastSaved', 'cloudEtat', 'syncEtat', 'btn3DExpand', 'calSyncEtat',
+    'paPdfMessage', 'vaPdfMessage', 'ldPdfMessage', 'rtPdfMessage', 'ecPdfMessage',
+    'pmFileMsg', 'spFileMsg', 'cpFileMsg', 'sfFileMsg', 'cmFileMsg', 'bkExportStatus',
+    'rtSaveState', 'ldSaveState', 'briefSaveState', 'scoutSaveState', 'vaSaveState',
+    'ntDeviceStatus', 'bkStatus', 'bkAutoStatus', 'bkPasswordHint', 'bkSaveHelp',
+    'bkExportScope', 'vaPdfHelp',
   ];
   function refreshLive(el, state) {
     const current = el.textContent;
     if (current !== state.rendered) state.original = current;
-    state.rendered = translate(state.original);
+    state.rendered = message(state.original);
     if (current !== state.rendered) el.textContent = state.rendered;
   }
   const observer = new MutationObserver(records => {
@@ -885,6 +1258,6 @@ html[dir="rtl"] .kpi.warn {border-right-color:var(--red)}
     document.dispatchEvent(new CustomEvent('coachpro:language', {detail: language}));
   }
 
-  window.CoachProLocale = Object.freeze({get language() { return language; }, translate, setLanguage});
+  window.CoachProLocale = Object.freeze({get language() { return language; }, translate, format, reportLabel, reportDate, message, setLanguage});
   setLanguage(language);
 })();

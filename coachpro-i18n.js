@@ -1263,6 +1263,74 @@ Score manquant|Score missing|النتيجة مفقودة
 Aucun intervalle.|No intervals.|لا توجد فترات.
 Document privé · scores relatifs aux périodes, relevés avant les changements · feuille de marque inchangée.|Private document · period scores recorded before substitutions · official scoresheet unchanged.|وثيقة خاصة · نتائج الفترات قبل التبديلات · ورقة التسجيل الرسمية محفوظة.
 ORtg/DRtg : points pour 100 possessions connues. Le +/- est collectif. {0} version(s) précédente(s) exclue(s) du bilan.|ORtg/DRtg: points per 100 known possessions. Plus/minus is a team measure. {0} prior versions excluded.|ORtg/DRtg: نقاط لكل 100 استحواذ معلوم. زائد/ناقص مقياس جماعي. استُبعدت {0} نسخة سابقة.
+Aucune donnée renseignée.|No data recorded.|لا توجد بيانات مسجّلة.
+Aucune donnée exploitable.|No usable data.|لا توجد بيانات قابلة للاستخدام.
+Lecture indisponible|Source unavailable|المصدر غير متاح
+Score officiel enregistré|Official score recorded|سُجّلت النتيجة الرسمية
+Score du journal terminé (non officiel)|Completed log score (unofficial)|نتيجة السجل المكتمل (غير رسمية)
+Aucun score final enregistré|No final score recorded|لا توجد نتيجة نهائية مسجّلة
+Score de référence : {0} · {1}|Reference score: {0} · {1}|النتيجة المرجعية: {0} · {1}
+Égalité enregistrée · vérifier résultat|Tie recorded · verify the result|تعادل مسجّل · تحقّق من النتيجة
+Résultat à confirmer|Result to confirm|النتيجة بحاجة إلى تأكيد
+Feuille officielle|Official scoresheet|ورقة التسجيل الرسمية
+Journal en direct|Live log|السجل المباشر
+Rotations enregistrées|Saved rotations|التناوب المحفوظ
+Préparation d’avant-match|Pre-game preparation|التحضير قبل المباراة
+Statistiques officielles individuelles|Official player statistics|الإحصائيات الفردية الرسمية
+{0} fiche(s) exploitables · {1} fiche(s) non comparables|{0} usable records · {1} records excluded from comparisons|{0} بطاقة صالحة · {1} بطاقة غير قابلة للمقارنة
+Score divergent : vérifier la feuille officielle et le journal. Aucun rapprochement automatique.|Scores differ. Check the official sheet and the log. No automatic reconciliation was applied.|النتائج مختلفة. تحقّق من الورقة الرسمية والسجل. لم تُطبّق مطابقة تلقائية.
+Confirmer le score sur la feuille officielle avant validation du résultat.|Confirm the score on the official sheet before validating the result.|أكّد النتيجة في الورقة الرسمية قبل اعتمادها.
+Journal direct absent ou partiel : les actions manquantes ne sont pas reconstituées.|The live log is missing or incomplete. Missing events remain unrecorded.|السجل المباشر مفقود أو جزئي. تبقى الأحداث المفقودة غير مسجّلة.
+Possessions non confirmées sur toutes les périodes : ratings du journal non calculés.|Possessions are unconfirmed for some periods. Log ratings were not calculated.|الاستحواذات غير مؤكدة في بعض الفترات. لم تُحسب مؤشرات السجل.
+L’analyse d’efficacité ne correspond pas à la version actuelle des rotations. Vérifier sa source.|Efficiency analysis uses a different rotation version. Check the source.|يستخدم تحليل الفعالية نسخة مختلفة من التناوب. تحقّق من المصدر.
+Score de l’efficacité collective différent du score de référence. Vérifier les bornes.|The team efficiency score differs from the reference score. Check the interval boundaries.|نتيجة الفعالية الجماعية تختلف عن النتيجة المرجعية. تحقّق من حدود الفترات.
+Chronologie des rotations différente du journal terminé : comparer les relevés, sans écrasement.|The rotations timeline differs from the completed log. Compare the records while keeping both versions.|يختلف تسلسل التناوب عن السجل المكتمل. قارن السجلين مع الاحتفاظ بالنسختين.
+Rotations du journal non transférables automatiquement : vérifier la chronologie.|Log rotations could not be transferred automatically. Check the timeline.|تعذّر نقل التناوب تلقائياً من السجل. تحقّق من التسلسل الزمني.
+Associer le dossier avant-match à cette rencontre pour comparer ses objectifs.|Link the pre-game report to this game to compare its goals.|اربط ملف ما قبل المباراة بهذه المباراة لمقارنة أهدافها.
+Préparation non figée avant résultat : comparaison informative, pas une validation rétrospective.|Preparation was unlocked when the result was entered. The comparison is for reference only.|لم يُثبّت التحضير قبل تسجيل النتيجة. المقارنة للاستئناس فقط.
+Marque individuelle officielle renseignée {0} pts, score équipe {1} pts : vérifier les fiches.|Official player scoring totals {0} pts; team score {1} pts. Check the records.|مجموع نقاط اللاعبات الرسمية {0}، ونتيجة الفريق {1}. تحقّق من البطاقات.
+Aucune préparation explicitement liée ; aucun objectif inventé.|No preparation report is linked. No goals were inferred.|لا يوجد ملف تحضير مرتبط. لم تُفترض أي أهداف.
+Aucune statistique individuelle exploitable.|No usable player statistics.|لا توجد إحصائيات فردية قابلة للاستخدام.
+Aucun écart identifié dans les sources exploitables. La validation sportive reste au staff.|No discrepancy found in usable sources. The staff validates the result.|لم يُعثر على اختلاف في المصادر الصالحة. يعتمد الطاقم النتيجة.
+Le +/− et les ratios décrivent des relevés, pas une note individuelle. Les éléments qualitatifs non observés restent à évaluer par le coach.|Plus/minus and ratios describe recorded events. The coach assesses qualitative factors separately.|يصف زائد/ناقص والنسب الأحداث المسجّلة. يقيّم المدرب العوامل النوعية بشكل منفصل.
+Points de contrôle pour le staff|Staff checks|نقاط التحقق للطاقم
+Objectifs et plan de jeu|Goals and game plan|الأهداف وخطة اللعب
+Rotations et efficacité collective|Rotations and team efficiency|التناوب والفعالية الجماعية
+Résultats et présences arrêtés au {0} ; effectif et objectifs : état actuel.|Results and attendance through {0}. Roster and goals reflect the current state.|النتائج والحضور حتى {0}. قائمة اللاعبات والأهداف تعكس الوضع الحالي.
+{0} · {1} matchs · {2} V – {3} D · {4} / {5} pts par match|{0} · {1} games · {2} W – {3} L · {4} / {5} pts per game|{0} · {1} مباراة · {2} فوز – {3} خسارة · {4} / {5} نقطة لكل مباراة
+Comparaison des deux blocs de cinq matchs disponible à partir de dix résultats non ambigus.|Two five-game blocks can be compared once ten unambiguous results are available.|تتوفر مقارنة مجموعتين من خمس مباريات عند تسجيل عشر نتائج واضحة.
+Résultats officiels|Official results|النتائج الرسمية
+Échéances|Upcoming events|المواعيد المقبلة
+Assiduité et préparation|Attendance and preparation|المواظبة والتحضير
+Points à vérifier|Checks|نقاط التحقق
+Charge et récupération|Load and recovery|الحمل والاستشفاء
+Présences ou séances indisponibles.|Attendance or session data unavailable.|بيانات الحضور أو الحصص غير متاحة.
+Taux de présence non calculable.|Attendance rate unavailable.|لا يمكن حساب نسبة الحضور.
+Préparations non disponibles.|Preparation records unavailable.|ملفات التحضير غير متاحة.
+Évaluations non disponibles.|Evaluations unavailable.|التقييمات غير متاحة.
+Objectifs non disponibles.|Goals unavailable.|الأهداف غير متاحة.
+Relevés de charge ou séances sources indisponibles.|Load records or source sessions unavailable.|سجلات الحمل أو الحصص المصدرية غير متاحة.
+Efficacité non calculable.|Efficiency unavailable.|لا يمكن حساب الفعالية.
+Aucun écart détecté dans les sources exploitables. La décision sportive appartient au staff.|No discrepancy found in usable sources. The staff makes the sporting decision.|لم يُعثر على اختلاف في المصادر الصالحة. القرار الرياضي للطاقم.
+Certaines sources sont indisponibles : les indicateurs associés ne doivent pas être interprétés comme zéro.|Some sources are unavailable. Their indicators should be treated as missing.|بعض المصادر غير متاحة. تُعامل مؤشراتها على أنها مفقودة.
+{0} séance(s) d’entraînement distincte(s) enregistrée(s).|{0} distinct training sessions recorded.|سُجّلت {0} حصة تدريبية غير مكررة.
+Les valeurs non renseignées ne sont pas des charges nulles.|Missing loads are left blank.|تبقى قيم الحمل المفقودة فارغة.
+Bilan : {0} V / {1} D / {2} F ; {3} pts ; {4}/{5} matchs.|Record: {0} W / {1} L / {2} forfeits · {3} pts · {4}/{5} games.|الحصيلة: {0} فوز / {1} خسارة / {2} انسحاب · {3} نقطة · {4}/{5} مباراة.
+{0}/{1} résultats enregistrés. {2} doublon(s) rapproché(s).|{0}/{1} results recorded. {2} duplicate records matched.|{0}/{1} نتيجة مسجّلة. تمت مطابقة {2} سجل مكرر.
+Barème 2 / 1 / 0 / −1. Points et rang indicatifs ; départage général non officiel.|Scoring: 2 / 1 / 0 / −1. Points and rank are provisional. The overall tiebreak is unofficial.|سلم النقاط: 2 / 1 / 0 / −1. النقاط والترتيب استرشاديان. معيار كسر التعادل غير رسمي.
+{0} · {1} J · {2} V / {3} D / {4} F · {5} pts · PF/PC moy. {6}/{7} ({8})|{0} · {1} GP · {2} W / {3} L / {4} F · {5} pts · Avg PF/PA {6}/{7} ({8})|{0} · {1} مباراة · {2} فوز / {3} خسارة / {4} انسحاب · {5} نقطة · متوسط له/عليه {6}/{7} ({8})
+Aller|First leg|الذهاب
+Retour|Second leg|الإياب
+Hors format|Outside format|خارج الصيغة
+Non joué|Not played|لم تُلعب
+Aucune incohérence détectée dans les données lues.|No inconsistency found in the loaded data.|لم يُكتشف أي تعارض في البيانات المقروءة.
+Résultats complets selon le format choisi.|Complete results for the selected format.|النتائج مكتملة وفق الصيغة المختارة.
+Classement calculé provisoire — résultats disponibles uniquement.|Provisional standings based on available results.|الترتيب المؤقت حسب النتائج المتاحة.
+Aucune saisie modifiée.|No entries changed.|لم تُعدّل أي إدخالات.
+Simulation suspendue : vérifie les anomalies et le format du championnat.|Simulation paused. Check the issues and the league format.|المحاكاة معلّقة. تحقّق من المشكلات وصيغة البطولة.
+{0} match(s) théorique(s) restants · {1} à {2} points finaux sans nouveau forfait ni pénalité.{3}|{0} theoretical remaining games · {1} to {2} final points with no further forfeits or penalties.{3}|{0} مباراة متبقية نظرياً · من {1} إلى {2} نقطة نهائية دون انسحابات أو عقوبات جديدة.{3}
+Objectif {0} pts hors de portée dans ces hypothèses.|The {0}-point target is out of reach under these assumptions.|هدف {0} نقطة غير قابل للتحقيق وفق هذه الفرضيات.
+Pour atteindre {0} pts : au moins {1} victoire(s) sur {2}.|To reach {0} pts: at least {1} wins from {2} games.|لبلوغ {0} نقطة: {1} انتصار على الأقل من {2} مباراة.
 `;
   const catalog = new Map(rows.trim().split('\n').map(row => {
     const [fr, en, ar] = row.split('|');

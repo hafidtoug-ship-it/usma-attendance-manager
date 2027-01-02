@@ -25,3 +25,24 @@ for(const lang of ['fr','en','ar'])test('advanced reports render and preserve th
  assert.match(body(results[3]),lang==='en'?/Log score/:lang==='ar'?/نتيجة السجل/:/Score du journal/);
  assert.equal(JSON.stringify([data,record,s]),before);
 });
+
+for (const lang of ['en','ar']) test('season and postgame summary localization preserves scores and league targets in '+lang,()=>{
+ const c=vm.createContext({
+   localStorage:{getItem:()=>lang},db:{club:'USMA',saison:'2026/2027'},ldToday:()=> '2027-01-01',
+   rtMatchSnap:m=>({date:m.date,opponent:m.opponent}),briefMatchScore:()=>({nous:67,eux:49}),
+   pmScoreText:s=>s.f+' – '+s.a,ecDiff:n=>String(n),PM_TITLE:'Postgame'
+ });
+ vm.runInContext(cut(js,'  const rows','  // Capture the built-in markup')+'\nthis.CoachProLocale={language,format,reportLabel,reportDate};\n'+
+   cut(html,'function reportCopy(','function briefReport(')+cut(html,'function cpScenario(','const CP_TITLE')+
+   html.split('\n').find(line=>line.startsWith('function pmReadState('))+'\n'+
+   cut(html,'function pmBuild(','function pmLines('),c);
+ const official={date:'2027-01-01',opponent:'FSS'},missing={row:null,state:'missing'};
+ const after=c.pmBuild(official,{live:missing,rot:missing,eff:missing,brief:missing},null);
+ assert.deepEqual([after.score.f,after.score.a],[67,49]);
+ assert.ok(after.sections[0].lines.some(x=>x.includes('67 – 49')));
+ assert.match(after.sections[0].lines[1],lang==='ar'?/النتيجة المرجعية/:/Reference score/);
+ const scenario=c.cpScenario({teams:new Set(['USMA','FSS']),fixtures:[]},{j:1,pts:2},4,9);
+ assert.deepEqual([scenario.remaining,scenario.max,scenario.win],[5,12,2]);
+ assert.match(scenario.text,lang==='ar'?/لبلوغ/:/To reach/);
+ assert.match(c.CoachProLocale.format('Résultats et présences arrêtés au {0} ; effectif et objectifs : état actuel.',['2027-01-01']),lang==='ar'?/الحضور حتى/:/attendance through/);
+});

@@ -1177,6 +1177,92 @@ Indisponible|Unavailable|غير متاح
 Sans réponse|No response|دون رد
 non relié à l’envoi|no linked account at send time|دون حساب مرتبط وقت الإرسال
 Filtre les publications avant d’exporter.|Filter the posts before exporting.|صفِّ المنشورات قبل التصدير.
+Indicateurs du périmètre|Indicators for this selection|مؤشرات النطاق
+Matchs renseignés|Games entered|المباريات المسجّلة
+Tentatives non suivies|Attempts untracked|المحاولات غير مسجّلة
+Historique|History|السجل
+Méthode et confidentialité|Method and privacy|المنهجية والخصوصية
+Poste non renseigné|Position not recorded|المركز غير مسجّل
+Toutes les rencontres distinctes|All distinct games|جميع المباريات غير المكررة
+Match A non choisi|Game A not selected|المباراة أ غير محددة
+Match B non choisi|Game B not selected|المباراة ب غير محددة
+Cartographie des tirs (relevé privé)|Shot chart (private record)|خريطة التصويب (سجل خاص)
+{0}/{1} tirs localisés. Les lancers francs ne sont pas cartographiés.|{0}/{1} shots charted. Free throws are excluded from the chart.|{0}/{1} تصويبة محددة الموقع. الرميات الحرة خارج الخريطة.
+Les marqueurs de tirs sont saisis manuellement et peuvent être incomplets. Le score et les feuilles de match ne sont pas modifiés.|Shot locations are entered manually and may be incomplete. The score and scoresheets are unchanged.|تُسجل مواقع التصويب يدوياً وقد تكون ناقصة. تبقى النتيجة وأوراق التسجيل محفوظة.
+Document privé : joueur concerné et staff autorisé.|Private document for the player and authorised staff.|وثيقة خاصة باللاعب المعني والطاقم المخوّل.
+eFG = (tirs réussis + 0,5 × tirs à 3 pts réussis) / tentatives à 2 et 3 pts.|eFG = (made field goals + 0.5 × made three-pointers) / field goal attempts.|eFG = (التصويبات الناجحة + 0.5 × الثلاثيات الناجحة) ÷ إجمالي محاولات النقطتين والثلاث نقاط.
+Évaluation = points + rebonds + passes + interceptions + contres − tirs manqués − lancers francs manqués − pertes de balle. Calculée uniquement si les tirs sont détaillés, les minutes positives et les points cohérents. Les zéros du boxscore peuvent refléter une statistique non suivie.|Efficiency = points + rebounds + assists + steals + blocks − missed field goals − missed free throws − turnovers. Requires shot details, positive minutes and consistent points. Zero may indicate an untracked statistic.|التقييم = النقاط + المتابعات + التمريرات الحاسمة + قطع الكرة + الصدات − التصويبات الضائعة − الرميات الحرة الضائعة − الكرات المفقودة. يتطلب تفاصيل التصويب ودقائق لعب موجبة ونقاطاً متسقة. قد يعني الصفر أن الإحصاء لم يسجّل.
+Les rebonds défensifs, interceptions et contres décrivent les actions enregistrées, pas un rating défensif par possession. — = donnée indisponible.|Defensive rebounds, steals and blocks describe recorded events. — indicates unavailable data.|المتابعات الدفاعية وقطع الكرة والصدات أحداث مسجّلة. الرمز — يعني أن البيانات غير متاحة.
+Charge journalière|Daily load|الحمل اليومي
+Charge journalière (UA)|Daily load (AU)|الحمل اليومي (وحدة تقديرية)
+Charge renseignée|Recorded load|الحمل المسجّل
+RPE moyen déclaré|Average reported RPE|متوسط الجهد المدرك المبلّغ
+Relevés individuels de séance|Individual session records|السجلات الفردية للحصص
+Observation sportive|Coaching observation|ملاحظة رياضية
+Aucun relevé enregistré.|No records saved.|لا توجد سجلات محفوظة.
+Aucun ressenti enregistré.|No self-report saved.|لا يوجد تقييم ذاتي محفوظ.
+Annulé, conservé|Cancelled, retained|ملغى ومحفوظ
+Ambiguïté — exclu du cumul|Ambiguous — excluded from totals|ملتبس — مستبعد من المجموع
+Charge incomplète|Incomplete load data|بيانات الحمل ناقصة
+Fatigue|Fatigue|التعب
+Sommeil|Sleep|النوم
+Récupération|Recovery|الاستشفاء
+Relevés enregistrés uniquement · document privé (staff autorisé et personne concernée).|Saved records only · private document for authorised staff and the player.|السجلات المحفوظة فقط · وثيقة خاصة بالطاقم المخوّل واللاعب المعني.
+Charge sRPE = durée individuelle réellement effectuée (minutes) × RPE déclaré (0–10). Le cumul porte uniquement sur les relevés complets et non ambigus. Les données manquantes ne sont pas assimilées à zéro.|sRPE load = actual individual minutes × reported RPE (0–10). Totals use complete, unambiguous records only. Missing values are not counted as zero.|حمل sRPE = الدقائق الفردية الفعلية × الجهد المدرك المبلّغ (0–10). المجموع من السجلات المكتملة والواضحة فقط. لا تُحسب القيم المفقودة صفراً.
+Fatigue : 1 faible à 5 élevée. Sommeil : 1 mauvais à 5 très bon. Récupération perçue : 1 faible à 5 très bonne. Valeurs déclaratives saisies par le coach, sans diagnostic ni score de risque.|Fatigue: 1 low to 5 high. Sleep: 1 poor to 5 very good. Perceived recovery: 1 low to 5 very good. The coach records self-reports for monitoring, without diagnosis or risk scoring.|التعب: 1 منخفض إلى 5 مرتفع. النوم: 1 سيئ إلى 5 جيد جداً. الاستشفاء المدرك: 1 ضعيف إلى 5 جيد جداً. يسجل المدرب التقييمات الذاتية دون تشخيص أو تقييم للمخاطر.
+La disponibilité, les présences, le planning et le suivi médical ne sont pas modifiés. Le coach conserve la décision finale.|Availability, attendance, schedules and medical follow-up stay unchanged. The coach makes the final decision.|تبقى الجاهزية والحضور والبرنامج والمتابعة الطبية محفوظة. القرار النهائي للمدرب.
+Score du journal|Log score|نتيجة السجل
+Score officiel|Official score|النتيجة الرسمية
+Match confirmé terminé|Game confirmed complete|نهاية المباراة مؤكدة
+En cours / partiel|In progress / partial|جارٍ / جزئي
+Brouillon local non synchronisé.|Local draft pending sync.|مسودة محلية بانتظار المزامنة.
+Journal synchronisé (ou vierge).|Log synced or empty.|السجل متزامن أو فارغ.
+Feuille officielle inchangée.|Official scoresheet unchanged.|ورقة التسجيل الرسمية محفوظة.
+Temps couvert|Time covered|الوقت المغطى
+Possessions relevées|Recorded possessions|الاستحواذات المسجّلة
+couverture non confirmée|coverage unconfirmed|التغطية غير مؤكدة
+Aucune période commencée.|No period started.|لم تبدأ أي فترة.
+Aucune action enregistrée.|No events recorded.|لا توجد أحداث مسجّلة.
+{0} sort · {1} entre|{0} out · {1} in|خروج {0} · دخول {1}
+annulée, conservée|voided, retained|ملغاة ومحفوظة
+{0} restant|{0} remaining|المتبقي {0}
+(200 dernières actions sur {0})|(last 200 of {0} events)|(آخر 200 حدث من {0})
+Méthode|Method|المنهجية
+Journal déclaratif privé. Les actions oubliées ne sont pas déduites. Possessions à confirmer pour toute la période. Historique intégral dans l’export JSON. Le +/- décrit un écart collectif et non une note individuelle.|Private event log. Missing events remain unrecorded. Confirm possessions for the entire period. Full history is available in the JSON export. Plus/minus reflects team scoring margin.|سجل أحداث خاص. تبقى الأحداث المفقودة غير مسجّلة. أكّد الاستحواذات للفترة كاملة. السجل الكامل في تصدير JSON. يعكس زائد/ناقص فارق نقاط الفريق.
+Panier 2 pts|Made two-pointer|تصويبة نقطتين ناجحة
+Panier 3 pts|Made three-pointer|تصويبة ثلاثية ناجحة
+LF réussi|Made free throw|رمية حرة ناجحة
+LF raté|Missed free throw|رمية حرة ضائعة
+Tir 2 pts raté|Missed two-pointer|تصويبة نقطتين ضائعة
+Tir 3 pts raté|Missed three-pointer|تصويبة ثلاثية ضائعة
+Rebond offensif|Offensive rebound|متابعة هجومية
+Rebond défensif|Defensive rebound|متابعة دفاعية
+Passe décisive|Assist|تمريرة حاسمة
+Perte de balle|Turnover|فقدان الكرة
+Possession nous|Our possession|استحواذ لفريقنا
+Possession adverse|Opponent possession|استحواذ للمنافس
+Indicateurs collectifs|Team indicators|المؤشرات الجماعية
+Intervalles marquants|Key intervals|الفترات البارزة
+Chronologie et observations|Timeline and observations|التسلسل الزمني والملاحظات
+Match intégralement couvert|Full game covered|المباراة مغطاة بالكامل
+Bilan partiel : seuls les intervalles renseignés sont inclus.|Partial report: includes recorded intervals only.|تقرير جزئي: يشمل الفترات المسجّلة فقط.
+Source rotations|Rotation source|مصدر التناوب
+version actuelle|current version|النسخة الحالية
+version historique ou non confirmée|historical or unconfirmed version|نسخة تاريخية أو غير مؤكدة
+Temps analysé|Time analysed|الوقت المحلّل
+durée attendue|expected duration|المدة المتوقعة
+Points observés|Recorded points|النقاط المسجّلة
+Possessions déclarées|Recorded possessions|الاستحواذات المسجّلة
+Couverture|Coverage|التغطية
+Positif|Positive|الإيجابي
+Négatif|Negative|السلبي
+Aucune association couverte.|No lineup covered.|لا توجد تشكيلات مغطاة.
+Aucun joueur couvert.|No players covered.|لا توجد فترات لاعبين مغطاة.
+Exclu, conservé|Excluded, retained|مستبعد ومحفوظ
+Score manquant|Score missing|النتيجة مفقودة
+Aucun intervalle.|No intervals.|لا توجد فترات.
+Document privé · scores relatifs aux périodes, relevés avant les changements · feuille de marque inchangée.|Private document · period scores recorded before substitutions · official scoresheet unchanged.|وثيقة خاصة · نتائج الفترات قبل التبديلات · ورقة التسجيل الرسمية محفوظة.
+ORtg/DRtg : points pour 100 possessions connues. Le +/- est collectif. {0} version(s) précédente(s) exclue(s) du bilan.|ORtg/DRtg: points per 100 known possessions. Plus/minus is a team measure. {0} prior versions excluded.|ORtg/DRtg: نقاط لكل 100 استحواذ معلوم. زائد/ناقص مقياس جماعي. استُبعدت {0} نسخة سابقة.
 `;
   const catalog = new Map(rows.trim().split('\n').map(row => {
     const [fr, en, ar] = row.split('|');

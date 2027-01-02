@@ -1331,6 +1331,241 @@ Simulation suspendue : vérifie les anomalies et le format du championnat.|Simul
 {0} match(s) théorique(s) restants · {1} à {2} points finaux sans nouveau forfait ni pénalité.{3}|{0} theoretical remaining games · {1} to {2} final points with no further forfeits or penalties.{3}|{0} مباراة متبقية نظرياً · من {1} إلى {2} نقطة نهائية دون انسحابات أو عقوبات جديدة.{3}
 Objectif {0} pts hors de portée dans ces hypothèses.|The {0}-point target is out of reach under these assumptions.|هدف {0} نقطة غير قابل للتحقيق وفق هذه الفرضيات.
 Pour atteindre {0} pts : au moins {1} victoire(s) sur {2}.|To reach {0} pts: at least {1} wins from {2} games.|لبلوغ {0} نقطة: {1} انتصار على الأقل من {2} مباراة.
+{0} fiche(s) exploitable(s)|{0} usable records|{0} بطاقة صالحة
+{0} rencontre(s) dans le périmètre|{0} games in scope|{0} مباراة ضمن النطاق
+eFG · adresse ajustée|eFG · effective shooting|eFG · نسبة التصويب الفعالة
+{0}/{1} tirs, {2} fiche(s)|{0}/{1} shots, {2} records|{0}/{1} تصويبة، {2} بطاقة
+Tentatives 2 et 3 points non suivies|Two- and three-point attempts untracked|محاولات النقطتين والثلاث نقاط غير مسجّلة
+Lancers francs|Free throws|الرميات الحرة
+{0}/{1} · {2} fiche(s)|{0}/{1} · {2} records|{0}/{1} · {2} بطاقة
+Évaluation / match|Efficiency per game|التقييم لكل مباراة
+Passes / pertes|Assists / turnovers|التمريرات الحاسمة / فقدان الكرة
+{0} PD / {1} BP · {2} fiche(s)|{0} AST / {1} TO · {2} records|{0} تمريرة حاسمة / {1} كرة مفقودة · {2} بطاقة
+Données non suivies|Data untracked|البيانات غير مسجّلة
+Rebonds défensifs / match|Defensive rebounds per game|المتابعات الدفاعية لكل مباراة
+Interceptions / match|Steals per game|الاستحواذات الدفاعية لكل مباراة
+Contres / match|Blocks per game|الصدات لكل مباراة
+Cartographies indisponibles : aucune écriture autorisée. Actualise pour réessayer.|Shot charts unavailable. Editing is disabled. Refresh to try again.|خرائط التصويب غير متاحة. التعديل متوقف. حدّث للمحاولة مجدداً.
+{0} · {1}/{2} tirs localisés{3}{4}. {5} Les lancers francs ne sont pas cartographiés.|{0} · {1}/{2} shots charted{3}{4}. {5} Free throws are excluded from the chart.|{0} · {1}/{2} تصويبة محددة الموقع{3}{4}. {5} الرميات الحرة خارج الخريطة.
+Relevé du match sélectionné|Selected game chart|خريطة المباراة المختارة
+Relevés cumulés enregistrés dans ce compte|Combined charts saved in this account|الخرائط المجمّعة المحفوظة في هذا الحساب
+· derniers 1 500 marqueurs affichés|· last 1,500 markers displayed|· عُرضت آخر 1500 علامة
+· modifications non enregistrées|· unsaved changes|· تغييرات غير محفوظة
+Aucun tir localisé pour ce périmètre.|No shots charted for this selection.|لا توجد تصويبات محددة الموقع في هذا النطاق.
+Les pourcentages par zone sont calculés uniquement à partir des positions réellement relevées, et non à partir des statistiques globales de l’équipe.|Zone percentages use only shot locations recorded on the chart.|تُحسب نسب المناطق من مواقع التصويبات المسجّلة على الخريطة فقط.
+Cartographie non confirmée.|Shot chart unconfirmed.|خريطة التصويب غير مؤكدة.
+Les tentatives officielles à 2 et 3 points ne sont pas exploitables pour comparer ce relevé.|Official two- and three-point attempts are unavailable for this comparison.|محاولات النقطتين والثلاث نقاط الرسمية غير صالحة لهذه المقارنة.
+Feuille de match (2 et 3 pts) : {0}/{1} · Relevé cartographique : {2}/{3}. {4}|Scoresheet (2 and 3 pts): {0}/{1} · Shot chart: {2}/{3}. {4}|ورقة التسجيل (نقطتان وثلاث نقاط): {0}/{1} · الخريطة: {2}/{3}. {4}
+Les totaux coïncident, sans preuve que toutes les positions sont exactes.|Totals match. Individual positions still need verification.|الإجماليات متطابقة. تبقى المواقع الفردية بحاجة إلى تحقق.
+Totaux différents : le relevé peut être incomplet. Aucune correction automatique.|Totals differ. The chart may be incomplete. No automatic correction was applied.|الإجماليات مختلفة. قد تكون الخريطة ناقصة. لم يُطبّق أي تصحيح تلقائي.
+{0} : {1} → {2} · écart {3}|{0}: {1} → {2} · difference {3}|{0}: {1} → {2} · الفارق {3}
+{0} charge(s) complète(s) / {1} relevé(s) non ambigus|{0} complete load entries / {1} unambiguous records|{0} حمل مكتمل / {1} سجل واضح
+Durée individuelle|Individual duration|المدة الفردية
+{0} durée(s) renseignée(s)|{0} durations recorded|{0} مدة مسجّلة
+{0} renseignement(s), moyenne simple|{0} entries, simple average|{0} إدخال، متوسط بسيط
+Présences sans charge complète|Attendance without complete load|حضور دون حمل مكتمل
+Présences indisponibles|Attendance unavailable|الحضور غير متاح
+{0} séance(s) avec présence confirmée|{0} sessions with confirmed attendance|{0} حصة بحضور مؤكد
+Dernière fatigue|Latest fatigue|آخر تقييم للتعب
+{0} · 5 = élevée|{0} · 5 = high|{0} · 5 = مرتفع
+Aucun ressenti enregistré|No self-report saved|لا يوجد تقييم ذاتي محفوظ
+Dernière récupération|Latest recovery|آخر تقييم للاستشفاء
+{0} · 5 = très bonne|{0} · 5 = very good|{0} · 5 = جيد جداً
+Indisponible déclarée|Reported unavailable|عدم جاهزية مُبلّغ
+Disponible déclarée|Reported available|جاهزية مُبلّغة
+{0} · données jusqu’au {1}|{0} · data through {1}|{0} · البيانات حتى {1}
+Disponibilité|Availability|الجاهزية
+Indicateurs|Indicators|المؤشرات
+· {0} charge(s) complète(s)|· {0} complete load entries|· {0} حمل مكتمل
+· non renseignée|· not recorded|· غير مسجّلة
+Possessions déclarées : nous {0} ; adversaire {1} · couverture {2}/{3} et {4}/{5}|Recorded possessions: ours {0}; opponent {1} · coverage {2}/{3} and {4}/{5}|الاستحواذات المسجّلة: لنا {0}، للمنافس {1} · التغطية {2}/{3} و{4}/{5}
+Plus/minus individuel|Individual plus/minus|زائد/ناقص فردي
+{0} · {1} → {2} · {3} · poss. {4} / {5}{6}|{0} · {1} → {2} · {3} · possessions {4} / {5}{6}|{0} · {1} → {2} · {3} · الاستحواذات {4} / {5}{6}
+écart {0}|margin {0}|الفارق {0}
+non renseigné|not recorded|غير مسجّل
+Statistiques individuelles|Individual statistics|الإحصائيات الفردية
+{0} · {1} · Pts {2} · LF {3} · 2pts {4} · 3pts {5} · RO {6} · RD {7} · PD {8} · INT {9} · CTR {10} · BP {11} · F {12} · +/- {13}|{0} · {1} · PTS {2} · FT {3} · 2PT {4} · 3PT {5} · ORB {6} · DRB {7} · AST {8} · STL {9} · BLK {10} · TO {11} · PF {12} · +/- {13}|{0} · {1} · نقاط {2} · حرة {3} · نقطتان {4} · ثلاثية {5} · متابعة هجومية {6} · متابعة دفاعية {7} · تمرير حاسم {8} · قطع {9} · صد {10} · فقدان {11} · أخطاء {12} · +/- {13}
+Chronologie{0}|Timeline{0}|التسلسل الزمني{0}
+Non enregistré / non lié|Unsaved or unlinked|غير محفوظ أو غير مرتبط
+Version non reconnue ou en double|Unrecognised or duplicate version|نسخة غير معروفة أو مكررة
+Source modifiée depuis le relevé|Source changed since recording|تغيّر المصدر منذ التسجيل
+Enregistré|Saved|محفوظ
+{0} · relevé {1} · {2}|{0} · recorded {1} · {2}|{0} · المسجّل {1} · {2}
+Score {0}|Score {0}|النتيجة {0}
+{0} · {1} · {2} couvert{3}|{0} · {1} · {2} covered{3}|{0} · {1} · {2} مغطّى{3}
+Terminé|Complete|مكتمل
+· ÉCART avec score officiel|· differs from official score|· يختلف عن النتيجة الرسمية
+terminées|complete|مكتملة
+partielles|partial|جزئية
+Source rotations concordante|Rotation source matches|مصدر التناوب مطابق
+Source rotations absente ou différente|Rotation source missing or different|مصدر التناوب مفقود أو مختلف
+couverture complète|complete coverage|تغطية كاملة
+couverture partielle|partial coverage|تغطية جزئية
+{0} · liaison explicite à la rencontre|{0} · explicitly linked to the game|{0} · مرتبط بالمباراة صراحةً
+Figée avant résultat saisi|Locked before result entry|مثبّتة قبل تسجيل النتيجة
+Figée rétrospectivement|Locked retrospectively|مثبّتة بأثر رجعي
+Non figée|Unlocked|غير مثبّتة
+Écart du score de référence|Reference score margin|فارق النتيجة المرجعية
+Temps couvert en direct|Live time covered|الوقت المغطّى مباشرةً
+Non confirmé complet|Unconfirmed or incomplete|غير مؤكّد الاكتمال
+ORtg du journal|Log ORtg|ORtg للسجل
+Pts / 100 possessions|Pts per 100 possessions|نقاط لكل 100 استحواذ
+DRtg du journal|Log DRtg|DRtg للسجل
+Pts encaissés / 100 possessions|Points allowed per 100 possessions|نقاط مستقبلة لكل 100 استحواذ
+{0} : {1} – {2} · écart {3}|{0}: {1} – {2} · margin {3}|{0}: {1} – {2} · الفارق {3}
+Objectifs collectifs : {0}|Team goals: {0}|أهداف الفريق: {0}
+Non renseignés|Not recorded|غير مسجّلة
+Points marqués (min.) : {0}|Points scored (min.): {0}|النقاط المسجّلة (الحد الأدنى): {0}
+Points encaissés (max.) : {0}|Points allowed (max.): {0}|النقاط المستقبلة (الحد الأقصى): {0}
+Transition / rebond|Transition / rebounding|الانتقال / المتابعات
+fiche officielle|official sheet|الورقة الرسمية
+(score divergent)|(different score)|(نتيجة مختلفة)
+· objectif : {0}|· goal: {0}|· الهدف: {0}
+· observation staff : {0}|· staff observation: {0}|· ملاحظة الطاقم: {0}
+Bilan saisi par le coach : {0}|Coach’s review: {0}|تقييم المدرب: {0}
+Points positifs saisis : {0}|Recorded highlights: {0}|النقاط الإيجابية المسجّلة: {0}
+Axes de travail saisis : {0}|Recorded areas to improve: {0}|محاور التحسين المسجّلة: {0}
+Journal direct : actions saisies et non déduites|Live log: recorded events only|السجل المباشر: الأحداث المسجّلة فقط
+Fiches officielles · sans fusion du journal|Official sheets · live log kept separate|الأوراق الرسمية · السجل المباشر منفصل
+Fiches officielles : * valeur non exploitable = —|Official sheets: * unavailable value = —|الأوراق الرسمية: * قيمة غير متاحة = —
+Rotations : {0} / {1} · {2} changements · {3}|Rotations: {0} / {1} · {2} substitutions · {3}|التناوب: {0} / {1} · {2} تبديل · {3}
+Cinq le plus utilisé sur le temps couvert : {0} · {1}|Most-used lineup during recorded time: {0} · {1}|التشكيلة الأكثر استخداماً في الوقت المسجّل: {0} · {1}
+Efficacité : {0} · {1} / {2} · {3}|Efficiency: {0} · {1} / {2} · {3}|الفعالية: {0} · {1} / {2} · {3}
+source actuelle|current source|المصدر الحالي
+source différente / absente|different or missing source|مصدر مختلف أو مفقود
+complète|complete|كاملة
+partielle|partial|جزئية
+Score relevé {0} · ORtg {1} · DRtg {2} · Net {3}|Recorded score {0} · ORtg {1} · DRtg {2} · Net {3}|النتيجة المسجّلة {0} · ORtg {1} · DRtg {2} · الصافي {3}
+Séquence au différentiel positif le plus élevé : {0} · {1}|Run with largest positive margin: {0} · {1}|الفترة ذات أكبر فارق إيجابي: {0} · {1}
+Séquence au différentiel négatif le plus élevé : {0} · {1}|Run with largest negative margin: {0} · {1}|الفترة ذات أكبر فارق سلبي: {0} · {1}
+Rencontres officielles|Official games|المباريات الرسمية
+{0} résultat(s) retenu(s) · {1} groupe(s) ambigu(s) exclus|{0} results retained · {1} ambiguous groups excluded|{0} نتيجة معتمدة · {1} مجموعة ملتبسة مستبعدة
+Calendrier partagé|Shared schedule|التقويم المشترك
+{0} journée(s) enregistrée(s)|{0} rounds saved|{0} جولة مسجّلة
+Effectif lié|Linked roster|القائمة المرتبطة
+{0} fiche(s) liée(s) · {1} active(s)|{0} profiles linked · {1} active|{0} بطاقة مرتبطة · {1} نشطة
+{0} statuts renseignés sur {1} couples séance / effectif actif actuel|{0} statuses entered across {1} session/current active player pairs|{0} حالة مسجّلة من {1} زوج بين الحصص واللاعبات النشطات حالياً
+Statistiques officielles|Official statistics|الإحصائيات الرسمية
+{0} ligne(s) lue(s), sans fusion des doublons|{0} rows read, duplicate records kept separate|قُرئت {0} صفوف مع إبقاء المكررات منفصلة
+{0} approuvés · {1} en attente / révision|{0} approved · {1} pending or under review|{0} معتمدة · {1} معلّقة أو قيد المراجعة
+Historique des objectifs|Goal history|سجل الأهداف
+{0} relevé(s) lu(s)|{0} entries read|قُرئ {0} سجل
+Préparations privées|Private preparation reports|ملفات التحضير الخاصة
+Charge privée|Private load records|سجلات الحمل الخاصة
+Journal direct privé|Private live log|السجل المباشر الخاص
+Rotations privées|Private rotation reports|تقارير التناوب الخاصة
+Efficacité privée|Private efficiency reports|تقارير الفعالية الخاصة
+{0} dossier(s) lu(s) · {1} rejeté(s)|{0} files read · {1} rejected|قُرئ {0} ملف · رُفض {1}
+{0} : {1} dossier(s) non reconnus ou en double exclus.|{0}: {1} unrecognised or duplicate files excluded.|{0}: استُبعد {1} ملف غير معروف أو مكرر.
+{0} fiche(s) de rencontre en double regroupée(s) lorsque le score concorde.|{0} duplicate game records grouped where scores match.|جُمّعت {0} بطاقة مباراة مكررة عند تطابق النتيجة.
+{0} résultat(s) sans UUID statistique unique : statistiques individuelles non fusionnées.|{0} results lack a unique statistics ID. Player statistics were kept separate.|{0} نتيجة دون معرّف إحصائي فريد. بقيت الإحصائيات الفردية منفصلة.
+Scores différents entre calendrier et feuille officielle : {0}.|Schedule and official sheet scores differ: {0}.|تختلف نتائج التقويم والورقة الرسمية: {0}.
+{0} résultat(s) uniquement au calendrier, non incorporé(s) au bilan officiel : {1}.|{0} schedule-only results excluded from the official summary: {1}.|استُبعدت {0} نتيجة موجودة في التقويم فقط من الملخص الرسمي: {1}.
+{0} séance(s) de même date, horaire et type exclue(s) des présences et charges pour éviter un double comptage.|{0} duplicate sessions with the same date, time and type excluded from attendance and load totals.|استُبعدت {0} حصة مكررة لها التاريخ والوقت والنوع نفسها من مجاميع الحضور والحمل.
+{0} statuts non confirmés pour l’effectif actif actuel ; une absence non renseignée n’est pas comptée comme injustifiée.|{0} statuses unconfirmed for the current active roster. Only recorded unjustified absences count.|{0} حالة غير مؤكدة للقائمة النشطة الحالية. تُحسب الغيابات غير المبررة المسجّلة فقط.
+{0} objectif(s) actif(s) dont la date cible est dépassée. À revoir avec les personnes concernées.|{0} active goals past their target date. Review them with the people concerned.|{0} هدف نشط تجاوز موعده. راجعه مع المعنيين.
+{0} proposition(s) d’objectif en attente / à réviser.|{0} proposed goals pending or needing review.|{0} مقترح هدف معلّق أو بحاجة للمراجعة.
+Derniers relevés de progression contradictoires : valeurs concernées non comparées.|Latest progress records conflict. Affected values were excluded from comparisons.|تتعارض أحدث سجلات التقدم. استُبعدت القيم المعنية من المقارنة.
+{0} identifiant(s) d’objectif en double exclus.|{0} duplicate goal IDs excluded.|استُبعد {0} معرّف هدف مكرر.
+{0} fiche(s) de préparation au même créneau exclue(s).|{0} preparation records sharing the same slot excluded.|استُبعدت {0} بطاقة تحضير لنفس الموعد.
+{0} préparation(s) passée(s) encore au statut prévu : bilan à confirmer.|{0} past preparations still marked planned. Confirm the results.|{0} ملف تحضير سابق ما زال مخططاً. أكّد النتائج.
+{0} relevé(s) de charge équivoques ou hors séance synchronisée exclus.|{0} ambiguous load records or records without a synced session excluded.|استُبعد {0} سجل حمل ملتبس أو دون حصة متزامنة.
+{0} présences confirmées sans charge complète minutes × RPE. Ce n’est pas une alerte médicale.|{0} confirmed attendances lack complete minutes × RPE data. This is a data-quality notice.|{0} حالة حضور مؤكدة دون بيانات مكتملة للدقائق × الجهد المدرك. هذا تنبيه لجودة البيانات.
+{0} rencontre(s) avec données d’efficacité incomplètes ou divergentes exclue(s) des ratios.|{0} games with incomplete or conflicting efficiency data excluded from rating calculations.|استُبعدت {0} مباراة ببيانات فعالية ناقصة أو متعارضة من حساب المؤشرات.
+{0} membre(s) actif(s) déclaré(s) indisponible(s) actuellement ; décision laissée au staff.|{0} active roster members are currently listed as unavailable. The staff decides.|{0} من أعضاء القائمة النشطة غير متاحين حالياً وفق السجل. القرار للطاقم.
+{0} couple(s) match / joueur en double : fiches concernées exclues des statistiques individuelles.|{0} duplicate game/player pairs excluded from individual statistics.|استُبعد {0} زوج مباراة/لاعب مكرر من الإحصائيات الفردية.
+{0} {1} : marque individuelle {2} / {3} points équipe.|{0} {1}: individual scoring {2} / {3} team points.|{0} {1}: النقاط الفردية {2} / {3} نقطة للفريق.
+5 derniers matchs : {0} V – {1} D · {2} marqués / {3} encaissés par match. 5 précédents : {4} V – {5} D · {6} / {7}. Écart moyen marqué {8} ; encaissé {9}.|Last 5 games: {0} W – {1} L · {2} scored / {3} allowed per game. Previous 5: {4} W – {5} L · {6} / {7}. Change in averages: scored {8}; allowed {9}.|آخر 5 مباريات: {0} فوز – {1} خسارة · {2} مسجّلة / {3} مستقبلة لكل مباراة. الخمس السابقة: {4} فوز – {5} خسارة · {6} / {7}. تغير المتوسط: المسجّلة {8} والمستقبلة {9}.
+Bilan des résultats|Results summary|ملخص النتائج
+{0} matchs au score non ambigu|{0} games with unambiguous scores|{0} مباراة بنتيجة واضحة
+Feuilles indisponibles|Scoresheets unavailable|أوراق التسجيل غير متاحة
+Points marqués / match|Points scored per game|النقاط المسجّلة لكل مباراة
+{0} pts cumulés|{0} total pts|{0} نقطة إجمالاً
+Points encaissés / match|Points allowed per game|النقاط المستقبلة لكل مباراة
+Présence renseignée|Recorded attendance|الحضور المسجّل
+{0} / {1} statuts · couverture {2}|{0} / {1} statuses · coverage {2}|{0} / {1} حالة · التغطية {2}
+Objectifs atteints|Goals achieved|الأهداف المحققة
+Statut actuel des objectifs de la période|Current status of goals for the period|الحالة الحالية لأهداف الفترة
+Charge d’entraînement renseignée|Recorded training load|حمل التدريب المسجّل
+{0} relevés complets|{0} complete records|{0} سجل مكتمل
+Effectif actif actuel : {0} présences (dont {1} retards) sur {2} statuts renseignés · {3} · couverture {4}.|Current active roster: {0} attendances (including {1} late arrivals) out of {2} recorded statuses · {3} · coverage {4}.|القائمة النشطة الحالية: {0} حالة حضور (منها {1} تأخر) من {2} حالة مسجّلة · {3} · التغطية {4}.
+La couverture est calculée sur l’effectif actif actuel, pas un effectif historique reconstitué.|Coverage uses the current active roster.|تُحسب التغطية حسب القائمة النشطة الحالية.
+{0} préparation(s) déclarée(s) réalisées · {1} annulées · {2} passées encore prévues.|{0} preparations marked complete · {1} cancelled · {2} past preparations still planned.|{0} تحضير مكتمل · {1} ملغى · {2} سابق ما زال مخططاً.
+Durée réalisée renseignée : {0} min ({1} séances) · {2} fiches individuelles · technique {3}/5 · tactique {4}/5 · engagement {5}/5.|Recorded actual duration: {0} min ({1} sessions) · {2} individual records · technique {3}/5 · tactics {4}/5 · engagement {5}/5.|المدة الفعلية المسجّلة: {0} دقيقة ({1} حصة) · {2} بطاقة فردية · التقنية {3}/5 · التكتيك {4}/5 · الالتزام {5}/5.
+{0} actifs · {1} atteints · {2} en pause · {3} propositions à traiter.|{0} active · {1} achieved · {2} paused · {3} proposals to review.|{0} نشطة · {1} محققة · {2} متوقفة · {3} مقترحات للمراجعة.
+Statut actuel des objectifs dont les dates recoupent la période ; aucun historique rétrospectif supposé.|Current status of goals whose dates overlap the period. No historical status is inferred.|الحالة الحالية للأهداف التي تتداخل تواريخها مع الفترة. لم تُفترض حالة سابقة.
+À revoir : {0} · {1} · échéance {2}|Review: {0} · {1} · due {2}|للمراجعة: {0} · {1} · الموعد {2}
+Fiche liée|Linked profile|البطاقة المرتبطة
+{0} · {1} · {2} · départ {3} / actuel {4} / cible {5}{6} · {7} · {8}|{0} · {1} · {2} · baseline {3} / current {4} / target {5}{6} · {7} · {8}|{0} · {1} · {2} · البداية {3} / الحالي {4} / الهدف {5}{6} · {7} · {8}
+Progression non calculable|Progress unavailable|لا يمكن حساب التقدم
+{0} de la cible|{0} of target|{0} من الهدف
+{0} relevés complets sur {1} relevés valides · charge cumulée {2} UA (durée individuelle × RPE).|{0} complete records out of {1} valid records · total load {2} AU (individual time × RPE).|{0} سجل مكتمل من {1} سجل صالح · الحمل التراكمي {2} وحدة تقديرية (المدة الفردية × الجهد المدرك).
+{0} relevés de récupération déclarée · aucune interprétation médicale.|{0} reported recovery entries · for monitoring only.|{0} سجل استشفاء مُبلّغ · للمتابعة فقط دون تفسير طبي.
+Couverture non calculable.|Coverage unavailable.|لا يمكن حساب التغطية.
+{0} présences renseignées sans charge complète.|{0} recorded attendances without complete load data.|{0} حالة حضور مسجّلة دون بيانات حمل مكتملة.
+{0} / {1} matchs éligibles aux ratios pondérés · {2} via efficacité collective · {3} via journal direct.|{0} / {1} games eligible for weighted ratios · {2} from team efficiency · {3} from the live log.|{0} / {1} مباراة صالحة للمؤشرات الموزونة · {2} من الفعالية الجماعية · {3} من السجل المباشر.
+ORtg {0} · DRtg {1} · Net {2} (points / 100 possessions).|ORtg {0} · DRtg {1} · Net {2} (points per 100 possessions).|ORtg {0} · DRtg {1} · الصافي {2} (نقاط لكل 100 استحواذ).
+Uniquement les relevés complets, avec score officiel concordant et possessions confirmées.|Only complete records with matching official scores and confirmed possessions are included.|تُحتسب السجلات المكتملة فقط عند تطابق النتيجة الرسمية وتأكيد الاستحواذات.
+· détail individuel ambigu|· unclear individual statistics|· إحصائيات فردية ملتبسة
+{0} · {1} séances · présence {2} · couverture {3} · charge {4} UA ({5} relevés complets)|{0} · {1} sessions · attendance {2} · coverage {3} · load {4} AU ({5} complete records)|{0} · {1} حصة · الحضور {2} · التغطية {3} · الحمل {4} وحدة تقديرية ({5} سجل مكتمل)
+{0} · {1} · {2} · {3} · présence {4} ({5} statuts) · {6} pts/m ({7} fiches) · Δ pts/m {8} · objectifs {9} · charge {10} UA · {11} évaluation(s)|{0} · {1} · {2} · {3} · attendance {4} ({5} statuses) · {6} PPG ({7} records) · PPG change {8} · goals {9} · load {10} AU · {11} evaluations|{0} · {1} · {2} · {3} · الحضور {4} ({5} حالة) · {6} نقطة لكل مباراة ({7} بطاقة) · تغير المعدل {8} · الأهداف {9} · الحمل {10} وحدة تقديرية · {11} تقييم
+Actif|Active|نشط
+Inactif|Inactive|غير نشط
+journée ou équipes à préciser.|round or teams need clarification.|يجب تحديد الجولة أو الفريقين.
+Saisie non retenue|Entry excluded|إدخال مستبعد
+Date invalide|Invalid date|تاريخ غير صالح
+Forfait ou pénalité invalide|Invalid forfeit or penalty|انسحاب أو عقوبة غير صالحة
+Score incomplet ou invalide|Incomplete or invalid score|نتيجة ناقصة أو غير صالحة
+Statut non joué avec score|Score recorded for a game marked not played|نتيجة مسجّلة لمباراة لم تُلعب
+Statut non joué avec résultat ou sanction|Result or penalty recorded for a game marked not played|نتيجة أو عقوبة مسجّلة لمباراة لم تُلعب
+Égalité : résultat final à confirmer|Tie: confirm the final result|تعادل: أكّد النتيجة النهائية
+Score incompatible avec le résultat déclaré|Score conflicts with the declared result|النتيجة تتعارض مع النتيجة المعلنة
+Résultat sans score ni décision|Result has no score or decision|نتيجة دون نقاط أو قرار
+Résultat daté dans le futur|Result dated in the future|نتيجة بتاريخ مستقبلي
+Résultats contradictoires|Conflicting results|نتائج متعارضة
+Sanctions contradictoires|Conflicting penalties|عقوبات متعارضة
+Dates de résultats contradictoires|Conflicting result dates|تواريخ نتائج متعارضة
+ancien statut non joué ignoré : résultat identique confirmé par une autre saisie.|Previous unplayed status ignored: another entry confirms the same result.|تم تجاهل الحالة السابقة «لم تُلعب»: إدخال آخر يؤكد النتيجة نفسها.
+marquée « Jouée » à 0–0 : résultat à confirmer, aucun point attribué.|Marked played at 0–0: confirm the result. No points awarded.|مسجّلة «ملعوبة» بنتيجة 0–0: أكّد النتيجة. لم تُمنح نقاط.
+date programmée à confirmer.|scheduled date needs confirmation.|الموعد المبرمج يحتاج إلى تأكيد.
+lieu à confirmer.|venue needs confirmation.|المكان يحتاج إلى تأكيد.
+Deux adversaires pour la même équipe et journée|Two opponents listed for one team in the same round|منافسان لفريق واحد في الجولة نفسها
+Format invalide : affichage provisoire pour 14 équipes.|Invalid format: provisional display for 14 teams.|صيغة غير صالحة: عرض مؤقت لـ14 فريقاً.
+Plus d’équipes identifiées que le format choisi.|More teams than allowed by the selected format.|عدد الفرق أكبر من العدد في الصيغة المختارة.
+Des journées dépassent le format aller-retour choisi.|Some rounds exceed the selected home-and-away format.|بعض الجولات تتجاوز صيغة الذهاب والإياب المختارة.
+{0} match(s) sans score précis : points marqués et encaissés partiels.|{0} games without exact scores: points scored and allowed are incomplete.|{0} مباراة دون نتيجة دقيقة: النقاط المسجّلة والمستقبلة جزئية.
+Indique un nombre d’équipes entre 2 et 14.|Enter between 2 and 14 teams.|أدخل عدداً بين فريقين و14 فريقاً.
+Simulation suspendue : les feuilles de match n’ont pas pu être vérifiées.|Simulation paused because the scoresheets could not be verified.|المحاكاة معلّقة لتعذّر التحقق من أوراق التسجيل.
+Progression|Progress|التطور
+Reb|REB|متابعات
+Éval|EFF|التقييم
+Fiche|Profile|البطاقة
+Aucun dossier enregistré.|No report saved.|لا يوجد ملف محفوظ.
+{0} : {1} / {2} · ORtg {3} · DRtg {4}{5}|{0}: {1} / {2} · ORtg {3} · DRtg {4}{5}|{0}: {1} / {2} · ORtg {3} · DRtg {4}{5}
+Journal direct{0}|Live log{0}|السجل المباشر{0}
+terminé|complete|مكتمل
+partiel|partial|جزئي
+Préparation {0} · comparaison informative selon la source enregistrée.|Preparation {0} · comparison for reference based on the saved source.|التحضير {0} · مقارنة استرشادية حسب المصدر المسجّل.
+figée avant résultat saisi|locked before result entry|مثبّت قبل تسجيل النتيجة
+figée rétrospectivement|locked retrospectively|مثبّت بأثر رجعي
+non figée|unlocked|غير مثبّت
+journal direct enregistré{0}|recorded live log{0}|السجل المباشر المحفوظ{0}
+{0} · minutes prévues {1} / relevées {2} ({3}){4}{5}{6}|{0} · planned minutes {1} / recorded {2} ({3}){4}{5}{6}|{0} · الدقائق المخططة {1} / المسجّلة {2} ({3}){4}{5}{6}
+Joueuse / joueur|Player|اللاعبة / اللاعب
+Temps|Time|الوقت
+Reb.|REB|متابعات
+INT|STL|قطع
+CTR|BLK|صدات
+Journal direct · {0}|Live log · {0}|السجل المباشر · {0}
+Minutes*|Minutes*|الدقائق*
+Reb.*|REB*|المتابعات*
+PD*|AST*|تمريرات حاسمة*
+BP*|TO*|كرات مفقودة*
+Fiche {0}|Profile {0}|البطاقة {0}
+Journal direct : {0} couvert · {1} de temps cumulé · possessions {2} / {3}{4} · ORtg {5} · DRtg {6}|Live log: {0} covered · {1} cumulative player time · possessions {2} / {3}{4} · ORtg {5} · DRtg {6}|السجل المباشر: {0} مغطّى · {1} وقت تراكمي · الاستحواذات {2} / {3}{4} · ORtg {5} · DRtg {6}
+(confirmées)|(confirmed)|(مؤكدة)
+(couverture non confirmée)|(coverage unconfirmed)|(التغطية غير مؤكدة)
+{0} UA|{0} AU|{0} وحدة تقديرية
 `;
   const catalog = new Map(rows.trim().split('\n').map(row => {
     const [fr, en, ar] = row.split('|');
